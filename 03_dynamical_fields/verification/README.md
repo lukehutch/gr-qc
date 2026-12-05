@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`03_dynamical_fields/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`722 / 722` Checks)
+## 1. Symbolic & Numerical Verification Suite (`744 / 744` Checks)
 
-Runs [`sgm_fields_check.py`](sgm_fields_check.py) (4,946 lines across all 115 numbered equation blocks of [`../sgm_fields.tex`](../sgm_fields.tex) in manuscript order, including mandatory negative-control mutants):
+Runs [`sgm_fields_check.py`](sgm_fields_check.py) (5,160 lines across all 118 numbered equation blocks of [`../sgm_fields.tex`](../sgm_fields.tex) in manuscript order, including mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_check.py
@@ -18,7 +18,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_c
 
 ## 2. Strict Backward-DAG & Equation-Order Audit
 
-Enforces `--strict` 115-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper III editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Enforces `--strict` 118-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper III editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../sgm_fields.tex sgm_fields_check.py
@@ -45,6 +45,7 @@ tmp="$(mktemp /tmp/sgm_p3_axioms_XXXXXX.lean)"
 cat > "$tmp" <<'EOF'
 import SGM.Fields
 #print axioms SGM.Fields.bandwidth_balance_uniquely_fixes_einstein_tensor
+#print axioms SGM.Fields.spatial_curvature_and_tt_double_counting_exclusion
 #print axioms SGM.Fields.unwarped_planck_substrate_and_kugelblitz_floor
 #print axioms SGM.Fields.radiative_trichotomy_branch0_and_branch1
 EOF

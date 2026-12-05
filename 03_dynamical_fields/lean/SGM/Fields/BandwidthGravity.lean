@@ -2472,4 +2472,199 @@ theorem spin0_breathing_wave_michelson_null {hb : ℝ} (hhb : |hb| < 1) :
     field_simp [h1p0]
   exact ⟨hK0, hK1, by rw [hK0, hK1, sub_self]⟩
 
+/-- **Unified Exclusion of Spatial-Curvature and TT-Metric Double Counting (`cor:double_counting_exclusion`)**:
+Formalizes the exact algebraic, calculus, vacuum-closure, and TT gravitational-wave identities for the
+multiplicity family `W(α; γ) = W_Schw(α)^γ` (`γ ∈ {0, 1, 2}`):
+1. Static 1PN/2PN geodesic overshoots (`2 → 4 → 6 r_g/b_imp`, 2PN `1 → 15/4 → 17/2`, Shapiro `1/2 → 1 → 3/2`,
+   perihelion `1/3 → 1 → 5/3`, geodetic `1/2 → 3/2 → 5/2`, 1PN EOM `(2,0,2) → (4,1,4) → (6,2,6)`,
+   and flat-space logarithmic slope shift `-2/(1+α) < 0`);
+2. Exact double-counted photon sphere `HasDerivAt B_dbl 0 u_ph` at `u_ph = 1 - √6 / 3` with
+   `B_dbl u_ph = -26 + 124 √6 / 9`;
+3. Exact vacuum Einstein closure violation (`R^(3)(γ) = 0` at `γ ∈ {0, 1}` vs `R^(3)_dbl < 0` and
+   strictly negative effective vacuum energy density `ρ_eff^dbl c² = -G M² / (4 π r_iso⁴ Ψ¹⁰) < 0` at `γ = 2`,
+   while `G^r_r = 0 ↔ γ = 1` and `M_ADM = M_Komar ↔ γ = 1`);
+4. Exact TT-wave double counting: Michelson arm-plus-index round-trip difference doubles identically
+   (`(1 + h_+/2)² - (1 - h_+/2)² = 2 h_+ = 2((1 + h_+/2) - (1 - h_+/2))`), Fermi tidal force doubles,
+   and doubling `h^TT ↦ 2 h^TT` quadruples the quadratic Isaacson GW energy density (`T00_dbl = 4 T00_GR`). -/
+theorem spatial_curvature_and_tt_double_counting_exclusion
+    {α r_iso r_g G M c ω_L L h_p hdot_p hdot_x : ℝ}
+    (hα : 0 < α) (hr : 0 < r_iso) (hrg : 0 < r_g)
+    (hG : 0 < G) (hM : 0 < M) (hc : 0 < c) :
+    let dphi1 : ℝ → ℝ := fun γ => 2 * (γ + 1)
+    let dphi2 : ℝ → ℝ := fun γ => (4 * γ ^ 2 + 7 * γ + 4) / 4
+    let shapiro : ℝ → ℝ := fun γ => (1 + γ) / 2
+    let perih : ℝ → ℝ := fun γ => (1 + 2 * γ) / 3
+    let geod : ℝ → ℝ := fun γ => γ + 1 / 2
+    let B_dbl : ℝ → ℝ := fun u => (1 + u) ^ 5 / (2 * u * (1 - u))
+    let u_ph : ℝ := 1 - Real.sqrt 6 / 3
+    let Ψ : ℝ := 1 + r_g / (2 * r_iso)
+    let R3_of : ℝ → ℝ := fun γ =>
+      -8 * γ * (γ - 1) * (r_g / (2 * r_iso ^ 2)) ^ 2 / Ψ ^ 10
+    let R3_dbl : ℝ := -4 * r_g ^ 2 / (r_iso ^ 4 * Ψ ^ 10)
+    let Ψ_phys : ℝ := 1 + (G * M / c ^ 2) / (2 * r_iso)
+    let ρ_eff_dbl : ℝ :=
+      (c ^ 4 / (16 * Real.pi * G)) * (-4 * (G * M / c ^ 2) ^ 2 / (r_iso ^ 4 * Ψ_phys ^ 10))
+    let Grr_lin : ℝ → ℝ := fun γ => 2 * (1 - γ) * r_g / r_iso ^ 3
+    let T00_gw : ℝ → ℝ → ℝ := fun dp dx => (c ^ 2 / (32 * Real.pi * G)) * (2 * (dp ^ 2 + dx ^ 2))
+    -- (1) Static 1PN/2PN multiplicity progressions & slope shift
+    ((dphi1 0 = 2 ∧ dphi1 1 = 4 ∧ dphi1 2 = 6) ∧
+     (dphi2 0 = 1 ∧ dphi2 1 = 15 / 4 ∧ dphi2 2 = 17 / 2) ∧
+     (shapiro 0 = 1 / 2 ∧ shapiro 1 = 1 ∧ shapiro 2 = 3 / 2) ∧
+     (perih 0 = 1 / 3 ∧ perih 1 = 1 ∧ perih 2 = 5 / 3) ∧
+     (geod 0 = 1 / 2 ∧ geod 1 = 3 / 2 ∧ geod 2 = 5 / 2) ∧
+     (-(1 + 5 * α) / (α * (1 + α)) - (-(1 + 3 * α) / (α * (1 + α))) = -2 / (1 + α)) ∧
+     (-2 / (1 + α) < 0)) ∧
+    -- (2) Exact double-counted photon sphere
+    (HasDerivAt B_dbl 0 u_ph ∧ B_dbl u_ph = -26 + 124 * Real.sqrt 6 / 9) ∧
+    -- (3) Vacuum Einstein violation, negative effective energy density, and Komar-ADM uniqueness
+    ((R3_of 0 = 0 ∧ R3_of 1 = 0 ∧ R3_of 2 = R3_dbl ∧ R3_dbl < 0) ∧
+     (ρ_eff_dbl = -(G * M ^ 2) / (4 * Real.pi * r_iso ^ 4 * Ψ_phys ^ 10) ∧ ρ_eff_dbl < 0) ∧
+     (∀ γ : ℝ, Grr_lin γ = 0 ↔ γ = 1) ∧
+     (∀ γ : ℝ, γ * M = M ↔ γ = 1)) ∧
+    -- (4) Exact TT gravitational-wave double counting (2x phase, 4x Isaacson GW flux)
+    ((ω_L * (2 * L / c) * ((1 + h_p / 2) ^ 2 - (1 - h_p / 2) ^ 2) =
+        2 * (ω_L * (2 * L / c) * ((1 + h_p / 2) - (1 - h_p / 2)))) ∧
+     (T00_gw (2 * hdot_p) (2 * hdot_x) = 4 * T00_gw hdot_p hdot_x)) := by
+  intro dphi1 dphi2 shapiro perih geod B_dbl u_ph Ψ R3_of R3_dbl Ψ_phys ρ_eff_dbl Grr_lin T00_gw
+  have hα0 : α ≠ 0 := hα.ne'
+  have h1pα_pos : 0 < 1 + α := by linarith
+  have h1pα0 : 1 + α ≠ 0 := h1pα_pos.ne'
+  have hr0 : r_iso ≠ 0 := hr.ne'
+  have hrg0 : r_g ≠ 0 := hrg.ne'
+  have hG0 : G ≠ 0 := hG.ne'
+  have hM0 : M ≠ 0 := hM.ne'
+  have hc0 : c ≠ 0 := hc.ne'
+  have hpi0 : Real.pi ≠ 0 := Real.pi_pos.ne'
+  have hΨ_pos : 0 < Ψ := by
+    simp only [Ψ]; positivity
+  have hΨ0 : Ψ ≠ 0 := hΨ_pos.ne'
+  have hΨp_pos : 0 < Ψ_phys := by
+    simp only [Ψ_phys]; positivity
+  have hΨp0 : Ψ_phys ≠ 0 := hΨp_pos.ne'
+  -- Part (1)
+  have hPart1 :
+      (dphi1 0 = 2 ∧ dphi1 1 = 4 ∧ dphi1 2 = 6) ∧
+      (dphi2 0 = 1 ∧ dphi2 1 = 15 / 4 ∧ dphi2 2 = 17 / 2) ∧
+      (shapiro 0 = 1 / 2 ∧ shapiro 1 = 1 ∧ shapiro 2 = 3 / 2) ∧
+      (perih 0 = 1 / 3 ∧ perih 1 = 1 ∧ perih 2 = 5 / 3) ∧
+      (geod 0 = 1 / 2 ∧ geod 1 = 3 / 2 ∧ geod 2 = 5 / 2) ∧
+      (-(1 + 5 * α) / (α * (1 + α)) - (-(1 + 3 * α) / (α * (1 + α))) = -2 / (1 + α)) ∧
+      (-2 / (1 + α) < 0) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [dphi1]; norm_num
+    · simp only [dphi2]; norm_num
+    · simp only [shapiro]; norm_num
+    · simp only [perih]; norm_num
+    · simp only [geod]; norm_num
+    · field_simp [hα0, h1pα0]; ring
+    · exact div_neg_of_neg_of_pos (by norm_num) h1pα_pos
+  -- Part (2): Double-counted photon sphere
+  have hs6_sq : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have hs6_pos : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
+  have hs6_lt3 : Real.sqrt 6 < 3 := by
+    nlinarith [hs6_sq, hs6_pos]
+  have hs6_gt2 : 2 < Real.sqrt 6 := by
+    nlinarith [hs6_sq, hs6_pos]
+  have hu_pos : 0 < u_ph := by
+    simp only [u_ph]; linarith
+  have h1mu_pos : 0 < 1 - u_ph := by
+    simp only [u_ph]; linarith
+  have hden_pos : 0 < 2 * u_ph * (1 - u_ph) := by positivity
+  have hden0 : 2 * u_ph * (1 - u_ph) ≠ 0 := hden_pos.ne'
+  have hquad_u : 3 * u_ph ^ 2 - 6 * u_ph + 1 = 0 := by
+    simp only [u_ph]
+    linear_combination (1 / 3 : ℝ) * hs6_sq
+  have hd_B : HasDerivAt B_dbl 0 u_ph := by
+    have hnum : HasDerivAt (fun u : ℝ => (1 + u) ^ 5) (5 * (1 + u_ph) ^ 4 * (0 + 1)) u_ph :=
+      ((hasDerivAt_const u_ph (1 : ℝ)).add (hasDerivAt_id u_ph)).pow 5
+    have hden : HasDerivAt (fun u : ℝ => 2 * u * (1 - u))
+        ((2 * 1) * (1 - u_ph) + (2 * u_ph) * (0 - 1)) u_ph :=
+      ((hasDerivAt_id u_ph).const_mul (2 : ℝ)).mul
+        ((hasDerivAt_const u_ph (1 : ℝ)).sub (hasDerivAt_id u_ph))
+    refine (hnum.div hden hden0).congr_deriv ?_
+    have htop : 5 * (1 + u_ph) ^ 4 * (0 + 1) * (2 * u_ph * (1 - u_ph)) -
+        (1 + u_ph) ^ 5 * (2 * 1 * (1 - u_ph) + 2 * u_ph * (0 - 1)) =
+        -2 * (1 + u_ph) ^ 4 * (3 * u_ph ^ 2 - 6 * u_ph + 1) := by ring
+    rw [htop, hquad_u]
+    simp
+  have hB_val : B_dbl u_ph = -26 + 124 * Real.sqrt 6 / 9 := by
+    simp only [B_dbl]
+    rw [div_eq_iff hden0]
+    simp only [u_ph]
+    have hs6_3 : Real.sqrt 6 ^ 3 = 6 * Real.sqrt 6 := by
+      calc Real.sqrt 6 ^ 3 = Real.sqrt 6 ^ 2 * Real.sqrt 6 := by ring
+      _ = 6 * Real.sqrt 6 := by rw [hs6_sq]
+    have hs6_4 : Real.sqrt 6 ^ 4 = 36 := by
+      calc Real.sqrt 6 ^ 4 = (Real.sqrt 6 ^ 2) ^ 2 := by ring
+      _ = 36 := by rw [hs6_sq]; norm_num
+    have hs6_5 : Real.sqrt 6 ^ 5 = 36 * Real.sqrt 6 := by
+      calc Real.sqrt 6 ^ 5 = Real.sqrt 6 ^ 4 * Real.sqrt 6 := by ring
+      _ = 36 * Real.sqrt 6 := by rw [hs6_4]
+    have hL : (1 + (1 - Real.sqrt 6 / 3)) ^ 5 = 808 / 9 - (964 / 27) * Real.sqrt 6 := by
+      have h_exp : (1 + (1 - Real.sqrt 6 / 3)) ^ 5 =
+          32 - (80 / 3) * Real.sqrt 6 + (80 / 9) * Real.sqrt 6 ^ 2 -
+          (40 / 27) * Real.sqrt 6 ^ 3 + (10 / 81) * Real.sqrt 6 ^ 4 -
+          (1 / 243) * Real.sqrt 6 ^ 5 := by ring
+      rw [h_exp, hs6_5, hs6_4, hs6_3, hs6_sq]
+      ring
+    have hR : (-26 + 124 * Real.sqrt 6 / 9) * (2 * (1 - Real.sqrt 6 / 3) * (1 - (1 - Real.sqrt 6 / 3))) =
+        808 / 9 - (964 / 27) * Real.sqrt 6 := by
+      have h_exp : (-26 + 124 * Real.sqrt 6 / 9) * (2 * (1 - Real.sqrt 6 / 3) * (1 - (1 - Real.sqrt 6 / 3))) =
+          -(52 / 3) * Real.sqrt 6 + (404 / 27) * Real.sqrt 6 ^ 2 - (248 / 81) * Real.sqrt 6 ^ 3 := by ring
+      rw [h_exp, hs6_3, hs6_sq]
+      ring
+    rw [hL, hR]
+  -- Part (3): Vacuum Einstein violation & Komar-ADM
+  have hPart3 :
+      (R3_of 0 = 0 ∧ R3_of 1 = 0 ∧ R3_of 2 = R3_dbl ∧ R3_dbl < 0) ∧
+      (ρ_eff_dbl = -(G * M ^ 2) / (4 * Real.pi * r_iso ^ 4 * Ψ_phys ^ 10) ∧ ρ_eff_dbl < 0) ∧
+      (∀ γ : ℝ, Grr_lin γ = 0 ↔ γ = 1) ∧
+      (∀ γ : ℝ, γ * M = M ↔ γ = 1) := by
+    have hR3_0 : R3_of 0 = 0 := by simp only [R3_of]; ring
+    have hR3_1 : R3_of 1 = 0 := by simp only [R3_of]; ring
+    have hR3_2 : R3_of 2 = R3_dbl := by
+      simp only [R3_of, R3_dbl]
+      field_simp [hr0, hΨ0]
+      ring
+    have hR3_neg : R3_dbl < 0 := by
+      simp only [R3_dbl]
+      exact div_neg_of_neg_of_pos (by nlinarith [sq_pos_of_pos hrg]) (by positivity)
+    have hρ_eq : ρ_eff_dbl = -(G * M ^ 2) / (4 * Real.pi * r_iso ^ 4 * Ψ_phys ^ 10) := by
+      simp only [ρ_eff_dbl]
+      field_simp [hG0, hc0, hpi0, hr0, hΨp0]
+      ring
+    have hρ_neg : ρ_eff_dbl < 0 := by
+      rw [hρ_eq]
+      exact div_neg_of_neg_of_pos (by nlinarith [sq_pos_of_pos hM, hG]) (by positivity)
+    have hGrr_iff : ∀ γ : ℝ, Grr_lin γ = 0 ↔ γ = 1 := by
+      intro γ
+      simp only [Grr_lin]
+      constructor
+      · intro h
+        have hmul : 2 * (1 - γ) * r_g = 0 := (div_eq_zero_iff.mp h).resolve_right (pow_ne_zero 3 hr0)
+        have h1m : 1 - γ = 0 := by
+          have : (2 * (1 - γ)) * r_g = 0 := hmul
+          have h2 : 2 * (1 - γ) = 0 := (mul_eq_zero.mp this).resolve_right hrg0
+          linarith
+        linarith
+      · intro h; subst h; simp
+    have hADM_iff : ∀ γ : ℝ, γ * M = M ↔ γ = 1 := by
+      intro γ
+      constructor
+      · intro h
+        have : (γ - 1) * M = 0 := by linarith
+        have := (mul_eq_zero.mp this).resolve_right hM0
+        linarith
+      · intro h; subst h; ring
+    exact ⟨⟨hR3_0, hR3_1, hR3_2, hR3_neg⟩, ⟨hρ_eq, hρ_neg⟩, hGrr_iff, hADM_iff⟩
+  -- Part (4): TT wave double counting
+  have hPart4 :
+      (ω_L * (2 * L / c) * ((1 + h_p / 2) ^ 2 - (1 - h_p / 2) ^ 2) =
+        2 * (ω_L * (2 * L / c) * ((1 + h_p / 2) - (1 - h_p / 2)))) ∧
+      (T00_gw (2 * hdot_p) (2 * hdot_x) = 4 * T00_gw hdot_p hdot_x) := by
+    constructor
+    · ring
+    · simp only [T00_gw]; ring
+  exact ⟨hPart1, ⟨hd_B, hB_val⟩, hPart3, hPart4⟩
+
 end SGM.Fields

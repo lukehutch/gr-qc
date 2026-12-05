@@ -5319,121 +5319,13 @@ def part_S4():
     symcheck("(iv) flux of grad(1/r) through a sphere == -4 pi", flux_g + 4*sp.pi)
 
     # ------------------------------------------------------------------------
-    # eq:hbar_cancels_identity  (sgm.tex L1404), first line
-    # States: F = -hbar grad(mc^2 alpha/hbar).
-    # Derived from: eq:sgm with omega = omega_0 alpha (eq:omega_alpha), omega_0 = mc^2/hbar
-    #   (eq:rest_freq).
-    #   Labels used: eq:sgm, eq:omega_alpha, eq:rest_freq.
-    # Test: omega_0 alpha == mc^2 alpha/hbar for a general alpha(x); the SI units of hbar grad omega
-    #   are N.
-    # Mutant: omega_0 = mc/hbar.
-    # ------------------------------------------------------------------------
-    eq("eq:hbar_cancels_identity", 1406, "F = -hbar grad(mc^2 alpha/hbar)")
-    al_x = sp.Function('alpha', positive=True)(*X)
-    symcheck("-hbar grad(omega_0 alpha) == -hbar grad(mc^2 alpha/hbar)",
-             -hb*_S4_grad((m*c**2/hb)*al_x, X) + hb*_S4_grad(m*c**2*al_x/hb, X))
-    symcheck("units: hbar grad omega in N", _S4_HB - _S4_S - _S4_M - _S4_N)
-    mutant("omega_0 = mc/hbar", (-hb*_S4_grad((m*c/hb)*al_x, X) + hb*_S4_grad(m*c**2*al_x/hb, X))[0])
-
-    # ------------------------------------------------------------------------
-    # eq:hbar_cancels_identity  (sgm.tex L1405), second line
-    # States: F = -mc^2 grad alpha.
-    # Derived from: the constant mc^2/hbar leaves the gradient and the two factors of hbar cancel.
-    #   Labels used: eq:hbar_cancels_identity, eq:rest_freq.
-    # Test: symbolic, general alpha(x); the result has no hbar (d/d hbar of it is zero).
-    # Mutant: -hbar grad(mc^2 alpha) (hbar not divided out).
-    # ------------------------------------------------------------------------
-    eq("eq:hbar_cancels_identity", 1407, "F = -mc^2 grad alpha")
-    Fh = -hb*_S4_grad(m*c**2*al_x/hb, X)
-    symcheck("-hbar grad(mc^2 alpha/hbar) == -mc^2 grad alpha", Fh + m*c**2*_S4_grad(al_x, X))
-    symcheck("d/d hbar of the force == 0", sp.diff(Fh, hb))
-    mutant("-hbar grad(mc^2 alpha)", (-hb*_S4_grad(m*c**2*al_x, X) + m*c**2*_S4_grad(al_x, X))[0])
-
-    # ------------------------------------------------------------------------
-    # unlabeled  (sgm.tex L1416-L1418)
-    # States: -n_G = 1, n_c + 3 n_G = 2, -n_c - 2 n_G = -1, the exponent conditions for
-    #   c^{n_c} G^{n_G} to have the dimension M L^2 T^-1 of action.
-    # Derived from: [c] = L T^-1, [G] = M^-1 L^3 T^-2 (L1414).
-    #   Labels used: eq:alpha_def, sec:hbar_cancels.
-    # Test: the exponent vector of c^{n_c} G^{n_G} matches the three left sides; the first two give
-    #   n_G = -1, n_c = 5; the third left side is then -3; the system has no solution.
-    # Mutant: claiming the third condition holds at n_c = 5, n_G = -1.
-    # ------------------------------------------------------------------------
-    eq("unlabeled", 1418, "-n_G = 1, n_c + 3 n_G = 2, -n_c - 2 n_G = -1")
-    nc, nG = sp.symbols('n_c n_G', rational=True)
-    expv = nc*_S4_CDIM + nG*_S4_GDIM
-    symcheck("exponents of c^n_c G^n_G == (-n_G, n_c + 3n_G, -n_c - 2n_G)",
-             expv[:3, 0] - sp.Matrix([-nG, nc + 3*nG, -nc - 2*nG]))
-    sol12 = sp.solve([-nG - 1, nc + 3*nG - 2], [nc, nG], dict=True)[0]
-    symcheck("first two conditions: n_G = -1", sol12[nG] + 1)
-    symcheck("first two conditions: n_c = 5", sol12[nc] - 5)
-    symcheck("third left side at those values == -3", (-nc - 2*nG).subs(sol12) + 3)
-    boolcheck("the three conditions are inconsistent", sp.linsolve([-nG - 1, nc + 3*nG - 2, -nc - 2*nG + 1], [nc, nG]) == sp.EmptySet)
-    mutant("third condition satisfied at n_c = 5, n_G = -1", (-nc - 2*nG).subs(sol12) - (-1))
-
-    # ------------------------------------------------------------------------
-    # prop:no_grav_action  (sgm.tex L1422)
-    # States: metric components in x^mu = (ct, x) are dimensionless; no c^a G^b is an action;
-    #   hbar cancels from -hbar grad(omega_0 alpha).
-    # Derived from: the exponent system of L1416 and eq:hbar_cancels_identity; inline L1426 and L1436
-    #   dimensions.
-    #   Labels used: eq:alpha_def, eq:hbar_cancels_identity, sec:hbar_cancels.
-    # Test: rank of the (c, G) exponent matrix augmented by action is 3 > 2 (no solution for any
-    #   real exponents); S_EH = (c^3/16 pi G) int R sqrt(-g) d^4x has units J s with R in m^-2;
-    #   c^3/(G Lambda) has the units of action and c^2 Lambda/(8 pi G) those of a mass density;
-    #   e^2/(4 pi eps0 c) has units J s.
-    # Mutant: c^5/G is not an action (it is a power).
-    # ------------------------------------------------------------------------
-    eq("prop:no_grav_action", 1424, "the gravitational sector contains no constant of action")
-    Mcg = sp.Matrix.hstack(_S4_CDIM[:3, 0], _S4_GDIM[:3, 0])
-    boolcheck("rank[c G | action] == 3 > rank[c G] == 2",
-              Mcg.rank() == 2 and sp.Matrix.hstack(Mcg, _S4_JS[:3, 0]).rank() == 3)
-    SEH = 3*_S4_CDIM - _S4_GDIM + (-2)*_S4_M + 4*_S4_M
-    symcheck("S_EH units == J s", SEH - _S4_JS)
-    Lam = -2*_S4_M
-    symcheck("c^3/(G Lambda) units == J s", 3*_S4_CDIM - _S4_GDIM - Lam - _S4_JS)
-    symcheck("c^2 Lambda/(8 pi G) units == kg m^-3", 2*_S4_CDIM + Lam - _S4_GDIM - (_S4_KG - 3*_S4_M))
-    symcheck("e^2/(4 pi eps0 c) units == J s", 2*_S4_C - _S4_EPS0 - _S4_CDIM - _S4_JS)
-    mutant("c^5/G is an action", 5*_S4_CDIM - _S4_GDIM - _S4_JS)
-
-    # ------------------------------------------------------------------------
-    # eq:compton_planck_ratio  (sgm.tex L1432)
-    # States: (hbar/(m_p c)) / l_P = m_P / m_p ~ 1.30e19, (hbar/(m_e c)) / l_P = m_P / m_e ~ 2.39e22.
-    # Derived from: prop:no_grav_action, eq:rest_freq.
-    # Test: exact symbolic identity (hbar/(m c)) / sqrt(hbar G/c^3) == sqrt(hbar c/G) / m and CODATA 2022
-    #       numerical checks for l_P, m_P, reduced Compton wavelengths of proton and electron, and ratios.
-    # Mutant: inverting the ratio gives 10^-19 instead of 10^19.
-    # ------------------------------------------------------------------------
-    eq("eq:compton_planck_ratio", 1432, "(hbar/(m_p c))/l_P = m_P/m_p ~ 1.30e19; (hbar/(m_e c))/l_P = m_P/m_e ~ 2.39e22")
-    _m_cp = sp.Symbol("m_cp", positive=True)
-    _lP_s = sp.sqrt(hb*G/c**3)
-    _mP_s = sp.sqrt(hb*c/G)
-    symcheck("(hbar/(m c))/l_P == m_P/m symbolically", sp.simplify((hb/(_m_cp*c))/_lP_s - _mP_s/_m_cp))
-    _hb_n = 1.054571817e-34
-    _c_n = 299792458.0
-    _G_n = 6.67430e-11
-    _mp_n = 1.67262192595e-27
-    _me_n = 9.1093837139e-31
-    _lP_n = np.sqrt(_hb_n*_G_n/_c_n**3)
-    _mP_n = np.sqrt(_hb_n*_c_n/_G_n)
-    _lc_p = _hb_n/(_mp_n*_c_n)
-    _lc_e = _hb_n/(_me_n*_c_n)
-    check("Planck length l_P ~ 1.62e-35 m", _lP_n, 1.616255e-35, tol=1e-3)
-    check("Planck mass m_P ~ 2.18e-8 kg", _mP_n, 2.176434e-8, tol=1e-3)
-    check("proton reduced Compton wavelength ~ 2.10e-16 m", _lc_p, 2.103089e-16, tol=1e-3)
-    check("electron reduced Compton wavelength ~ 3.86e-13 m", _lc_e, 3.861593e-13, tol=1e-3)
-    check("proton Compton/Planck ratio ~ 1.30e19", _lc_p/_lP_n, 1.30e19, tol=1e-2)
-    check("electron Compton/Planck ratio ~ 2.39e22", _lc_e/_lP_n, 2.39e22, tol=1e-2)
-    numutant("inverted ratio l_P / (hbar/(m_p c))", _lP_n/_lc_p, 1.30e19, tol=1e-2)
-
-    # ------------------------------------------------------------------------
-    # eq:alpha_configuration  (sgm.tex L1458)
+    # eq:alpha_configuration  (sgm.tex L1420)
     # States: alpha(x) - 1 = -(G/c^2) sum_{j>=2} m_j/|x - x_j|.
     # Derived from: eq:static_density_clock_field with the density concentrated at the positions x_j.
-    #   Supporting inline steps used by the corollary that follows (L1463): the pair term (L1461); the flux
-    #   4 pi G dm/c^2 or 0 (L1447); the Yukawa flux (L1449); the retarded 1/c expansion (L1451).
+    #   Supporting inline steps used by the corollary that follows (L1429): the pair term (L1425); the flux
+    #   4 pi G dm/c^2 or 0 (L1408); the Yukawa flux (L1410); the retarded 1/c expansion (L1412).
     #   Labels used: eq:static_density_clock_field, eq:gauss_alpha, eq:gauss_sphere, eq:nr_expansion,
-    #   cor:causal_gravity, sec:maxwell, sec:hbar_cancels, ax:causal_propagation, sec:wave_equation,
+    #   cor:causal_gravity, sec:maxwell, ax:causal_propagation, sec:wave_equation,
     #   sec:gravity.
     # Test: (a) a uniform sphere of mass m_j gives exactly -G m_j/(c^2 r) outside (previous block),
     #   so the point limit is the sum; (b) the sum is harmonic away from the masses (two general
@@ -5444,7 +5336,7 @@ def part_S4():
     #   the retarded-expansion check); (g) mu0 = 1/(eps0 c^2) with CODATA values.
     # Mutant: Yukawa flux 4 pi (radius independent).
     # ------------------------------------------------------------------------
-    eq("eq:alpha_configuration", 1468, "alpha(x) - 1 = -(G/c^2) sum m_j/|x - x_j|")
+    eq("eq:alpha_configuration", 1420, "alpha(x) - 1 = -(G/c^2) sum m_j/|x - x_j|")
     symcheck("(a) outside a uniform sphere: -G M/(c^2 r) (point limit)", sp.simplify(outside + G*Ms/(c**2*rr)))
     y2 = sp.Matrix(sp.symbols('y21:24', real=True))
     y3 = sp.Matrix(sp.symbols('y31:34', real=True))
@@ -5482,14 +5374,14 @@ def part_S4():
     check("(g) mu0 == 1/(eps0 c^2) (CODATA 2022)", 1/(eps0_n*c_n**2), mu0_n, tol=1e-9)
 
     # ------------------------------------------------------------------------
-    # eq:h_grav_pair  (sgm.tex L1465)
+    # eq:h_grav_pair  (sgm.tex L1425)
     # States: H_grav,pair = (1/2) sum_i m_i c^2 (alpha_i(x_i) - 1) = -sum_{i<j} G m_i m_j / |x_i - x_j|.
-    # Derived from: eq:alpha_configuration (L1460).
+    # Derived from: eq:alpha_configuration (L1420).
     # Test: exact 3-particle identity verifying the 1/2 pair-counting factor, and gradient -grad_{x1} H_grav,pair
     #       == -m_1 c^2 grad_{x1} alpha_1(x_1).
     # Mutant: omitting the 1/2 factor double-counts every pair energy and doubles the force.
     # ------------------------------------------------------------------------
-    eq("eq:h_grav_pair", 1473, "H_grav,pair = (1/2) sum_i m_i c^2 (alpha_i - 1) = -sum_{i<j} G m_i m_j / |x_i - x_j|")
+    eq("eq:h_grav_pair", 1425, "H_grav,pair = (1/2) sum_i m_i c^2 (alpha_i - 1) = -sum_{i<j} G m_i m_j / |x_i - x_j|")
     _r12 = sp.sqrt((x1v - y2).dot(x1v - y2))
     _r13 = sp.sqrt((x1v - y3).dot(x1v - y3))
     _r23 = sp.sqrt((y2 - y3).dot(y2 - y3))
@@ -5505,14 +5397,14 @@ def part_S4():
     mutant("omitting 1/2 factor double-counts pair energy", sp.simplify(2*_Hpair_lhs - _Hpair_rhs))
 
     # ------------------------------------------------------------------------
-    # eq:gie_phase  (sgm.tex L1501)
+    # eq:gie_phase  (sgm.tex L1461)
     # States: tr(hat_rho_1(tau)^2) = 1 - (1/2) sin^2(Delta theta_grav / 2), Delta theta_grav = th00+th11-th01-th10.
-    # Derived from: eq:h_grav_pair (L1465), cor:fields, rem:lapse_test.
+    # Derived from: eq:h_grav_pair (L1425), cor:fields, rem:lapse_test.
     # Test: exact symbolic partial trace of |Psi(tau)> = (1/2) sum_{a,b} exp(i theta_{ab}) |a,b> gives
     #       tr(hat_rho_1^2) == 1 - (1/2) sin^2(Delta theta_grav / 2), reaching 1/2 at Delta theta_grav = pi.
     # Mutant: replacing 1/2 by 1 gives unphysical purity 0 at Delta theta_grav = pi.
     # ------------------------------------------------------------------------
-    eq("eq:gie_phase", 1509, "tr(hat_rho_1^2) = 1 - (1/2) sin^2(Delta theta_grav / 2)")
+    eq("eq:gie_phase", 1461, "tr(hat_rho_1^2) = 1 - (1/2) sin^2(Delta theta_grav / 2)")
     _t00, _t01, _t10, _t11 = sp.symbols("th00 th01 th10 th11", real=True)
     _dth = _t00 + _t11 - _t01 - _t10
     _r01 = sp.Rational(1, 4)*(sp.exp(sp.I*(_t00 - _t10)) + sp.exp(sp.I*(_t01 - _t11)))
@@ -5525,14 +5417,14 @@ def part_S4():
     mutant("replacing 1/2 by 1 fails purity formula", sp.simplify(_pur - (1 - sp.sin(_dth/2)**2)))
 
     # ------------------------------------------------------------------------
-    # eq:sn_mean_field  (sgm.tex L1507)
+    # eq:sn_mean_field  (sgm.tex L1467)
     # States: i hbar dc_a/dt = -U_self |c_a|^2 c_a - U_cross |c_{1-a}|^2 c_a (a in {0, 1}).
     # Derived from: rem:lapse_test, prop:config_space_gravity.
     # Test: exact symbolic verification that |c_a(t)|^2 is conserved and the closed-form phase solution
     #       satisfies the nonlinear ODE.
     # Mutant: swapping U_self and U_cross fails the ODE when p != 1/2.
     # ------------------------------------------------------------------------
-    eq("eq:sn_mean_field", 1515, "i hbar dc_a/dt = -U_self |c_a|^2 c_a - U_cross |c_{1-a}|^2 c_a")
+    eq("eq:sn_mean_field", 1467, "i hbar dc_a/dt = -U_self |c_a|^2 c_a - U_cross |c_{1-a}|^2 c_a")
     _gs, _gd = sp.symbols("U_self U_cross", positive=True)
     _a0, _a1 = sp.symbols("a0_sn a1_sn", positive=True)  # |c_0| = a0, |c_1| = a1 with a0^2 + a1^2 = 1
     _ts_sn = sp.Symbol("t_sn", real=True)
@@ -5546,14 +5438,14 @@ def part_S4():
            sp.simplify(sp.I*hb*sp.diff(_c1_sn, _ts_sn) - (-_gd*_a1**2*_c1_sn - _gs*_a0**2*_c1_sn)))
 
     # ------------------------------------------------------------------------
-    # eq:sn_overlap_drift  (sgm.tex L1512)
+    # eq:sn_overlap_drift  (sgm.tex L1472)
     # States: |<psi^(A)(t)|psi^(B)(t)>|^2 = (1-p_A)(1-p_B) + p_A p_B + 2 sqrt(p_A(1-p_A)p_B(1-p_B)) cos(Delta omega_SN t).
-    # Derived from: eq:sn_mean_field (L1507).
+    # Derived from: eq:sn_mean_field (L1467).
     # Test: symbolic derivation from closed-form SN solutions with positive amplitudes a0 = sqrt(1-p), a1 = sqrt(p)
     #       confirming overlap drops from sqrt(3)/2 to 0 at t_*^SN = pi hbar / (U_self - U_cross) for (p_A, p_B) = (1/4, 3/4).
     # Mutant: U_self == U_cross keeps overlap constant at sqrt(3)/2 instead of orthogonalizing.
     # ------------------------------------------------------------------------
-    eq("eq:sn_overlap_drift", 1520, "|<psi^A(t)|psi^B(t)>|^2 = (1-p_A)(1-p_B) + p_A p_B + 2 sqrt(...) cos(Delta omega_SN t)")
+    eq("eq:sn_overlap_drift", 1472, "|<psi^A(t)|psi^B(t)>|^2 = (1-p_A)(1-p_B) + p_A p_B + 2 sqrt(...) cos(Delta omega_SN t)")
     _a0A, _a1A, _a0B, _a1B = sp.symbols("a0A a1A a0B a1B", positive=True)
     _pA, _pB = sp.symbols("p_A p_B", positive=True)
     _dw_sn = 2*(_gs - _gd)*(_pB - _pA)/hb
@@ -5575,13 +5467,13 @@ def part_S4():
            sp.simplify(_ov2_34.subs(_gs, _gd)))
 
     # ------------------------------------------------------------------------
-    # eq:eih_kernel  (sgm.tex L1534)
+    # eq:eih_kernel  (sgm.tex L1494)
     # States: W_ij^{ab}(r) = (G/(2 c^2 |r|))(7 delta^{ab} + r^a r^b / |r|^2).
     # Derived from: prop:eih_1pn.
     # Test: real symmetry W^{ab} == W^{ba}, positive definiteness, and transverse/longitudinal eigenvalues 7, 8.
     # Mutant: replacing + r^a r^b/|r|^2 by - r^a r^b/|r|^2 gives wrong longitudinal eigenvalue 6 instead of 8.
     # ------------------------------------------------------------------------
-    eq("eq:eih_kernel", 1542, "W_ij^{ab}(r) = (G/(2 c^2 |r|))(7 delta^{ab} + r^a r^b / |r|^2)")
+    eq("eq:eih_kernel", 1494, "W_ij^{ab}(r) = (G/(2 c^2 |r|))(7 delta^{ab} + r^a r^b / |r|^2)")
     _rv_eih = sp.Matrix(sp.symbols("rx_e ry_e rz_e", real=True))
     _r_eih = sp.sqrt(_rv_eih.dot(_rv_eih))
     _W_eih = sp.Matrix([[G/(2*c**2*_r_eih)*(7*(1 if a_ == b_ else 0) + _rv_eih[a_]*_rv_eih[b_]/_r_eih**2)
@@ -5595,15 +5487,15 @@ def part_S4():
            sp.Matrix([sp.simplify((_W_eih_bad*_rv_eih)[k] - 8*G/(2*c**2*_r_eih)*_rv_eih[k]) for k in range(3)]))
 
     # ------------------------------------------------------------------------
-    # eq:eih_1pn  (sgm.tex L1539)
+    # eq:eih_1pn  (sgm.tex L1499)
     # States: H_EIH^cross = (1/2) sum_{i<j} sum_{a,b} (p_{i,a} W_ij^{ab} p_{j,b} + p_{j,b} W_ij^{ab} p_{i,a}).
-    # Derived from: eq:eih_kernel (L1534), eq:legendre_bridge.
+    # Derived from: eq:eih_kernel (L1494), eq:legendre_bridge.
     # Test: (i) explicit 2-particle discrete momentum-coordinate matrix realization verifying exact Hermiticity
     #       of the symmetrized tensor-sandwich operator; (ii) classical symbol match and positive Lense-Thirring
     #       velocity dH/dp_1|_{p_1=0} = +(7 G/(2 c^2 r)) p_2 for p_2 perp r.
     # Mutant: unsymmetrized p_{1,a} W^{ab} p_{2,b} is non-Hermitian; wrong sign gives negative frame dragging.
     # ------------------------------------------------------------------------
-    eq("eq:eih_1pn", 1547, "H_EIH^cross = (1/2) sum_{i<j} sum_{a,b} (p_{i,a} W^{ab} p_{j,b} + p_{j,b} W^{ab} p_{i,a})")
+    eq("eq:eih_1pn", 1499, "H_EIH^cross = (1/2) sum_{i<j} sum_{a,b} (p_{i,a} W^{ab} p_{j,b} + p_{j,b} W^{ab} p_{i,a})")
     _p1v = sp.Matrix(sp.symbols("p1x p1y p1z", real=True))
     _p2v = sp.Matrix(sp.symbols("p2x p2y p2z", real=True))
     _H_eih_cl = sp.simplify((_p1v.T * _W_eih * _p2v)[0])
@@ -5631,15 +5523,15 @@ def part_S4():
              float(np.linalg.norm(_H_eih_unsym)), tol=1e-3)
 
     # ------------------------------------------------------------------------
-    # eq:rad_overlap_drift  (sgm.tex L1555)
+    # eq:rad_overlap_drift  (sgm.tex L1515)
     # States: |<psi^A(t)|psi^B(t)>|^2 with Delta omega_rad = (2 kappa_rad / hbar)(p_B - p_A),
     #         orthogonalizing (1/4, 3/4) at t_*^rad = pi hbar / kappa_rad even at zero static SN shift.
-    # Derived from: eq:sn_overlap_drift (L1512).
+    # Derived from: eq:sn_overlap_drift (L1472).
     # Test: symbolic verification that setting g_s = kappa_rad, g_d = 0 reproduces eq:rad_overlap_drift
     #       and hits exact zero at t_*^rad = pi hbar / kappa_rad.
     # Mutant: dropping factor 2 in Delta omega_rad fails orthogonalization at t_*^rad.
     # ------------------------------------------------------------------------
-    eq("eq:rad_overlap_drift", 1563, "|<psi^A(t)|psi^B(t)>|^2 = ... cos(Delta omega_rad t), orthogonal at t_*^rad = pi hbar / kappa_rad")
+    eq("eq:rad_overlap_drift", 1515, "|<psi^A(t)|psi^B(t)>|^2 = ... cos(Delta omega_rad t), orthogonal at t_*^rad = pi hbar / kappa_rad")
     _krad = sp.Symbol("kappa_rad", positive=True)
     _ov2_rad = _ov2_tgt.subs({_gs: _krad, _gd: 0})
     symcheck("at (1/4, 3/4): radiative overlap vanishes at t_*^rad = pi hbar / kappa_rad",
@@ -5650,14 +5542,14 @@ def part_S4():
            sp.simplify(_ov2_rad_bad.subs({_pA: sp.Rational(1, 4), _pB: sp.Rational(3, 4), _ts_sn: sp.pi*hb/_krad})))
 
     # ------------------------------------------------------------------------
-    # eq:gw_power_bias  (sgm.tex L1561)
+    # eq:gw_power_bias  (sgm.tex L1521)
     # States: Delta P_GW = P_GW^(Z) - P_GW^(X) = (1/2) P_0 = G Q_0^2 Omega_quad^6 / (10 c^5) > 0.
     # Derived from: prop:rad_meanfield_signaling.
     # Test: exact trace algebra tr(E^(a)) = 0, tr(E^(a) E^(b)) = 2 delta_{ab},
     #       tr(((E^(0) + E^(1))/2)^2) = 1, and Bell GW-power bias Delta P_GW == G Q_0^2 Omega_quad^6 / (10 c^5).
     # Mutant: choosing E^(1) == E^(0) eliminates the bias (Delta P_GW == 0).
     # ------------------------------------------------------------------------
-    eq("eq:gw_power_bias", 1569, "Delta P_GW = P_GW^(Z) - P_GW^(X) = G Q_0^2 Omega_quad^6 / (10 c^5)")
+    eq("eq:gw_power_bias", 1521, "Delta P_GW = P_GW^(Z) - P_GW^(X) = G Q_0^2 Omega_quad^6 / (10 c^5)")
     _E0q = sp.Matrix([[1, 0, 0], [0, -1, 0], [0, 0, 0]])
     _E1q = sp.Matrix([[0, 1, 0], [1, 0, 0], [0, 0, 0]])
     _Emix = sp.Rational(1, 2)*(_E0q + _E1q)
@@ -5677,14 +5569,14 @@ def part_S4():
            sp.simplify((_PZ - _pref_gw*(_Emix_bad*_Emix_bad).trace()) - G*_Q0q**2*_Omq**6/(10*c**5)))
 
     # ------------------------------------------------------------------------
-    # eq:bek_bh_sat  (sgm.tex L1574)
+    # eq:bek_bh_sat  (sgm.tex L1534)
     # States: S_Bek / k_B = 2 pi r E / (hbar c) = (A(r)/(4 l_P^2)) (1 - alpha(r)^2) -> A(R_s)/(4 l_P^2).
     # Derived from: eq:dalpha_dl, eq:gauss_exact, sec:gravity.
     # Test: exact symbolic identity with E = M c^2, R_s = 2 G M / c^2, alpha(r) = sqrt(1 - R_s / r),
     #       A(r) = 4 pi r^2, l_P = sqrt(hbar G / c^3), and limit r -> R_s^+.
     # Mutant: replacing (1 - alpha^2) by (1 - alpha) fails the identity.
     # ------------------------------------------------------------------------
-    eq("eq:bek_bh_sat", 1582, "2 pi r E / (hbar c) = (A(r)/(4 l_P^2)) (1 - alpha(r)^2) -> A(R_s)/(4 l_P^2)")
+    eq("eq:bek_bh_sat", 1534, "2 pi r E / (hbar c) = (A(r)/(4 l_P^2)) (1 - alpha(r)^2) -> A(R_s)/(4 l_P^2)")
     _Rb, _Mb = sp.symbols("r_b M_b", positive=True)
     _Eb = _Mb * c**2
     _Rsb = 2*G*_Mb/c**2
@@ -5698,6 +5590,114 @@ def part_S4():
              sp.simplify(_sbek_rhs.subs(_Rb, _Rsb) - 4*sp.pi*_Rsb**2/(4*_lP2)))
     mutant("replacing (1 - alpha^2) by (1 - alpha) fails identity",
            sp.simplify(_sbek_lhs - (_Ab/(4*_lP2))*(1 - sp.sqrt(_al2_b))))
+
+    # ------------------------------------------------------------------------
+    # eq:hbar_cancels_identity  (sgm.tex L1545), first line
+    # States: F = -hbar grad(mc^2 alpha/hbar).
+    # Derived from: eq:sgm with omega = omega_0 alpha (eq:omega_alpha), omega_0 = mc^2/hbar
+    #   (eq:rest_freq).
+    #   Labels used: eq:sgm, eq:omega_alpha, eq:rest_freq.
+    # Test: omega_0 alpha == mc^2 alpha/hbar for a general alpha(x); the SI units of hbar grad omega
+    #   are N.
+    # Mutant: omega_0 = mc/hbar.
+    # ------------------------------------------------------------------------
+    eq("eq:hbar_cancels_identity", 1545, "F = -hbar grad(mc^2 alpha/hbar)")
+    al_x = sp.Function('alpha', positive=True)(*X)
+    symcheck("-hbar grad(omega_0 alpha) == -hbar grad(mc^2 alpha/hbar)",
+             -hb*_S4_grad((m*c**2/hb)*al_x, X) + hb*_S4_grad(m*c**2*al_x/hb, X))
+    symcheck("units: hbar grad omega in N", _S4_HB - _S4_S - _S4_M - _S4_N)
+    mutant("omega_0 = mc/hbar", (-hb*_S4_grad((m*c/hb)*al_x, X) + hb*_S4_grad(m*c**2*al_x/hb, X))[0])
+
+    # ------------------------------------------------------------------------
+    # eq:hbar_cancels_identity  (sgm.tex L1546), second line
+    # States: F = -mc^2 grad alpha.
+    # Derived from: the constant mc^2/hbar leaves the gradient and the two factors of hbar cancel.
+    #   Labels used: eq:hbar_cancels_identity, eq:rest_freq.
+    # Test: symbolic, general alpha(x); the result has no hbar (d/d hbar of it is zero).
+    # Mutant: -hbar grad(mc^2 alpha) (hbar not divided out).
+    # ------------------------------------------------------------------------
+    eq("eq:hbar_cancels_identity", 1546, "F = -mc^2 grad alpha")
+    Fh = -hb*_S4_grad(m*c**2*al_x/hb, X)
+    symcheck("-hbar grad(mc^2 alpha/hbar) == -mc^2 grad alpha", Fh + m*c**2*_S4_grad(al_x, X))
+    symcheck("d/d hbar of the force == 0", sp.diff(Fh, hb))
+    mutant("-hbar grad(mc^2 alpha)", (-hb*_S4_grad(m*c**2*al_x, X) + m*c**2*_S4_grad(al_x, X))[0])
+
+    # ------------------------------------------------------------------------
+    # unlabeled  (sgm.tex L1557-L1559)
+    # States: -n_G = 1, n_c + 3 n_G = 2, -n_c - 2 n_G = -1, the exponent conditions for
+    #   c^{n_c} G^{n_G} to have the dimension M L^2 T^-1 of action.
+    # Derived from: [c] = L T^-1, [G] = M^-1 L^3 T^-2 (L1555).
+    #   Labels used: eq:alpha_def, sec:hbar_cancels.
+    # Test: the exponent vector of c^{n_c} G^{n_G} matches the three left sides; the first two give
+    #   n_G = -1, n_c = 5; the third left side is then -3; the system has no solution.
+    # Mutant: claiming the third condition holds at n_c = 5, n_G = -1.
+    # ------------------------------------------------------------------------
+    eq("unlabeled", 1557, "-n_G = 1, n_c + 3 n_G = 2, -n_c - 2 n_G = -1")
+    nc, nG = sp.symbols('n_c n_G', rational=True)
+    expv = nc*_S4_CDIM + nG*_S4_GDIM
+    symcheck("exponents of c^n_c G^n_G == (-n_G, n_c + 3n_G, -n_c - 2n_G)",
+             expv[:3, 0] - sp.Matrix([-nG, nc + 3*nG, -nc - 2*nG]))
+    sol12 = sp.solve([-nG - 1, nc + 3*nG - 2], [nc, nG], dict=True)[0]
+    symcheck("first two conditions: n_G = -1", sol12[nG] + 1)
+    symcheck("first two conditions: n_c = 5", sol12[nc] - 5)
+    symcheck("third left side at those values == -3", (-nc - 2*nG).subs(sol12) + 3)
+    boolcheck("the three conditions are inconsistent", sp.linsolve([-nG - 1, nc + 3*nG - 2, -nc - 2*nG + 1], [nc, nG]) == sp.EmptySet)
+    mutant("third condition satisfied at n_c = 5, n_G = -1", (-nc - 2*nG).subs(sol12) - (-1))
+
+    # ------------------------------------------------------------------------
+    # prop:no_grav_action  (sgm.tex L1563)
+    # States: metric components in x^mu = (ct, x) are dimensionless; no c^a G^b is an action;
+    #   hbar cancels from -hbar grad(omega_0 alpha).
+    # Derived from: the exponent system of L1557 and eq:hbar_cancels_identity; inline L1567 and L1584
+    #   dimensions.
+    #   Labels used: eq:alpha_def, eq:hbar_cancels_identity, sec:hbar_cancels.
+    # Test: rank of the (c, G) exponent matrix augmented by action is 3 > 2 (no solution for any
+    #   real exponents); S_EH = (c^3/16 pi G) int R sqrt(-g) d^4x has units J s with R in m^-2;
+    #   c^3/(G Lambda) has the units of action and c^2 Lambda/(8 pi G) those of a mass density;
+    #   e^2/(4 pi eps0 c) has units J s.
+    # Mutant: c^5/G is not an action (it is a power).
+    # ------------------------------------------------------------------------
+    eq("prop:no_grav_action", 1563, "the gravitational sector contains no constant of action")
+    Mcg = sp.Matrix.hstack(_S4_CDIM[:3, 0], _S4_GDIM[:3, 0])
+    boolcheck("rank[c G | action] == 3 > rank[c G] == 2",
+              Mcg.rank() == 2 and sp.Matrix.hstack(Mcg, _S4_JS[:3, 0]).rank() == 3)
+    SEH = 3*_S4_CDIM - _S4_GDIM + (-2)*_S4_M + 4*_S4_M
+    symcheck("S_EH units == J s", SEH - _S4_JS)
+    Lam = -2*_S4_M
+    symcheck("c^3/(G Lambda) units == J s", 3*_S4_CDIM - _S4_GDIM - Lam - _S4_JS)
+    symcheck("c^2 Lambda/(8 pi G) units == kg m^-3", 2*_S4_CDIM + Lam - _S4_GDIM - (_S4_KG - 3*_S4_M))
+    symcheck("e^2/(4 pi eps0 c) units == J s", 2*_S4_C - _S4_EPS0 - _S4_CDIM - _S4_JS)
+    mutant("c^5/G is an action", 5*_S4_CDIM - _S4_GDIM - _S4_JS)
+
+    # ------------------------------------------------------------------------
+    # eq:compton_planck_ratio  (sgm.tex L1572)
+    # States: (hbar/(m_p c)) / l_P = m_P / m_p ~ 1.30e19, (hbar/(m_e c)) / l_P = m_P / m_e ~ 2.39e22.
+    # Derived from: prop:no_grav_action, eq:rest_freq.
+    # Test: exact symbolic identity (hbar/(m c)) / sqrt(hbar G/c^3) == sqrt(hbar c/G) / m and CODATA 2022
+    #       numerical checks for l_P, m_P, reduced Compton wavelengths of proton and electron, and ratios.
+    # Mutant: inverting the ratio gives 10^-19 instead of 10^19.
+    # ------------------------------------------------------------------------
+    eq("eq:compton_planck_ratio", 1572, "(hbar/(m_p c))/l_P = m_P/m_p ~ 1.30e19; (hbar/(m_e c))/l_P = m_P/m_e ~ 2.39e22")
+    _m_cp = sp.Symbol("m_cp", positive=True)
+    _lP_s = sp.sqrt(hb*G/c**3)
+    _mP_s = sp.sqrt(hb*c/G)
+    symcheck("(hbar/(m c))/l_P == m_P/m symbolically", sp.simplify((hb/(_m_cp*c))/_lP_s - _mP_s/_m_cp))
+    _hb_n = 1.054571817e-34
+    _c_n = 299792458.0
+    _G_n = 6.67430e-11
+    _mp_n = 1.67262192595e-27
+    _me_n = 9.1093837139e-31
+    _lP_n = np.sqrt(_hb_n*_G_n/_c_n**3)
+    _mP_n = np.sqrt(_hb_n*_c_n/_G_n)
+    _lc_p = _hb_n/(_mp_n*_c_n)
+    _lc_e = _hb_n/(_me_n*_c_n)
+    check("Planck length l_P ~ 1.62e-35 m", _lP_n, 1.616255e-35, tol=1e-3)
+    check("Planck mass m_P ~ 2.18e-8 kg", _mP_n, 2.176434e-8, tol=1e-3)
+    check("proton reduced Compton wavelength ~ 2.10e-16 m", _lc_p, 2.103089e-16, tol=1e-3)
+    check("electron reduced Compton wavelength ~ 3.86e-13 m", _lc_e, 3.861593e-13, tol=1e-3)
+    check("proton Compton/Planck ratio ~ 1.30e19", _lc_p/_lP_n, 1.30e19, tol=1e-2)
+    check("electron Compton/Planck ratio ~ 2.39e22", _lc_e/_lP_n, 2.39e22, tol=1e-2)
+    numutant("inverted ratio l_P / (hbar/(m_p c))", _lP_n/_lc_p, 1.30e19, tol=1e-2)
 
     # ------------------------------------------------------------------------
     # tab:notation  (sgm.tex L1575), longtable L1574-L1792

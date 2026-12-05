@@ -4,7 +4,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
 /-!
-# Dimensional Analysis of the Gravitational Sector (`sgm.tex` Prop. 2 & Supp. S3.1)
+# Dimensional Analysis of the Gravitational Sector (`sgm.tex` Prop. 5 & Supp. S3.1)
 
 Formalizes:
 - `prop:no_grav_action`: No product `c^{n_c} G^{n_G}` has the dimension of action `M L^2 T^{-1}`.
@@ -43,7 +43,7 @@ def dimLength : DimVec := ![0, 1, 0]
 /-- Dimension of time (`T`): `M^0 L^0 T^1`. -/
 def dimTime : DimVec := ![0, 0, 1]
 
-/-- `sgm.tex` Proposition 2 (`prop:no_grav_action`):
+/-- `sgm.tex` Proposition 5 (`prop:no_grav_action`):
 No combination `c^{n_c} G^{n_G}` has the dimension of action `ℏ`. -/
 theorem no_grav_action_constant :
     ¬ ∃ (nc nG : ℚ), nc • dimC + nG • dimG = dimHbar := by

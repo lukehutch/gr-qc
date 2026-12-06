@@ -94,10 +94,10 @@
 
 ---
 
-## Core Experimental Discriminants
+## Core Experimental Discriminants & Falsifiable Hypotheses
 
-- **Nonperturbative Dirac–Landau breakdown in Bismuth ($`B_c = 0.30\,\mathrm{T}`$):** The $`1/c^2`$ Pauli expansion breaks down whenever $`B > m^2 c^2/(2q\hbar)`$ ($`2.2\times 10^9\,\mathrm{T}`$ for free electrons, dropping to $`0.30\,\mathrm{T}`$ in Bismuth $`L`$-point carriers with $`\Delta_\text{gap} = 7\,\mathrm{meV}`$, $`m_c = 0.01 m_e`$), separating the exact square-root/SUSY Dirac–Landau spectrum (Theorem 1) from truncated $`1/c^2`$ approximations.
-- **Strained gapped-graphene & static-gravity $`O(\hbar)`$ commutator shift:** Theorem 4 predicts the exact leading discrepancy $`E_\text{root} - E_\text{full} = -s\hbar\Theta_W/(2T) + O(\hbar^2)`$ between the full Dirac quantization rule (including $`\mathsf{C}`$) and naive square-root quantization in gapped 2D Dirac materials with spatially varying Fermi velocity $`v_\text{F}(x) = c/W(x)`$.
+- **Nonperturbative Dirac–Landau breakdown in Bismuth ($`B_c = 0.30\,\mathrm{T}`$, Theorem 1):** The $`1/c^2`$ Pauli expansion breaks down whenever $`B > m^2 c^2/(2q\hbar)`$ ($`2.2\times 10^9\,\mathrm{T}`$ for free electrons, dropping to $`0.30\,\mathrm{T}`$ in Bismuth $`L`$-point carriers with $`\Delta_\text{gap} = 7\,\mathrm{meV}`$, $`m_c = 0.01 m_e`$), separating the exact square-root/SUSY Dirac–Landau spectrum from truncated $`1/c^2`$ approximations (**falsifiable by magneto-optical / Shubnikov–de Haas Landau-level spectroscopy in Bismuth above $`0.30\,\mathrm{T}`$**).
+- **Strained gapped-graphene & static-gravity $`O(\hbar)`$ commutator shift (Theorem 4):** Predicts the exact leading discrepancy $`E_\text{root} - E_\text{full} = -s\hbar\Theta_W/(2T) + O(\hbar^2)`$ between the full Dirac quantization rule (including $`\mathsf{C}`$) and naive square-root quantization in gapped 2D Dirac materials with spatially varying Fermi velocity $`v_\text{F}(x) = c/W(x)`$.
 - **Geodetic & fine-structure precision:** Reproduces Gravity Probe B geodetic precession ($`6{,}601.8 \pm 18.3`$ vs. GR $`6{,}606.1\,\mathrm{mas/yr}`$) across both isotropic and flat Painlevé–Gullstrand slices, plus the exact $`j`$-only hydrogen fine-structure spectrum and electric-only Darwin Weyl symbol.
 
 ---

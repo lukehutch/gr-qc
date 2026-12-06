@@ -94,7 +94,13 @@ It also explicitly excludes five hypothetical particle/theory classes and declar
 
 ---
 
-## Complete Particle Census & Core Experimental Discriminants
+## Structural Puzzles Resolved, Complete Particle Census, & Falsifiable Hypotheses
+
+### Structural Puzzles Resolved Under Axioms P1–P4
+- **Exact electric charge quantization & neutron neutrality (Theorem 6):** Local + global chiral anomalies lock $`Q_p + Q_e \equiv 0`$, while the gauge-allowed Majorana mass of the 16th-slot sterile neutrino $`\nu_R`$ kills the residual $`B - L`$ ambiguity and forces exact $`Q_n = -Q_\nu = 0`$ ($`|Q_n| < 10^{-21}e`$).
+- **Exact $`M_g = M_i`$ for QCD trace-anomaly proton mass (Theorems 14 & 16):** Proves via the von Laue stability integral ($`\int\langle p|T^{ij}|p\rangle\,d^3x = 0`$) and non-perturbative unitary spatial dilation that the 91–99% non-perturbative QCD kinetic/gluon/trace-anomaly mass of nucleons obeys exact gravitational-to-inertial mass equivalence.
+- **Why exactly three mirror-free generations (Theorems 7–9):** Brackets $`N_g = 3`$ uniquely between Kobayashi–Maskawa $`CP`$ violation ($`N_g \ge 3`$) and Albert's octonionic Jordan ceiling ($`N_g \le 3`$) via mirror-free $`\mathbb{H}_L \otimes_\mathbb{C} S_{16} \otimes_\mathbb{C} \mathbb{C}^3_\text{gen}`$, avoiding $`E_8`$ mirror generations and $`J_3(\mathbb{O})`$ 27D state overlaps.
+- **Higgs naturalness vs. $`\frac{28}{79}`$ leptogenesis (Proposition 4):** Replaces naive $`O(M_P^2)`$ graviton-loop tuning with physical Vissani heavy-neutrino thresholds ($`M_R c^2 \le 7.21\times 10^6\text{--}2.88\times 10^7\,\mathrm{GeV}`$), resolved inside $`(N_1, N_2, N_3)`$ via GeV-scale $`\nu`$MSM oscillations, TeV resonant leptogenesis, or $`\nu`$DFSZ.
 
 | Category | Species & Deductive Status | Key Properties & Energy / Mass Scales | Primary Experimental Tests & Falsifiers |
 | :--- | :--- | :--- | :--- |

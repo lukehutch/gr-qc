@@ -105,12 +105,24 @@
 
 ---
 
-## Core Horizon & Cosmological Discriminants (Proposition 10)
+## Paradoxes Resolved & Six Falsifiable Hypotheses (Proposition 10)
 
-- **$`\beta_\text{PPN} = 1`$ & constant $`G`$:** Discrete cell-relay rules uniquely select $`\beta_\text{PPN} = 1`$ (all three rivals excluded by $`> 3\times 10^3\times`$ via INPOP10a planetary ranging) while maintaining $`\chi_\text{cosmo} = 3/4`$ at strictly constant $`\dot{G} = 0`$ (LLR, Mars, and pulsar ranging).
-- **Cosmological duality, flatness, clock universality, & CMB distortions:** Enforces Etherington distance duality $`D_L = (1+z)^2 D_A`$ (for conserved photons), common vacuum GW/EM null rays in geometric optics, strict spatial flatness ($`k = 0`$) without a dynamical dark-energy field under homogeneous constant-$`\Lambda`$ temporal acceleration, secular clock universality ($`^{27}\text{Al}^+`$, $`^{229\text{m}}\text{Th}/^{87}\text{Sr}`$ at $`< 10^{-19}\,\mathrm{yr}^{-1}`$), and strict redshift isentropicity ($`\dot{S}_{\gamma,\text{redshift}} \equiv 0`$, bounded by COBE/FIRAS $`|y| < 1.5\times 10^{-5}`$ and testable by PIXIE to $`\sim 10^{-8}`$).
-- **Screened BMV gravitational entanglement:** $`S_\text{CHSH} > 2`$ excludes all Bell-local separable 3D multi-field models on $`\bigoplus \mathcal{V}_1`$, forcing configuration-space lifting $`\mathcal{H}_\text{mat}^{(N)}`$.
-- **Conditional holographic-bridge precision $`H_0^*`$ test (Hypothesis H1 ONLY):** Cleanly separated from all unconditional theorems, Hypothesis H1 predicts $`H_0^* = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$ (uncertainty dominated by $`\delta G/G = 2.25\times 10^{-5}`$), testable by sub-percent convergence across CMB, BAO, TRGB, and Cepheid measurements (falsifying H1 leaves Theorems 1–10 and Propositions 1–2, 6–10 intact).
+### Concrete Paradoxes Resolved (Unconditional)
+- **Jacobson (1995) shear-free loophole (Theorems 3–4):** Closes the null Codazzi obstruction forbidding identically shear-free open curved patches via explicit finite-patch Sachs–Fubini remainder bounds ($`O(\lambda_0^4 L_\text{curv}^{-4} A_\mathcal{P})`$) and fixed-volume geodesic 3-ball causal-diamond equilibrium (MVEH, canceling $`k_B, \hbar, \ell^4, 4\pi/15`$ without shear-free null congruences).
+- **CKN holographic UV cutoff vs. 14 TeV LHC colliders (Theorem 6):** Reconciles global cosmic CKN cutoffs ($`\sim 2.5\,\mathrm{meV}`$) with collider physics via multi-scale Hölder subadditivity, permitting local cutoffs up to $`1.55\times 10^9\,\mathrm{GeV} \gg 14\,\mathrm{TeV}`$ at $`1\,\mathrm{fm}`$ while globally saturating below Hubble radiation and BH entropy ceilings.
+- **Factor-of-2 cosmic bit-energy paradox (Remark 2):** Reconciles marginal ($`dE_H/dN_\text{BH} = \tfrac{1}{2}k_B T_\text{GH}\ln 2`$), average ($`E_H/N_\text{BH} = k_B T_\text{GH}\ln 2`$), and Padmanabhan–Verlinde equipartition ($`2E_H`$) horizon bit energies.
+- **Global unitarity vs. redshift Landauer paradox (Theorem 8 & Proposition 6(iv)):** Proves free-streaming cosmological redshift is strictly isentropic ($`\dot{S}_{\gamma,\text{redshift}} \equiv 0`$) and cannot cancel bulk erasure entropy; COBE/FIRAS excludes direct in-band bulk Landauer heating by $`253\text{--}527\times`$, confirming global closure comes from closed global unitarity.
+
+### Six Quantitative Falsifiable Hypotheses (Proposition 10 & Table III)
+
+| Test | Present Prediction | Falsifying Observation | Scope |
+| :--- | :--- | :--- | :--- |
+| **1. $`\beta_\text{PPN}`$ & constant $`G`$** | Discrete cell-relay selects $`\beta_\text{PPN} = 1`$ (all 3 rivals excluded $`> 3\times 10^3\times`$); $`\chi_\text{cosmo} = 3/4`$ at $`\dot{G} = 0`$ | Ranging excludes $`\beta_\text{PPN} = 1`$ or detects Dirac-scale $`|\dot{G}/G| \sim H_0`$ | **Unconditional** (Thms. 2, 5) |
+| **2. Secular clock universality** | $`\dot{\alpha}_\text{fs}/\alpha_\text{fs} = 0`$, $`\partial_t(m_e/m_p) = 0`$ across EM, nuclear, and gravitational clocks | Confirmed secular $`^{229\text{m}}\text{Th}/^{87}\text{Sr}`$ or $`^{27}\text{Al}^+`$ drift ($`< 10^{-19}\,\mathrm{yr}^{-1}`$) | **Unconditional** (Thm. 7) |
+| **3. Distance duality & GW speed** | Exact Etherington $`D_L = (1+z)^2 D_A`$ for conserved photons; identical vacuum EM/GW null rays ($`k = 0`$ required strictly for homogeneous $`I_T`$) | Opacity-corrected distance-duality violation or residual vacuum GW/EM ray-speed difference (and $`\Omega_k \neq 0`$ falsifies homogeneous $`I_T`$ specifically) | **Unconditional** (Thm. 7, Prop. 6) |
+| **4. CMB spectral distortions** | Strictly isentropic redshift ($`\dot{S}_{\gamma,\text{redshift}} \equiv 0`$); in-band Compton-$`y`$ bound $`4|y| < 6\times 10^{-5}`$ | Post-recombination in-band $`y > 1.5\times 10^{-5}`$ from bulk erasure (PIXIE tests to $`\sim 10^{-8}`$) | Isentropy **Unconditional**; FIRAS assumes Compton-$`y`$ spectrum (Thm. 8, Prop. 6) |
+| **5. Precision $`H_0`$ convergence** | Holographic bridge $`r_e^3 = \frac{2}{\pi}\ell_P^2 R_H^* \implies H_0^* = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$ | Sub-percent consensus across CMB, BAO, TRGB, and standard sirens excluding $`H_0^*`$ (leaves all unconditional theorems intact) | **Conditional (Hyp. H1 only)** (Prop. 3) |
+| **6. Screened BMV entanglement** | Shared-phase lift: $`S_\text{CHSH} \le 2\sqrt{2}`$, coherent purity drop $`1 - \tfrac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$ | Calibrated coherent BMV null refutes $`H_\text{grav,pair}`$; $`S_\text{CHSH} > 2`$ excludes all Bell-local separable 3D multi-field models on $`\bigoplus \mathcal{V}_1`$ | **Unconditional** (Thm. 10) |
 
 ---
 

@@ -111,13 +111,26 @@
 
 ---
 
-## Core Gravitational Discriminants (Proposition 5)
+## Paradoxes Resolved & Six Falsifiable Hypotheses (Proposition 5, Table VII)
 
-- **BMV entanglement & classical–quantum metrology:** Screened superposition interferometry separates unitary configuration-space + quantized TT EFT gravity (Branch I, $`S_\text{CHSH} \le 2\sqrt{2}`$) from strictly classical–quantum gravity (Branch II, zero BMV entanglement, already compressed 15–25 orders of magnitude by $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$ bounds).
-- **Zero gravitational birefringence & 2PN strong-field shadow:** Predicts identically zero $`O(\lambda^0)`$ gravitational polarization splitting ($`\Delta c_\text{pol}/c = 0`$) in strongly lensed pulsar / EHT photon-ring polarimetry and exact GR photon-ring/ISCO parameters ($`b_\text{crit} = 3\sqrt{3}\,r_g`$, $`r_\text{ISCO} = 6r_g`$), separating GR from Puthoff PV and scalar optical metrics at ngEHT/BHEX and LISA EMRIs.
-- **Confined Casimir weight vs. bulk vacuum decoupling:** Confined Casimir energy gravitates at $`1\times E_\text{Cas}/c^2`$ (Archimedes-class tests) and couples to TT gravitational waves ($`+2\rho_\text{Cas} h_+`$), whereas uniform Lorentz-invariant QFT zero-point energy decouples identically.
-- **Pure $`+/\times`$ spin-2 GW polarizations:** Predicts strictly zero scalar breathing or longitudinal gravitational-wave modes (LVK, Einstein Telescope, PTAs).
-- **Nuclear vs. optical clock universality:** Predicts zero differential gravitational redshift and zero secular drift between $`^{229}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$.
+Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional closure forbids classical low-energy anomalies (MOND, LIV dispersion, scalar GWs) while resolving four concrete foundational paradoxes and providing six sharp low-energy ($`E \ll m_P c^2`$) falsifiable tests:
+
+### Concrete Paradoxes Resolved
+- **Bulk QFT vacuum energy vs. gravitating Casimir cavities (Corollary 4 & Proposition 5(iv)):** Uniform $`T^\text{vac}_{\mu\nu} = -\rho_\text{vac} g_{\mu\nu}`$ yields identically zero null-horizon flux ($`T^\text{vac}_{kk} \equiv 0`$) and zero linear TT-GW coupling, demoting $`\Lambda`$ to a Bianchi integration constant without fine-tuning, while boundary-confined Casimir cavities produce nonzero anisotropic null flux ($`4\rho_\text{Cas}\cos^2\theta`$) and isotropic $`1\times (E_\text{Cas}/c^2)\mathbf{g}`$ passive weight once spacer compression is included.
+- **Sub-Planckian kugelblitz paradox (Theorem 9(ii),(iv)):** Proper Planck-aperture Local Position Invariance ($`W_{\text{Planck,prop}} \equiv 1`$) plus center-of-momentum Compton localization imposes a Lorentz-invariant Schwarzschild floor ($`M_{\min} = m_P/\sqrt{2}`$, $`R_{s,\min} = \sqrt{2}\,\ell_P`$, $`A_{\min} = 8\pi\ell_P^2`$), closing sub-Planckian collapse below QED's Schwinger window.
+- **"Time dilation causes gravity" circularity (Corollary 5):** Resolved into an acyclic two-scale hierarchy ($`\ell_P \ll \bar{\lambda}_C`$, $`u_\text{self}(e^-) = 3.50\times 10^{-45}`$, voxel smoothness across $`10^{57}\text{--}10^{67}`$ Planck cells).
+- **Spatial-curvature & TT-metric double counting (Theorems 6–10 & Corollary 6):** Proves exact duality between curved space and flat-coordinate optical/Bohr-ruler contraction ($`W_\text{Schw}(\alpha) = 4/(1+\alpha)^2`$), quantifying why adding spatial curvature onto flat refraction overshoots every observable ($`2 \to 4 \to 6\,r_g/b`$, $`5/3\times`$ perihelion/geodetic, $`R^{(3)}_\text{dbl} < 0`$, $`M_\text{ADM} = 2M`$, $`2\times`$ TT strain / $`4\times`$ GW power).
+
+### Six Low-Energy Falsifiable Hypotheses (Proposition 5 & Table VII)
+
+| Experimental Test | Present Prediction | Falsifying Outcome | Distinguished Rival |
+| :--- | :--- | :--- | :--- |
+| **1. BMV + CQ trade-off** (Thm. 15) | Branch I: coherent BMV purity $`\mathrm{tr}(\hat{\rho}_1^2) = 1 - \tfrac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$, $`D_\text{diff} \approx 0`$; Branch II: $`0`$ entanglement, $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$ | Calibrated coherent BMV null refutes $`H_\text{grav,pair}`$; matched-pair $`4 D_\text{diff}^\text{upper} D_\text{dec}^\text{upper} < \hbar^2`$ or BMV $`> 0`$ refutes Branch II | Separates Branch I emergent TT EFT from Branch II stochastic CQ gravity (squeezed 15–25 orders) |
+| **2. Geometric-optics birefringence** (Thm. 6) | Exact $`\varepsilon^{ij}/\varepsilon_0 \equiv \mu^{ij}/\mu_0 \implies \Delta c_\text{pol}/c = 0`$ at $`O(\lambda^0)`$ eikonal (post-eikonal spin-Hall & QED $`a_6`$ intact) | Confirmed classical $`O(\lambda^0)`$ non-magnetic gravitational polarization splitting (pulsars, EHT) | QED magnetic birefringence & dispersive LIV/QG birefringence |
+| **3. 2PN / shadow / EMRI** (Prop. 3) | $`b_\text{crit} = 3\sqrt{3}\,r_g \approx 5.196\,r_g`$, $`\Delta\phi_\text{2PN} = \tfrac{15\pi}{4}(r_g/b_\text{imp})^2`$, $`r_\text{ISCO} = 6r_g`$, horizon $`u(R_s) = 1`$ | Shadow excess $`\gtrsim 4.6\%`$ (ngEHT/BHEX $`\sim 1\%`$) or LISA EMRI ISCO inconsistent with fitted Kerr parameters | Puthoff PV ($`2e\,r_g`$, $`4\pi`$, $`6.338\,r_g`$, wormhole) & scalar $`\mathsf{K} = \alpha^{-2}`$ ($`5.545\,r_g`$) |
+| **4. Casimir vs. bulk vacuum & GW reciprocity** (Cor. 4) | Uniform $`T^\text{vac}_{kk} \equiv 0`$ & $`T^\text{vac}_{\mu\nu}h^{\mu\nu,\text{TT}} \equiv 0`$; Casimir $`4\rho_\text{Cas}\cos^2\theta`$ null flux, $`1\times E_\text{Cas}/c^2`$ isotropic WEP weight, $`+2\rho_\text{Cas} h_+`$ TT (rigid $`-2h_+`$, free $`-\tfrac{5}{2}h_+`$) | Zero or anisotropic gravitational weight of a self-supporting Casimir cavity in an Archimedes-class balance | Naive action-coupled $`\Delta\Lambda = \tfrac{8\pi G}{c^4}\rho_\text{vac}`$ vs. null-horizon decoupling |
+| **5. Spin-2 GW polarizations** (Thm. 10) | Pure $`+/\times`$ TT modes; strictly zero scalar breathing ($`h_b = 0`$) or longitudinal GW polarizations | Confirmed spin-0 or longitudinal GW polarization (LVK, Einstein Telescope, PTAs) | Scalar-tensor & flat/conformal scalar-bandwidth gravity models |
+| **6. Nuclear vs. optical clocks** (Thms. 5, 7) | Universal $`E_{n,\text{coord}} = \alpha E_{n,\text{prop}} \implies \Delta(\delta\nu/\nu) = 0`$ at $`10^{-19}`$ ($`^{229\text{m}}\text{Th}`$ vs. $`^{87}\text{Sr}`$, $`^{27}\text{Al}^+`$) | Confirmed composition-dependent gravitational redshift between QCD- and EM-dominated clocks | Dilaton or non-metric clock-coupling models |
 
 ---
 

@@ -91,10 +91,10 @@ by four independent routes and proves four core consequences:
 
 ---
 
-## Core Experimental Discriminants
+## Core Experimental Discriminants & Falsifiable Hypotheses
 
-- **BMV entanglement & mean-field exclusions:** Screened superposition interferometry separates unitary configuration-space pair gravity ($`\mathrm{tr}(\hat{\rho}_1(\tau)^2) = 1 - \frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$, $`S_\text{CHSH} \le 2\sqrt{2}`$) from strictly classical–quantum gravity (zero BMV entanglement) and deterministic nonlinear mean-field gravity (both static Schrödinger–Newton and radiative $`h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]`$, excluded via finite-time orthogonalization and superluminal Bell signaling).
-- **Weak Equivalence Principle & nuclear vs. optical clock universality:** Predicts exact $`m_g = m_i`$ (consistent with MICROSCOPE $`10^{-15}`$ and ALPHA-g) and zero differential gravitational redshift between $`^{229}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$.
+- **BMV entanglement & mean-field exclusions (Propositions 2 & 4, Remark 4):** Screened superposition interferometry separates unitary configuration-space pair gravity ($`\mathrm{tr}(\hat{\rho}_1(\tau)^2) = 1 - \frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$, $`S_\text{CHSH} \le 2\sqrt{2}`$, **falsifiable by a calibrated coherent BMV null**) from strictly classical–quantum gravity (zero BMV entanglement) and deterministic nonlinear mean-field gravity (both static Schrödinger–Newton and radiative $`h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]`$, excluded via finite-time orthogonalization and superluminal Bell signaling).
+- **Weak Equivalence Principle & nuclear vs. optical clock universality:** Predicts exact $`m_g = m_i`$ (consistent with MICROSCOPE $`10^{-15}`$ and ALPHA-g) and zero differential gravitational redshift between $`^{229\text{m}}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$ (**falsifiable by any composition-dependent redshift violation**).
 - **Interferometric & gravitomagnetic phase benchmarks:** Reproduces COW neutron interferometry, Peters–Chung–Chu Cs fountain ($`3\times 10^{-9}`$), Dobkowski $`^{87}\text{Rb}`$ cubic $`T_\text{fall}^3`$ phase, Bothwell $`1\,\mathrm{mm}`$ optical-clock redshift, Aharonov–Bohm zero arrival-time shift vs. Sagnac rotation, LAGEOS, and Gravity Probe B frame dragging.
 
 ---

@@ -8,7 +8,7 @@ Commands below are written to be run from this directory (`03_dynamical_fields/v
 
 ## 1. Symbolic & Numerical Verification Suite (`744 / 744` Checks)
 
-Runs [`sgm_fields_check.py`](sgm_fields_check.py) (5,160 lines across all 118 numbered equation blocks of [`../sgm_fields.tex`](../sgm_fields.tex) in manuscript order, including mandatory negative-control mutants):
+Runs [`sgm_fields_check.py`](sgm_fields_check.py) (5,160 lines across all 118 numbered equation blocks of [`../sgm_fields_full.tex`](../sgm_fields_full.tex) in manuscript order, including mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_check.py
@@ -21,7 +21,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_c
 Enforces `--strict` 118-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper III editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
-python3 ../../common/verification/dag_check.py --strict ../sgm_fields.tex sgm_fields_check.py
+python3 ../../common/verification/dag_check.py --strict ../sgm_fields_full.tex sgm_fields_check.py
 python3 ../../common/verification/dag_check.py ../sgm_fields_medium.tex
 python3 ../../common/verification/dag_check.py ../sgm_fields_short.tex
 ```
@@ -57,16 +57,16 @@ rm -f "$tmp"
 
 ## 4. Building Paper III PDFs from Source
 
-Builds `sgm_fields.tex` (substitute `sgm_fields_medium` or `sgm_fields_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_fields_full.tex` (substitute `sgm_fields_medium` or `sgm_fields_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
 
 ```bash
 mkdir -p /tmp/latex-build
 BIB="$(realpath ../../bib)"
 (
   cd ..
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
-  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_fields)
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields_full.tex
+  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_fields_full)
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields_full.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields_full.tex
 )
 ```

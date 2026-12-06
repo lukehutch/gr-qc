@@ -21,12 +21,12 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_fields.pdf"><img src="sgm_fields_thumb.png" alt="Derivation of the Dynamical Field Equations Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="sgm_fields_full.pdf"><img src="sgm_fields_full_thumb.png" alt="Derivation of the Dynamical Field Equations Full Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_fields_medium.pdf"><img src="sgm_fields_medium_thumb.png" alt="Derivation of the Dynamical Field Equations Medium Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_fields_short.pdf"><img src="sgm_fields_short_thumb.png" alt="Derivation of the Dynamical Field Equations Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_fields.pdf"><strong>PDF</strong></a> · <a href="sgm_fields.tex">LaTeX</a><br><code>sgm_fields.pdf</code></td>
+      <td width="33%" align="center"><a href="sgm_fields_full.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_full.tex">LaTeX</a><br><code>sgm_fields_full.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_fields_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_medium.tex">LaTeX</a><br><code>sgm_fields_medium.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_fields_short.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_short.tex">LaTeX</a><br><code>sgm_fields_short.pdf</code></td>
     </tr>
@@ -123,12 +123,12 @@
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 118 numbered equations and bounds in [`sgm_fields.tex`](sgm_fields.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+Every one of the 118 numbered equations and bounds in [`sgm_fields_full.tex`](sgm_fields_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 5,160 lines / 118 blocks | **744 / 744** | [`sgm_fields.tex`](sgm_fields.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, spatial-curvature & TT double-counting exclusion, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 118-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_fields.tex` + reference checks on `sgm_fields_medium.tex` and `sgm_fields_short.tex` (`0` violations). |
+| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 5,160 lines / 118 blocks | **744 / 744** | [`sgm_fields_full.tex`](sgm_fields_full.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, spatial-curvature & TT double-counting exclusion, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 118-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_fields_full.tex` + reference checks on `sgm_fields_medium.tex` and `sgm_fields_short.tex` (`0` violations). |
 
 ---
 

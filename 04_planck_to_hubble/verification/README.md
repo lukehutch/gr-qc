@@ -8,7 +8,7 @@ Commands below are written to be run from this directory (`04_planck_to_hubble/v
 
 ## 1. Symbolic & Numerical Verification Suite (`580 / 580` Checks)
 
-Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,088 lines across all 68 numbered displays of [`../sgm_horizons.tex`](../sgm_horizons.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
+Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,088 lines across all 68 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 sgm_horizons_check.py
@@ -21,7 +21,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python
 Enforces `--strict` 68-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper IV editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
-python3 ../../common/verification/dag_check.py --strict ../sgm_horizons.tex sgm_horizons_check.py
+python3 ../../common/verification/dag_check.py --strict ../sgm_horizons_full.tex sgm_horizons_check.py
 python3 ../../common/verification/dag_check.py ../sgm_horizons_medium.tex
 python3 ../../common/verification/dag_check.py ../sgm_horizons_short.tex
 ```
@@ -57,16 +57,16 @@ rm -f "$tmp"
 
 ## 4. Building Paper IV PDFs from Source
 
-Builds `sgm_horizons.tex` (substitute `sgm_horizons_medium` or `sgm_horizons_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_horizons_full.tex` (substitute `sgm_horizons_medium` or `sgm_horizons_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
 
 ```bash
 mkdir -p /tmp/latex-build
 BIB="$(realpath ../../bib)"
 (
   cd ..
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
-  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_horizons)
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons_full.tex
+  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_horizons_full)
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons_full.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons_full.tex
 )
 ```

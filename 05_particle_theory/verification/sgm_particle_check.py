@@ -1,8 +1,10 @@
-"""Equation-by-equation checks of sgm_particle.tex: Spectral Gradient Mechanics Particle Model.
+"""Equation-by-equation checks of 05_particle_theory/sgm_particle_full.tex: Quaternionic-Octonionic Particle Theory.
 
-Run:  uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_particle_check.py
+Run (from 05_particle_theory/verification/):
+    uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_particle_check.py
+    python3 ../../common/verification/dag_check.py ../sgm_particle_full.tex sgm_particle_check.py
 
-The file walks papers/sgm_particle.tex in exact manuscript order. Each displayed
+The file walks sgm_particle_full.tex in exact manuscript order. Each displayed
 equation or table benchmark block has a structured comment header giving the
 label, .tex line number, what the equation states, which earlier equations it is
 derived from, what the code tests, and the wrong variant (mutant) that the test

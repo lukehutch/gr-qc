@@ -21,12 +21,12 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_horizons.pdf"><img src="sgm_horizons_thumb.png" alt="Planck to Hubble Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="sgm_horizons_full.pdf"><img src="sgm_horizons_full_thumb.png" alt="Planck to Hubble Full Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_horizons_medium.pdf"><img src="sgm_horizons_medium_thumb.png" alt="Planck to Hubble Medium Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_horizons_short.pdf"><img src="sgm_horizons_short_thumb.png" alt="Planck to Hubble Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_horizons.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons.tex">LaTeX</a><br><code>sgm_horizons.pdf</code></td>
+      <td width="33%" align="center"><a href="sgm_horizons_full.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_full.tex">LaTeX</a><br><code>sgm_horizons_full.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_horizons_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_medium.tex">LaTeX</a><br><code>sgm_horizons_medium.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_horizons_short.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_short.tex">LaTeX</a><br><code>sgm_horizons_short.pdf</code></td>
     </tr>
@@ -112,12 +112,12 @@
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 68 numbered displays, empirical dataset reanalyses, and 220-digit stretched-horizon root calculations in [`sgm_horizons.tex`](sgm_horizons.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+Every one of the 68 numbered displays, empirical dataset reanalyses, and 220-digit stretched-horizon root calculations in [`sgm_horizons_full.tex`](sgm_horizons_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 3,088 lines / 68 blocks | **580 / 580** | [`sgm_horizons.tex`](sgm_horizons.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 68-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_horizons.tex` + reference checks on `sgm_horizons_medium.tex` and `sgm_horizons_short.tex` (`0` violations). |
+| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 3,088 lines / 68 blocks | **580 / 580** | [`sgm_horizons_full.tex`](sgm_horizons_full.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 68-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_horizons_full.tex` + reference checks on `sgm_horizons_medium.tex` and `sgm_horizons_short.tex` (`0` violations). |
 
 ---
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Equation-by-equation verification suite for papers/sgm_horizons.tex.
+"""Equation-by-equation verification suite for 04_planck_to_hubble/sgm_horizons_full.tex.
 
-Run:
-    uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 verification/sgm_horizons_check.py
-    python3 verification/dag_check.py papers/sgm_horizons.tex verification/sgm_horizons_check.py
+Run (from 04_planck_to_hubble/verification/):
+    uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 sgm_horizons_check.py
+    python3 ../../common/verification/dag_check.py --strict ../sgm_horizons_full.tex sgm_horizons_check.py
 
-Walks papers/sgm_horizons.tex in exact manuscript line order (all 68/68 numbered equations).
+Walks sgm_horizons_full.tex in exact manuscript line order (all 68/68 numbered equations).
 Each equation block verifies symbolic identities (symcheck), numerical/dimensional targets
 (check), or structural conditions (boolcheck), together with at least one mandatory
 negative-control mutant (mutant / numutant) that must reject a corrupted variant.

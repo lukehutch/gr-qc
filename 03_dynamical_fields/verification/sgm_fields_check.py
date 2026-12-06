@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Equation-by-equation verification suite for papers/sgm_fields.tex.
+"""Equation-by-equation verification suite for 03_dynamical_fields/sgm_fields_full.tex.
 
-Run:
-    uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_fields_check.py
-    python3 verification/dag_check.py papers/sgm_fields.tex verification/sgm_fields_check.py
+Run (from 03_dynamical_fields/verification/):
+    uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_check.py
+    python3 ../../common/verification/dag_check.py --strict ../sgm_fields_full.tex sgm_fields_check.py
 
-Walks papers/sgm_fields.tex in exact manuscript line order (all 115/115 numbered equations).
+Walks sgm_fields_full.tex in exact manuscript line order (all 118/118 numbered equations).
 Each equation block verifies symbolic identities (symcheck), numerical/dimensional targets
 (check), or structural conditions (boolcheck), together with at least one mandatory
 negative-control mutant (mutant / numutant) that must reject a corrupted variant.

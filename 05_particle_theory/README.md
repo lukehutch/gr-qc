@@ -21,12 +21,12 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_particle.pdf"><img src="sgm_particle_thumb.png" alt="Quaternionic-Octonionic Particle Theory Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="sgm_particle_full.pdf"><img src="sgm_particle_full_thumb.png" alt="Quaternionic-Octonionic Particle Theory Full Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_particle_medium.pdf"><img src="sgm_particle_medium_thumb.png" alt="Quaternionic-Octonionic Particle Theory Medium Paper" width="220"></a></td>
       <td width="33%" align="center"><a href="sgm_particle_short.pdf"><img src="sgm_particle_short_thumb.png" alt="Quaternionic-Octonionic Particle Theory Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_particle.pdf"><strong>PDF</strong></a> · <a href="sgm_particle.tex">LaTeX</a><br><code>sgm_particle.pdf</code></td>
+      <td width="33%" align="center"><a href="sgm_particle_full.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_full.tex">LaTeX</a><br><code>sgm_particle_full.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_particle_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_medium.tex">LaTeX</a><br><code>sgm_particle_medium.pdf</code></td>
       <td width="33%" align="center"><a href="sgm_particle_short.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_short.tex">LaTeX</a><br><code>sgm_particle_short.pdf</code></td>
     </tr>
@@ -109,12 +109,12 @@ It also explicitly excludes five hypothetical particle/theory classes and declar
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 70 equation blocks, CODATA 2022 / PDG 2024 flavor and RGE audits, and Bell/Sorkin data reanalyses in [`sgm_particle.tex`](sgm_particle.tex) is verified in manuscript order with mandatory negative-control mutants:
+Every one of the 70 equation blocks, CODATA 2022 / PDG 2024 flavor and RGE audits, and Bell/Sorkin data reanalyses in [`sgm_particle_full.tex`](sgm_particle_full.tex) is verified in manuscript order with mandatory negative-control mutants:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 6,447 lines / 70 blocks | **586 / 586** | [`sgm_particle.tex`](sgm_particle.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 70 blocks + 3 editions | Enforces 70-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_particle.tex` + reference checks on `sgm_particle_medium.tex` and `sgm_particle_short.tex` (`0` violations). |
+| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 6,447 lines / 70 blocks | **586 / 586** | [`sgm_particle_full.tex`](sgm_particle_full.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 70 blocks + 3 editions | Enforces 70-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_particle_full.tex` + reference checks on `sgm_particle_medium.tex` and `sgm_particle_short.tex` (`0` violations). |
 
 ---
 

@@ -13,9 +13,9 @@ Runs [`dag_check.py`](dag_check.py) across all 5 full manuscripts (with equation
 ```bash
 python3 dag_check.py ../../01_spectral_gradient_mechanics/sgm_full.tex
 python3 dag_check.py ../../02_quaternionic_dirac/sgm_wavefn_full.tex
-python3 dag_check.py --strict ../../03_dynamical_fields/sgm_fields.tex ../../03_dynamical_fields/verification/sgm_fields_check.py
-python3 dag_check.py --strict ../../04_planck_to_hubble/sgm_horizons.tex ../../04_planck_to_hubble/verification/sgm_horizons_check.py
-python3 dag_check.py ../../05_particle_theory/sgm_particle.tex ../../05_particle_theory/verification/sgm_particle_check.py
+python3 dag_check.py --strict ../../03_dynamical_fields/sgm_fields_full.tex ../../03_dynamical_fields/verification/sgm_fields_check.py
+python3 dag_check.py --strict ../../04_planck_to_hubble/sgm_horizons_full.tex ../../04_planck_to_hubble/verification/sgm_horizons_check.py
+python3 dag_check.py ../../05_particle_theory/sgm_particle_full.tex ../../05_particle_theory/verification/sgm_particle_check.py
 for f in ../../0*_*/*_{medium,short}.tex; do
   python3 dag_check.py "$f"
 done

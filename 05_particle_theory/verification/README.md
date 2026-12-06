@@ -8,7 +8,7 @@ Commands below are written to be run from this directory (`05_particle_theory/ve
 
 ## 1. Symbolic & Numerical Verification Suite (`586 / 586` Checks)
 
-Runs [`sgm_particle_check.py`](sgm_particle_check.py) (6,447 lines across 70 equation blocks covering [`../sgm_particle.tex`](../sgm_particle.tex) in manuscript order, including CODATA 2022 / PDG 2024 / Storz Bell / NV Sorkin dataset audits and mandatory negative-control mutants):
+Runs [`sgm_particle_check.py`](sgm_particle_check.py) (6,447 lines across 70 equation blocks covering [`../sgm_particle_full.tex`](../sgm_particle_full.tex) in manuscript order, including CODATA 2022 / PDG 2024 / Storz Bell / NV Sorkin dataset audits and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_particle_check.py
@@ -21,7 +21,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_particle
 Checks 70-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper V editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
-python3 ../../common/verification/dag_check.py ../sgm_particle.tex sgm_particle_check.py
+python3 ../../common/verification/dag_check.py ../sgm_particle_full.tex sgm_particle_check.py
 python3 ../../common/verification/dag_check.py ../sgm_particle_medium.tex
 python3 ../../common/verification/dag_check.py ../sgm_particle_short.tex
 ```
@@ -57,16 +57,16 @@ rm -f "$tmp"
 
 ## 4. Building Paper V PDFs from Source
 
-Builds `sgm_particle.tex` (substitute `sgm_particle_medium` or `sgm_particle_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_particle_full.tex` (substitute `sgm_particle_medium` or `sgm_particle_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
 
 ```bash
 mkdir -p /tmp/latex-build
 BIB="$(realpath ../../bib)"
 (
   cd ..
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
-  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_particle)
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
-  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle_full.tex
+  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_particle_full)
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle_full.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle_full.tex
 )
 ```

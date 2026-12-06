@@ -1987,6 +1987,24 @@ check("JWST TRGB residual (-0.03 sigma)", (H0_star_km - 68.81) / 2.22, -0.0268, 
 check("Planck18 residual (+2.6 sigma)", (H0_star_km - 67.36) / 0.54, 2.575, tol=2e-2)
 check("DESI DR2+CMB residual (+2.1 sigma)", (H0_star_km - 68.17) / 0.28, 2.073, tol=2e-2)
 check("SH0ES residual (-4.1 sigma)", (H0_star_km - 73.04) / 1.04, -4.125, tol=2e-2)
+# 2026 benchmarks: Dhawan2026Blinded, H0DN2026Network, Abac2026GWTC5
+SIG_DHAWAN = math.hypot(0.98, 1.21, 1.20)
+check("Dhawan2026 blinded TRGB quadrature sigma (1.97)", SIG_DHAWAN, 1.9658, tol=1e-3)
+check("Dhawan2026 blinded TRGB residual (+0.05 sigma)", (H0_star_km - 68.65) / SIG_DHAWAN, 0.0511, tol=2e-2)
+check("Dhawan2026 SH0ES-overlap calibrator shift (+1.72)", 70.37 - 68.65, 1.72, tol=1e-4)
+check("Dhawan2026 SH0ES both-rung shift (+2.21)", 70.86 - 68.65, 2.21, tol=1e-4)
+check("Dhawan2026 TRGB->Cepheid swap on 16 hosts (+0.59)", 71.45 - 70.86, 0.59, tol=1e-4)
+check("H0DN2026 baseline V00 Gaussian pull (-5.87 sigma)", (H0_star_km - 73.499) / 0.809, -5.870, tol=2e-3)
+dchi2_h0dn_v00 = (5.0 * math.log10(73.499 / H0_star_km) / (5.0 / math.log(10.0) * 0.809 / 73.499)) ** 2
+check("H0DN2026 baseline V00 log-H0 Delta chi^2 (~36.8)", dchi2_h0dn_v00, 36.79, tol=2e-3)
+check("H0DN2026 no-SNe Ia V13 Gaussian pull (-2.61 sigma)", (H0_star_km - 73.434) / 1.795, -2.609, tol=2e-3)
+dchi2_h0dn_v13 = (5.0 * math.log10(73.434 / H0_star_km) / (5.0 / math.log(10.0) * 1.795 / 73.434)) ** 2
+check("H0DN2026 no-SNe Ia V13 log-H0 Delta chi^2 (~7.3)", dchi2_h0dn_v13, 7.26, tol=2e-3)
+check("H0DN2026 V13/V00 Delta chi^2 fractional drop (~80%)", 1.0 - dchi2_h0dn_v13 / dchi2_h0dn_v00, 0.8027, tol=2e-3)
+check("Planck+SPT+ACT adopted CMB pull (+4.32 sigma)", (H0_star_km - 67.24) / 0.35, 4.316, tol=2e-3)
+check("DESI DR2 BBN+BAO pull (+0.41 sigma)", (H0_star_km - 68.51) / 0.58, 0.415, tol=5e-3)
+check("GWTC-5.0 combined siren pull (-0.39 sigma)", (H0_star_km - 71.7) / 7.5, -0.393, tol=5e-3)
+check("GWTC-5.0 dark-siren-only pull (-0.004 sigma)", (H0_star_km - 68.8) / 13.2, -0.00375, tol=5e-2)
 Lam_LCDM_P18 = 3.0 * 0.6847 * H0_p18**2 / C_SI**2
 check("Lambda_Beck / Lambda_LCDM_P18", Lam_Beck / Lam_LCDM_P18, 1.251, tol=2e-3)
 check("Lambda_dS* / Lambda_LCDM_P18", Lam_dS_SI / Lam_LCDM_P18, 1.521, tol=2e-3)

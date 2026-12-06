@@ -14084,3 +14084,76 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
     - Evidence: `"We use this approach to evaluate the entropy of these metrics and find that it is always equal to one quarter the area of the event horizon in fundamental units."` (*Phys. Rev. D* **15**, p. 2752, Abstract; Sec. II Eq. (2.1) & p. 2753 give boundary term $B = (8\pi)^{-1}[K]$; Sec. III Eq. (3.13), p. 2755 derives $S = \tfrac{1}{4}A$ while separating quadratic thermal graviton/matter loops in Eq. (3.7)).
     - Verdict: **SUPPORTED** (co-cited with `York1972Role`).
 - **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 13 (`I13.6`), replacing misattributed `Gibbons1977Cosmological` (`PRD 15, 2738`) in GHY boundary-action contexts; `Gibbons1977Cosmological` remains properly cited for de Sitter horizon temperature $T_\text{GH} = \hbar H/(2\pi k_B)$.
+
+---
+
+## 2026-12-06 Paper IV $H_0$ & GWTC-5.0 Observational Audit Additions (Horizons)
+
+### H0DN2026Network
+- **Metadata and index**: Stefano Casertano et al. (H0DN Collaboration), "The Local Distance Network: A community consensus report on the measurement of the Hubble constant at $\sim 1\%$ precision," *Astronomy & Astrophysics* **708**, A166 (2026). DOI: `10.1051/0004-6361/202557993`; arXiv: `2510.23823`. Cross-checked against Crossref, INSPIRE-HEP (`H0DN:2025lyy`), arXiv API, and arXiv LaTeX source (`00_main.tex`, `vardef.tex`, `05_variants.tex`; repaired Crossref's stray leading `and` before `Casertano, Stefano` and HTML entity `&amp;` in journal name).
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2510.23823`, 20 `.tex` files) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@article{H0DN2026Network,
+  author        = {Casertano, Stefano and others},
+  collaboration = {H0DN Collaboration},
+  title         = {The {Local Distance Network}: A community consensus report on the measurement of the {Hubble} constant at {$\sim 1\%$} precision},
+  journal       = {Astronomy \& Astrophysics},
+  volume        = {708},
+  pages         = {A166},
+  year          = {2026},
+  doi           = {10.1051/0004-6361/202557993},
+  eprint        = {2510.23823},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO}
+}
+```
+- **Abstract**: Covariance-weighted community consensus Local Distance Network across parallaxes, DEBs, masers, Cepheids, TRGB, Miras, JAGB, SNe Ia, SBF, SNe II, FP, and TF yielding baseline $H_0 = 73.50 \pm 0.81\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (1.1% precision; $7.1\sigma$ from flat-$\Lambda$CDM Planck+SPT+ACT $67.24 \pm 0.35$ and $5.0\sigma$ from DESI DR2 BBN+BAO $68.51 \pm 0.58$), with removing SNe Ia (`V13`) giving $73.43 \pm 1.79\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($\chi^2_\nu = 0.4851$).
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Baseline Local Distance Network gives $H_0 = 73.50 \pm 0.81\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($-5.9\sigma$ Gaussian / $\Delta\chi^2 \approx 37$ log-$H_0$ tension against $H_0^* = 68.7505$), while removing SNe Ia (`V13`) gives $73.43 \pm 1.79\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($\chi^2_\nu = 0.485$, orthogonal non-SN path `O2` $= 73.45 \pm 1.78$), doubling the error without shifting the central value.
+    - Evidence: `\newcommand{\Hvaluebase}{73.50}`, `\newcommand{\Herrorbase}{0.81}`, `\newcommand{\chisqbase}{117.560}`, `\newcommand{\ndofbase}{119}` (`vardef.tex#L5-L9`); `\newcommand{\Hvaluenosnia}{73.43}`, `\newcommand{\Herrornosnia}{1.79}`, `\newcommand{\redchisqnosnia}{0.4851}` (`vardef.tex#L166-L171`); `"V13  73.434 1.795 11.1578 23 0.48512 Baseline without SNe Ia"` and `"O2 73.451 1.777 11.1628 23 0.4853 Orthogonal path 2 N4258+TRGB+SBF+MM"` (`content.lines#L192`); `"Replacing SNe Ia with galaxy-based indicators changes H_0 by less than 0.1 km s^-1 Mpc^-1, while doubling its uncertainty"` (`content.lines#L41`).
+    - Verdict: **SUPPORTED**.
+
+### Abac2026GWTC5
+- **Metadata and index**: A. G. Abac et al. (LIGO Scientific, Virgo, and KAGRA Collaborations), "GWTC-5.0: Constraints on the Cosmic Expansion Rate and Modified Gravitational-wave Propagation," arXiv: `2605.27227` (v2, May 2026), report `LIGO-P2600018`, DOI: `10.48550/arXiv.2605.27227`. Cross-checked against INSPIRE-HEP (`LIGOScientific:2026uyd`), DataCite, arXiv API, and arXiv LaTeX source (`gwtc-5_cosmology.tex`, `contents__macros_cosmological_values_o4b.tex`; normalized collaboration capitalization to `Virgo` per title page).
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2605.27227`, 21 `.tex` files) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Abac2026GWTC5,
+  author        = {Abac, A. G. and others},
+  collaboration = {LIGO Scientific, Virgo, and KAGRA Collaborations},
+  title         = {{GWTC-5.0}: Constraints on the Cosmic Expansion Rate and Modified Gravitational-wave Propagation},
+  year          = {2026},
+  doi           = {10.48550/arXiv.2605.27227},
+  eprint        = {2605.27227},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO},
+  reportnumber  = {LIGO-P2600018}
+}
+```
+- **Abstract**: Uses 236 gravitational-wave sources in GWTC-5.0 combined with GW170817 and DES-Y6 Gold galaxy catalog under FULLPOP-4.0 to constrain $H_0 = 71.7_{-7.5}^{+9.4}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (22.0% tighter than GWTC-4.0; dark sirens alone $68.8_{-13.2}^{+14.2}$ surpassing GW170817 alone $79.1_{-12.4}^{+27.6}$ for the first time) and modified GW propagation $\Xi_0 = 1.1_{-0.3}^{+0.6}$ (wide $H_0$ prior) / $1.0_{-0.2}^{+0.3}$ (narrow $H_0$ prior), finding no departures from GR.
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Sec. 7.2 (prop:horizons_tests (iii),(v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: GWTC-5.0 yields $H_0 = 71.7_{-7.5}^{+9.4}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (dark sirens alone $68.8_{-13.2}^{+14.2}$), consistent with $67.36$, $68.75$, and $73.50$ alike, and tightens modified GW luminosity-distance propagation to $\Xi_0 = 1.0_{-0.2}^{+0.3}$ (narrow $H_0$ prior; $1.1_{-0.3}^{+0.6}$ wide), supporting GR's $D_L^\text{GW} = D_L^\text{EM}$.
+    - Evidence: `\newcommand{\Hzerofiducial}{{\ensuremath{71.7}_{-7.5}^{+9.4}}}`, `\newcommand{\HzeroCatFullpopsixtygwtcfive}{{\ensuremath{68.8}_{-13.2}^{+14.2}}}`, `\newcommand{\Hzerobrightonlysixtygwtcfive}{{\ensuremath{79.1}_{-12.4}^{+27.6}}}`, `\newcommand{\MGxidarksixtygwtcfive}{{\ensuremath{1.1}_{-0.3}^{+0.6}}}`, `\newcommand{\MGxidarknarrowsixtygwtcfive}{{\ensuremath{1.0}_{-0.2}^{+0.3}}}` (`contents__macros_cosmological_values_o4b.tex#L10-L66`); `"We find no departures from GR in parameterized tests of GW propagation."` (`contents__abstract.tex#L7`); `"The $H_0$ bounds obtained from our fiducial dark siren analysis are, for the first time, tighter than the single bright siren constraint"` (`contents__6-conclusion.tex#L8`).
+    - Verdict: **SUPPORTED**.
+
+### Dhawan2026Blinded
+- **Metadata and index**: Suhail Dhawan, Tomás Müller-Bravo, Lluis Galbany, Ariel Goobar, Wendy L. Freedman, In Sung Jang, Alice Townsend, Joel Johansson, Barry F. Madore, Brodie Popovic, Mickael Rigault, and Matthew Grayling, "How Uncertain is $H_0$?: A blinded estimate from the Type Ia supernova distance ladder and consistency with the standard cosmological model," arXiv: `2612.05932` (v1, Dec 2026), DOI: `10.48550/arXiv.2612.05932`. Cross-checked against INSPIRE-HEP (`Dhawan:2026bnv`), DataCite, arXiv API, and arXiv LaTeX source (`sample701.tex#L166, L217-L267`; verified exact author spelling including `Tom{\'a}s M{\"u}ller-Bravo` and `Lluis Galbany` as printed on title page).
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2612.05932`, 13 `.tex` files) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Dhawan2026Blinded,
+  author        = {Dhawan, Suhail and M{\"u}ller-Bravo, Tom{\'a}s and Galbany, Lluis and Goobar, Ariel and Freedman, Wendy L. and Jang, In Sung and Townsend, Alice and Johansson, Joel and Madore, Barry F. and Popovic, Brodie and Rigault, Mickael and Grayling, Matthew},
+  title         = {How Uncertain is {$H_0$}?: A blinded estimate from the {Type Ia} supernova distance ladder and consistency with the standard cosmological model},
+  year          = {2026},
+  doi           = {10.48550/arXiv.2612.05932},
+  eprint        = {2612.05932},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO}
+}
+```
+- **Abstract**: Blinded (at both TRGB and cosmology levels) SN Ia distance-ladder inference calibrating 153 Hubble-flow SNe Ia with 27 calibrator SNe Ia in 23 hosts using homogeneous TRGB distances (Jang et al. 2026), yielding $H_0 = 68.65 \pm 0.98\,\text{(stat)} \pm 1.21\,\text{(sys, SN)} \pm 1.2\,\text{(sys, TRGB)}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($= 68.65 \pm 1.97$, $0.61\sigma$ from Planck), showing $+1.72$ to $+2.21\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ shifts when restricting to the 16-calibrator SH0ES overlap versus $+0.59$ when swapping TRGB to Cepheid distances on the same hosts.
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Blinded TRGB-calibrated SN Ia inference yields $H_0 = 68.65 \pm 0.98\,\text{(stat)} \pm 1.21\,\text{(sys, SN)} \pm 1.2\,\text{(sys, TRGB)} = 68.65 \pm 1.97\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($-0.05\sigma$ from $H_0^*$), while restricting to the 16 SH0ES-overlap calibrators shifts $H_0$ by $+1.72\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($70.37 \pm 2.00$, or $+2.21$ to $70.86 \pm 2.10$ matching both rungs) compared to $+0.59$ from swapping TRGB to Cepheid distances on those same hosts (with the 25 SH0ES-only calibrators sitting at $74.33 \pm 1.23$).
+    - Evidence: `"$H_0 = 68.65 \pm 0.98$ (stat) $\pm 1.21$ (sys, SN) $\pm 1.2$ (sys, TRGB)"` (`sample701.tex#L296`); `"This significantly reduces the sample to 16 calibrators and $H_0 = 70.37 \pm 2.0$ \kmsmpc. When also matching the Hubble flow, we have  57 SNe and results in $H_0 = 70.86 \pm 2.1$ \kmsmpc, a shift of 2.21 \kmsmpc relative to our fiducial result."` (`sample701.tex#L1099`); `"For the SH0ES objects not in our sample (25 calibrators, 181 Hubble-flow SNe) we obtain $H_0= 74.33 \pm 1.23$ \kmsmpc"` (`sample701.tex#L1100`); `"Fiducial TRGB, local SALT2 (27/153) | 68.65 ± 1.97 ... SH0ES calibrators only (16/153) | 70.37 ± 2.00 ... Same, Cepheid distance centres (16/57) | 71.45 ± 1.67"` (`content.lines#L355-L358`).
+    - Verdict: **SUPPORTED**.

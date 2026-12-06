@@ -14,8 +14,11 @@ Formalizes Sections V and VI of `papers/sgm_horizons.tex`:
    - Exact de Sitter (`τ'(t) = 1 / (H₀ (t_s - t)) ⟹ H = H₀, q = -1`), coasting
      (`τ'(t) = exp(H₀ t) ⟹ q = 0`), and radiation (`τ'(t) = a₁ t ⟹ q = 1`) kinematics.
    - Propagation-deceleration gauge `dc/dτ = -c H` and `dc/dr = -H`, Unruh--Davies recovery
-     `T_U(c₀ H₀) = T_GH`, Etherington distance duality `D_L = (1 + z)² D_A`, and exact `HasDerivAt`
-     isentropic photon-gas redshift `d/dt [(4/3) a_rad (T₀ / τ')³ (V₀ (τ')³)] = 0`.
+     `T_U(c₀ H₀) = T_GH`, Etherington distance duality `D_L = (1 + z)² D_A`, exact `HasDerivAt`
+     isentropic photon-gas redshift `d/dt [(4/3) a_rad (T₀ / τ')³ (V₀ (τ')³)] = 0`, and the
+     `I_S`-versus-`I_T` experimental differentiation boundary (`rem:is_it_differentiation`,
+     `eq:weyl_is_it_discriminants`: pixel-count & H1 Weyl invariance, fixed-lattice `+2 H`
+     `HasDerivAt` drift, and coordinate-fixed UV-scale `(1 + z)` drift).
 2. **Continuum Radiative Entropy-Export Ceilings & Asymptotic Reversibility**:
    - Energy-budgeted (`N_er_E`) and power-budgeted (`N_er_P`) Stefan--Boltzmann radiative bit-export
      ceilings and exact `(3/4)^{1/4}` ratio to `N_CKN` at `T_tilde = R_tilde` and `α_lum = 1/2`.
@@ -901,5 +904,55 @@ theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
       rw [h0, sub_zero, sub_zero] at hc_eq
       have : 0 < G θ / θ := hc_eq ▸ hd_pos
       exact (div_pos_iff_of_pos_right hθ0).mp this
+
+/-- **Experimental Differentiation Boundary of Spatial Expansion (`I_S`) vs. Temporal Acceleration
+(`I_T`) (`rem:is_it_differentiation`, `eq:weyl_is_it_discriminants`)**:
+1. Dimensionless intergalactic Planck-length count `(τ' D₀ / λ_e) * (λ_e / ℓ_P) = τ' D₀ / ℓ_P` and
+   boundary Planck-pixel count `A₀ / (ℓ_P / τ')² = (τ')² A₀ / ℓ_P²` coincide identically between
+   `I_T` (with `ℓ_{P,coord} = ℓ_P / τ'`) and `I_S` (`a = τ'`).
+2. Conditional Hypothesis H1's holographic bridge `r_e³ / (ℓ_P² R_H)` is strictly invariant under
+   uniform Weyl rescaling `(r_e, ℓ_P, R_H) ↦ (r_e / τ', ℓ_P / τ', R_H / τ')`.
+3. Freezing coordinate Planck length `ℓ_{P,coord} ≡ ℓ_P` while scaling Compton rulers as
+   `λ_e / τ'(t)` yields `α_G(t) = (ℓ_P / (λ_e / τ'(t)))²` whose exact proper-time logarithmic
+   derivative (`HasDerivAt`) equals `+2 H(τ) = 2 τ'' / (τ')²`.
+4. A separate coordinate-fixed UV substrate scale `ℓ_UV > 0` with `ℓ_{P,coord} = ℓ_P / τ'` and
+   `τ' = 1 / (1 + z)` preserves `(ℓ_P / τ') / (λ_e / τ') = ℓ_P / λ_e` identically while driving
+   the redshift drift `(ℓ_P / τ') / ℓ_UV = (ℓ_P / ℓ_UV) * (1 + z)`. -/
+theorem weyl_is_it_invariance_and_breaking_discriminants
+    {tp_fn : ℝ → ℝ} {t tpp D0 lam_e lP A0 r_e R_H lUV z : ℝ}
+    (htp_pos : 0 < tp_fn t) (hlam : lam_e ≠ 0) (hlP : lP ≠ 0)
+    (hRH : R_H ≠ 0) (hlUV : lUV ≠ 0) (hz : 1 + z ≠ 0)
+    (hd1 : HasDerivAt tp_fn tpp t) :
+    let tp := tp_fn t
+    ((tp * D0 / lam_e) * (lam_e / lP) = tp * D0 / lP) ∧
+      (A0 / (lP / tp) ^ 2 = tp ^ 2 * A0 / lP ^ 2) ∧
+      ((r_e / tp) ^ 3 / ((lP / tp) ^ 2 * (R_H / tp)) = r_e ^ 3 / (lP ^ 2 * R_H)) ∧
+      (HasDerivAt (fun s => (lP / (lam_e / tp_fn s)) ^ 2)
+        (2 * (lP / lam_e) ^ 2 * tp * tpp) t) ∧
+      ((2 * (lP / lam_e) ^ 2 * tp * tpp) / (tp * (lP / (lam_e / tp)) ^ 2) =
+        2 * weylHubble tp tpp) ∧
+      ((lP / (1 / (1 + z))) / (lam_e / (1 / (1 + z))) = lP / lam_e) ∧
+      ((lP / (1 / (1 + z))) / lUV = (lP / lUV) * (1 + z)) := by
+  intro tp
+  have htp0 : tp ≠ 0 := htp_pos.ne'
+  have h_alphaG_eq : (fun s => (lP / (lam_e / tp_fn s)) ^ 2) =
+      (fun s => (lP / lam_e) ^ 2 * (tp_fn s) ^ 2) := by
+    funext s
+    field_simp
+  have h_deriv_raw : HasDerivAt (fun s => (lP / lam_e) ^ 2 * (tp_fn s) ^ 2)
+      ((lP / lam_e) ^ 2 * (2 * (tp_fn t) ^ (2 - 1) * tpp)) t :=
+    (hd1.pow 2).const_mul ((lP / lam_e) ^ 2)
+  have h_deriv : HasDerivAt (fun s => (lP / (lam_e / tp_fn s)) ^ 2)
+      (2 * (lP / lam_e) ^ 2 * tp * tpp) t := by
+    rw [h_alphaG_eq]
+    exact h_deriv_raw.congr_deriv (by dsimp only [tp]; ring)
+  refine ⟨?_, ?_, ?_, h_deriv, ?_, ?_, ?_⟩
+  · field_simp
+  · field_simp
+  · field_simp
+  · dsimp only [weylHubble, tp]
+    field_simp
+  · field_simp
+  · field_simp
 
 end SGM.Horizons

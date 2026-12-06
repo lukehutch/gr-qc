@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`04_planck_to_hubble/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`580 / 580` Checks)
+## 1. Symbolic & Numerical Verification Suite (`588 / 588` Checks)
 
-Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,088 lines across all 68 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
+Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,117 lines across all 69 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 sgm_horizons_check.py
@@ -18,7 +18,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python
 
 ## 2. Strict Backward-DAG & Equation-Order Audit
 
-Enforces `--strict` 68-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper IV editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Enforces `--strict` 69-block manuscript-order equation alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper IV editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../sgm_horizons_full.tex sgm_horizons_check.py
@@ -47,6 +47,7 @@ cat > "$tmp" <<'EOF'
 import SGM.Horizons
 #print axioms SGM.Horizons.four_way_gauss_bekenstein_unification
 #print axioms SGM.Horizons.mveh_quadruple_cancellation_einstein
+#print axioms SGM.Horizons.weyl_is_it_invariance_and_breaking_discriminants
 #print axioms SGM.Horizons.grav_backpressure_shell_test_central_and_hawking_budget
 EOF
 (cd ../lean && lake lean "$tmp")

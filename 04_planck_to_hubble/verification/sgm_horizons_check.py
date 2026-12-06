@@ -2274,6 +2274,18 @@ check("R_Lam_obs = sqrt(3/Lam_obs) [m]", RLam_obs_SI, 1.660e26, tol=1e-3)
 check("R_Lam_obs / R_H* = 1.233", RLam_obs_SI / RH_star_SI, 1.2335, tol=1e-3)
 check("H_inf = c / R_Lam_obs [km/s/Mpc]", (C_SI / RLam_obs_SI) * MPC_M / 1000.0, 55.74, tol=1e-3)
 check("Lambda_dS* / Lambda_obs = 1.521", (3.0 / RH_star_SI**2) / Lam_obs_p18_SI, 1.5214, tol=1e-3)
+# Remark rem:vac_catastrophe_conventions(c) & Test 5 z>0 saturation-ratio audit
+NEM_arb_s = 2 * (RH_arb_s / re_s)**3
+symcheck("N_EM(z) / (S_BH(z)/k_B) = R_H(z) / R_H*", NEM_arb_s / SBH_arb_s - RH_arb_s / RH_star_s)
+symcheck("N_EM(z) / (S_BH(z)/k_B) = H_0* / H(z)", NEM_arb_s / SBH_arb_s - H0_star_s / H)
+check("z=1.43 chronometer saturation ratio H_0*/177 = 0.388 < 1", H0_star_km / 177.0, 0.3884, tol=2e-3)
+H0_if_Hinf_H0star = H0_star_km / math.sqrt(Om_Lam_p18)
+check("pinning H_inf = H_0* at Omega_Lam=0.6847 forces H_0 = 83.09 km/s/Mpc", H0_if_Hinf_H0star, 83.085, tol=1e-3)
+check("SH0ES pull if H_inf = H_0* (> +9.6 sigma)", (H0_if_Hinf_H0star - 73.04) / 1.04, 9.66, tol=2e-2)
+k3_asymp = (math.pi / 2.0) * (RLam_obs_SI / RH_star_SI)
+check("asymptotic R_Lam_obs saturation prefactor k^3 = 1.938", k3_asymp, 1.9376, tol=1e-3)
+check("asymptotic effective cell radius r_eff / r_e = 1.072", (RLam_obs_SI / RH_star_SI)**(1.0 / 3.0), 1.0725, tol=1e-3)
+mutant("wrong squared bulk scaling (R_H/r_e)^2 fails inverse-H ratio", (2 * (RH_arb_s / re_s)**2) / SBH_arb_s - H0_star_s / H, at={c: 1, G: 1, hbar: 1, a_fs_s: 1, m_e_s: 1, H: sp.Rational(1, 2)})
 mutant("wrong coeff 4/3 instead of 8/3 in u_P/(rho_c* c^2)", uP_s / rhoc_star_c2_s - sp.Rational(4, 3) * SBH_star_s)
 mutant("linear R_H/l_P instead of squared (R_H/l_P)^2 fails u_P/(rho_c c^2)", uP_s / rhoc_arb_c2_s - (8 * sp.pi / 3) * (RH_arb_s / lP), at={c: 1, G: 1, hbar: 1, H: sp.Rational(1, 2)})
 

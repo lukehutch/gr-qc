@@ -1361,4 +1361,45 @@ theorem qci_four_partitions_zitterbewegung_and_action_scale
   · rw [hlP_sq]
     field_simp
 
+/-- **Hypothesis H1 `z > 0` Saturation-Ratio Scaling & Asymptotic Floor Identities
+(`rem:vac_catastrophe_conventions`, `prop:horizons_tests`)**:
+At fixed microscopic constants `(ℏ, G, c, r_e)` with `R_H* = (π/2) r_e³ / ℓ_P²`, `H_0* = c / R_H*`,
+and arbitrary-epoch apparent Hubble radius `R_H = c / H`:
+1. `N_EM(R_H) / (S_BH(R_H)/k_B) = 2 (R_H / r_e)³ / (π (R_H / ℓ_P)²) = R_H / R_H* = H_0* / H`.
+2. Strict early-universe undersaturation: `H_0* / H < 1 ↔ H_0* < H`.
+3. At asymptotic de Sitter rate `H_∞ = √Ω_Λ · H_0`, pinning `H_∞ = H_0*` forces
+   `H_0 = H_0* / √Ω_Λ`, and rescaling `r_eff = lam · r_e` shifts the saturation rate by `1 / lam³`. -/
+theorem h1_saturation_ratio_epoch_scaling
+    {ℏ G c r_e H H0 Om_Lam lam : ℝ}
+    (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hre : 0 < r_e)
+    (hH : 0 < H) (hOm : 0 < Om_Lam) (hlam : 0 < lam) :
+    let lP := SGM.Fields.planckLength ℏ G c
+    let RH_star := (Real.pi / 2) * r_e ^ 3 / lP ^ 2
+    let H0_star := c / RH_star
+    let RH := c / H
+    let NEM := 2 * (RH / r_e) ^ 3
+    let SBH := Real.pi * (RH / lP) ^ 2
+    let RH_eff := (Real.pi / 2) * (lam * r_e) ^ 3 / lP ^ 2
+    let H_sat_eff := c / RH_eff
+    NEM / SBH = RH / RH_star ∧
+      NEM / SBH = H0_star / H ∧
+      (H0_star / H < 1 ↔ H0_star < H) ∧
+      (Real.sqrt Om_Lam * H0 = H0_star ↔ H0 = H0_star / Real.sqrt Om_Lam) ∧
+      H_sat_eff = H0_star / lam ^ 3 := by
+  dsimp only
+  have hlP_pos : 0 < SGM.Fields.planckLength ℏ G c := by
+    dsimp only [SGM.Fields.planckLength]
+    exact Real.sqrt_pos.mpr (by positivity)
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hsq : 0 < Real.sqrt Om_Lam := Real.sqrt_pos.mpr hOm
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · field_simp
+  · field_simp
+  · exact div_lt_one hH
+  · constructor <;> intro h
+    · exact eq_div_of_mul_eq hsq.ne' (by linarith)
+    · rw [h]
+      field_simp
+  · field_simp
+
 end SGM.Horizons

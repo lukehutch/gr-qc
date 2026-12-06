@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`04_planck_to_hubble/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`610 / 610` Checks)
+## 1. Symbolic & Numerical Verification Suite (`612 / 612` Checks)
 
-Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,147 lines across all 69 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
+Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,149 lines across all 69 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 sgm_horizons_check.py

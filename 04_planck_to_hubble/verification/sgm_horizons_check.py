@@ -1998,6 +1998,8 @@ check("H0DN2026 baseline V00 Gaussian pull (-5.87 sigma)", (H0_star_km - 73.499)
 dchi2_h0dn_v00 = (5.0 * math.log10(73.499 / H0_star_km) / (5.0 / math.log(10.0) * 0.809 / 73.499)) ** 2
 check("H0DN2026 baseline V00 log-H0 Delta chi^2 (~36.8)", dchi2_h0dn_v00, 36.79, tol=2e-3)
 check("H0DN2026 no-SNe Ia V13 Gaussian pull (-2.61 sigma)", (H0_star_km - 73.434) / 1.795, -2.609, tol=2e-3)
+check("H0DN2026 orthogonal non-SN O2 Gaussian pull (-2.64 sigma)", (H0_star_km - 73.451) / 1.777, -2.645, tol=2e-3)
+check("H0DN2026 extended O2+SNII+EPM Gaussian pull (-4.25 sigma)", (H0_star_km - 74.06) / 1.25, -4.248, tol=2e-3)
 dchi2_h0dn_v13 = (5.0 * math.log10(73.434 / H0_star_km) / (5.0 / math.log(10.0) * 1.795 / 73.434)) ** 2
 check("H0DN2026 no-SNe Ia V13 log-H0 Delta chi^2 (~7.3)", dchi2_h0dn_v13, 7.26, tol=2e-3)
 check("H0DN2026 V13/V00 Delta chi^2 fractional drop (~80%)", 1.0 - dchi2_h0dn_v13 / dchi2_h0dn_v00, 0.8027, tol=2e-3)

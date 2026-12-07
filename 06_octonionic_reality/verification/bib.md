@@ -10,16 +10,16 @@
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
-All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--6 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
-1. **`Artin1927Hyperkomplexe` (retired & replaced; full-text visually verified in Round 6):** Replaced with `Zorn1931Alternativen` (`10.1007/BF02940993`, full text verified in Round 5, p. 123) co-cited with `Baez2002Octonions`. Round 6 full-text visual inspection of all 10 pages (pp. 251--260) confirmed exclusively associative rings (Artin--Wedderburn), documented with verbatim quotes under **Examined and rejected**.
+All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--7 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
+1. **`Artin1927Hyperkomplexe` (retired & replaced; full-text visually verified in Round 6):** Replaced with `Zorn1931Alternativen` (`10.1007/BF02940993`, full text verified in Round 5, p. 123) co-cited with `Baez2002Octonions`. Round 6 full-text visual inspection of all 10 pages (pp. 251--260) confirmed exclusively associative rings (Artin--Wedderburn), documented with verbatim Sec. 1 definition quote (30 words) under **Examined and rejected**.
 2. **`Lindblad1976Generators` (retired & replaced):** Replaced with `Lindblad1975Completely` (`10.1007/BF01609396`, full text verified in Round 5, p. 149) for quantum relative-entropy monotonicity under CPTP maps; full retired BibTeX preserved under **Retired entries**.
 3. **`BezboruahShepherdson1976Second` & `Feferman1960Arithmetization` (Round 5 attribution repair):** Full-text verification showed Bezboruah & Shepherdson (1976, Theorem 1 & Corollary p. 505) prove *unprovability* of $\mathrm{Con}_Q$ in $Q$ under a natural coding while crediting provable nonstandard consistency formulae to Feferman (1960). Added OA-verified `Feferman1960Arithmetization` (`10.4064/fm-49-1-35-92`, Theorem 5.9 p. 68, Corollary 5.10 p. 69) and re-scoped `BezboruahShepherdson1976Second` accurately.
 4. **`Rosenfeld2017Event` (Round 5--6 numerical repair):** Table `tab:six_witness_handbook` Row 1 reports the published PRL headline value `S = 2.221 ± 0.033` (statistical significance `6.7\sigma`, one-sided p-value `P < 2.57 \times 10^{-9}` vs. local bound 2, p. 010402-4; replacing Supplemental Table S14's bare heterogeneous mean `2.131`).
 5. **`Williams2025Simulating` (Round 5 DBLP confirmation):** DBLP SPARQL (`journals/jacm/Williams26`) confirmed `Article 16` (`16:1--16:25`, *J. ACM* **73**(3), 2026); updated `.bib` `pages` and `primaryClass`.
 6. **`Futamura1971Partial` (Round 5 historical scoping):** Full-text verification of the 1999 HOSC reprint confirmed Eqs. (2)--(3) (first two projections) and Fig. 1 (compiler-compiler) without writing the explicit third projection formula; manuscript wording scoped to "initiated by the first two projections and compiler-compiler construction in `Futamura1971Partial`".
-7. **Round 6 primary-source full-text verification (`I6.12`) and Paper V benchmark alignment (`I6.1`):** Visually verified character-by-character against rendered page scans: `Glennie1966Identities` (official MSP OA PDF `msp.org/pjm/1966/16-1/pjm-v16-n1-p05-s.pdf`, upgraded from `NO-SOURCE` to `VERIFIED`), `Stone1932` (open Internet Archive microfilm, pp. 643--648), `Einstein1935Can` (OpenAlex cached PDF, added verified `number = {10}` to `.bib`), `Bohm1952SuggestedB` (open Internet Archive microfilm, added verified `number = {2}` to `.bib`), `GunaydinPironRuegg1978` (upgraded from `ABSTRACT-ONLY` to `VERIFIED`), and `Artin1927Hyperkomplexe` (full 10-page scan confirming exclusively associative rings). Replaced superseded pre-V6 doubled experimental bounds (`0.00922` / `0.0210`) with Paper V's verified derived $95\%$ bounds (`Storz2023Loophole` $|\lambda|\sin\theta_B \le 0.0067$ Bonferroni-4 / $\le 0.00592$ single-contrast; `Jin2017Experimental` NV Sorkin $|\kappa_3| \le 0.0106$ from $0.0017 \pm 0.0045$), added explicit Paper VI Claim/Evidence/Verdict contexts for all 39 inherited keys, and synced all legacy pre-Round-1 `Claim:` strings and live locators.
-7. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
-8. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
+7. **Round 6--7 primary-source verification, locator sync, and benchmark alignment (`I6.1`, `I6.12`, `I7.7`, `I7.11`):** Visually verified character-by-character against rendered page scans: `Glennie1966Identities` (official MSP OA PDF, upgraded from `NO-SOURCE` to `VERIFIED`, `month = {nov}` synced in `.bib`), `Stone1932` (open Internet Archive microfilm, pp. 643--648), `Einstein1935Can` (OpenAlex cached PDF, `number = {10}` added to `.bib`), `Bohm1952Suggested` / `Bohm1952SuggestedB` (`number = {2}` added to both in `.bib`), `GunaydinPironRuegg1978` (upgraded from `ABSTRACT-ONLY` to `VERIFIED` with superseded pointer in `common/verification/bib.md`), and `Artin1927Hyperkomplexe` (full 10-page scan confirming exclusively associative rings). Aligned experimental bounds with Paper V (`Storz2023Loophole` worst-azimuth simultaneous $95\%$ CL $|\lambda|\sin\theta_B \le 0.00942$ [$0.009418$], pointwise $\le 0.00837$, optimal azimuth $c_\phi = 1$: $\le 0.0067$ / $\le 0.00592$; `Jin2017Experimental` $|\kappa_3| \le 0.0106$; `Kauten2017Obtaining` classical $< 6.1\times 10^{-5}$ vs. single-photon $\le 3.14\times 10^{-3}$; `Pleinert2021Testing` IC $\le 0.0174$ vs. PC $\le 0.154$). Mechanically synced and verified 122/122 live Paper VI locators (all 83 primary entries and all 39 inherited entries) and synced all residual legacy `Claim:` strings and labels.
+8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
+9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
 ## Complete 122-Key Citation Ledger
 
@@ -153,41 +153,19 @@ All citation discrepancies identified across the initial primary-source audit an
 ## Paper VI Primary-Source Verification Entries (83 Entries)
 
 ### Baez2002Octonions
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1318
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
 - **Verified authors**: John C. Baez
 - **Verified title**: The octonions
 - **Journal**: Bulletin of the American Mathematical Society 39(2), 145-205 (2002)
 - **DOI**: 10.1090/S0273-0979-01-00934-X ; arXiv:math/0105155
 - **Claims supported (`octonionic_reality_full.tex`)**: Fano multiplication rules (`subsec:fano_g2`), Hurwitz normed division-algebra classification and Adams parallelizability context (`ax:O4`), $G_2 = \mathrm{Aut}(\mathbb{O})$ ($\dim 14$, transitive on $S^6$, stabilizer $\mathrm{SU}(3)$), non-associativity and alternativity / Artin's theorem (`thm:order2_order3_engine`, `thm:path_dependence_arrow`), exceptional Jordan algebra $J_3(\mathbb{O})$, Freudenthal determinant, octonionic projective plane $\mathbb{OP}^2 = F_4/\mathrm{Spin}(9)$, and non-Desarguesian geometry (`sec:intro`, `subsec:order2_order3`, `prop:physics_2to3_necessity`).
 - **Verification channel**: FULL-TEXT via arXiv primary source (`arXiv:math/0105155`, "The Octonions", arXiv:math/0105155).
-- **Quotes** (verbatim from arXiv text):
- - Multiplication table from Fano (`subsec:fano_g2`): L81 "the Fano plane completely describes the algebra structure of the octonions." L77 "If e_i, e_j, and e_k are cyclically ordered in this way then" [followed by e_i e_j = e_k].
- - G2 = Aut(O) (`subsec:fano_g2`): L488 "In 1914, Elie Cartan noted that the smallest of the exceptional Lie groups, G_2, is the automorphism group of the octonions [15]." L224 tabulates "G_2 \cong Aut(O)".
- - dim 14 and transitivity on S^6 (`subsec:fano_g2`, `prop:projection_geometry`): L493 "\dim G_2 = \dim S^6 + \dim S^5 + \dim S^3 = 14." L505 "Since \mathfrak{g}_2 is 14-dimensional ... they come from two copies of Im(O), the 7-dimensional space consisting of all imaginary octonions." (The S^6 term is exactly the transitive action on unit imaginary octonions; L491-492 describe mapping e_1 "to any point ... on the 6-sphere of unit imaginary octonions".)
- - 7D fundamental representation on im(O) (`subsec:fano_g2`, `thm:oct_atemporality`): L500 "G_2 \hookrightarrow Spin(8) \rightarrow SO(O)"; im(O) is "the 7-dimensional space consisting of all imaginary octonions" (L505).
-- **Aptness**: APT for (i), (ii), the Fano multiplication table, and the 7D representation, all quoted above. CAVEAT: thm part (iii), "stabilizer of any unit imaginary octonion is SU(3)", was NOT located verbatim in Baez (Baez L776 mentions the coset Spin(6)/SU(3) but not the unit-imaginary-octonion stabilizer as SU(3)); this standard fact is co-cited to Freudenthal1985 in the theorem and is left resting on that co-citation plus canonical knowledge.
-- **Nonassociativity claim (monograph usage, opening of sec:no_evolution), verified 2026-08-19**: The monograph cites Baez2002 for the fact that the octonions are not associative. Verbatim from arXiv text: L8 "But the octonions are the crazy old uncle nobody lets out of the attic: they are nonassociative." L16 (Hamilton's July 1844 letter to Graves) "A \cdot BC = AB \cdot C = ABC, if A, B, C be quaternions, but not so, generally, with your octaves." APT.
-- **CONVENTION CORRECTION 2026-08-19 (monograph usage)**: An earlier draft previously printed "$(e_1 e_2) e_4 = -e_1 (e_2 e_4)$ in the standard basis \cite{Baez2002}". Under Baez's own labeling (oriented lines $\{i, i+1, i+3\}$ mod 7, so $e_1 e_2 = e_4$; cf. the conv:fano paragraph and equations.py section 25), $\{1,2,4\}$ is a Fano line, so $e_1, e_2, e_4$ generate a quaternion subalgebra and both routes equal $-1$: the printed identity is FALSE under Baez's table, though true under the verification suite's table (where $e_1 e_2 = e_3$ and the associator $[e_1,e_2,e_4] = -2e_6$). The sentence was rewritten to state the identity under the suite's convention and to cite Baez2002 for nonassociativity as such; equations.py gained two checks (paper-table witness holds with unit norm; Baez-labeling witness fails, both routes $-1$).
-- **ADDENDUM 2026-08-28 (monograph usage, rem:unitary_algebras + rem:interface)**: four further claims verified from the arXiv submitted LaTeX source (arxiv-source math/0105155, oct.tex; line numbers are oct.tex lines):
- - Alternativity and Artin's theorem (the "pairwise coherence" clause): L402-404 "It is {\bf alternative} if the subalgebra generated by any two elements is associative." and L406-412 "As we shall see, the octonions are not associative, but they are alternative. How does one check a thing like this? By a theorem of Emil Artin \cite{Schafer}, an algebra A is alternative iff for all a,b [in] A we have (aa)b = a(ab), (ab)a = a(ba), (ba)a = b(aa)".
- - Sp(n) built from quaternion matrices (the associativity-dependent construction): L2453 "\Sp(n) = { x [in] \H[n] : xx* = 1 }", with L2455-2459 identifying O(n), U(n), Sp(n) as the isometry groups arising from R, C, H.
- - G2 = Aut(O), dimension 14, inside SO(7): L2510-2516 "we must introduce G_2: the smallest of the exceptional Lie groups, and none other than the automorphism group of the octonions." / "In 1914, Elie Cartan noted that the smallest of the exceptional Lie groups, G_2, is the automorphism group of the octonions [Cartan]."; L2552 "dim G_2 = dim S^6 + dim S^5 + dim S^3 = 14"; L2622-2629 "We have seen that G_2 sits inside SO(8), but we can do better: it actually sits inside SO(7). After all, every automorphism of the octonions fixes the identity, and thus preserves the space of octonions orthogonal to the identity. This space is just Im(O)".
- - Aut(H) = SO(3), the quaternionic mirror of Aut(O) = G2 (for rem:interface): L2688-2691 "It is clear that the group of all real-linear transformations of $\Im(\H)$ preserving the cross product is just $\SO(3)$, which is also the automorphism group of the quaternions. One can similarly show that the group of real-linear transformations of $\Im(\O)$ preserving the cross product is exactly $\G_2$." Same fact in tabular form in the displayed chain at L1206-1218 (equation label Aut(t)): the rows read "1 [iso] Aut(R)", "Z_2 [iso] Aut(C)", "\SO(3) &\iso& \Aut(\H)", "\G_2 &\iso& \Aut(\O)". Also verified for the interface remark's slice geometry, L2684-2686: "For $\Im(\H)$, these two properties are enough to determine $x \times y$ up to a sign. For $\Im(\O)$ they are not --- but they become so if we also use the fact that $x \times y$ lies inside a copy of $\Im(\H)$ that contains $x$ and $y$." (every cross product of two imaginary octonions lies in a quaternionic slice through its factors). First three APT for rem:unitary_algebras: unitary groups over R, C, H exist because those algebras are associative; over O the paper instead has only the automorphism group G_2, which preserves the inner product (hence lengths and angles) and the cross product but composes as a symmetry, not as a dynamics. Fourth APT for rem:interface: the interface pairing Aut(H) = SO(3) inside Aut(O) = G2, and the quaternionic-slice geometry of the 7D cross product, are Baez's own statements.
-- **Additional claims verified (monograph usage, all from `arXiv:math/0105155`)**:
- - Claim (`subsec:cubic_born`, before lem:frame_extension; also prop:trace_bounds): every idempotent of J_3(O) has trace 0, 1, 2, or 3 and is diagonal up to automorphism; automorphisms are transitive on states.
-   - Quote (L425-L426): "Up to automorphism, every projection in \mathfrak{h}_3(\mathbb{O}) looks like one of these four:" [p_0 = 0, p_1 = diag(1,0,0), p_2 = diag(1,1,0), p_3 = I]
-   - Quote (L429): "It follows that the trace of any projection in \mathfrak{h}_3(\mathbb{O}) is 0, 1, 2, or 3."
-   - Quote (L434): "any projection with trace 2 is of the form 1 - p where p has trace 1."
- - Claim (`subsec:spinors`, after prop:spin_nine): OP^2 = F_4/Spin(9) and f_4 = so(9) + S_9 with S_9 = O^2 the 16-dimensional spinor representation.
-   - Quote (L572): "\mathbb{OP}^2 \cong F_4/\text{Spin}(9). (15)"
-   - Quote (L580): "\mathfrak{f}_4 \cong \mathfrak{so}(9) \oplus S_9 (16)"
-   - Quote (L415): "\mathbb{O}^2 \cong S_9."
-   - (The former attribution of eq. (16) to Adams was dropped: Baez's text at L580 does not name Adams there, and the claim is cited to Baez alone.)
- - Claim (`thm:ordered_frames(ii)` proof, added 2026-07-30): the subalgebra of a normed division algebra generated by a subalgebra and a norm-one element orthogonal to it is the Cayley-Dickson double of that subalgebra.
-   - Quote (L173): "With a little thought, it follows that the subalgebra of \mathbb{K} generated by \mathbb{K}_0 and i is isomorphic as a *-algebra to \mathbb{K}'_0, the *-algebra obtained from \mathbb{K}_0 by the Cayley-Dickson construction."
-   - Quote (L174): "To construct \mathbb{K}_{i+1}, we simply need to choose a norm-one element of \mathbb{K} that is orthogonal to every element of \mathbb{K}_i."
- - Claim (`thm:unique_trilinear` proof): the dimension count 14 = 6 + 5 + 3.
-   - Quote (L493; also verified in the G2 record above): "\dim G_2 = \dim S^6 + \dim S^5 + \dim S^3 = 14."
+- **Quotes** (verbatim from `arXiv:math/0105155` LaTeX source `oct.tex`):
+  - Fano multiplication table (`subsec:fano_g2`): `"the Fano plane completely describes the algebra structure of the octonions."` (`oct.tex` L81).
+  - Non-associativity and alternativity / Artin's theorem (`subsec:axioms_hurwitz`, `thm:order2_order3_engine`, `thm:path_dependence_arrow`): `"It is alternative if the subalgebra generated by any two elements is associative."` (`oct.tex` L402--404); `"As we shall see, the octonions are not associative, but they are alternative. ... By a theorem of Emil Artin [Schafer], an algebra A is alternative iff for all a,b in A we have (aa)b = a(ab), (ab)a = a(ba), (ba)a = b(aa)"` (`oct.tex` L406--412).
+  - $G_2 = \mathrm{Aut}(\mathbb{O})$, $\dim G_2 = 14$, transitivity on $S^6$, and $\mathrm{Im}(\mathbb{O})$ representation (`subsec:fano_g2`, `prop:projection_geometry`, `thm:oct_atemporality`): `"In 1914, Elie Cartan noted that the smallest of the exceptional Lie groups, G_2, is the automorphism group of the octonions [15]."` (`oct.tex` L488); `"\dim G_2 = \dim S^6 + \dim S^5 + \dim S^3 = 14."` (`oct.tex` L493); `"G_2 \hookrightarrow Spin(8) \rightarrow SO(O)"` (`oct.tex` L500).
+  - Projections in $J_3(\mathbb{O})$, $\mathbb{OP}^2 \cong F_4/\mathrm{Spin}(9)$, and Cayley--Dickson doubling (`subsec:order2_order3`, `prop:physics_2to3_necessity`): `"It follows that the trace of any projection in \mathfrak{h}_3(\mathbb{O}) is 0, 1, 2, or 3."` (`oct.tex` L429); `"\mathbb{OP}^2 \cong F_4/\text{Spin}(9)."` (`oct.tex` L572).
+- **Aptness**: **SUPPORTED** across all Paper VI contexts (note: Baez's own Fano labeling uses $\{i, i+1, i+3\} \pmod 7$, whereas Paper VI adopts its explicit canonical Cayley--Dickson Fano convention in Eq.~\eqref{eq:fano_triples} and cites `Baez2002Octonions` for the structural theorems; the stabilizer $\mathrm{Stab}_{G_2}(e_7) \cong \mathrm{SU}(3)$ is co-cited with `HutchisonParticle2026`). (Archival Paper V / monograph verification notes from `arXiv:math/0105155` are preserved in `common/verification/bib.md`.)
 - **Status**: **VERIFIED**
 
 ---
@@ -200,7 +178,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Journal**: Communications in Mathematical Physics 28(3), 251--257 (1972)
 - **DOI**: 10.1007/BF01645779
 - **Verification channel**: Crossref + INSPIRE-HEP verified (canonical origin of finite Lieb--Robinson velocity for local lattice Hamiltonians).
-- **Claims supported**: Bounded-range local lattice Hamiltonians propagate information at finite group velocity $v_{\mathrm{LR}} = O(E_{\mathrm{loc}} a / \hbar)$ (`def:ctd_classes`, `thm:ctd_equivalence`).
+- **Claims supported**: Bounded-range local lattice Hamiltonians propagate information at finite group velocity $v_{\mathrm{LR}} = O(E_{\mathrm{loc}} a / \hbar)$ (`def:ctd_classes`, `thm:ctd_isomorphism`).
 - **Primary-source verbatim abstract (INSPIRE-HEP primary abstract (Springer, doi:10.1007/BF01645779)):**
   - "It is shown that if is a finite range interaction of a quantum spin system,t the associated group of time translations, xthe"
 - **Access and status**: Crossref + INSPIRE-HEP primary abstract verified (paywalled Springer article; full text not fetched in-session). Status: **ABSTRACT-ONLY**.
@@ -224,7 +202,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Cohn1954Homomorphic
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `eq:glennie_triple_vandermonde` L1405
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `eq:glennie_triple_vandermonde` L1415
 - **Metadata and index**: P. M. Cohn (Paul M. Cohn), "On Homomorphic Images of Special Jordan Algebras," *Canadian Journal of Mathematics* **6**, 253--264 (1954). DOI: `10.4153/CJM-1954-026-9`. Verified via Crossref, OpenAlex, and Cambridge Core OA published PDF (`p. 253` title page prints `P. M. COHN`, no issue number). **Minor metadata note**: `.bib` expands author to `Cohn, Paul M.` (printed `P. M. Cohn` on title page and Crossref) and uses sentence case in title.
 - **Access and status**: Full OA published PDF (`https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3ACDB09FFCDD737DCC9D0EFBCDBA6487/S0008414X00023701a.pdf/div-class-title-on-homomorphic-images-of-special-jordan-algebras-div.pdf`) and OpenAlex GROBID XML (`W2312969602`) retrieved; quoted pages (`pp. 253, 261`) visually verified from rendered PNGs. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -257,7 +235,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Jacobson1968Jordan
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `eq:glennie_triple_vandermonde` L1401, `eq:glennie_triple_vandermonde` L1405
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `eq:glennie_triple_vandermonde` L1411, `eq:glennie_triple_vandermonde` L1415
 - **Metadata and index**: Nathan Jacobson, *Structure and Representations of Jordan Algebras*, *American Mathematical Society Colloquium Publications*, Vol. 39, American Mathematical Society, Providence, RI (1968). ISBN: `978-0-8218-7472-1`, DOI: `10.1090/coll/039`. Verified via Crossref (`container-title`: `Colloquium Publications`), OpenAlex, and `allpapers-bibtex`. Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, AMS bookstore (`403 Forbidden`). Paywalled AMS monograph; Crossref metadata and OpenAlex publisher abstract retrieved. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -309,7 +287,7 @@ All citation discrepancies identified across the initial primary-source audit an
 }
 ```
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L104, thm:order2_order3_engine L207, thm:order2_order3_engine L214, eq:peirce_rank1_renewal L1318, eq:luders_peirce_dict L1327, eq:glennie_mixing L1368, eq:glennie_triple_vandermonde L1401]` Claim: Minimum possible degree of a 3-generator special Jordan $S$-identity is $8$ (Theorem 2, p. 48), with explicit degree-8 identity Eq. (9) (p. 57) vanishing identically on every special Jordan algebra while failing on the exceptional Albert algebra $H(C_3) = J_3(\mathbb{O})$ (pp. 56--57).
+  - `[octonionic_reality_full.tex: sec:intro L104, thm:order2_order3_engine L207, thm:order2_order3_engine L214, eq:peirce_rank1_renewal L1328, eq:luders_peirce_dict L1337, eq:glennie_mixing L1378, eq:glennie_triple_vandermonde L1411]` Claim: Minimum possible degree of a 3-generator special Jordan $S$-identity is $8$ (Theorem 2, p. 48), with explicit degree-8 identity Eq. (9) (p. 57) vanishing identically on every special Jordan algebra while failing on the exceptional Albert algebra $H(C_3) = J_3(\mathbb{O})$ (pp. 56--57).
     - Evidence: `"It is the purpose of this paper to establish that the minimum possible degree for an S-identity is 8 and to give an example of an S-identity of degree 8."` (p. 47, 30 words); `"THEOREM 2. K_3 contains no (nonzero) element of degree less than eight."` (Sec. 1, p. 48, 12 words); `"By construction it holds in J_0^{(3)} and we may see that it does not hold in H(C_3), where C is the eight-dimensional Cayley algebra"` (Sec. 2, p. 56, 24 words); `"Substitution in (9) of the same elements as were substituted in (8) shows that (9) is an S-identity."` (Sec. 2, p. 57, 18 words). Under Glennie's triple product $\{abc\}_{\mathrm{Gl}} = \frac{1}{2}(abc+cba)$ (Eq. (2), p. 47) and relabeling $(x,z,y) \mapsto (X,Y,Z)$, Glennie's Eq. (9) equals $-2\,G_8(X,Y,Z)$ identically.
     - Verdict: **SUPPORTED**.
 - **Notes**: Upgraded from `NO-SOURCE` to full-text `VERIFIED` in Round 6 via official MSP OA publisher PDF. No bibliographic discrepancies with `.bib`.
@@ -320,7 +298,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Metadata and index**: Hans Freudenthal, "Oktaven, Ausnahmegruppen und Oktavengeometrie," *Geometriae Dedicata* **19**(1), 7--63 (1985). DOI: `10.1007/BF00233101`. Verified via Crossref and OpenAlex metadata.
 - **Access and status**: Paywalled Springer article; Crossref/OpenAlex metadata verified; full text not fetched in-session. Status: **NO-SOURCE**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L102, subsec:order2_order3 L175, eq:freudenthal_sharp L193, thm:order2_order3_engine L214, eq:peirce_rank1_renewal L1318]` Claim: Exceptional Lie group $G_2 = \mathrm{Aut}(\mathbb{O})$ and $F_4 = \mathrm{Aut}(J_3(\mathbb{O}))$ properties and octonionic projective geometry (co-cited with full-text-verified `Baez2002Octonions`).
+  - `[octonionic_reality_full.tex: sec:intro L102, subsec:order2_order3 L175, eq:freudenthal_sharp L193, thm:order2_order3_engine L214, eq:peirce_rank1_renewal L1328]` Claim: Exceptional Lie group $G_2 = \mathrm{Aut}(\mathbb{O})$ and $F_4 = \mathrm{Aut}(J_3(\mathbb{O}))$ properties and octonionic projective geometry (co-cited with full-text-verified `Baez2002Octonions`).
     - Evidence: Unavailable — paywalled article not fetched in-session; all cited $G_2$ and $J_3(\mathbb{O})$ properties are independently verified via co-cited full-text `Baez2002Octonions` and Lean 4.
     - Verdict: **PARTIAL** (`NO-SOURCE`; jointly supported with full-text-verified `Baez2002Octonions`).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -349,7 +327,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Verified title**: Flow diagrams, turing machines and languages with only two formation rules
 - **Journal**: Communications of the ACM 9(5), 366-371 (1966)
 - **DOI**: 10.1145/355592.365646
-- **Claims supported (`octonionic_reality_full.tex`)**: `subsec:ctd_bijection` (`prop:time_forces_complex` L260), structured-programming completeness normalizing flow diagrams into a fixed finite basis of control primitives.
+- **Claims supported (`octonionic_reality_full.tex`)**: `subsec:assoc_demands_time` (`eq:prob_current_polar` L262), structured-programming completeness normalizing flow diagrams into a fixed finite basis of control primitives.
 - **Verification channel**: ABSTRACT-LEVEL (OpenAlex inverted-abstract reconstruction).
 - **Quote**:"Two normalization methods of flow diagrams are given. The first has [three] base diagrams; the second, only two." (OpenAlex abstract has an OCR artifact"|hree" for"three"; the sense is the paper's normalization into a small fixed set of base diagrams.)
 - **Aptness**: APT but INDIRECT. The paper states the modern textbook form (sequence/selection/iteration suffice); the 1966 original phrases the result as normalization of flow diagrams into two/three formation rules. Attribution is standard; the exact textbook triple is a later restatement, as already flagged. NOT inapt, but the reader should know the source's own wording differs from the theorem as stated in the paper.
@@ -368,7 +346,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Journal**: Foundations of Physics 16(6), 507--531 (1986)
 - **DOI**: 10.1007/BF01886518
 - **Verification channel**: Crossref + INSPIRE-HEP verified (canonical origin of the time-independent clock-register Hamiltonian compiling reversible logic gates into continuous unitary evolution).
-- **Claims supported**: Clock-register time-independent Hamiltonian construction encoding sequential unitary gates (`thm:ctd_equivalence`(i), `eq:pst_clock_ham`).
+- **Claims supported**: Clock-register time-independent Hamiltonian construction encoding sequential unitary gates (`thm:ctd_isomorphism`(i), `eq:pst_clock_ham`).
 - **Primary-source verbatim abstract (INSPIRE-HEP primary abstract (Springer, doi:10.1007/BF01886518)):**
   - "The physical limitations, due to quantum mechanics, on the functioning of computers are analyzed."
 - **Access and status**: Crossref + INSPIRE-HEP primary abstract verified (paywalled Springer article). Status: **ABSTRACT-ONLY**.
@@ -388,7 +366,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **DOI**: 10.1103/PhysRevLett.92.187902
 - **arXiv**: quant-ph/0309131 (PMID 15169534)
 - **Source URL**: `arXiv:quant-ph/0309131`
-- **Claims supported**: Parabolic nearest-neighbor couplings $J_n = \tfrac{\lambda}{2}\sqrt{n(N-n)}$ map a linear spin chain onto fictitious spin $S = (N-1)/2$ angular momentum $H = \lambda S_x$, achieving unit-fidelity state transfer $\langle N|e^{-i\lambda t S_x}|1\rangle = (-i\sin(\lambda t/2))^{N-1}$ at $t = \pi/\lambda$ (`thm:ctd_equivalence`(i), `eq:pst_clock_ham`--`eq:pst_su2_conj`).
+- **Claims supported**: Parabolic nearest-neighbor couplings $J_n = \tfrac{\lambda}{2}\sqrt{n(N-n)}$ map a linear spin chain onto fictitious spin $S = (N-1)/2$ angular momentum $H = \lambda S_x$, achieving unit-fidelity state transfer $\langle N|e^{-i\lambda t S_x}|1\rangle = (-i\sin(\lambda t/2))^{N-1}$ at $t = \pi/\lambda$ (`thm:ctd_isomorphism`(i), `eq:pst_clock_ham`--`eq:pst_su2_conj`).
 - **Quotes**:
  - "Moreover, if one allows fixed but different couplings between the qubits then perfect state transfer can be achieved over arbitrarily long distances in a linear chain." (arXiv text #L9`)
  - "The above matrix, Eq. (13), is identical to the representation of the Hamiltonian H of a fictitious spin S = \frac{1}{2}(N-1) particle: H = \lambda S_x, where S_x is its angular momentum operator and \lambda is some constant. In this case, the matrix elements J_n are equal to \frac{\lambda}{2}\sqrt{n(N-n)}." (arXiv text #L59`)
@@ -407,7 +385,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **DOI**: 10.22331/q-2019-07-12-163
 - **arXiv**: 1610.06546
 - **Source URL**: `arXiv:1610.06546`
-- **Claims supported**: Optimal block-encoded Hamiltonian simulation of $e^{-iHt}$ to error $\varepsilon$ with query complexity $O(\alpha t + \log(1/\varepsilon)/\log\log(1/\varepsilon))$ for linear combinations of unitaries (`thm:ctd_equivalence`(ii), `eq:qubitization_bound`).
+- **Claims supported**: Optimal block-encoded Hamiltonian simulation of $e^{-iHt}$ to error $\varepsilon$ with query complexity $O(\alpha t + \log(1/\varepsilon)/\log\log(1/\varepsilon))$ for linear combinations of unitaries (`thm:ctd_isomorphism`(ii), `eq:qubitization_bound`).
 - **Quotes**:
  - "Theorem 1 (Optimal Hamiltonian simulation by Qubitization). Given a unitary \hat{U} on q qubits and state preparation unitary \hat{G}|0\rangle = |G\rangle such that \langle G|\hat{U}|G\rangle = \hat{C} is a complex matrix on n \leq q qubits, e^{-i\hat{H}t} can be simulated for time t, error \epsilon in trace distance, and failure probability \mathcal{O}(\epsilon), with q + 2 qubits in total and \Theta(N) queries to controlled-\hat{G}, controlled-\hat{U}, and their inverses, and \mathcal{O}(N) additional single and two-qubit primitive quantum gates where \hat{H} = \frac{1}{2}(\hat{C} + \hat{C}^\dagger), N = t + \frac{\log(1/\epsilon)}{\log\log(1/\epsilon)}." (arXiv text #L19-L20`, plus Cor. 8 in Table 1 arXiv text #L11` giving $\alpha t + \frac{\log(1/\epsilon)}{\log\log(1/\epsilon)}$ for $\sum_j \alpha_j \hat{U}_j$).
 - **Status**: **VERIFIED**
@@ -424,7 +402,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **DOI**: 10.1142/S0129054112500153
 - **arXiv**: 1102.1612
 - **Source URL**: `arXiv:1102.1612`
-- **Claims supported (`octonionic_reality_full.tex`)**: `subsec:ctd_bijection` (`def:ctd_classes` L278), derives discrete-time quantum computability from spatial homogeneity, bounded information density, and finite velocity of propagation (Gandy-style quantum cellular automata), and explicitly notes investigating the continuous-time picture as future work.
+- **Claims supported (`octonionic_reality_full.tex`)**: `subsec:ctd_bijection` (`def:ctd_classes` L280), derives discrete-time quantum computability from spatial homogeneity, bounded information density, and finite velocity of propagation (Gandy-style quantum cellular automata), and explicitly notes investigating the continuous-time picture as future work.
 - **Quotes**:
  - "Gandy formulates postulates about physics, such as homogeneity of space and time, bounded density and velocity of information -- and proves that the physical Church-Turing thesis is a consequence of these postulates. We provide a quantum version of the theorem." (arXiv text #L8`)
  - "Further work could be done along this direction by introducing a notion of 'reasonable measurement' [27], or investigating the continuous-time picture as started by [31, 32]." (arXiv text #L120`)
@@ -438,7 +416,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Metadata and index**: M. Hossein Partovi, "Quantum thermodynamics," *Physics Letters A* **137**(9), 440--444 (1989). DOI: `10.1016/0375-9601(89)90221-1`. Verified via Crossref and OpenAlex metadata.
 - **Access and status**: Paywalled Elsevier article; Crossref/OpenAlex metadata verified; full text/abstract not retrieved in-session. Status: **NO-SOURCE**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: prop:unitary_landauer_uhlmann L506, eq:uhlmann_heat_fidelity L529]` Claim: Entropy production inequality $\Delta S_A + \Delta S_B \ge 0$ from global unitarity, initial factorizability, and Araki--Lieb subadditivity (co-cited with full-text-verified `ArakiLieb1970`, `Esposito2010Entropy`, and `ReebWolf2014Improved`).
+  - `[octonionic_reality_full.tex: prop:unitary_landauer_uhlmann L507, eq:uhlmann_heat_fidelity L530]` Claim: Entropy production inequality $\Delta S_A + \Delta S_B \ge 0$ from global unitarity, initial factorizability, and Araki--Lieb subadditivity (co-cited with full-text-verified `ArakiLieb1970`, `Esposito2010Entropy`, and `ReebWolf2014Improved`).
     - Evidence: Unavailable — paywalled pre-arXiv article not fetched in-session; mathematical inequality independently proved and verified via co-cited full-text `Esposito2010Entropy` and `ReebWolf2014Improved`.
     - Verdict: **PARTIAL** (`NO-SOURCE`; jointly supported with full-text-verified `Esposito2010Entropy` and `ReebWolf2014Improved`).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -446,7 +424,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Uhlmann1976Transition
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:heat_decomp` L520
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:heat_decomp` L521
 - **Metadata and index**: A. Uhlmann (Armin Uhlmann), "The 'transition probability' in the state space of a $*$-algebra," *Reports on Mathematical Physics* **9**(2), 273--279 (1976). DOI: `10.1016/0034-4877(76)90060-4`. Verified via Crossref (`Uhlmann, A.`), OpenAlex, INSPIRE-HEP, and SciX/ADS. **Minor metadata note**: Crossref lists `Uhlmann, A.`, expanded in `.bib` to `Uhlmann, Armin`.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, INSPIRE-HEP, SciX/ADS. Paywalled Elsevier journal; SciX/ADS abstract retrieved and corroborated via `paperclip` (`arx_quant-ph0504073/content.lines#L35`). Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -480,7 +458,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Metadata and index**: A. N. Kolmogorov, "Three approaches to the quantitative definition of information," *International Journal of Computer Mathematics* **2**(1--4), 157--168 (1968). DOI: `10.1080/00207166808803030` (English translation of *Problemy Peredachi Informatsii* **1**(1), 3--11, 1965). Verified via Crossref, OpenAlex (`W2005097301`), and published Taylor & Francis PDF pp. 157--168.
 - **Access and status**: OpenAlex (`W2005097301`, paywalled); Crossref; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1080/00207166808803030`, `md5=a59988a03dc90fdfa299adffe289fd81`) $\to$ published PDF (pp. 157--168); pp. 165--166 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L104, subsec:kolmogorov_landauer_7d L548, eq:7d_fwd_bwd_symmetry L571, eq:zurek_landauer_excess L608]` Claim: Algorithmic complexity (invariance up to additive constant and uncomputability), co-cited with `Chaitin1975Theory` and `LiVitanyi2019Kolmogorov` for prefix-free $K_{\mathrm{TM}}$.
+  - `[octonionic_reality_full.tex: sec:intro L104, subsec:kolmogorov_landauer_7d L549, eq:7d_fwd_bwd_symmetry L572, eq:zurek_landauer_excess L609]` Claim: Algorithmic complexity (invariance up to additive constant and uncomputability), co-cited with `Chaitin1975Theory` and `LiVitanyi2019Kolmogorov` for prefix-free $K_{\mathrm{TM}}$.
     - Evidence: `"Fundamental theorem. There exists a partially recursive function A(p, x) such that for any other partially recursive function \varphi(p, x) we have the inequality K_A(y/x) \leqq K_\varphi(y/x) + C_\varphi, where the constant C_\varphi does not depend on x or y."` (§3, p. 165; 28 words); `"As a result, the function K_\varphi(y/x) cannot be effectively calculated (generally recursive) even if it is known to be finite for all x and y."` (§3, p. 165; 23 words).
     - Verdict: **SUPPORTED** (jointly with `Chaitin1975Theory` and `LiVitanyi2019Kolmogorov`; Kolmogorov 1965/1968 defines plain complexity $K_A(y/x)$, while prefix-free $K_{\mathrm{TM}}$ is due to Chaitin 1975).
 - **Notes**: Crossref title footnote marker cleaned in `.bib`; 1965 Russian original documented in `.bib` `note`.
@@ -488,7 +466,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Chaitin1974Information
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L894, `eq:deterministic_outcome_readout` L918, `thm:godel_completeness_7d` L990, `eq:double_portal_censorship` L1035, `eq:double_portal_censorship` L1039
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895, `eq:levin_schnorr_cylinder` L924, `thm:godel_completeness_7d` L996, `eq:double_portal_censorship` L1041, `eq:double_portal_censorship` L1045
 - **Metadata and index**: Gregory J. Chaitin, "Information-Theoretic Limitations of Formal Systems," *Journal of the ACM* **21**(3), 403--424 (1974). DOI: `10.1145/321832.321839`. Verified via Crossref API and OpenAlex (including official abstract). Added to replace misattributed `Chaitin1975Theory` at the two Chaitin-incompleteness-theorem contexts.
 - **Access and status**: Paywalled ACM journal; Crossref metadata and full OpenAlex abstract retrieved and verified. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -515,7 +493,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Chaitin1975Theory
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `subsec:kolmogorov_landauer_7d` L548, `thm:kolmogorov_landauer_unification` L557, `eq:7d_fwd_bwd_symmetry` L571, `eq:zurek_landauer_excess` L608, `eq:ctd_no_randomness` L894, `eq:ctd_no_randomness` L895, `eq:deterministic_outcome_readout` L920
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `subsec:kolmogorov_landauer_7d` L549, `thm:kolmogorov_landauer_unification` L558, `eq:7d_fwd_bwd_symmetry` L572, `eq:zurek_landauer_excess` L609, `eq:ctd_no_randomness` L895, `eq:ctd_no_randomness` L896, `eq:levin_schnorr_cylinder` L926
 - **Metadata and index**: Gregory J. Chaitin, "A Theory of Program Size Formally Identical to Information Theory," *Journal of the ACM* **22**(3), 329--340 (1975). DOI: `10.1145/321892.321894`. Verified via Crossref, OpenAlex, and full OA PDF title page (`p. 329`). Matches `.bib` cleanly.
 - **Access and status**: Full OA PDF (`https://content.openalex.org/works/W2020311636.pdf`) and OpenAlex GROBID XML (`W2020311636`) retrieved; quoted pages (`pp. 337--338`) visually verified from rendered PNGs. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -545,7 +523,7 @@ All citation discrepancies identified across the initial primary-source audit an
   - `[octonionic_reality_full.tex Sec. 5.2 (thm:kolmogorov_landauer_unification & proof)]` Claim: Uncomputability of $K_{\mathrm{TM}}$ via Berry diagonalization and Turing equivalence to $\mathbf{0}'$ (co-cited with `Kolmogorov1968Three`, `LiVitanyi2019Kolmogorov`).
     - Evidence: `"The undecidability of the halting problem is a fundamental theorem of recursive function theory. In algorithmic information theory the corresponding theorem is as follows: The base-two representation of the probability that U halts is a random (i.e. maximally complex) infinite string."` (Sec. 4, p. 336) and `"if U(p, \Lambda) = \omega_n, then C(p, \Lambda) equals the first string s such that H(s) > n"` (Proof of Theorem 4.3(b), p. 338).
     - Verdict: **PARTIAL** (Chaitin 1975 uses the "first string $s$ with $H(s) > n$" construction and connects $\omega$ to the halting problem, though it does not name "Berry diagonalization" or explicitly state Turing equivalence $K_{\mathrm{TM}} \equiv_T \mathbf{0}'$; co-cited with `LiVitanyi2019Kolmogorov`).
-  - `[octonionic_reality_full.tex Sec. 5.2 (proof of thm:kolmogorov_landauer_unification)]` Claim: Knowing the $m$-bit prefix $\Omega_m$ satisfies $0 \le \Omega_{\mathrm{TM}} - \Omega_m < 2^{-m}$, so once dovetailed halting programs accumulate weight $> \Omega_m - 2^{-m}$, any remaining halting program has $|p| > m$.
+  - `[octonionic_reality_full.tex Sec. 5.2 (proof of thm:kolmogorov_landauer_unification)]` Claim: Because $\Omega_{\mathrm{TM}}$ is Martin-L\"of random and irrational, its $m$-bit truncated prefix $\Omega_m$ satisfies the strict inequality $0 < \Omega_{\mathrm{TM}} - \Omega_m < 2^{-m}$, so once dovetailed halting programs accumulate weight $S_t \ge \Omega_m$, any remaining halting program has $|p| > m$.
     - Evidence: `"if one is given \omega_n one can find an m such that \omega \ge w(m) > \omega_n \ge \omega - 2^{-n}. Thus \omega - w(m) < 2^{-n}, and \{p_k \mid k \le m\} contains all programs p of length less than or equal to n such that U(p, \Lambda) is defined."` (Proof of Theorem 4.3(b), p. 338; verified on PNG).
     - Verdict: **SUPPORTED**.
   - `[octonionic_reality_full.tex Sec. 6.3 (thm:martin_lof_selection (i))]` Claim: Computable processes cover measure 0 and cannot generate true randomness (co-cited with `MartinLof1966Random`, `Schnorr1971Zufalligkeit`, `CaludeSvozil2008Quantum`).
@@ -561,7 +539,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### MartinLof1966Random
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:ctd_no_randomness` L894, `eq:ctd_no_randomness` L895
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:ctd_no_randomness` L895, `eq:ctd_no_randomness` L896
 - **Metadata and index**: Per Martin-Löf, "The definition of random sequences," *Information and Control* **9**(6), 602--619 (1966). DOI: `10.1016/S0019-9958(66)80018-9`. Verified via Crossref, OpenAlex, and OA published PDF title page (`p. 602`). Matches `.bib` cleanly.
 - **Access and status**: Full OA PDF (`https://content.openalex.org/works/W2067580807.pdf`) and OpenAlex GROBID XML (`W2067580807`) retrieved; quoted pages (`pp. 610--611`) visually verified from rendered PNGs. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -595,7 +573,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Zurek1989Algorithmic
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:k_tm_def` L553, `eq:zurek_landauer_excess` L610
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L104, `eq:k_tm_def` L554, `eq:zurek_landauer_excess` L611
 - **Metadata and index**: W. H. Zurek (Wojciech Hubert Zurek), "Algorithmic randomness and physical entropy," *Physical Review A* **40**(8), 4731--4751 (1989). DOI: `10.1103/PhysRevA.40.4731`. Verified via Crossref (`Zurek, W. H.`), OpenAlex, SciX/ADS, INSPIRE-HEP, and PubMed (`PMID: 9902721`). **Minor metadata note**: Crossref prints `Zurek, W. H.`, expanded in `.bib` to `Zurek, Wojciech Hubert`.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, PubMed. Paywalled APS article; full official APS abstract retrieved via OpenAlex and SciX/ADS. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -616,7 +594,7 @@ All citation discrepancies identified across the initial primary-source audit an
   - `[octonionic_reality_full.tex Sec. 1 (sec:intro)]` Claim: "Kolmogorov algorithmic entropy~\citep{Kolmogorov1968Three,Chaitin1975Theory,Zurek1989Algorithmic}".
     - Evidence: `"Physical entropy, I suggest, is a sum of (i) the missing information measured by Shannon's formula and (ii) of the algorithmic information content---algorithmic randomness---present in the available data about the system."` (Abstract, via OpenAlex/APS).
     - Verdict: **PARTIAL** (official abstract directly supports the algorithmic physical-entropy concept).
-  - `[octonionic_reality_full.tex Sec. 5.2 (subsec:kolmogorov_landauer_7d)]` Claim: "By Zurek's theorem on algorithmic entropy~\citep{Zurek1989Algorithmic}, the absolute thermodynamic minimum heat required to erase a microstate $x$ given side-information $y$ using an unbounded reversible computer is $k_{\mathrm{B}} T_{\mathrm{bath}}\ln 2 \cdot K_{\mathrm{TM}}(x \mid y)$ (up to an additive $O(1)$ machine constant)".
+  - `[octonionic_reality_full.tex Sec. 5.2 (subsec:kolmogorov_landauer_7d)]` Claim: "By Zurek's algorithmic-entropy coding model~\citep{Zurek1989Algorithmic}, in a cyclic erasure protocol that is supplied a shortest valid exact decoding program $p^*$ for microstate $x$ given side-information $y$, runs an exact clean reversible decoder to uncompute $x$ to a blank state, and blindly thermal-resets the classical codeword register at $k_{\mathrm{B}} T_{\mathrm{bath}}\ln 2$ per bit, the idealized codeword-reset heat for an unbounded reversible decoder is $Q_{\mathrm{Land}}^{\min,\infty}(x \mid y) = k_{\mathrm{B}} T_{\mathrm{bath}}\ln 2 \cdot K_{\mathrm{TM}}(x \mid y) + O(1)$".
     - Evidence: Official abstract confirms algorithmic randomness equals minimal program length and governs thermodynamic engine efficiency limits from laws of computation (`"The limits on the thermodynamic efficiency arise not from the ensemble considerations, but rather reflect basic laws of computation"`); the exact $k_{\mathrm{B}} T \ln 2 \cdot K(x\mid y)$ erasure bound is in the paywalled body.
     - Verdict: **PARTIAL**.
   - `[octonionic_reality_full.tex Sec. 5.2 (proof of thm:kolmogorov_landauer_unification)]` Claim: Same unbounded minimum erasure heat $k_{\mathrm{B}} T_{\mathrm{bath}}\ln 2 \cdot K_{\mathrm{TM}}(x \mid y) + O(1)$.
@@ -629,7 +607,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### LiVitanyi2019Kolmogorov
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:kolmogorov_landauer_7d` L548, `eq:k_tm_def` L553, `eq:zurek_landauer_excess` L608, `eq:deterministic_outcome_readout` L920
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:kolmogorov_landauer_7d` L549, `eq:k_tm_def` L554, `eq:zurek_landauer_excess` L609, `eq:levin_schnorr_cylinder` L919, `eq:levin_schnorr_cylinder` L926, `eq:levin_schnorr_cylinder` L930
 - **Metadata and index**: Ming Li and Paul Vitányi (Paul M. B. Vitányi), *An Introduction to Kolmogorov Complexity and Its Applications*, 4th ed., *Texts in Computer Science*, Springer, Cham (2019). ISBN: `978-3-030-11298-1`, DOI: `10.1007/978-3-030-11298-1`. Verified via Crossref, SpringerLink book page, and chapter pages (`_1` through `_8`). Matches `.bib` (`series = {Texts in Computer Science}` present; middle initials `M. B.` retained).
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SpringerLink. Paywalled Springer textbook; verified full 8-chapter TOC and Springer chapter abstracts (Ch. 3 *Algorithmic Prefix Complexity*, Ch. 7 *Resource-Bounded Complexity*, Ch. 8 *Physics, Information, and Computation*). Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -651,7 +629,7 @@ All citation discrepancies identified across the initial primary-source audit an
   - `[octonionic_reality_full.tex Sec. 5.2 (subsec:kolmogorov_landauer_7d)]` Claim: Prefix-free unbounded Kolmogorov complexity $K_{\mathrm{TM}}(x \mid y)$ (co-cited with `Kolmogorov1968Three`, `Chaitin1975Theory`).
     - Evidence: Paywalled; SpringerLink TOC confirms Ch. 3 *Algorithmic Prefix Complexity* (`10.1007/978-3-030-11298-1_3`).
     - Verdict: **PARTIAL** (co-cited with full-text-verified `Chaitin1975Theory`).
-  - `[octonionic_reality_full.tex Sec. 5.2 (subsec:kolmogorov_landauer_7d)]` Claim: Time-$t$-bounded classical complexity $K^t(x \mid y)$ and "time-$t$-bounded coherent quantum Kolmogorov complexity $QK^t(x \mid y)$, defined via a prefix-free universal quantum Turing machine running coherently for $t$ steps without intermediate thermalization~\citep{LiVitanyi2019Kolmogorov}."
+  - `[octonionic_reality_full.tex Sec. 5.2 (subsec:kolmogorov_landauer_7d)]` Claim: Time-$t$-bounded classical complexity $K^t(x \mid y)$ and "time-$t'$-bounded exact clean coherent quantum Kolmogorov complexity $QK^{t'}(x \mid y)$, defined via a prefix-free universal quantum Turing machine reading a classical self-delimiting program register under a common machine wrapper and running coherently for at most $t'$ steps to output $x$ with unit probability while cleanly uncomputing all workspace qubits to $\lvert 0 \rangle$ without intermediate thermalization~\citep{LiVitanyi2019Kolmogorov}."
     - Evidence: Paywalled; SpringerLink TOC & chapter abstracts confirm Ch. 7 *Resource-Bounded Complexity* (`10.1007/978-3-030-11298-1_7`: `"Kolmogorov complexity boasts resourcebounded Kolmogorov complexity"`) and Ch. 8 *Physics, Information, and Computation* (`10.1007/978-3-030-11298-1_8`). Note that combining time-bounded complexity with coherent quantum Kolmogorov complexity into the specific notation $QK^t(x\mid y)$ ("without intermediate thermalization") is the manuscript's synthesis rather than a single standard definition in Li & Vitányi.
     - Verdict: **PARTIAL** (flagging manuscript-specific $QK^t$ definition synthesis).
   - `[octonionic_reality_full.tex Sec. 5.2 (proof of thm:kolmogorov_landauer_unification)]` Claim: Berry diagonalization proof of uncomputability of $K_{\mathrm{TM}}$ and Turing equivalence to $\mathbf{0}'$.
@@ -670,7 +648,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Metadata and index**: Michael J. W. Hall, "Local deterministic model of singlet state correlations based on relaxing measurement independence," *Physical Review Letters* **105**(25), 250404 (2010), DOI: `10.1103/PhysRevLett.105.250404`; Erratum: *Phys. Rev. Lett.* **116**(21), 219902 (2016), DOI: `10.1103/PhysRevLett.116.219902`; `arXiv:1007.5518`. Verified via Crossref and `arXiv:1007.5518` LaTeX source (`1007.5518.tex`).
 - **Access and status**: Full `arXiv:1007.5518` LaTeX source (`1007.5518.tex`) read verbatim. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L100, thm:7d_realism_uniqueness L1091, eq:wigner_friend_associator L1125, tab:five_interpretations L1163, tab:thirteen_models L1455]` Claim: Local deterministic no-signaling superdeterministic hidden-variable models reproducing singlet Bell correlations require relaxing measurement independence by at least $D_{\mathrm{TV}} \ge (\sqrt{2} - 1)/3 \approx 13.81\%$ (giving up 14% of measurement independence).
+  - `[octonionic_reality_full.tex: sec:intro L100, thm:7d_realism_uniqueness L1097, eq:wigner_friend_associator L1135, tab:five_interpretations L1173, tab:thirteen_models L1465]` Claim: Local deterministic no-signaling superdeterministic hidden-variable models reproducing singlet Bell correlations require relaxing measurement independence by at least $D_{\mathrm{TV}} \ge (\sqrt{2} - 1)/3 \approx 13.81\%$ (giving up 14% of measurement independence).
     - Evidence: `"all spin correlations of a singlet state can be modeled via giving up a fraction of just 14% of measurement independence. The underlying model is deterministic and no-signalling."` (`arXiv:1007.5518`, Abstract; 28 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: Replaced imported foreign labels with live Paper VI contexts; erratum noted in `.bib`.
@@ -678,7 +656,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Ghirardi1986Unified
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L100, `eq:wigner_friend_associator` L1127, `tab:five_interpretations` L1167, `tab:thirteen_models` L1461
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L100, `eq:wigner_friend_associator` L1137, `tab:five_interpretations` L1177, `tab:thirteen_models` L1471
 - **Metadata and index**: G. C. Ghirardi, A. Rimini, and T. Weber, "Unified dynamics for microscopic and macroscopic systems," *Physical Review D* **34**(2), 470--491 (1986). DOI: `10.1103/PhysRevD.34.470`. Verified via Crossref, OpenAlex, SciX/ADS, INSPIRE-HEP (report `IC/85/292`), and PubMed (`PMID: 9957165`). Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, CERN CDS (timeout), IAEA INIS (`403 Forbidden`). Paywalled APS article; full official APS abstract retrieved via OpenAlex and SciX/ADS. Status: **ABSTRACT-ONLY** (`Ghirardi1990Markov` and `Penrose1996Gravity` added alongside `Ghirardi1986Unified` in all three contexts).
 - **Composite BibTeX**:
@@ -699,7 +677,7 @@ All citation discrepancies identified across the initial primary-source audit an
   - `[octonionic_reality_full.tex Sec. 1 (sec:intro)]` Claim: "Objective collapse models~\citep{Ghirardi1986Unified} introduce ad hoc stochastic noise in $3+1$ dimensions that violates Stone unitarity and covariant energy conservation."
     - Evidence: `"a modification of the dynamics, with respect to the standard Hamiltonian one, is then postulated also for microscopic systems"` and `"phase-space density distribution obeying a Fokker-Planck diffusion equation"` (Abstract, via OpenAlex/APS). Full text paywalled.
     - Verdict: **PARTIAL** (abstract confirms non-Hamiltonian modified dynamics with phase-space diffusion/heating; note GRW 1986 uses discrete Poisson hitting processes rather than continuous noise).
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Objective collapse models (GRW, CSL, Di\'osi--Penrose)~\citep{Ghirardi1986Unified}: ... breaks Stone unitarity and covariant energy conservation ... injects unexplained $3+1$-dimensional stochastic noise $dW_t$".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Objective collapse models (GRW, CSL, Di\'osi--Penrose)~\citep{Ghirardi1986Unified,Ghirardi1990Markov,Penrose1996Gravity}: ... breaks Stone unitarity and covariant energy conservation ... injects unexplained $3+1$-dimensional stochastic noise $dW_t$".
     - Evidence: Abstract confirms GRW modified dynamics; however, `Ghirardi1986Unified` is strictly the discrete-jump **GRW** model and contains neither continuous spontaneous localization (CSL, Wiener white noise $dW_t$, introduced in Pearle 1989 / Ghirardi--Pearle--Rimini 1990) nor Diósi--Penrose gravitational collapse (Diósi 1987, 1989; Penrose 1996).
     - Verdict: **PARTIAL** (co-cited with `Ghirardi1990Markov` for CSL/$dW_t$ and `Penrose1996Gravity` for Di\'osi--Penrose).
   - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "6. GRW / CSL / DP collapse~\citep{Ghirardi1986Unified,Ghirardi1990Markov,Penrose1996Gravity}".
@@ -715,7 +693,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Ghirardi1990Markov
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1127, `tab:five_interpretations` L1167, `tab:thirteen_models` L1461
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1137, `tab:five_interpretations` L1177, `tab:thirteen_models` L1471
 - **Metadata and index**: Gian Carlo Ghirardi, Philip Pearle, and Alberto Rimini, "Markov processes in Hilbert space and continuous spontaneous localization of systems of identical particles," *Physical Review A* **42**(1), 78--89 (1990). DOI: `10.1103/PhysRevA.42.78`. Verified via Crossref API, OpenAlex, and PubMed (`PMID: 9903779`). Added alongside `Ghirardi1986Unified` (GRW) to ground CSL continuous stochastic localization (`dW_t`, `\gamma_{\mathrm{CSL}}`).
 - **Access and status**: Paywalled APS journal; Crossref metadata and full OpenAlex/APS abstract retrieved and verified. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -745,7 +723,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Metadata and index**: Roger Penrose, "On Gravity's Role in Quantum State Reduction," *General Relativity and Gravitation* **28**(5), 581--600 (1996). DOI: `10.1007/BF02105068`. Verified via Crossref, OpenAlex (`W2114287606`), and published Springer/Plenum PDF p. 581.
 - **Access and status**: OpenAlex (`W2114287606`, paywalled); Crossref; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1007/BF02105068`, `md5=4e4dc0259f621a35897ef3d38d193707`) $\to$ published PDF (pp. 581--600); p. 581 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:wigner_friend_associator L1127, tab:five_interpretations L1167]` Claim: Representative gravitational objective state-reduction proposal (co-cited with `Ghirardi1986Unified` and `Ghirardi1990Markov`) predicting finite superposition lifetime outside closed Stone unitarity.
+  - `[octonionic_reality_full.tex: eq:wigner_friend_associator L1137, tab:five_interpretations L1177]` Claim: Representative gravitational objective state-reduction proposal (co-cited with `Ghirardi1986Unified` and `Ghirardi1990Markov`) predicting finite superposition lifetime outside closed Stone unitarity.
     - Evidence: `"This is consistent with a suggested finite lifetime of the order of \hbar / E_\Delta for the superposed state, in agreement with a certain proposal made by the author for a gravitationally induced spontaneous quantum state reduction"` (Abstract, p. 581; 32 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: `.bib` title casing matched to title page (`Role`).
@@ -753,7 +731,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Klyachko2008Simple
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1272, `prop:five_witness_blindness` L1280
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1282, `prop:five_witness_blindness` L1290
 - **Metadata and index**: Alexander A. Klyachko, M. Ali Can, Sinem Binicioğlu, and Alexander S. Shumovsky, "Simple Test for Hidden Variables in Spin-1 Systems," *Physical Review Letters* **101**(2), 020403 (2008). DOI: `10.1103/PhysRevLett.101.020403`, arXiv: `0706.0126` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_0706.0126/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {0706.0126}`, `archiveprefix = {arXiv}`; note arXiv title had singular "Spin-1 System" vs. published plural "Spin-1 Systems").
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_0706.0126/content.lines`, 68 lines; arXiv source `https://arxiv.org/src/0706.0126` also located). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -787,7 +765,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Cabello2014Graph
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1280
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1290
 - **Metadata and index**: Adán Cabello, Simone Severini, and Andreas Winter, "Graph-Theoretic Approach to Quantum Correlations," *Physical Review Letters* **112**(4), 040401 (2014). DOI: `10.1103/PhysRevLett.112.040401`, arXiv: `1401.7081` [`quant-ph`]. Verified via Crossref API, OpenAlex, and full arXiv LaTeX source (`CSW2013_13_afterPRL.tex`). Added alongside `Klyachko2008Simple` at L1179 to ground the Lovász-theta identification $\vartheta(C_5) = \sqrt{5}$.
 - **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/e-print/1401.7081`, `CSW2013_13_afterPRL.tex`, 40,751 chars) retrieved and verbatim-verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -817,7 +795,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### LeggettGarg1985Macroscopic
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1273
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:five_witness_blindness` L1283
 - **Metadata and index**: A. J. Leggett and Anupam Garg, "Quantum mechanics versus macroscopic realism: Is the flux there when nobody looks?," *Physical Review Letters* **54**(9), 857--860 (1985). DOI: `10.1103/PhysRevLett.54.857`. Verified via Crossref, OpenAlex, SciX/ADS, and INSPIRE-HEP. Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP. Paywalled APS article; full official APS abstract retrieved via OpenAlex and SciX/ADS; LGI definition corroborated via `Knee2016Strict` (`arx_1601.03728/content.lines#L10-L16`). Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -845,7 +823,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Sinha2010Ruling
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1515
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1525
 - **Verified authors**: Urbasi Sinha, Christophe Couteau, Thomas Jennewein, Raymond Laflamme, Gregor Weihs
 - **Verified title**: Ruling Out Multi-Order Interference in Quantum Mechanics
 - **Journal**: Science 329(5990), 418--421 (2010); doi:10.1126/science.1190545; arXiv:1007.4193
@@ -857,7 +835,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### ParkMoussaLaflamme2012Three
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1515
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1525
 - **Verified authors**: Daniel K. Park, Osama Moussa, Raymond Laflamme
 - **Verified title**: Three path interference using nuclear magnetic resonance: a test of the consistency of Born's rule
 - **Journal**: New Journal of Physics 14(11), 113025 (2012); doi:10.1088/1367-2630/14/11/113025; arXiv:1207.2321
@@ -869,7 +847,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Kauten2017Obtaining
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1515
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1525
 - **Verified authors**: Thomas Kauten, Robert Keil, Thomas Kaufmann, Benedikt Pressl, \v{C}aslav Brukner, Gregor Weihs
 - **Verified title**: Obtaining tight bounds on higher-order interferences with a 5-path interferometer
 - **Journal**: New Journal of Physics 19(3), 033017 (2017); doi:10.1088/1367-2630/aa5d98; arXiv:1508.03253
@@ -881,7 +859,7 @@ All citation discrepancies identified across the initial primary-source audit an
 ---
 
 ### Pleinert2021Testing
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1515
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1525
 ```latex
 \bibitem{Pleinert2021}
 M.-O.~Pleinert, A.~Rueda, E.~Lutz, and J.~von Zanthier,
@@ -898,7 +876,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Lapkiewicz2011Experimental
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1517
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1527
 - **Metadata and index**: Radek Lapkiewicz, Peizhe Li, Christoph Schaeff, Nathan K. Langford, Sven Ramelow, Marcin Wieśniak, and Anton Zeilinger, "Experimental non-classicality of an indivisible quantum system," *Nature* **474**(7352), 490--493 (2011). DOI: `10.1038/nature10119`, arXiv: `1106.4481` [`quant-ph`]. Verified via Crossref, OpenAlex, Nature article page, and `paperclip` (`/papers/arx_1106.4481/content.lines`). Matches `.bib` (`number = {7352}` present).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1106.4481/content.lines`, 111 lines) and OpenAlex OA PDF (`W2028741675`). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -919,7 +897,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ```
 - **Abstract** (`arx_1106.4481/content.lines#L5, #L10`): Tests the KCBS non-contextuality inequality using single heralded photons distributed among three optical paths (spin-1 equivalent), violating the experimental inequality by more than 120 standard deviations.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 3)]` Claim: Under KCBS pentagon ($S \le 2$ vs. $\le \sqrt{5}$), "Single-photon $S = 2.2233 \pm 0.0015$~\citep{Lapkiewicz2011Experimental}".
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 3)]` Claim: Under KCBS pentagon ($S \le 2$ vs. $\le \sqrt{5}$), "Single-photon $S_{\mathrm{corr}} = -3.893(6)$ vs.\ $-3.081(2)$ [rescaled $S = 2.2233(15)$ vs.\ $2.0203(5)$]~\citep{Lapkiewicz2011Experimental}".
     - Evidence: `"In our measurements, we find that \varepsilon = 0.081(2), thus bounding the left-hand side of inequality (3) by -3.081(2), and that each of the terms on the left-hand side is less than -0.7, adding to give -3.893(6). This represents a violation of inequality (3) by more than 120 standard deviations"` (`arx_1106.4481/content.lines#L32`; confirmed identically in OpenAlex PDF `W2028741675`).
     - Verdict: **SUPPORTED**. (Initial draft omitted the explicit linear rescaling and shifted bound; Table `tab:six_witness_handbook` Row 3 now reports both Lapkiewicz et al.'s raw correlator `-3.893(6)` vs. shifted bound `-3.081(2)` and the rescaled values `2.2233(15)` vs. `2.0203(5)`.)
 - **Notes**: Resolved pre-Round-1: `number = {7352}` added to `.bib` and both raw `-3.893(6)` vs. `-3.081(2)` and rescaled values reported in `tab:six_witness_handbook`.
@@ -929,7 +907,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Malinowski2018Probing
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1517
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1527
 - **Metadata and index**: M. Malinowski, C. Zhang, F. M. Leupold, A. Cabello, J. Alonso, and J. P. Home, "Probing the limits of correlations in an indivisible quantum system," *Physical Review A* **98**(5), 050102 (2018) [Rapid Communication]. DOI: `10.1103/PhysRevA.98.050102`, arXiv: `1712.06494` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_1712.06494/content.lines`). Matches `.bib` (`pages = {050102}`); note (2) published PRA/Crossref uses author initials (`M.`, `C.`, `F. M.`, `A.`, `J.`, `J. P.`), expanded to full names in `.bib` (note also arXiv preprint listed A. Cabello last, whereas published PRA and `.bib` place Cabello 4th).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1712.06494/content.lines`, 157 lines) and OpenAlex OA PDF (`W2775928554`). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -960,7 +938,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### PalaciosLaloy2010Experimental
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1519
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1529
 - **Metadata and index**: Agustin Palacios-Laloy, François Mallet, François Nguyen, Patrice Bertet, Denis Vion, Daniel Esteve, and Alexander N. Korotkov, "Experimental violation of a Bell's inequality in time with weak measurement," *Nature Physics* **6**(6), 442--447 (2010). DOI: `10.1038/nphys1641`, arXiv: `1005.3435` [`quant-ph`]. Verified via Crossref, OpenAlex, Nature Physics article page & official ESM PDF (`41567_2010_BFnphys1641_MOESM20_ESM.pdf`), and `paperclip` (`/papers/arx_1005.3435/content.lines`). Matches `.bib` (`number = {6}` present).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1005.3435/content.lines`, 127 lines, posted 19 May 2010 after publication), OpenAlex OA PDF (`W1992717068`), and official Nature Physics ESM PDF (`41567_2010_BFnphys1641_MOESM20_ESM.pdf`). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -991,7 +969,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Robens2015Ideal
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1519
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1529
 - **Metadata and index**: Carsten Robens, Wolfgang Alt, Dieter Meschede, Clive Emary, and Andrea Alberti, "Ideal Negative Measurements in Quantum Walks Disprove Theories Based on Classical Trajectories," *Physical Review X* **5**(1), 011003 (2015). DOI: `10.1103/PhysRevX.5.011003`, arXiv: `1404.3912` [`quant-ph`]. Verified via Crossref, OpenAlex, published gold-OA *Phys. Rev. X* PDF, and `paperclip` (`/papers/arx_1404.3912/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {1404.3912}`).
 - **Access and status**: Full published gold-OA PDF (`https://link.aps.org/pdf/10.1103/PhysRevX.5.011003`) and `paperclip` (`/papers/arx_1404.3912/content.lines`, 93 lines) retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1022,7 +1000,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Knee2016Strict
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1519
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1529
 - **Metadata and index**: George C. Knee, Kosuke Kakuyanagi, Mao-Chuang Yeh, Yuichiro Matsuzaki, Hiraku Toida, Hiroshi Yamaguchi, Shiro Saito, Anthony J. Leggett, and William J. Munro, "A strict experimental test of macroscopic realism in a superconducting flux qubit," *Nature Communications* **7**(1), 13253 (2016). DOI: `10.1038/ncomms13253`, arXiv: `1601.03728` [`quant-ph`], PMCID: `PMC5097155`. Verified via Crossref, OpenAlex, published gold-OA *Nature Communications* PDF, and `paperclip` (`/papers/arx_1601.03728/content.lines`). Matches `.bib` (`number = {1}` present).
 - **Access and status**: Full published gold-OA PDF (`https://www.nature.com/articles/ncomms13253.pdf`) and `paperclip` (`/papers/arx_1601.03728/content.lines`, 123 lines) retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1043,7 +1021,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ```
 - **Abstract** (`Knee2016_NatComm.pdf` p. 1 / `arx_1601.03728/content.lines#L7`): Replaces the Leggett--Garg inequality with a noise-tolerant non-disturbance / control-calibrated disturbance protocol addressing the clumsiness loophole, applied to a superconducting flux qubit to rule out macrorealist theories by $\sim 84$ standard deviations.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 4)]` Claim: Listed under Row 4 `Leggett--Garg (K_3)` (`3 two-time projective QND runs`, `$K_3 \le 1$ vs. $\le 3/2$`), "flux qubit ($84\sigma$)~\citep{Knee2016Strict}".
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 4)]` Claim: Listed under Row 4 `Leggett--Garg (K_3, NDC)` (`two-time projective / weak / NDC runs`), "flux-qubit NDC ($84\sigma$)~\citep{Knee2016Strict}".
     - Evidence: `"We find d_e > d_g, and a violation of (7) d_\rho - d_g = -0.063177 which is \sim 84 s.d. away from zero (shown in Fig. 2)."` (`arx_1601.03728/content.lines#L41`; `|d_\rho - d_g|/\sqrt{\mathrm{Var}(d_\rho - d_g)} \approx 84` at `#L56`, confirmed in `Knee2016_NatComm.pdf`); `"Note that the visibility of our measurement V \approx 0.28 is far below that required to find a violation of the LGI—this showcases the advantage of our scheme over standard tests of macrorealism. By eschewing LGI's inequality, but upholding their methodology"` (`#L43`; confirmed in `Knee2016_NatComm.pdf`).
     - Verdict: **SUPPORTED**. (Table `tab:six_witness_handbook` Row 4 now explicitly labels Row 4 `Leggett--Garg (K_3, NDC)` and designates Knee et al. (2016) as `flux-qubit NDC (84 sigma)`.)
 - **Notes**: Resolved pre-Round-1: labeled `flux-qubit NDC (84 sigma)` in `tab:six_witness_handbook` and `number = {1}` added to `.bib`.
@@ -1053,7 +1031,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Bollinger1989Test
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1129, `eq:wigner_friend_associator` L1133, `tab:five_interpretations` L1171, `tab:thirteen_models` L1463, `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1139, `eq:wigner_friend_associator` L1143, `tab:five_interpretations` L1181, `tab:thirteen_models` L1473, `tab:six_witness_handbook` L1531
 - **Metadata and index**: J. J. Bollinger, D. J. Heinzen, Wayne M. Itano, S. L. Gilbert, and D. J. Wineland, "Test of the linearity of quantum mechanics by rf spectroscopy of the $^9\mathrm{Be}^+$ ground state," *Physical Review Letters* **63**(10), 1031--1034 (1989). DOI: `10.1103/PhysRevLett.63.1031`. Verified via Crossref, OpenAlex, INSPIRE-HEP, and PubMed (`PMID: 10040447`). Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, PubMed, NIST publications search (no open PDF located for this 1989 PRL). Paywalled APS article; full official APS abstract retrieved verbatim via OpenAlex. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1071,7 +1049,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ```
 - **Abstract** (OpenAlex/APS verbatim): "A hyperfine transition in the ground state of $^9\mathrm{Be}^+$ was used to test a nonlinear generalization of quantum mechanics recently formulated by Weinberg. We searched for a dependence of the frequency of a coherent superposition of two hyperfine states on the populations of the states. We are able to set a limit of $4 \times 10^{-27}$ on the fraction of binding energy per nucleon of the $^9\mathrm{Be}^+$ nucleus that could be due to nonlinear corrections to quantum mechanics."
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, inducing Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$) and contradicting precision spectroscopy limits ($< 4 \times 10^{-27}$~\citep{Bollinger1989Test,Broz2023Test})".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, inducing Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$) and contradicting precision spectroscopy limits (fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$~\citep{Bollinger1989Test} and $^{40}\mathrm{Ca}^+$ Ramsey limit~\citep{Broz2023Test})".
     - Evidence: `"We are able to set a limit of 4×10^{-27} on the fraction of binding energy per nucleon of the ^9Be+ nucleus that could be due to nonlinear corrections to quantum mechanics."` (Abstract, via OpenAlex/APS; full text paywalled).
     - Verdict: **SUPPORTED** (manuscript now explicitly specifies "fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$").
   - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "cited empirical exclusions of ... qubit nonlinearity~\citep{Bollinger1989Test,Broz2023Test}."
@@ -1093,7 +1071,7 @@ doi:10.1103/PhysRevLett.126.190401.
 ---
 
 ### Broz2023Test
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1129, `eq:wigner_friend_associator` L1133, `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1139, `eq:wigner_friend_associator` L1143, `tab:six_witness_handbook` L1531
 ```latex
 \bibitem{Broz2023}
 J.~Broz, B.~You, S.~Khan, H.~H\"affner, D.~E.~Kaplan, and S.~Rajendran,
@@ -1110,7 +1088,7 @@ doi:10.1103/PhysRevLett.130.200201.
 ---
 
 ### Renou2021Quantum
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1128, `eq:wigner_friend_associator` L1133, `tab:five_interpretations` L1169, `tab:thirteen_models` L1459, `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1138, `eq:wigner_friend_associator` L1143, `tab:five_interpretations` L1179, `tab:thirteen_models` L1469, `tab:six_witness_handbook` L1531
 - **Metadata and index**: Marc-Olivier Renou, David Trillo, Mirjam Weilenmann, Thinh P. Le, Armin Tavakoli, Nicolas Gisin, Antonio Acín, and Miguel Navascués, "Quantum theory based on real numbers can be experimentally falsified," *Nature* **600**(7890), 625--629 (2021). DOI: `10.1038/s41586-021-04160-4`, arXiv: `2101.10873` [`quant-ph`], PMCID: `PMC8695381`. Verified via Crossref, OpenAlex, published gold-OA *Nature* PDF, and `paperclip` (`/papers/arx_2101.10873/content.lines`). Matches `.bib` (`number = {7890}` present).
 - **Access and status**: Full published gold-OA *Nature* PDF (`https://www.nature.com/articles/s41586-021-04160-4.pdf`) and `paperclip` (`/papers/arx_2101.10873/content.lines`, 260 lines) retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1153,7 +1131,7 @@ doi:10.1103/PhysRevLett.130.200201.
 ---
 
 ### Li2022Real
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1128, `eq:wigner_friend_associator` L1133, `tab:five_interpretations` L1169, `tab:thirteen_models` L1459, `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1138, `eq:wigner_friend_associator` L1143, `tab:five_interpretations` L1179, `tab:thirteen_models` L1469, `tab:six_witness_handbook` L1531
 - **Metadata and index**: Zheng-Da Li, Ya-Li Mao, Mirjam Weilenmann, Armin Tavakoli, Hu Chen, Lixin Feng, Sheng-Jun Yang, Marc-Olivier Renou, David Trillo, Thinh P. Le, Nicolas Gisin, Antonio Acín, Miguel Navascués, Zizhu Wang, and Jingyun Fan, "Testing Real Quantum Theory in an Optical Quantum Network," *Physical Review Letters* **128**(4), 040402 (2022). DOI: `10.1103/PhysRevLett.128.040402`, arXiv: `2111.15128` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_2111.15128/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {2111.15128}`).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_2111.15128/content.lines`, 92 lines). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1193,7 +1171,7 @@ doi:10.1103/PhysRevLett.130.200201.
 ---
 
 ### Chen2022Real
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1128, `eq:wigner_friend_associator` L1133, `tab:five_interpretations` L1169, `tab:thirteen_models` L1459, `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:wigner_friend_associator` L1138, `eq:wigner_friend_associator` L1143, `tab:five_interpretations` L1179, `tab:thirteen_models` L1469, `tab:six_witness_handbook` L1531
 - **Metadata and index**: Ming-Cheng Chen, Can Wang, Feng-Ming Liu, Jian-Wen Wang, Chong Ying, Zhong-Xia Shang, Yulin Wu, Ming Gong, Hui Deng, Fu-Tian Liang, Qiang Zhang, Cheng-Zhi Peng, Xiaobo Zhu, Adán Cabello, Chao-Yang Lu, and Jian-Wei Pan, "Ruling Out Real-Valued Standard Formalism of Quantum Theory," *Physical Review Letters* **128**(4), 040403 (2022). DOI: `10.1103/PhysRevLett.128.040403`, arXiv: `2103.08123` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_2103.08123/content.lines`). **Minor metadata note**: Crossref deposits initials `Gong, M.`, `Deng, H.`, `Liang, F.-T.`, whereas `arx_2103.08123` L2 and `.bib` give full names (`Ming Gong`, `Hui Deng`, `Fu-Tian Liang`; arXiv hyphenates `Yu-Lin Wu`, Crossref/`.bib` print `Yulin Wu`).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_2103.08123/content.lines`, 40 lines). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1233,7 +1211,7 @@ doi:10.1103/PhysRevLett.130.200201.
 ---
 
 ### Grabowecky2022Experimentally
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1531
 ```latex
 \bibitem{Grabowecky2022}
 M.~J.~Grabowecky, C.~A.~J.~Pollack, A.~R.~Cameron, R.~W.~Spekkens, and K.~J.~Resch,
@@ -1250,7 +1228,7 @@ doi:10.1103/PhysRevA.105.032204.
 ---
 
 ### Procopio2017Single
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1521
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1531
 ```latex
 \bibitem{Procopio2017}
 L.~M.~Procopio, L.~A.~Rozema, Z.~J.~Wong, D.~R.~Hamel, K.~O'Brien, X.~Zhang, B.~Daki\'c, and P.~Walther,
@@ -1267,7 +1245,7 @@ doi:10.1038/ncomms15044.
 ---
 
 ### Li2018Test
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1513
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `tab:six_witness_handbook` L1523
 ```latex
 \bibitem{Li2018}
 M.-H.~Li et al.,
@@ -1333,7 +1311,7 @@ doi:10.1145/3618260.3649664.
 - Also cited verbatim via `Williams2025Simulating` (`arXiv:2502.17779 L42`): `"Theorem 2.2 ([CM24], Theorem 7). TREE EVALUATION on trees of bit-length b, maximum height h, and fan-in at most d, can be computed in O(d * b + h log(d * b)) space."`
 - **Access and status**: Full STOC '24 PDF (`Cook_2024.pdf`) and `Williams2025Simulating` (`arXiv:2502.17779`) verified. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L104, subsec:kolmogorov_landauer_7d L544, tab:randomness_origin_audit L948, eq:aperture_hyperbola_pair L962]` Claim: Tree Evaluation is solvable in $O(\log n \cdot \log\log n)$ space ($O(d\cdot b + h\log(d\cdot b))$ on trees of bit-length $b$, height $h$, fan-in $d$), enabling the stack-budget term of `Williams2025Simulating`.
+  - `[octonionic_reality_full.tex: sec:intro L104, subsec:kolmogorov_landauer_7d L545, tab:randomness_origin_audit L954, eq:aperture_hyperbola_pair L968]` Claim: Tree Evaluation is solvable in $O(\log n \cdot \log\log n)$ space ($O(d\cdot b + h\log(d\cdot b))$ on trees of bit-length $b$, height $h$, fan-in $d$), enabling the stack-budget term of `Williams2025Simulating`.
     - Verdict: **SUPPORTED**.
 
 ---
@@ -1344,7 +1322,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: R. Ryan Williams, "Simulating time with square-root space," *Journal of the ACM* **73**(3), Article 16, 16:1--16:25 (2026), DOI: `10.1145/3798104` (preliminary version in *Proc. STOC '25*, pp. 13--23, 2025, DOI: `10.1145/3717823.3718225`; `arXiv:2502.17779`). Verified via Crossref (`10.1145/3798104`), DBLP SPARQL (`https://dblp.org/rec/journals/jacm/Williams26`, explicitly confirming `vol=73`, `num=3`, `pagination="16:1-16:25"`, `year=2026`), OpenAlex (`W4411319936`), and `arXiv:2502.17779` LaTeX source (`main.tex`).
 - **Access and status**: Full `arXiv:2502.17779` LaTeX source (`https://arxiv.org/src/2502.17779`, `main.tex`), OpenAlex STOC '25 OA PDF (`W4411319936.pdf`), Crossref JACM record, and DBLP SPARQL record verified. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: sec:intro L104, tab:randomness_origin_audit L948, eq:aperture_hyperbola_pair L962]` Claim: Deterministic upper-bound simulation $\mathrm{TIME}[t] \subseteq \mathrm{SPACE}[O(\sqrt{t \log t})]$ via block size $b$ with allocated data budget $S_{\mathrm{data}} = \Theta(b)$ and Cook--Mertz tree-evaluation stack budget $S_{\mathrm{stack}} = \Theta((t/b)\log b)$, cited strictly as a proved upper-bound cost-curve analogy.
+  - `[octonionic_reality_full.tex: sec:intro L104, tab:randomness_origin_audit L954, eq:aperture_hyperbola_pair L968]` Claim: Deterministic upper-bound simulation $\mathrm{TIME}[t] \subseteq \mathrm{SPACE}[O(\sqrt{t \log t})]$ via block size $b$ with allocated data budget $S_{\mathrm{data}} = \Theta(b)$ and Cook--Mertz tree-evaluation stack budget $S_{\mathrm{stack}} = \Theta((t/b)\log b)$, cited strictly as a proved upper-bound cost-curve analogy.
     - Evidence: `"For every function t(n) \geq n, \mathrm{TIME}[t(n)] \subseteq \mathrm{SPACE}[\sqrt{t(n) \log t(n)}]."` (`arXiv:2502.17779`, Theorem 1.1, `main.tex#L113-L115`, matching STOC '25 PDF p. 1; 14 words); `"We show that for all functions t(n) \ge n, every multitape Turing machine running in time t can be simulated in space only O(\sqrt{t \log t})."` (Crossref JACM abstract / STOC '25 p. 1; 21 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: DBLP SPARQL confirms Article 16 (`16:1--16:25`); `.bib` updated to `pages = {16:1--16:25}` and `primaryClass = {cs.CC}`.
@@ -1352,7 +1330,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Einstein1948Quanten
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:einstein_locality_measurement` L1183
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:einstein_locality_measurement` L1193
 - **Metadata and index**: Albert Einstein, "Quanten-Mechanik und Wirklichkeit," *Dialectica* **2**(7/8), 320--324 (1948). DOI: `10.1111/j.1746-8361.1948.tb00704.x`. Verified via Crossref and OpenAlex. Matches `.bib` (`number = {7--8}` present).
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, ETH E-Periodica (`404 Not Found`). Paywalled at Wiley/*Dialectica*; official published *Dialectica* English Summary retrieved verbatim via OpenAlex. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1386,7 +1364,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Simon Kochen and Ernst P. Specker (printed `SIMON KOCHEN & E. P. SPECKER`), "The Problem of Hidden Variables in Quantum Mechanics," *Journal of Mathematics and Mechanics* **17**(1), 59--87 (1967). DOI: `10.1512/iumj.1968.17.17004`. Verified via Crossref, OpenAlex (`W4238804566`), and published scan pp. 59--87.
 - **Access and status**: OpenAlex (`W4238804566`, paywalled); IUMJ expired TLS (not bypassed); JSTOR paywalled; C12 verification-only fallback Sci-Hub (`https://sci.bban.top/pdf/10.1512/iumj.1968.17.17004.pdf`) $\to$ published 29-page scan (pp. 59--87); pp. 59, 65, 70 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: subsec:einstein_locality_measurement L1183, eq:pbr_disjoint_fibers L1200, eq:pbr_disjoint_fibers L1214, tab:einstein_locality_audit L1245]` Claim: Impossibility of noncontextual $\{0,1\}$ hidden-variable valuations on projection lattices in Hilbert-space dimension $d \ge 3$.
+  - `[octonionic_reality_full.tex: subsec:einstein_locality_measurement L1193, eq:pbr_disjoint_fibers L1210, eq:pbr_disjoint_fibers L1224, tab:einstein_locality_audit L1255]` Claim: Impossibility of noncontextual $\{0,1\}$ hidden-variable valuations on projection lattices in Hilbert-space dimension $d \ge 3$.
     - Evidence: `"Theorem 1. The finite partial Boolean algebra D has no homomorphism onto Z_2. ... Remark. Theorem 1 implies that there is no map of the sphere S onto \{0,1\} satisfying condition (4), and hence no homomorphism from \mathbf{B}(E^3) onto Z_2."` (Theorem 1 & Remark, p. 70; 37 tokens).
     - Verdict: **SUPPORTED** (with the octonionic-associator origin of order-3 contextuality noted as Paper VI's derivation).
 - **Notes**: `number = {1}` present in `.bib`; no bibliographic discrepancies.
@@ -1394,7 +1372,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Maudlin1995Three
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:einstein_locality_measurement` L1183, `tab:einstein_locality_audit` L1247
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `subsec:einstein_locality_measurement` L1193, `tab:einstein_locality_audit` L1257
 - **Metadata and index**: Tim Maudlin, "Three measurement problems," *Topoi* **14**(1), 7--15 (1995). DOI: `10.1007/BF00763473`. Verified via Crossref, OpenAlex, and SpringerLink (`https://link.springer.com/article/10.1007/BF00763473`). Matches `.bib` (`number = {1}` present).
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, SpringerLink (paywalled). Official SpringerLink abstract retrieved verbatim. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1425,7 +1403,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Esposito2010Entropy
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:fiber_lyapunov` L636, `eq:entropy_production_monoid` L655
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:fiber_lyapunov` L637, `eq:entropy_production_monoid` L656
 - **Metadata and index**: Massimiliano Esposito, Katja Lindenberg, and Christian Van den Broeck, "Entropy production as correlation between system and reservoir," *New Journal of Physics* **12**(1), 013013 (2010). DOI: `10.1088/1367-2630/12/1/013013`, arXiv: `0908.1125` [`cond-mat.stat-mech`]. Verified via Crossref, OpenAlex, published gold-OA NJP PDF, and `paperclip` (`/papers/arx_0908.1125/content.lines`). Matches `.bib` (`number = {1}` present).
 - **Access and status**: Full published gold-OA NJP PDF (`W2043484780`) and `paperclip` (`/papers/arx_0908.1125/content.lines`, 69 lines) retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1459,7 +1437,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Schnorr1971Zufalligkeit
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L894, `eq:ctd_no_randomness` L895
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895, `eq:ctd_no_randomness` L896
 - **Metadata and index**: Claus Peter Schnorr, *Zufälligkeit und Wahrscheinlichkeit: Eine algorithmische Begründung der Wahrscheinlichkeitstheorie*, *Lecture Notes in Mathematics*, Vol. 218, Springer-Verlag, Berlin, Heidelberg (1971). ISBN: `978-3-540-36883-0`, DOI: `10.1007/BFb0112458`. Verified via Crossref (`title` omits subtitle; SpringerLink book page confirms full title including subtitle) and SpringerLink. All German nouns brace-protected in `.bib`.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, SpringerLink (paywalled). Verified full 19-chapter TOC on SpringerLink (`https://link.springer.com/book/10.1007/BFb0112458`), including Ch. 8 *Weitere Einwände gegen den Begriff der Zufallsfolge im Sinne von Martin-Löf*, Ch. 9 *Charakterisierung der Zufallsfolgen durch konstruktive Nullmengen nach L.E.J. Brouwer*, Ch. 10 *Charakterisierung von Zufallsfolgen durch das Prinzip vom ausgeschlossenen Spielsystem*, Ch. 11 *Darstellung des starken Gesetzes der großen Zahlen durch Martingale*, and Ch. 17 *Die Ordnung eines Zufallsgesetzes*. Status: **NO-SOURCE** (paywalled Springer monograph; full 19-chapter TOC verified on SpringerLink).
 - **Composite BibTeX**:
@@ -1491,7 +1469,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Schnorr1973Process
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895, `eq:deterministic_outcome_readout` L920
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L896, `eq:levin_schnorr_cylinder` L919, `eq:levin_schnorr_cylinder` L926, `eq:levin_schnorr_cylinder` L930
 - **Metadata and index**: C. P. Schnorr (Claus Peter Schnorr), "Process complexity and effective random tests," *Journal of Computer and System Sciences* **7**(4), 376--388 (1973). DOI: `10.1016/S0022-0000(73)80030-3`. Verified via Crossref (`Schnorr, C.P.`), OpenAlex, and OA published PDF title page (`p. 376` prints `C. P. SCHNORR`). Matches `.bib` cleanly (initial expansion `C. P.` $\to$ `Claus Peter`).
 - **Access and status**: Full OA PDF (`https://content.openalex.org/works/W2045709959.pdf`) and OpenAlex GROBID XML (`W2045709959`) retrieved; quoted pages (`pp. 380, 382`) visually verified from rendered PNGs. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1525,7 +1503,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### CaludeSvozil2008Quantum
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L894
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895
 - **Metadata and index**: Cristian S. Calude and Karl Svozil, "Quantum Randomness and Value Indefiniteness," *Advanced Science Letters* **1**(2), 165--168 (2008). DOI: `10.1166/asl.2008.016`, arXiv: `quant-ph/0611029`. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_quant-ph0611029/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {quant-ph/0611029}`).
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_quant-ph0611029/content.lines`, 80 lines; arXiv LaTeX `https://arxiv.org/src/quant-ph/0611029` also located). Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1555,7 +1533,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Nies2009Computability
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895, `eq:deterministic_outcome_readout` L920, `eq:double_portal_censorship` L1031, `eq:double_portal_censorship` L1041
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L896, `eq:levin_schnorr_cylinder` L926, `eq:double_portal_censorship` L1037, `eq:double_portal_censorship` L1047
 - **Metadata and index**: André Nies, *Computability and Randomness*, *Oxford Logic Guides*, Vol. 51, Oxford University Press, Oxford (2009). ISBN: `978-0-19-923076-1`, DOI: `10.1093/acprof:oso/9780199230761.001.0001`. Verified via Crossref, OpenAlex, and author's official 2010 summary (`https://www.cs.auckland.ac.nz/~nies/Nies_Summary_2010.pdf`). Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, OUP (`403 Forbidden`), author homepage (`Nies_Summary_2010.pdf`). Paywalled OUP monograph; full official OUP abstract retrieved via OpenAlex. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1587,7 +1565,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### DowneyHirschfeldt2010Algorithmic
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L895, `eq:deterministic_outcome_readout` L920, `eq:deterministic_outcome_readout` L924, `eq:tier3_four_way_decider` L1009, `eq:double_portal_censorship` L1031, `eq:double_portal_censorship` L1037, `eq:double_portal_censorship` L1041
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:ctd_no_randomness` L896, `eq:levin_schnorr_cylinder` L919, `eq:levin_schnorr_cylinder` L926, `eq:levin_schnorr_cylinder` L930, `eq:tier3_four_way_decider` L1015, `eq:double_portal_censorship` L1037, `eq:double_portal_censorship` L1043, `eq:double_portal_censorship` L1047
 - **Metadata and index**: Rodney G. Downey and Denis R. Hirschfeldt, *Algorithmic Randomness and Complexity*, *Theory and Applications of Computability*, Springer, New York (2010). ISBN: `978-0-387-68441-3`, DOI: `10.1007/978-0-387-68441-3`. Verified via Crossref, OpenAlex, and SpringerLink book page (`15` chapters). Matches `.bib` cleanly.
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SpringerLink (paywalled), author homepage (`ecs.vuw.ac.nz/~downey/` — no current full book PDF hosted). Verified full 15-chapter SpringerLink TOC (Ch. 3 *Kolmogorov Complexity of Finite Strings*, Ch. 6 *Martin-Löf Randomness*, Ch. 7 *Other Notions of Algorithmic Randomness*, Ch. 9 *Measures of Relative Randomness*). Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1621,7 +1599,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Bruns1887Integrale
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:kepler_lrl_three_body_break` L1549, `eq:lyapunov_ehrenfest_aperture` L1573
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:kepler_lrl_three_body_break` L1559, `eq:lyapunov_ehrenfest_aperture` L1583
 - **Metadata and index**: H. Bruns (Heinrich Bruns), "Über die Integrale des Vielkörper-Problems," *Acta Mathematica* **11**, 25--96 (1887). DOI: `10.1007/BF02612319`. Verified via Crossref, OpenAlex, and public-domain OA PDF title page (`p. 25` prints `H. BRUNS in LEIPZIG`, footnote states reprinted with permission from *Berichte der Königl. Sächsischen Gesellschaft der Wissenschaften* 1887, Math. Cl. 1--39, 55--82; `Imprimé le 19 Novembre 1887`). **Minor `.bib` style note**: `.bib` expands `H.` to `Heinrich` and writes `{\"U}ber` alongside `\"o` inside `{Vielk\"orper-Problems}` (minor accent-bracing inconsistency).
 - **Access and status**: Full public-domain OA PDF (`https://content.openalex.org/works/W2314378376.pdf`) and OpenAlex GROBID XML (`W2314378376`) retrieved; `p. 25` visually verified from rendered PNG. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1651,7 +1629,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Poincare1890Probleme
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:kepler_lrl_three_body_break` L1549, `eq:lyapunov_ehrenfest_aperture` L1573
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:kepler_lrl_three_body_break` L1559, `eq:lyapunov_ehrenfest_aperture` L1583
 - **Metadata and index**: H. Poincaré (Henri Poincaré), "Sur le problème des trois corps et les équations de la dynamique," *Acta Mathematica* **13**, 1--270 (1890). **RESOLVED DOI NOTE**: Springer digitized the 1890 memoir across nine chapter-level DOIs (`10.1007/BF02392505`--`BF02392513`, with §19 doubly asymptotic trajectories in `BF02392511` pp. 225--227 and §22 non-existence of uniform analytic integrals in `BF02392512` pp. 259--265). The erroneous Part I Ch. I-only DOI `BF02392507` was removed from `.bib` and replaced by the explicit chapter-DOI `note` field.
 - **Access and status**: Full public-domain OA PDFs retrieved via OpenAlex for `BF02392505`, `BF02392506`, `BF02392507` (`W2588580639`), `BF02392511` (`W2587775824`), and `BF02392512` (`W2588774198`); quoted pages (`pp. 225, 259, 264`) visually verified from rendered PNGs. Status: **VERIFIED** (`.bib` updated to chapter-DOI note; manuscript specifies small-$\mu$ analyticity).
 - **Composite BibTeX**:
@@ -1681,7 +1659,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Arnold1989Mathematical
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:three_body_capture_sbni` L1539, `eq:lyapunov_ehrenfest_aperture` L1571
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:three_body_capture_sbni` L1549, `eq:lyapunov_ehrenfest_aperture` L1581
 - **Metadata and index**: V. I. Arnold (Vladimir I. Arnold), *Mathematical Methods of Classical Mechanics*, 2nd ed., translated by K. Vogtmann and A. Weinstein, *Graduate Texts in Mathematics*, Vol. 60, Springer-Verlag, New York (1989). ISBN: `978-1-4757-2063-1`, DOI: `10.1007/978-1-4757-2063-1`. Verified via Crossref (`Arnold, V. I.`), INSPIRE-HEP, and SpringerLink book page (`10` chapters). Matches `.bib` cleanly (minor: `.bib` expands `V. I.` to `Vladimir I.` and omits translators).
 - **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, INSPIRE-HEP, SpringerLink (paywalled). Verified 10-chapter SpringerLink TOC (Ch. 9 *Canonical formalism*, Ch. 10 *Introduction to perturbation theory*) and chapter abstracts. Status: **ABSTRACT-ONLY**.
 - **Composite BibTeX**:
@@ -1716,7 +1694,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: I. G. Macdonald, "Jordan Algebras with Three Generators," *Proceedings of the London Mathematical Society* **s3-10**(1), 395--408 (1960). DOI: `10.1112/plms/s3-10.1.395`. Verified via Crossref, OpenAlex (`W1981319252`), and published LMS PDF p. 395.
 - **Access and status**: OpenAlex (`W1981319252`, paywalled); Crossref metadata; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1112/plms/s3-10.1.395`, `md5=ab576b04ff18eaca789e7336a5f98709`) $\to$ published PDF (pp. 395--408); p. 395 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:glennie_triple_vandermonde L1405]` Claim: Every three-generator Jordan polynomial identity linear in one variable that vanishes on all special Jordan algebras vanishes on all Jordan algebras (including $J_3(\mathbb{O})$).
+  - `[octonionic_reality_full.tex: eq:glennie_triple_vandermonde L1415]` Claim: Every three-generator Jordan polynomial identity linear in one variable that vanishes on all special Jordan algebras vanishes on all Jordan algebras (including $J_3(\mathbb{O})$).
     - Evidence: `"an element of the kernel of \phi must be at least quadratic in each of the three generators, i.e. that all polynomials which are zero in J(A_3) and are linear in one of the generators are also zero in J_3."` (§1, p. 395; 37 tokens).
     - Verdict: **SUPPORTED** (co-cited with `Glennie1966Identities`, `Cohn1954Homomorphic`, and `Jacobson1968Jordan`).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1727,7 +1705,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: P. Carruthers and Michael Martin Nieto, "Phase and Angle Variables in Quantum Mechanics," *Reviews of Modern Physics* **40**(2), 411--440 (1968). DOI: `10.1103/RevModPhys.40.411`. Verified via Crossref, OpenAlex (`W1971151444`), and published RMP PDF pp. 411--440.
 - **Access and status**: OpenAlex (`W1971151444`, abstract); APS paywalled; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1103/RevModPhys.40.411`, `md5=41b4e99351f97b68bfe59c74cb36de23`) $\to$ published RMP PDF (pp. 411--440); pp. 417--418 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:portal_rate_cap L740, eq:portal_tier3_censor L757]` Claim: Periodic angle--angular-momentum commutator $[\sin\hat{\theta}, \hat{L}_z] = i\hbar\cos\hat{\theta}$ on $S^1$ yielding $\Delta(\sin\theta_{\mathrm{err}})\,\Delta L_z \ge \frac{\hbar}{2}\lvert\langle\cos\theta_{\mathrm{err}}\rangle\rvert$.
+  - `[octonionic_reality_full.tex: eq:portal_rate_cap L741, eq:portal_tier3_censor L758]` Claim: Periodic angle--angular-momentum commutator $[\sin\hat{\theta}, \hat{L}_z] = i\hbar\cos\hat{\theta}$ on $S^1$ yielding $\Delta(\sin\theta_{\mathrm{err}})\,\Delta L_z \ge \frac{\hbar}{2}\lvert\langle\cos\theta_{\mathrm{err}}\rangle\rvert$.
     - Evidence: `"From the commutation relations [\sin\phi, L_z] = i\cos\phi, [\cos\phi, L_z] = -i\sin\phi, (4.9) we can deduce the uncertainty relations (\Delta L_z)^2 (\Delta \sin\phi)^2 \ge \frac{1}{4}\langle\cos\phi\rangle^2, (4.10a)"` (§4.A, Eqs. (4.9)--(4.10a), p. 418, with $\hbar = 1$ from Eq. (4.2) p. 417; 28 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1735,7 +1713,7 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Pironio2010Random
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:7d_realism_uniqueness` L1078, `thm:7d_realism_uniqueness` L1081
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:7d_realism_uniqueness` L1084, `thm:7d_realism_uniqueness` L1087
 - **Metadata and index**: S. Pironio, A. Acín, S. Massar, A. Boyer de la Giroday, D. N. Matsukevich, P. Maunz, S. Olmschenk, D. Hayes, L. Luo, T. A. Manning, and C. Monroe, "Random numbers certified by Bell's theorem," *Nature* **464**(7291), 1021--1024 (2010). DOI: `10.1038/nature09008`, arXiv: `0911.3427` [`quant-ph`]. Verified via Crossref API and full arXiv LaTeX source (`randomness_arxiv.tex`).
 - **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/e-print/0911.3427`, `randomness_arxiv.tex`, 73,348 chars) retrieved and verbatim-verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
@@ -1768,7 +1746,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Jürgen Moser, *Stable and Random Motions in Dynamical Systems: With Special Emphasis on Celestial Mechanics*, *Annals of Mathematics Studies*, Vol. 77, Princeton University Press, Princeton, NJ (1973). DOI: `10.1515/9781400882694`. Verified via Crossref and OpenAlex (`W4211016790`).
 - **Access and status**: OpenAlex (`W4211016790`, full 1,281-char Princeton University Press publisher abstract retrieved); Crossref metadata. Full paywalled monograph not retrieved in-session. Status: **ABSTRACT-ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:kepler_lrl_three_body_break L1549, eq:lyapunov_ehrenfest_aperture L1573]` Claim: Transverse homoclinic intersections in restricted three-body dynamics generate Smale--Birkhoff horseshoes with strictly positive topological entropy $h_{\mathrm{top}} > 0$.
+  - `[octonionic_reality_full.tex: eq:kepler_lrl_three_body_break L1559, eq:lyapunov_ehrenfest_aperture L1583]` Claim: Transverse homoclinic intersections in restricted three-body dynamics generate Smale--Birkhoff horseshoes with strictly positive topological entropy $h_{\mathrm{top}} > 0$.
     - Evidence: `"He then explores chaotic orbits, exemplified in a restricted three-body problem, and describes the existence and importance of homoclinic points."` (OpenAlex PUP publisher abstract; 20 words).
     - Verdict: **PARTIAL** (publisher abstract corroborates restricted three-body chaotic orbits and homoclinic points; specific chapter/theorem locator inside the paywalled monograph not directly read).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1779,7 +1757,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Ya. B. Pesin, "Characteristic Lyapunov exponents and smooth ergodic theory," *Russian Mathematical Surveys* **32**(4), 55--114 (1977). DOI: `10.1070/RM1977v032n04ABEH001639`. Verified via Crossref, OpenAlex OA PDF (`W2000983461`), and journal p. 81.
 - **Access and status**: Legitimate Open Access via OpenAlex/IOP (`https://content.openalex.org/works/W2000983461.pdf`, `https://iopscience.iop.org/article/10.1070/RM1977v032n04ABEH001639/pdf`); journal p. 81 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:kepler_lrl_three_body_break L1549, eq:lyapunov_ehrenfest_aperture L1577]` Claim: Pesin entropy identity relating metric entropy $h_\mu$ to the sum of positive Lyapunov exponents for smooth measure-preserving dynamical systems.
+  - `[octonionic_reality_full.tex: eq:kepler_lrl_three_body_break L1559, eq:lyapunov_ehrenfest_aperture L1587]` Claim: Pesin entropy identity relating metric entropy $h_\mu$ to the sum of positive Lyapunov exponents for smooth measure-preserving dynamical systems.
     - Evidence: `"Let k(x) be the number of negative values of \chi^+ at x. THEOREM 5.1. The entropy h(f) of the diffeomorphism f satisfies the equality (5.0) h(f)=-\int_M \sum_{i=1}^{k(x)} q_i(x)\chi_i(x)\,d\nu(x)"` (Part II, §5.1, Theorem 5.1, p. 81; 32 tokens; equivalent to $+\int \sum_{\chi_i > 0} q_i \chi_i\,d\nu$ for measure-preserving $C^2$ diffeomorphisms via $f \leftrightarrow f^{-1}$).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1790,7 +1768,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: A. A. Brudno, "The complexity of the trajectories of a dynamical system," *Russian Mathematical Surveys* **33**(1), 197--198 (1978), DOI: `10.1070/RM1978v033n01ABEH002243` (full proof in *Trans. Moscow Math. Soc.* **44**, 127--151, 1983). Verified via Crossref, OpenAlex (`W2026081694`), and published IOP PDF pp. 197--198.
 - **Access and status**: OpenAlex (`W2026081694`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1070/RM1978v033n01ABEH002243`, `md5=318c414f3177b81ef1dcd7544382317b`) $\to$ published IOP PDF (pp. 197--198); both pages visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:lyapunov_ehrenfest_aperture L1567, eq:lyapunov_ehrenfest_aperture L1577]` Claim: For an ergodic invariant measure $\mu$, the asymptotic Kolmogorov complexity rate of $\mu$-typical symbolic trajectories equals the metric entropy rate $(h_\mu / \ln 2)$ bits/step.
+  - `[octonionic_reality_full.tex: eq:lyapunov_ehrenfest_aperture L1577, eq:lyapunov_ehrenfest_aperture L1587]` Claim: For an ergodic invariant measure $\mu$, the asymptotic Kolmogorov complexity rate of $\mu$-typical symbolic trajectories equals the metric entropy rate $(h_\mu / \ln 2)$ bits/step.
     - Evidence: `"LEMMA 1 (the main lemma). Suppose that \mu \in EM(T). Then K^0(x, T \mid \beta) = h_\mu(T, \beta) for \mu-almost all x, where h_\mu(T, \beta) is the entropy on the unit of time of \beta."` (p. 197; 31 words); `"THEOREM 2. If \mu \in EM(T), then K^1(x, T) = h_\mu(T) for \mu-almost all x."` (p. 198; 16 words; base-2 entropy in Brudno matches $h_\mu / \ln 2$ when $h_\mu$ is in nats).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1801,7 +1779,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Kurt Gödel, "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I," *Monatshefte für Mathematik und Physik* **38**, 173--198 (1931). DOI: `10.1007/BF01700692`. Verified via Crossref, OpenAlex (`W4256369010`), and published Springer PDF pp. 173--198.
 - **Access and status**: OpenAlex (`W4256369010`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1007/BF01700692`, `md5=c12e0cba0a5af7e460f791ec33f1c12c`) $\to$ published Springer PDF (pp. 173--198); pp. 187 and 196 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: First and Second Incompleteness Theorems (existence of an undecidable sentence and unprovability of consistency $\mathrm{Con}(\mathcal{T})$ under standard Hilbert--Bernays--Löb derivability conditions; co-cited with `Rosser1936Extensions`).
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: First and Second Incompleteness Theorems (existence of an undecidable sentence and unprovability of consistency $\mathrm{Con}(\mathcal{T})$ under standard Hilbert--Bernays--Löb derivability conditions; co-cited with `Rosser1936Extensions`).
     - Evidence: `"Satz VI: Zu jeder \omega-widerspruchsfreien rekursiven Klasse \kappa von Formeln gibt es rekursive Klassenzeichen r, so da{\ss} weder v\;\mathrm{Gen}\;r noch \mathrm{Neg}(v\;\mathrm{Gen}\;r) zu \mathrm{Flg}(\kappa) geh{\"o}rt (wobei v die freie Variable aus r ist)."` (§2, p. 187; 30 words); `"Satz XI: Sei \kappa eine beliebige rekursive widerspruchsfreie Klasse von Formeln, dann gilt: Die Satzformel, welche besagt, da{\ss} \kappa widerspruchsfrei ist, ist nicht \kappa-beweisbar; insbesondere ist die Widerspruchsfreiheit von P in P unbeweisbar, vorausgesetzt, da{\ss} P widerspruchsfrei ist"` (§4, p. 196; 36 words).
     - Verdict: **SUPPORTED** (jointly with `Rosser1936Extensions` for simple consistency).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1812,7 +1790,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: J. Barkley Rosser, "Extensions of some theorems of Gödel and Church," *The Journal of Symbolic Logic* **1**(3), 87--91 (1936). DOI: `10.2307/2269028`. Verified via Crossref, OpenAlex (`W2145967016`), and JSTOR published PDF pp. 87--91.
 - **Access and status**: OpenAlex (`W2145967016`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.2307/2269028`, `md5=5ac4bcc026659481b8b657c9a0df0106`) $\to$ published JSTOR PDF (pp. 87--91); p. 89 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035, eq:double_portal_censorship L1039]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (and relativizes to jump levels $\mathcal{T}^{(k)}$).
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041, eq:double_portal_censorship L1045]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (and relativizes to jump levels $\mathcal{T}^{(k)}$).
     - Evidence: `"if the provable formulas of P_\kappa are recursively enumerable, and if P_\kappa is simply consistent, then there is a primitive recursive class formula, r, such that neither v\;\mathrm{Gen}\;r nor \mathrm{Neg}(v\;\mathrm{Gen}\;r) is a provable formula in P_\kappa"` (§2, Theorem II, p. 89; 38 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: `.bib` journal normalized to `The Journal of Symbolic Logic`.
@@ -1823,7 +1801,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski, "Der Wahrheitsbegriff in den formalisierten Sprachen," *Studia Philosophica* **1**, 261--405 (1935) (German translation of 1933 Polish original; offprints 1935, full volume issued 1936; reprint DOI `10.1515/9783112645826-016`). Verified via Crossref/OpenAlex bibliographic records (`W2403653109`, `W4298436432`).
 - **Access and status**: Channels tried: OpenAlex (`W2403653109`, `W4298436432`, no OA/abstract), `archive.org` (borrow-only), CMU/Augsburg web mirrors (HTTP 404), LibGen lookup on reprint DOI (edition record without file). No primary full text or abstract retrieved in-session. Status: **NO-SOURCE**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1019, eq:double_portal_censorship L1039]` Claim: Tarski's undefinability theorem forbidding any consistent diagonal-capable formal system interpreting $Q$ from defining its own truth predicate.
+  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1025, eq:double_portal_censorship L1045]` Claim: Tarski's undefinability theorem forbidding any consistent diagonal-capable formal system interpreting $Q$ from defining its own truth predicate.
     - Evidence: Unavailable — no downloadable primary copy retrieved across channels tried (independently corroborated as an instance by full-text-verified `Lawvere1969Diagonal`, TAC Reprint p. 3, and `Feferman1960Arithmetization`, p. 35 citing Tarski [31]).
     - Verdict: **PARTIAL** (`NO-SOURCE`; canonical primary reference corroborated by co-cited full-text-verified `Lawvere1969Diagonal`).
 - **Notes**: Kept flagged `NO-SOURCE` per `STANDARDS.md` §7 until primary scan is retrieved.
@@ -1834,7 +1812,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski (prepared with J. C. C. McKinsey), *A Decision Method for Elementary Algebra and Geometry*, 2nd rev. ed., University of California Press, Berkeley (1951) (revised from RAND Report R-109, Aug. 1948 / rev. May 1951). Verified via RAND open-access archive (`R109.pdf`).
 - **Access and status**: Legitimate Open Access RAND Corporation archive (`https://www.rand.org/content/dam/rand/pubs/reports/2008/R109.pdf`, Project RAND Report R-109, revised May 1951, identical text to UC Press 1951 edition); title page and pp. 39, 42 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
     - Evidence: `"THEOREM 31. If \Phi is any formula, then U(\Phi) is a formula which contains no quantifiers, and no free variables except variables which occur free in \Phi. Moreover, \Phi is equivalent to U(\Phi)."` (§2, p. 39; 33 words); `"THEOREM 37. There is a decision method for the class of all true sentences of elementary algebra."` (§2, p. 42; 16 words).
     - Verdict: **SUPPORTED** (co-cited with `Seidenberg1954New`).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1845,7 +1823,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: A. Seidenberg, "A New Decision Method for Elementary Algebra," *Annals of Mathematics* **60**(2), 365--374 (1954). DOI: `10.2307/1969640`. Verified via Crossref, OpenAlex (`W2318268489`), and JSTOR published PDF pp. 365--374.
 - **Access and status**: OpenAlex (`W2318268489`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.2307/1969640`, `md5=c4ef17facda2a27c81eadeb5c5fa05a9`) $\to$ published JSTOR PDF (pp. 365--374); p. 365 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Independent decision method and completeness/transfer principle for real closed fields (co-cited with `Tarski1951Decision`).
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Independent decision method and completeness/transfer principle for real closed fields (co-cited with `Tarski1951Decision`).
     - Evidence: `"A. Tarski [4] has given a decision method for elementary algebra. In essence this comes to giving an algorithm for deciding whether a given finite set of polynomial inequalities has a solution."` (Intro., p. 365; 33 tokens); `"The corresponding principle for real-closed fields, which we may call the 'Principle of Tarski,' says that any sentence of elementary algebra which holds in one real-closed field also holds in every real-closed field."` (Intro., p. 365; 27 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1856,7 +1834,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Lou van den Dries, *Tame Topology and O-minimal Structures*, *London Mathematical Society Lecture Note Series*, Vol. 248, Cambridge University Press, Cambridge (1998). DOI: `10.1017/CBO9780511525919`. Verified via Crossref, OpenAlex (`W2162052349`), and CUP frontmatter/TOC & Index.
 - **Access and status**: OpenAlex (`W2162052349`, full 824-char CUP publisher abstract); C12 LibGen lookup returned Cambridge Books Online frontmatter/TOC (confirming `Chapter 3: CELL DECOMPOSITION, p. 43; 2. The cell decomposition theorem, p. 49`) and Index (`cell decomposition theorem 4, 49-57`), not Ch. 3 body text. Status: **ABSTRACT-ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: o-minimal cell decomposition over $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every first-order definable subset of $\mathbb{R}^m$ has finitely many connected components, barring definability of $\mathbb{N}$.
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: o-minimal cell decomposition over $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every first-order definable subset of $\mathbb{R}^m$ has finitely many connected components, barring definability of $\mathbb{N}$.
     - Evidence: `"Later chapters cover the monotonicity theorem, cell decomposition, and the Euler characteristic in the o-minimal setting and show how these notions are easier to handle than in ordinary topology."` (OpenAlex CUP publisher abstract; 28 words; TOC confirms Ch. 3 Cell Decomposition Theorem pp. 49--57).
     - Verdict: **PARTIAL** (abstract + verified TOC confirm Ch. 3 cell decomposition; full Ch. 3 proof text not retrieved in-session).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1867,7 +1845,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Gerald E. Sacks, *Degrees of Unsolvability*, *Annals of Mathematics Studies*, Vol. 55, Princeton University Press, Princeton, NJ (1963). Metadata verified via contemporary reviews in OpenAlex (`10.1126/science.144.3616.279.a` and `10.2307/2270383`, confirming `xii + 174 pp.`, `Annals of Mathematics Studies, no. 55`, Princeton Univ. Press, 1963).
 - **Access and status**: Channels tried: OpenAlex (contemporary reviews only), Crossref (no DOI assigned to 1963 edition), `archive.org` (0 hits), web search (secondary discussions only). No primary full text or abstract retrieved in-session. Status: **NO-SOURCE**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:double_portal_censorship L1031, eq:double_portal_censorship L1041]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, $\mu(\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}) = 0$ (co-cited with `DowneyHirschfeldt2010Algorithmic`).
+  - `[octonionic_reality_full.tex: eq:double_portal_censorship L1037, eq:double_portal_censorship L1047]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, $\mu(\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}) = 0$ (co-cited with `DowneyHirschfeldt2010Algorithmic`).
     - Evidence: Unavailable — no primary copy or abstract retrieved across channels tried.
     - Verdict: **PARTIAL** (`NO-SOURCE`; canonical primary monograph co-cited with `DowneyHirschfeldt2010Algorithmic`).
 - **Notes**: Kept flagged `NO-SOURCE` per `STANDARDS.md` §7.
@@ -1878,7 +1856,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Yoshihiko Futamura, "Partial Evaluation of Computation Process---An Approach to a Compiler-Compiler," *Systems, Computers, Controls* **2**(5), 45--50 (1971); reprinted in *Higher-Order and Symbolic Computation* **12**(4), 381--391 (1999), DOI: `10.1023/A:1010095604496`. Verified via Crossref, OpenAlex (`W2572804059`), and 1999 HOSC reprint PDF.
 - **Access and status**: OpenAlex (`W2572804059`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1023/A:1010095604496`, `md5=bf97030093ff75c34b15fb7bf22dfa53`) $\to$ 1999 HOSC reprint PDF (pp. 381--391, native text layer). Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Initiated the Futamura projections via the first two projections and compiler-compiler construction specializing an interpreter/prover with a partial evaluator $\mathrm{mix}$.
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Initiated the Futamura projections via the first two projections and compiler-compiler construction specializing an interpreter/prover with a partial evaluator $\mathrm{mix}$.
     - Evidence: `"int(s_0, r_0) = \alpha(int, s_0)(r_0) (2) ... Therefore, \alpha(int, s_0) can be viewed as ... an object program corresponding to s_0. ... \alpha(int, s_0)(r_0) = \alpha(\alpha, int)(s_0)(r_0) (3) \alpha(\alpha, int) can be considered to be a compiler"` (1999 HOSC reprint, §3, Eqs. (2)--(3), pp. 383--384; 39 words; compiler-compiler in Fig. 1, p. 382).
     - Verdict: **SUPPORTED** (manuscript updated in Round 5 to note accurately that `Futamura1971Partial` initiated the projections via Eqs. (2)--(3) and Fig. 1 rather than writing the explicit third projection formula verbatim).
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1889,7 +1867,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: F. William Lawvere, "Diagonal arguments and cartesian closed categories," in *Category Theory, Homology Theory and their Applications II*, Lecture Notes in Mathematics Vol. 92, pp. 134--145, Springer-Verlag, Berlin (1969), DOI: `10.1007/BFb0080769`; OA reprint in *Reprints in Theory and Applications of Categories* No. 15, pp. 1--13 (2006). Verified via Crossref and TAC Reprint PDF.
 - **Access and status**: Legitimate Open Access *Reprints in Theory and Applications of Categories* No. 15 (`http://www.tac.mta.ca/tac/reprints/articles/15/tr15.pdf`, 2006, pp. 1--13, native text PDF) read verbatim, replacing prior secondary nCatLab summary. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1019, eq:double_portal_censorship L1039]` Claim: Cantor--Lawvere diagonal fixed-point / no-surjection obstruction unifying Cantor, Russell, Gödel, and Tarski.
+  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1025, eq:double_portal_censorship L1045]` Claim: Cantor--Lawvere diagonal fixed-point / no-surjection obstruction unifying Cantor, Russell, Gödel, and Tarski.
     - Evidence: `"1.1. Theorem. In any cartesian closed category, if there exists an object A and a weakly point-surjective morphism A \xrightarrow{g} Y^A then Y has the fixed point property."` (TAC Reprint §1, p. 5; 26 words); `"1.2. Corollary. If there exists t:Y\to Y such that yt\neq y for all y:1\to Y then for no A does there exist a point-surjective morphism A\to Y^A (or even a weakly point-surjective morphism)."` (TAC Reprint §1, p. 5; 31 tokens).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1900,7 +1878,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: William Craig, "On axiomatizability within a system," *The Journal of Symbolic Logic* **18**(1), 30--32 (1953). DOI: `10.2307/2266324`. Verified via Crossref, OpenAlex (`W2098563247`), and JSTOR published PDF pp. 30--32.
 - **Access and status**: OpenAlex (`W2098563247`, paywalled); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.2307/2266324`, `md5=01748e3671460bd59eb6457afab7e77f`) $\to$ published JSTOR PDF (pp. 30--32); pp. 30--31 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Every recursively enumerable deductive theory admits a primitive-recursive axiom set and hence a primitive-recursive proof verifier $\mathrm{Check}(\mathcal{T}, \varphi, \pi) \in \{0,1\}$.
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Every recursively enumerable deductive theory admits a primitive-recursive axiom set and hence a primitive-recursive proof verifier $\mathrm{Check}(\mathcal{T}, \varphi, \pi) \in \{0,1\}$.
     - Evidence: `"there exists a primitive recursive set A of formulas of S, such that, if A is added as axiom set to S, then the theorems of the resulting system constitute C."` (p. 31; 31 tokens).
     - Verdict: **SUPPORTED**.
 - **Notes**: `.bib` journal normalized to `The Journal of Symbolic Logic`.
@@ -1911,7 +1889,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Carl G. Jockusch, Jr. and Robert I. Soare, "$\Pi^0_1$ classes and degrees of theories," *Transactions of the American Mathematical Society* **173**, 33--56 (1972). DOI: `10.1090/S0002-9947-1972-0316227-0`. Verified via Crossref, OpenAlex (`W1554860413`), and published AMS PDF pp. 33--56.
 - **Access and status**: OpenAlex (`W1554860413`, abstract); AMS OA PDF Cloudflare-blocked (not bypassed); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1090/S0002-9947-1972-0316227-0`, `md5=96f5066baf48859ba7eee99336a3e341`) $\to$ published AMS PDF (pp. 33--56); p. 36 visually verified against rendered PNG. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1019, eq:double_portal_censorship L1039]` Claim: Low basis theorem for nonempty $\Pi^0_1$ classes yields complete consistent extensions $\mathcal{T}^* \supseteq \mathsf{PA}$ of low Turing degree ($\mathbf{a}' = \mathbf{0}'$, hence $\le_{\mathrm{T}} \mathbf{0}'$).
+  - `[octonionic_reality_full.tex: eq:true_arithmetic_point L1025, eq:double_portal_censorship L1045]` Claim: Low basis theorem for nonempty $\Pi^0_1$ classes yields complete consistent extensions $\mathcal{T}^* \supseteq \mathsf{PA}$ of low Turing degree ($\mathbf{a}' = \mathbf{0}'$, hence $\le_{\mathrm{T}} \mathbf{0}'$).
     - Evidence: `"Theorem 2.1. If \mathscr{S} is a nonempty r.b. \Pi^0_1 class, \mathscr{S} contains a function f whose degree \mathbf{f} satisfies \mathbf{f}' = \mathbf{0}'."` (§2, p. 36; 17 words); `"We extend this result further by proving that \mathbf{a} can even be chosen so that \mathbf{a}' = \mathbf{0}', and therefore any consistent axiomatizable theory (in particular Peano arithmetic P) has a complete extension of such a degree."` (§2, p. 36; 39 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1922,7 +1900,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: A. Bezboruah and J. C. Shepherdson, "Gödel's Second Incompleteness Theorem for $Q$," *The Journal of Symbolic Logic* **41**(2), 503--512 (1976). DOI: `10.2307/2272251`. Verified via Crossref, OpenAlex (`W2170622107`), and JSTOR published PDF pp. 503--512.
 - **Access and status**: OpenAlex (`W2170622107`, abstract); Crossref; JSTOR paywalled; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.2307/2272251`, `md5=71f87b57f5494e5700a6ac765ddd9b7c`) $\to$ published JSTOR PDF (pp. 503--512); pp. 503--505 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Proves unprovability of $\mathrm{Con}_Q$ in plain Robinson arithmetic $Q$ under a natural $\beta$-function proof coding while noting encoding sensitivity in induction-free theories (with provable consistency under nonstandard numeralwise-correct codings attributed to co-cited `Feferman1960Arithmetization`).
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Proves unprovability of $\mathrm{Con}_Q$ in plain Robinson arithmetic $Q$ under a natural $\beta$-function proof coding while noting encoding sensitivity in induction-free theories (with provable consistency under nonstandard numeralwise-correct codings attributed to co-cited `Feferman1960Arithmetization`).
     - Evidence: `"THEOREM 1. ... Then \mathrm{Con}_L is not provable in T_0. COROLLARY. \mathrm{Con}_Q is not provable in Q."` (§2, p. 505; 19 words); `"(Unlike the usual case, where induction readily yields the isomorphism of encodings (e.g. [10]), here the exact choice of encoding technique is an issue.)"` (§2, p. 505; 25 words).
     - Verdict: **SUPPORTED** (Round 5 attribution fix applied: provable nonstandard consistency formulae moved to newly added `Feferman1960Arithmetization`, per §1 p. 503 of Bezboruah--Shepherdson).
 - **Notes**: `.bib` updated to `{G{\"o}del}'s` and `The Journal of Symbolic Logic`.
@@ -1933,7 +1911,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Solomon Feferman, "Arithmetization of metamathematics in a general setting," *Fundamenta Mathematicae* **49**(1), 35--92 (1960). DOI: `10.4064/fm-49-1-35-92`. Verified via Crossref, OpenAlex OA scan (`W1571003765.pdf`), and pp. 35--37, 68--69.
 - **Access and status**: Legitimate Open Access scan via OpenAlex (`https://content.openalex.org/works/W1571003765.pdf`, ICM scan of pp. 35--92); pp. 35--37 and pp. 66--71 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L990, eq:double_portal_censorship L1035]` Claim: Nonstandard numeralwise-correct (intensionally incorrect) provability predicates can yield provable consistency sentences even in $\mathsf{PA}$ (contrasting with standard proof codings obeying Hilbert--Bernays--Löb derivability conditions).
+  - `[octonionic_reality_full.tex: thm:godel_completeness_7d L996, eq:double_portal_censorship L1041]` Claim: Nonstandard numeralwise-correct (intensionally incorrect) provability predicates can yield provable consistency sentences even in $\mathsf{PA}$ (contrasting with standard proof codings obeying Hilbert--Bernays--Löb derivability conditions).
     - Evidence: `"5.9. THEOREM. Suppose that \mathfrak{A} = \langle A, K \rangle is a consistent, reflexive axiom system with \mathcal{P} \subseteq \mathfrak{A}. Suppose further that A is recursive. Then there is an \alpha^* which bi-numerates A in \mathfrak{A} for which \vdash_{\mathcal{P}} \mathrm{Con}_{\alpha^*}."` (§5, p. 68; 36 words); `"5.10. COROLLARY. There is a \pi^* which bi-numerates P in \mathcal{P} for which \vdash_{\mathcal{P}} \mathrm{Con}_{\pi^*}."` (§5, p. 69; 16 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added in Round 5 to ground nonstandard provable consistency predicates alongside `BezboruahShepherdson1976Second`.
@@ -1944,7 +1922,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: G. N. Watson, *A Treatise on the Theory of Bessel Functions*, 2nd ed., Cambridge University Press, Cambridge (1944) (§15.3, pp. 485--486, identical section/equation/pagination to 1st ed. 1922). Verified via public-domain `archive.org` scan (`treatiseontheory00watsuoft`, pp. 485--486) and Crossref 2nd-ed. reviews (`10.2307/3030074`, `10.1126/science.101.2614.117-b`).
 - **Access and status**: Public-domain `archive.org` scan (`https://archive.org/details/treatiseontheory00watsuoft`, pp. 485--486 = scans `n494.jpg`, `n495.jpg`) visually verified character-by-character. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:portal_rate_cap L740, eq:portal_tier3_censor L757]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, giving $j_{\ell+1/2, 1} > \ell + \frac{1}{2}$ and hence $\lvert m \rvert \le \ell < RE/(\hbar c)$ for cavity modes inside radius $R$.
+  - `[octonionic_reality_full.tex: eq:portal_rate_cap L741, eq:portal_tier3_censor L758]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, giving $j_{\ell+1/2, 1} > \ell + \frac{1}{2}$ and hence $\lvert m \rvert \le \ell < RE/(\hbar c)$ for cavity modes inside radius $R$.
     - Evidence: `"For brevity, the smallest positive zeros of J_\nu(x), J'_\nu(x), J''_\nu(x), \dots will be called j_\nu, j'_\nu, j''_\nu, \dots. ... We first prove that (1) j_\nu > \nu, j'_\nu > \nu."` (§15.3, p. 485, Eq. (1); 26 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1955,7 +1933,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Göran Lindblad, "Completely positive maps and entropy inequalities," *Communications in Mathematical Physics* **40**(2), 147--151 (1975). DOI: `10.1007/BF01609396`. Verified via Crossref, OpenAlex (`W2027561650`), and published Springer PDF pp. 147--151.
 - **Access and status**: OpenAlex (`W2027561650`, paywalled); Project Euclid Incapsula-blocked (not bypassed); C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1007/BF01609396`, `md5=d42a3894492692fd25feceb9eb861cfe`) $\to$ published Springer PDF (pp. 147--151); pp. 147 and 149 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:uhlmann_heat_fidelity L529]` Claim: Monotonicity of quantum relative entropy $D_{\mathrm{KL}}(\mathcal{E}(\rho) \| \mathcal{E}(\sigma)) \le D_{\mathrm{KL}}(\rho \| \sigma)$ under completely positive trace-preserving maps (specifically the projective support measurement $\{\Pi_x, \mathrm{Id} - \Pi_x\}$).
+  - `[octonionic_reality_full.tex: eq:reeb_wolf_heat L513]` Claim: Quantum relative entropy $D_{\mathrm{KL}}(\rho \| \sigma) \ge 0$ decreases monotonically under every completely positive trace-preserving (CPTP) map (including the partial trace $\operatorname{Tr}_B$).
     - Evidence: `"Theorem. If \Phi is a completely positive trace-preserving map of T(\mathscr{H}) into itself, then for all A, B \in T_+(\mathscr{H}) S(\Phi A|\Phi B) \leqq S(A|B)."` (Main Theorem, p. 149; 22 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: Replaces retired `Lindblad1976Generators`; no bibliographic discrepancies with `.bib`.
@@ -1966,7 +1944,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Charles H. Bennett, "Time/Space Trade-Offs for Reversible Computation," *SIAM Journal on Computing* **18**(4), 766--776 (1989). DOI: `10.1137/0218053`. Verified via Crossref, OpenAlex (`W2061073612`), and published SIAM PDF pp. 766--776.
 - **Access and status**: OpenAlex (`W2061073612`, abstract); Crossref; C12 verification-only fallback LibGen (`https://libgen.li/json.php?object=e&fields=*&doi=10.1137/0218053`, `md5=7f61d7f321f360a39432533d63440fb8`) $\to$ published SIAM PDF (pp. 766--776); pp. 766 and 768 visually verified against rendered PNGs. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Pebble-game reversible simulation of any time-$t$, space-$S$ multitape Turing machine in time $O(t^{1+\varepsilon})$ and space $O(S \log t)$.
+  - `[octonionic_reality_full.tex: eq:k_tm_def L554, eq:alignment_bound L592, eq:zurek_landauer_excess L611]` Claim: Pebble-game reversible simulation of any time-$t$, space-$S$ multitape Turing machine in time $O(t^{1+\varepsilon})$ and space $O(S \log t)$.
     - Evidence: `"THEOREM 1. For any \varepsilon > 0, any multitape Turing machine running in time T and space S can be simulated by a reversible input-saving machine using time O(T^{1+\varepsilon}) and space O(S \cdot \log T)."` (§2, p. 768; 28 words).
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1977,45 +1955,45 @@ doi:10.1145/3618260.3649664.
 
 Every one of the 39 inherited references below is full-text **`VERIFIED`** in `common/verification/bib.md` (including `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6). Below is the explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim / Evidence / Verdict audit for each inherited key:
 
-1. **`Adams1960NonExistence`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Hopf invariant one theorem restricting parallelizable spheres to $S^0, S^1, S^3, S^7$ and real division algebras to dimensions $1, 2, 4, 8$. Evidence: Full-text verified in `common/verification/bib.md` (`Adams1960NonExistence`, *Ann. Math.* 72, 20--104, 1960). Verdict: **SUPPORTED**.
-2. **`Albert1934Certain`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Exceptionality of the 27-dimensional Jordan algebra $J_3(\mathbb{O})$ (not isomorphic to any special Jordan subalgebra of an associative algebra) and termination of formally real octonionic Jordan algebras at $n = 3$. Evidence: Full-text verified in `common/verification/bib.md` (`Albert1934Certain`, *Ann. Math.* 35, 65--73, 1934). Verdict: **SUPPORTED**.
-3. **`ArakiLieb1970`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Subadditivity of von Neumann entropy $S_{\mathrm{vN}}(\rho_{AB}) \le S_{\mathrm{vN}}(\rho_A) + S_{\mathrm{vN}}(\rho_B)$, giving $I(A_f : B_f) \ge 0$ and $\Delta S_A + \Delta S_B \ge 0$. Evidence: Full-text verified in `common/verification/bib.md` (`ArakiLieb1970`, pp. 161, 163). Verdict: **SUPPORTED**.
-4. **`BaezHuerta2010Algebra`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Review of exceptional symmetry groups $G_2$, $F_4$, $E_{6(-26)}$ and octonionic algebra in mathematical physics. Evidence: Full-text verified in `common/verification/bib.md` (`BaezHuerta2010Algebra`, `arXiv:0904.1556`). Verdict: **SUPPORTED**.
-5. **`BarnumGraydonWilce2020Composites`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: No-tensoring obstruction forbidding any nonclassical Euclidean Jordan composite $J_3(\mathbb{O}) \otimes B$ with a nonclassical EJA $B$ (precluding external thermal reservoirs in $J_3(\mathbb{O})$). Evidence: Full-text verified in `common/verification/bib.md` (`BarnumGraydonWilce2020Composites`, `arXiv:1606.09331`). Verdict: **SUPPORTED**.
-6. **`Bell1964EPR`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Bell's theorem excluding Bell-local, statistically independent hidden-variable models reproducing quantum singlet correlations. Evidence: Full-text verified in `common/verification/bib.md` (`Bell1964EPR`, *Physics* 1, 195--200, 1964). Verdict: **SUPPORTED**.
-7. **`Bennett1973Logical`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Reversible logical computation via history-saving and uncomputation with linear time $t' = c_{\mathrm{Ben}}\,t$ and $O(t)$ ancilla space at zero thermodynamic erasure heat. Evidence: Full-text verified in `common/verification/bib.md` (`Bennett1973Logical`, pp. 525, 532). Verdict: **SUPPORTED**.
-8. **`Bennett2003Notes`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Notes on Landauer's principle and reversible memory restoration ($\Delta S = 0$ avoids bath entropy increase). Evidence: Full-text verified in `common/verification/bib.md` (`Bennett2003Notes`, `arXiv:physics/0210005` L96--102, L367--373). Verdict: **SUPPORTED**.
-9. **`BialynickiBirula1996Photon`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Unitary Hamiltonian formulation of free Maxwell photon wave-function evolution $U(t) = \exp(-iHt/\hbar)$. Evidence: Full-text verified in `common/verification/bib.md` (`BialynickiBirula1996Photon`, `arXiv:quant-ph/0508202`). Verdict: **SUPPORTED**.
-10. **`Bohm1952Suggested`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Bohmian pilot-wave hidden-variable formulation (Part I: deterministic trajectories guided by $\psi$ with initial quantum equilibrium $\rho_0 = |\psi_0|^2$). Evidence: Full-text verified in `common/verification/bib.md` (`Bohm1952Suggested`, *Phys. Rev.* 85, 166--179, 1952). Verdict: **SUPPORTED**.
-11. **`Bohm1952SuggestedB`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Bohmian pilot-wave mechanics (Part II: measurement via quantum-mechanical potential, EPR instantaneous nonlocal force transmission, dual particle + $\psi$-field ontology, $P = |\psi(\mathbf{x})|^2$ special assumption, and Lorentz-covariance tension; modern "preferred simultaneity foliation" phrasing follows later relativistic analyses). Evidence: Full-text visually verified in Round 6 via open Internet Archive microfilm (`sim_physical-review_1952-01-15_85_2`, pp. 180--193; `number = {2}` added to `.bib`): `"(3) We have a statistical ensemble of particle positions, with a probability density, P=|\psi(\mathbf{x})|^2."` (p. 180); `"Thus, the ``quantum-mechanical'' forces may be said to transmit uncontrollable disturbances instantaneously from one particle to another through the medium of the \psi-field."` (p. 186); `"Secondly, it is possible that the application of the usual criteria of Lorentz covariance may not be appropriate when the usual interpretation of quantum theory breaks down."` (p. 187); `"leads us to regard a quantum-mechanical system as a synthesis of a precisely definable particle and a precisely definable \psi-field which exerts a force on this particle."` (p. 188). Verdict: **SUPPORTED**.
-12. **`BunceWright1985Quantum`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Gleason-type probability theorem on Jordan Banach algebras, including $J_3(\mathbb{O})$, forcing linear trace-form Born probabilities. Evidence: Full-text verified in `common/verification/bib.md` (`BunceWright1985Quantum`, *Commun. Math. Phys.* 98, 187--202, 1985). Verdict: **SUPPORTED**.
-13. **`Clauser1969Proposed`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: CHSH inequality $|S_{\mathrm{CHSH}}| \le 2$ for Bell-local, statistically independent hidden-variable theories. Evidence: Full-text verified in `common/verification/bib.md` (`Clauser1969Proposed`, *Phys. Rev. Lett.* 23, 880--884, 1969). Verdict: **SUPPORTED**.
-14. **`Deutsch1985Quantum`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Church--Turing--Deutsch principle equating finite-resource unitary physics with universal quantum computation. Evidence: Full-text verified in `common/verification/bib.md` (`Deutsch1985Quantum`, *Proc. R. Soc. Lond. A* 400, 97--117, 1985). Verdict: **SUPPORTED**.
-15. **`Einstein1935Can`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Foundational EPR realist incompleteness critique arguing that the wave function does not provide a complete description of single-system physical reality under non-disturbance of separated systems. Evidence: Full-text visually verified in Round 6 via OpenAlex cached PDF (`W1986407511`, pp. 777--780; `number = {10}` added to `.bib`): `"every element of the physical reality must have a counterpart in the physical theory."` (p. 777); `"since at the time of measurement the two systems no longer interact, no real change can take place in the second system in consequence of anything that may be done to the first system."` (p. 779); `"We are thus forced to conclude that the quantum-mechanical description of physical reality given by wave functions is not complete."` (p. 780). Verdict: **SUPPORTED**.
-16. **`Everett1957Relative`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Relative-state (Many-Worlds) unitary branching formulation without single-outcome collapse. Evidence: Full-text verified in `common/verification/bib.md` (`Everett1957Relative`, *Rev. Mod. Phys.* 29, 454--462, 1957). Verdict: **SUPPORTED**.
-17. **`Gisin1990`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Nonlinear state-space maps distinguishing convex decompositions of the same density matrix enable superluminal Bell signaling ($\Delta P_{\mathrm{Gisin}} > 0$). Evidence: Full-text verified in `common/verification/bib.md` (`Gisin1990`, *Phys. Lett. A* 143, 1--2, 1990). Verdict: **SUPPORTED**.
-18. **`Gleason1957Measures`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Gleason's theorem deriving Born's trace rule on projective lattices in dimension $\ge 3$. Evidence: Full-text verified in `common/verification/bib.md` (`Gleason1957Measures`, *J. Math. Mech.* 6, 885--893, 1957). Verdict: **SUPPORTED**.
-19. **`GunaydinPironRuegg1978`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Foundational formulation of octonionic quantum mechanics on the non-Desarguesian Moufang plane $\mathbb{OP}^2$ and exceptional Jordan algebra $J_3(\mathbb{O})$, with automorphism group $F_4$ and unique Gleason probability trace $W_p(l) = \operatorname{tr}(P \circ l)$. Evidence: Full-text visually verified in Round 6 (upgraded from `ABSTRACT-ONLY` via approved C12 verification-only Springer scan, pp. 69--85): `"It is shown that the usual axioms of one-particle Quantum Mechanics can be implemented with projection operators belonging to the exceptional Jordan algebra J_3^8 over real octonions."` (Abstract, p. 69); `"The automorphism group of the orthocomplemented Moufang plane is again F_4 [3]."` (Sec. 5, p. 81); `"We now show that given any one-dimensional projector P, there exists a unique probability function W_p(l)=\operatorname{tr}(P\circ l)\; l\in G satisfying Gleason's axioms [28]"` (Sec. 6, Eq. (6.1), p. 81). Verdict: **SUPPORTED**.
-20. **`Hensen2015Loophole`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Loophole-free NV-center electron-spin Bell--CHSH violation $S = 2.42 \pm 0.20$. Evidence: Full-text verified in `common/verification/bib.md` (`Hensen2015Loophole`, `arXiv:1508.05949`). Verdict: **SUPPORTED**.
-21. **`Hurwitz1898Composition`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Hurwitz's theorem classifying real normed division algebras obeying $|ab| = |a|\,|b|$ as $\{\mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}\}$ (dimensions $1, 2, 4, 8$). Evidence: Full-text verified in `common/verification/bib.md` (`Hurwitz1898Composition`, 1898). Verdict: **SUPPORTED**.
-22. **`HutchisonFields2026`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Companion Paper III: vacuum Planck aperture $\Phi_{\mathrm{vac}} = \ell_{\mathrm{P}}^2 c$, $\hbar = (c^2/G)\Phi_{\mathrm{vac}}$, gravitational bandwidth load $u(R) = R_s/R = 1 - \alpha^2 < 1$, Local Position Invariance $W_{\mathrm{Planck,prop}} \equiv 1$, and Compton pixel dilution $N_{\mathrm{pix}}(m) = 2/u_{\mathrm{self}}(m)$. Evidence: Local companion manuscript `03_dynamical_fields/sgm_fields_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
-23. **`HutchisonHorizons2026`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Companion Paper IV: holographic areal capacity $\eta = 1/(4\ell_{\mathrm{P}}^2)$, minimal kugelblitz cutoff $R_{s,\min} = \sqrt{2}\,\ell_{\mathrm{P}}$ ($2\pi/\ln 2 \approx 9.065$ bits), Hubble capacity $\sim 10^{122}$ bits, and radiative/gravitational Landauer ceilings. Evidence: Local companion manuscript `04_horizons_cosmology/sgm_horizons_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
-24. **`HutchisonParticle2026`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Companion Paper V: canonical Fano convention, transverse anti-homomorphism $x(yw) = (yx)w$, Gram Tsirelson wall, shared-$\mathbb{C}_{e_3}$ multi-particle space $\mathcal{H}_{\mathrm{mat}}^{(N)}$, Sorkin $I_3 \equiv 0$ on $J_3(\mathbb{O})$, Gisin boost signaling $\Delta P = \frac{1}{2}\tanh(2\lambda)$, and Storz $95\%$ CL boost ceilings ($0.00666$ Bonferroni-4 / $0.00592$ single-contrast). Evidence: Local companion manuscript `05_particle_theory/sgm_particle_full.tex` (L1710--1741, `common/verification/bib.md`). Verdict: **SUPPORTED**.
-25. **`HutchisonSGM2026`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Companion Paper I: spectral-gradient force law and dimensional-analysis wall $\det D = 2$ over $\{c, G\}$ requiring an independent action/aperture scale $\Phi_{\mathrm{vac}}$. Evidence: Local companion manuscript `01_spectral_gradient_gravity/sgm_gravity_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
-26. **`HutchisonWavefn2026`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Companion Paper II: curved-spacetime quaternionic Dirac reformulation and commuting right complex structure $J = -R_{e_3}$. Evidence: Local companion manuscript `02_quaternionic_wavefunction/sgm_wavefn_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
-27. **`Jarrett1984Physical`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Factorization of Bell locality into Jarrett parameter independence (locality) and outcome independence (completeness). Evidence: Full-text verified in `common/verification/bib.md` (`Jarrett1984Physical`, *Noûs* 18, 569--589, 1984). Verdict: **SUPPORTED**.
-28. **`Jin2017Experimental`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Three-path diamond NV-center Sorkin interference measurement $\kappa_3 = 0.0017 \pm 0.0045$ ($M_1$), giving derived $95\%$ CL $|\kappa_3| \le 0.0106$ ($|\hat{\kappa}_3| + 1.96\sigma = 0.01052 \approx 0.0105$), constraining quadratic Born deviations separately from Bell-steered boost rapidity $\lambda$. Evidence: Full-text verified in `common/verification/bib.md` (`Jin2017Experimental`, `arXiv:1612.08563#L40`: `"kappa = 0.0017 +/- 0.0045"` for $M_1$, `"-0.0017 +/- 0.0042"` for $M_2$). Verdict: **SUPPORTED** (aligned with Paper V in Round 6, replacing superseded doubled `0.0210`).
-29. **`JordanvonNeumannWigner1934`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Classification of all finite-dimensional formally real (Euclidean) Jordan algebras into four associative-matrix/spin-factor families plus the unique exceptional algebra $J_3(\mathbb{O})$. Evidence: Full-text verified in `common/verification/bib.md` (`JordanvonNeumannWigner1934`, *Ann. Math.* 35, 29--64, 1934). Verdict: **SUPPORTED**.
-30. **`Landauer1961Irreversibility`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Logical erasure of one bit of information dissipates at least $k_{\mathrm{B}} T \ln 2$ of heat into a thermal bath. Evidence: Full-text verified in `common/verification/bib.md` (`Landauer1961Irreversibility`, *IBM J. Res. Dev.* 5, 183--191, 1961). Verdict: **SUPPORTED**.
-31. **`Margolus1998Maximum`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Margolus--Levitin quantum speed limit bounding orthogonal state-transition rate by $\nu_\perp \le 2(E - E_0)/(\pi\hbar)$ (for $E_0 \ge 0$, $\le 2E/(\pi\hbar)$). Evidence: Full-text verified in `common/verification/bib.md` (`Margolus1998Maximum`, `arXiv:quant-ph/9710043`). Verdict: **SUPPORTED**.
-32. **`Pusey2012`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: PBR theorem requiring $\psi$-ontic disjoint ontic-state supports for distinct pure quantum states under preparation independence. Evidence: Full-text verified in `common/verification/bib.md` (`Pusey2012`, `arXiv:1111.3328`). Verdict: **SUPPORTED**.
-33. **`ReebWolf2014Improved`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Exact finite-bath Landauer equality $\beta Q_{\mathrm{heat}} = \Delta S_B + D_{\mathrm{KL}}(\rho_B^{(f)} \| \rho_B^{(i)}) = -\Delta S_A + I(A_f : B_f) + D_{\mathrm{KL}}(\rho_B^{(f)} \| \rho_B^{(i)})$ for initially uncorrelated system and Gibbs bath. Evidence: Full-text verified in `common/verification/bib.md` (`ReebWolf2014Improved`, `arXiv:1306.4352`). Verdict: **SUPPORTED**.
-34. **`Rosenfeld2017Event`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Event-ready loophole-free $^{87}\mathrm{Rb}$ atomic Bell--CHSH violation with published PRL headline value $S = 2.221 \pm 0.033$ (p. 010402-4; statistical significance $6.7\sigma$, distinct from the reported one-sided martingale p-value $P < 2.57 \times 10^{-9}$ against local bound $2$). Evidence: Full-text verified in `common/verification/bib.md` (`Rosenfeld2017Event`, `arXiv:1611.04604`, *Phys. Rev. Lett.* 119, 010402, 2017). Verdict: **SUPPORTED**.
-35. **`Shalm2015Strong`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Strong loophole-free photonic test of local realism violating Bell's inequality. Evidence: Full-text verified in `common/verification/bib.md` (`Shalm2015Strong`, `arXiv:1511.03189`). Verdict: **SUPPORTED**.
-36. **`Sorkin1994Quantum`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Sorkin's third-order three-slit interference parameter $I_3$, vanishing identically in standard quadratic quantum measure theory. Evidence: Full-text verified in `common/verification/bib.md` (`Sorkin1994Quantum`, `arXiv:gr-qc/9401003`). Verdict: **SUPPORTED**.
-37. **`Stone1932`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Bijection between strongly continuous one-parameter unitary groups $U(t) = \exp(-iHt/\hbar)$ and unique self-adjoint generators $H$ on complex Hilbert space. Evidence: Full-text visually verified in Round 6 via open Internet Archive microfilm (`sim_annals-of-mathematics_1932_33`, leaves `n654`--`n659`, pp. 643--648): `"If H is a self-adjoint transformation in abstract Hilbert space \mathfrak{H}, then U(\tau) \equiv e^{i\tau H}, -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) [...] and the continuity property (\beta)"` (Theorem A, p. 643); `"If U(\tau), -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) and the continuity property (\beta), then there exists a unique self-adjoint transformation H such that U(\tau) \equiv e^{i\tau H}."` (Theorem B, p. 644). Verdict: **SUPPORTED**.
-38. **`Storz2023Loophole`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Loophole-free superconducting transmon Bell--CHSH violation $S = 2.0747 \pm 0.0033$, and SI Table SVI maximum cross-setting marginal shift $0.00321$ ($\mathrm{SE} \approx 0.00138$), yielding derived $95\%$ CL perturbative boost ceilings $|\lambda|\sin\theta_B \le 0.0067$ (Bonferroni-4: $0.00666$) and $\le 0.00592$ (single-contrast: $0.005917$) at optimal azimuth $c_\phi = 1$ (up to $0.00941$ across azimuth $\phi$, matching Paper V). Evidence: Full-text verified in `common/verification/bib.md` (`Storz2023Loophole`, `PMC10172133` + `MOESM1_ESM.pdf` SI Tables SV--SVI). Verdict: **SUPPORTED** (aligned with Paper V in Round 6, replacing superseded `0.00922`).
-39. **`Tsirelson1980Quantum`** — `[octonionic_reality_full.tex: eq:k_tm_def L553, eq:alignment_bound L591, eq:zurek_landauer_excess L610]` Claim: Tsirelson's universal quantum ceiling $|S_{\mathrm{CHSH}}| \le 2\sqrt{2}$ for correlations admitting a real Hilbert-space Gram representation $E_{xy} = \langle u_x, v_y \rangle$ with unit vectors. Evidence: Full-text verified in `common/verification/bib.md` (`Tsirelson1980Quantum`, *Lett. Math. Phys.* 4, 93--100, 1980). Verdict: **SUPPORTED**.
+1. **`Adams1960NonExistence`** — `[octonionic_reality_full.tex: ax:O4 L142]` Claim: Hopf invariant one theorem restricting parallelizable spheres to $S^0, S^1, S^3, S^7$ and real division algebras to dimensions $1, 2, 4, 8$. Evidence: Full-text verified in `common/verification/bib.md` (`Adams1960NonExistence`, *Ann. Math.* 72, 20--104, 1960). Verdict: **SUPPORTED**.
+2. **`Albert1934Certain`** — `[octonionic_reality_full.tex: sec:intro L102, subsec:order2_order3 L175, thm:order2_order3_engine L207, thm:order2_order3_engine L208, thm:order2_order3_engine L214, thm:order2_order3_engine L216]` Claim: Exceptionality of the 27-dimensional Jordan algebra $J_3(\mathbb{O})$ (not isomorphic to any special Jordan subalgebra of an associative algebra) and termination of formally real octonionic Jordan algebras at $n = 3$. Evidence: Full-text verified in `common/verification/bib.md` (`Albert1934Certain`, *Ann. Math.* 35, 65--73, 1934). Verdict: **SUPPORTED**.
+3. **`ArakiLieb1970`** — `[octonionic_reality_full.tex: prop:unitary_landauer_uhlmann L507, eq:uhlmann_heat_fidelity L530, eq:fiber_lyapunov L637, eq:entropy_production_monoid L656]` Claim: Subadditivity of von Neumann entropy $S_{\mathrm{vN}}(\rho_{AB}) \le S_{\mathrm{vN}}(\rho_A) + S_{\mathrm{vN}}(\rho_B)$, giving $I(A_f : B_f) \ge 0$ and $\Delta S_A + \Delta S_B \ge 0$. Evidence: Full-text verified in `common/verification/bib.md` (`ArakiLieb1970`, pp. 161, 163). Verdict: **SUPPORTED**.
+4. **`BaezHuerta2010Algebra`** — `[octonionic_reality_full.tex: sec:intro L102]` Claim: Review of exceptional symmetry groups $G_2$, $F_4$, $E_{6(-26)}$ and octonionic algebra in mathematical physics. Evidence: Full-text verified in `common/verification/bib.md` (`BaezHuerta2010Algebra`, `arXiv:0904.1556`). Verdict: **SUPPORTED**.
+5. **`BarnumGraydonWilce2020Composites`** — `[octonionic_reality_full.tex: sec:intro L102, thm:order2_order3_engine L208, thm:order2_order3_engine L216]` Claim: No-tensoring obstruction forbidding any nonclassical Euclidean Jordan composite $J_3(\mathbb{O}) \otimes B$ with a nonclassical EJA $B$ (precluding external thermal reservoirs in $J_3(\mathbb{O})$). Evidence: Full-text verified in `common/verification/bib.md` (`BarnumGraydonWilce2020Composites`, `arXiv:1606.09331`). Verdict: **SUPPORTED**.
+6. **`Bell1964EPR`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1097, subsec:einstein_locality_measurement L1193]` Claim: Bell's theorem excluding Bell-local, statistically independent hidden-variable models reproducing quantum singlet correlations. Evidence: Full-text verified in `common/verification/bib.md` (`Bell1964EPR`, *Physics* 1, 195--200, 1964). Verdict: **SUPPORTED**.
+7. **`Bennett1973Logical`** — `[octonionic_reality_full.tex: sec:intro L104, eq:quat_order_gap L464, subsec:kolmogorov_landauer_7d L542, eq:k_tm_def L554, eq:alignment_bound L592, eq:zurek_landauer_excess L611]` Claim: Reversible logical computation via history-saving and uncomputation with linear time $t' = c_{\mathrm{Ben}}\,t$ and $O(t)$ ancilla space at zero thermodynamic erasure heat. Evidence: Full-text verified in `common/verification/bib.md` (`Bennett1973Logical`, pp. 525, 532). Verdict: **SUPPORTED**.
+8. **`Bennett2003Notes`** — `[octonionic_reality_full.tex: subsec:kolmogorov_landauer_7d L545]` Claim: Notes on Landauer's principle and reversible memory restoration ($\Delta S = 0$ avoids bath entropy increase). Evidence: Full-text verified in `common/verification/bib.md` (`Bennett2003Notes`, `arXiv:physics/0210005` L96--102, L367--373). Verdict: **SUPPORTED**.
+9. **`BialynickiBirula1996Photon`** — `[octonionic_reality_full.tex: sec:intro L98, subsec:ctd_bijection L269]` Claim: Unitary Hamiltonian formulation of free Maxwell photon wave-function evolution $U(t) = \exp(-iHt/\hbar)$. Evidence: Full-text verified in `common/verification/bib.md` (`BialynickiBirula1996Photon`, `arXiv:quant-ph/0508202`). Verdict: **SUPPORTED**.
+10. **`Bohm1952Suggested`** — `[octonionic_reality_full.tex: sec:intro L100, eq:wigner_friend_associator L1134, tab:five_interpretations L1171, tab:thirteen_models L1463]` Claim: Bohmian pilot-wave hidden-variable formulation (Part I: deterministic trajectories guided by $\psi$ with initial quantum equilibrium $\rho_0 = |\psi_0|^2$). Evidence: Full-text verified in `common/verification/bib.md` (`Bohm1952Suggested`, *Phys. Rev.* 85, 166--179, 1952). Verdict: **SUPPORTED**.
+11. **`Bohm1952SuggestedB`** — `[octonionic_reality_full.tex: sec:intro L100, eq:wigner_friend_associator L1134, tab:five_interpretations L1171]` Claim: Bohmian pilot-wave mechanics (Part II: measurement via quantum-mechanical potential, EPR instantaneous nonlocal force transmission, dual particle + $\psi$-field ontology, $P = |\psi(\mathbf{x})|^2$ special assumption, and Lorentz-covariance tension; modern "preferred simultaneity foliation" phrasing follows later relativistic analyses). Evidence: Full-text visually verified in Round 6 via open Internet Archive microfilm (`sim_physical-review_1952-01-15_85_2`, pp. 180--193; `number = {2}` added to `.bib`): `"(3) We have a statistical ensemble of particle positions, with a probability density, P=|\psi(\mathbf{x})|^2."` (p. 180); `"Thus, the ``quantum-mechanical'' forces may be said to transmit uncontrollable disturbances instantaneously from one particle to another through the medium of the \psi-field."` (p. 186); `"Secondly, it is possible that the application of the usual criteria of Lorentz covariance may not be appropriate when the usual interpretation of quantum theory breaks down."` (p. 187); `"leads us to regard a quantum-mechanical system as a synthesis of a precisely definable particle and a precisely definable \psi-field which exerts a force on this particle."` (p. 188). Verdict: **SUPPORTED**.
+12. **`BunceWright1985Quantum`** — `[octonionic_reality_full.tex: sec:intro L102]` Claim: Gleason-type probability theorem on Jordan Banach algebras, including $J_3(\mathbb{O})$, forcing linear trace-form Born probabilities. Evidence: Full-text verified in `common/verification/bib.md` (`BunceWright1985Quantum`, *Commun. Math. Phys.* 98, 187--202, 1985). Verdict: **SUPPORTED**.
+13. **`Clauser1969Proposed`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1097]` Claim: CHSH inequality $|S_{\mathrm{CHSH}}| \le 2$ for Bell-local, statistically independent hidden-variable theories. Evidence: Full-text verified in `common/verification/bib.md` (`Clauser1969Proposed`, *Phys. Rev. Lett.* 23, 880--884, 1969). Verdict: **SUPPORTED**.
+14. **`Deutsch1985Quantum`** — `[octonionic_reality_full.tex: sec:intro L98, subsec:ctd_bijection L269]` Claim: Church--Turing--Deutsch principle equating finite-resource unitary physics with universal quantum computation. Evidence: Full-text verified in `common/verification/bib.md` (`Deutsch1985Quantum`, *Proc. R. Soc. Lond. A* 400, 97--117, 1985). Verdict: **SUPPORTED**.
+15. **`Einstein1935Can`** — `[octonionic_reality_full.tex: subsec:einstein_locality_measurement L1193]` Claim: Foundational EPR realist incompleteness critique arguing that the wave function does not provide a complete description of single-system physical reality under non-disturbance of separated systems. Evidence: Full-text visually verified in Round 6 via OpenAlex cached PDF (`W1986407511`, pp. 777--780; `number = {10}` added to `.bib`): `"every element of the physical reality must have a counterpart in the physical theory."` (p. 777); `"since at the time of measurement the two systems no longer interact, no real change can take place in the second system in consequence of anything that may be done to the first system."` (p. 779); `"We are thus forced to conclude that the quantum-mechanical description of physical reality given by wave functions is not complete."` (p. 780). Verdict: **SUPPORTED**.
+16. **`Everett1957Relative`** — `[octonionic_reality_full.tex: sec:intro L100, thm:rival_models_exclusion L1126, tab:five_interpretations L1169, tab:thirteen_models L1461]` Claim: Relative-state (Many-Worlds) unitary branching formulation without single-outcome collapse. Evidence: Full-text verified in `common/verification/bib.md` (`Everett1957Relative`, *Rev. Mod. Phys.* 29, 454--462, 1957). Verdict: **SUPPORTED**.
+17. **`Gisin1990`** — `[octonionic_reality_full.tex: sec:intro L102, prop:five_witness_blindness L1284, prop:five_witness_blindness L1286]` Claim: Nonlinear state-space maps distinguishing convex decompositions of the same density matrix enable superluminal Bell signaling ($\Delta P_{\mathrm{Gisin}} > 0$). Evidence: Full-text verified in `common/verification/bib.md` (`Gisin1990`, *Phys. Lett. A* 143, 1--2, 1990). Verdict: **SUPPORTED**.
+18. **`Gleason1957Measures`** — `[octonionic_reality_full.tex: sec:intro L98]` Claim: Gleason's theorem deriving Born's trace rule on projective lattices in dimension $\ge 3$. Evidence: Full-text verified in `common/verification/bib.md` (`Gleason1957Measures`, *J. Math. Mech.* 6, 885--893, 1957). Verdict: **SUPPORTED**.
+19. **`GunaydinPironRuegg1978`** — `[octonionic_reality_full.tex: sec:intro L102]` Claim: Foundational formulation of octonionic quantum mechanics on the non-Desarguesian Moufang plane $\mathbb{OP}^2$ and exceptional Jordan algebra $J_3(\mathbb{O})$, with automorphism group $F_4$ and unique Gleason probability trace $W_p(l) = \operatorname{tr}(P \circ l)$. Evidence: Full-text visually verified in Round 6 (upgraded from `ABSTRACT-ONLY` via approved C12 verification-only Springer scan, pp. 69--85): `"It is shown that the usual axioms of one-particle Quantum Mechanics can be implemented with projection operators belonging to the exceptional Jordan algebra J_3^8 over real octonions."` (Abstract, p. 69); `"The automorphism group of the orthocomplemented Moufang plane is again F_4 [3]."` (Sec. 5, p. 81); `"We now show that given any one-dimensional projector P, there exists a unique probability function W_p(l)=\operatorname{tr}(P\circ l)\; l\in G satisfying Gleason's axioms [28]"` (Sec. 6, Eq. (6.1), p. 81). Verdict: **SUPPORTED**.
+20. **`Hensen2015Loophole`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1084, tab:six_witness_handbook L1523]` Claim: Loophole-free NV-center electron-spin Bell--CHSH violation $S = 2.42 \pm 0.20$. Evidence: Full-text verified in `common/verification/bib.md` (`Hensen2015Loophole`, `arXiv:1508.05949`). Verdict: **SUPPORTED**.
+21. **`Hurwitz1898Composition`** — `[octonionic_reality_full.tex: sec:intro L102, ax:O4 L140, subsec:assoc_demands_time L231, eq:hall_superdet_bound L1108]` Claim: Hurwitz's theorem classifying real normed division algebras obeying $|ab| = |a|\,|b|$ as $\{\mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}\}$ (dimensions $1, 2, 4, 8$). Evidence: Full-text verified in `common/verification/bib.md` (`Hurwitz1898Composition`, 1898). Verdict: **SUPPORTED**.
+22. **`HutchisonFields2026`** — `[octonionic_reality_full.tex: sec:intro L102, ax:O4 L137, subsec:heisenberg_aperture L694, eq:heisenberg_aperture_bound L718, thm:planck_aperture_portal L722, eq:portal_tier3_censor L750, eq:portal_tier3_censor L760, rem:portal_open_boundaries L765, cor:portal_throttling_landauer L1592, cor:portal_throttling_landauer L1594]` Claim: Companion Paper III: vacuum Planck aperture $\Phi_{\mathrm{vac}} = \ell_{\mathrm{P}}^2 c$, $\hbar = (c^2/G)\Phi_{\mathrm{vac}}$, gravitational bandwidth load $u(R) = R_s/R = 1 - \alpha^2 < 1$, Local Position Invariance $W_{\mathrm{Planck,prop}} \equiv 1$, and Compton pixel dilution $N_{\mathrm{pix}}(m) = 2/u_{\mathrm{self}}(m)$. Evidence: Local companion manuscript `03_dynamical_fields/sgm_fields_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
+23. **`HutchisonHorizons2026`** — `[octonionic_reality_full.tex: sec:intro L102, ax:O4 L137, prop:unitary_landauer_uhlmann L506, eq:heisenberg_aperture_bound L718, thm:planck_aperture_portal L722, eq:portal_areal_cap L734, rem:portal_open_boundaries L765, eq:portal_ehrenfest_throttle L1604, eq:portal_ehrenfest_throttle L1608]` Claim: Companion Paper IV: holographic areal capacity $\eta = 1/(4\ell_{\mathrm{P}}^2)$, minimal kugelblitz cutoff $R_{s,\min} = \sqrt{2}\,\ell_{\mathrm{P}}$ ($2\pi/\ln 2 \approx 9.065$ bits), Hubble capacity $\sim 10^{122}$ bits, and radiative/gravitational Landauer ceilings. Evidence: Local companion manuscript `04_horizons_cosmology/sgm_horizons_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
+24. **`HutchisonParticle2026`** — `[octonionic_reality_full.tex: sec:intro L102, eq:oct_jacobi_fail L168, rem:portal_open_boundaries L765, eq:oct_bell_assoc L788, eq:chsh_saturation L856, eq:chsh_saturation L857, rem:open_dynamical_pi L874, prop:five_witness_blindness L1281, prop:five_witness_blindness L1286, prop:five_witness_blindness L1290]` Claim: Companion Paper V: canonical Fano convention, transverse anti-homomorphism $x(yw) = (yx)w$, Gram Tsirelson wall, shared-$\mathbb{C}_{e_3}$ multi-particle space $\mathcal{H}_{\mathrm{mat}}^{(N)}$, Sorkin $I_3 \equiv 0$ on $J_3(\mathbb{O})$, Gisin boost signaling $\Delta P = \frac{1}{2}\tanh(2\lambda)$, and Storz $95\%$ CL boost ceilings ($0.00666$ Bonferroni-4 / $0.00592$ single-contrast). Evidence: Local companion manuscript `05_particle_theory/sgm_particle_full.tex` (L1710--1741, `common/verification/bib.md`). Verdict: **SUPPORTED**.
+25. **`HutchisonSGM2026`** — `[octonionic_reality_full.tex: sec:intro L98, sec:intro L102, eq:hbar_7d_aperture L699, rem:portal_open_boundaries L765]` Claim: Companion Paper I: spectral-gradient force law and dimensional-analysis wall $\det D = 2$ over $\{c, G\}$ requiring an independent action/aperture scale $\Phi_{\mathrm{vac}}$. Evidence: Local companion manuscript `01_spectral_gradient_gravity/sgm_gravity_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
+26. **`HutchisonWavefn2026`** — `[octonionic_reality_full.tex: sec:intro L98, sec:intro L102, subsec:assoc_demands_time L231, eq:time_complex_J L245, subsec:ctd_bijection L269, eq:pst_su2_conj L324]` Claim: Companion Paper II: curved-spacetime quaternionic Dirac reformulation and commuting right complex structure $J = -R_{e_3}$. Evidence: Local companion manuscript `02_quaternionic_wavefunction/sgm_wavefn_full.tex` (`common/verification/bib.md`). Verdict: **SUPPORTED**.
+27. **`Jarrett1984Physical`** — `[octonionic_reality_full.tex: rem:open_dynamical_pi L874, subsec:einstein_locality_measurement L1193, eq:pbr_disjoint_fibers L1209, eq:pbr_disjoint_fibers L1224, tab:einstein_locality_audit L1251]` Claim: Factorization of Bell locality into Jarrett parameter independence (locality) and outcome independence (completeness). Evidence: Full-text verified in `common/verification/bib.md` (`Jarrett1984Physical`, *Noûs* 18, 569--589, 1984). Verdict: **SUPPORTED**.
+28. **`Jin2017Experimental`** — `[octonionic_reality_full.tex: prop:five_witness_blindness L1286, tab:thirteen_models L1479, tab:six_witness_handbook L1525]` Claim: Three-path diamond NV-center Sorkin interference measurement $\kappa_3 = 0.0017 \pm 0.0045$ ($M_1$), giving derived $95\%$ CL $|\kappa_3| \le 0.0106$ ($|\hat{\kappa}_3| + 1.96\sigma = 0.01052 \approx 0.0105$), constraining quadratic Born deviations separately from Bell-steered boost rapidity $\lambda$. Evidence: Full-text verified in `common/verification/bib.md` (`Jin2017Experimental`, `arXiv:1612.08563#L40`: `"kappa = 0.0017 +/- 0.0045"` for $M_1$, `"-0.0017 +/- 0.0042"` for $M_2$). Verdict: **SUPPORTED** (aligned with Paper V in Round 6, replacing superseded doubled `0.0210`).
+29. **`JordanvonNeumannWigner1934`** — `[octonionic_reality_full.tex: sec:intro L102, subsec:order2_order3 L175, thm:order2_order3_engine L208, thm:order2_order3_engine L216]` Claim: Classification of all finite-dimensional formally real (Euclidean) Jordan algebras into four associative-matrix/spin-factor families plus the unique exceptional algebra $J_3(\mathbb{O})$. Evidence: Full-text verified in `common/verification/bib.md` (`JordanvonNeumannWigner1934`, *Ann. Math.* 35, 29--64, 1934). Verdict: **SUPPORTED**.
+30. **`Landauer1961Irreversibility`** — `[octonionic_reality_full.tex: sec:intro L104, prop:unitary_landauer_uhlmann L507]` Claim: Logical erasure of one bit of information dissipates at least $k_{\mathrm{B}} T \ln 2$ of heat into a thermal bath. Evidence: Full-text verified in `common/verification/bib.md` (`Landauer1961Irreversibility`, *IBM J. Res. Dev.* 5, 183--191, 1961). Verdict: **SUPPORTED**.
+31. **`Margolus1998Maximum`** — `[octonionic_reality_full.tex: def:ctd_classes L280, eq:portal_areal_cap L735, eq:portal_tier3_censor L756]` Claim: Margolus--Levitin quantum speed limit bounding orthogonal state-transition rate by $\nu_\perp \le 2(E - E_0)/(\pi\hbar)$ (for $E_0 \ge 0$, $\le 2E/(\pi\hbar)$). Evidence: Full-text verified in `common/verification/bib.md` (`Margolus1998Maximum`, `arXiv:quant-ph/9710043`). Verdict: **SUPPORTED**.
+32. **`Pusey2012`** — `[octonionic_reality_full.tex: subsec:einstein_locality_measurement L1193, eq:pbr_disjoint_fibers L1204, eq:pbr_disjoint_fibers L1222, tab:einstein_locality_audit L1253]` Claim: PBR theorem requiring $\psi$-ontic disjoint ontic-state supports for distinct pure quantum states under preparation independence. Evidence: Full-text verified in `common/verification/bib.md` (`Pusey2012`, `arXiv:1111.3328`). Verdict: **SUPPORTED**.
+33. **`ReebWolf2014Improved`** — `[octonionic_reality_full.tex: sec:intro L104, prop:unitary_landauer_uhlmann L507, eq:reeb_wolf_heat L513, eq:uhlmann_heat_fidelity L530, eq:fiber_lyapunov L637, eq:entropy_production_monoid L656]` Claim: Exact finite-bath Landauer equality $\beta Q_{\mathrm{heat}} = \Delta S_B + D_{\mathrm{KL}}(\rho_B^{(f)} \| \rho_B^{(i)}) = -\Delta S_A + I(A_f : B_f) + D_{\mathrm{KL}}(\rho_B^{(f)} \| \rho_B^{(i)})$ for initially uncorrelated system and Gibbs bath. Evidence: Full-text verified in `common/verification/bib.md` (`ReebWolf2014Improved`, `arXiv:1306.4352`). Verdict: **SUPPORTED**.
+34. **`Rosenfeld2017Event`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1084, prop:five_witness_blindness L1286, tab:six_witness_handbook L1523]` Claim: Event-ready loophole-free $^{87}\mathrm{Rb}$ atomic Bell--CHSH violation with published PRL headline value $S = 2.221 \pm 0.033$ (p. 010402-4; statistical significance $6.7\sigma$, distinct from the reported one-sided martingale p-value $P < 2.57 \times 10^{-9}$ against local bound $2$). Evidence: Full-text verified in `common/verification/bib.md` (`Rosenfeld2017Event`, `arXiv:1611.04604`, *Phys. Rev. Lett.* 119, 010402, 2017). Verdict: **SUPPORTED**.
+35. **`Shalm2015Strong`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1084, tab:six_witness_handbook L1523]` Claim: Strong loophole-free photonic test of local realism violating Bell's inequality. Evidence: Full-text verified in `common/verification/bib.md` (`Shalm2015Strong`, `arXiv:1511.03189`). Verdict: **SUPPORTED**.
+36. **`Sorkin1994Quantum`** — `[octonionic_reality_full.tex: prop:five_witness_blindness L1281]` Claim: Sorkin's third-order three-slit interference parameter $I_3$, vanishing identically in standard quadratic quantum measure theory. Evidence: Full-text verified in `common/verification/bib.md` (`Sorkin1994Quantum`, `arXiv:gr-qc/9401003`). Verdict: **SUPPORTED**.
+37. **`Stone1932`** — `[octonionic_reality_full.tex: sec:intro L98, eq:time_complex_J L245]` Claim: Bijection between strongly continuous one-parameter unitary groups $U(t) = \exp(-iHt/\hbar)$ and unique self-adjoint generators $H$ on complex Hilbert space. Evidence: Full-text visually verified in Round 6 via open Internet Archive microfilm (`sim_annals-of-mathematics_1932_33`, leaves `n654`--`n659`, pp. 643--648): `"If H is a self-adjoint transformation in abstract Hilbert space \mathfrak{H}, then U(\tau) \equiv e^{i\tau H}, -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) [...] and the continuity property (\beta)"` (Theorem A, p. 643); `"If U(\tau), -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) and the continuity property (\beta), then there exists a unique self-adjoint transformation H such that U(\tau) \equiv e^{i\tau H}."` (Theorem B, p. 644). Verdict: **SUPPORTED**.
+38. **`Storz2023Loophole`** — `[octonionic_reality_full.tex: sec:intro L98, thm:7d_realism_uniqueness L1084, thm:7d_realism_uniqueness L1091, eq:wigner_friend_associator L1135, prop:five_witness_blindness L1286, tab:thirteen_models L1479, tab:six_witness_handbook L1523, tab:six_witness_handbook L1531]` Claim: Loophole-free superconducting transmon Bell--CHSH violation $S = 2.0747 \pm 0.0033$, and SI Table SVI maximum cross-setting marginal shift $0.00321$ ($\mathrm{SE} = \sqrt{0.5/2^{18}} \approx 0.001381$), yielding derived $95\%$ CL perturbative boost ceilings under ideal unit visibility and two-axis azimuthal factor $c_\phi \in [1/\sqrt{2}, 1]$: $|\lambda|\sin\theta_B \le 0.00942$ ($0.009418$, worst-azimuth Bonferroni-4 simultaneous), $\le 0.00837$ ($0.008368$, worst-azimuth pointwise), tightening at optimal azimuth $c_\phi = 1$ to $\le 0.0067$ ($0.006660$ Bonferroni-4) and $\le 0.00592$ ($0.005917$ pointwise), matching Paper V. Evidence: Full-text verified in `common/verification/bib.md` (`Storz2023Loophole`, `PMC10172133` + `MOESM1_ESM.pdf` SI Tables SV--SVI). Verdict: **SUPPORTED** (aligned with Paper V in Round 6--7, replacing superseded `0.00922`).
+39. **`Tsirelson1980Quantum`** — `[octonionic_reality_full.tex: sec:intro L98, eq:chsh_saturation L856, eq:tsirelson_sos L869]` Claim: Tsirelson's universal quantum ceiling $|S_{\mathrm{CHSH}}| \le 2\sqrt{2}$ for correlations admitting a real Hilbert-space Gram representation $E_{xy} = \langle u_x, v_y \rangle$ with unit vectors. Evidence: Full-text verified in `common/verification/bib.md` (`Tsirelson1980Quantum`, *Lett. Math. Phys.* 4, 93--100, 1980). Verdict: **SUPPORTED**.
 
 ---
 
@@ -2036,9 +2014,8 @@ Every one of the 39 inherited references below is full-text **`VERIFIED`** in `c
   doi     = {10.1007/BF02952526}
 }
 ```
-  - **Primary-source verbatim evidence ($\le 40$ words, verified against page images `p-01.png`, `p-09.png`):**
+  - **Primary-source verbatim evidence ($\le 40$ words total, verified against page image `p-01.png`):**
     - Sec. 1 opening definition (p. 251, 30 words): `"Unter einem assoziativen Ring \mathfrak{S} verstehen wir ein System von Elementen, zwischen denen eine kommutative, assoziative und eindeutig umkehrbare Addition, sowie eine assoziative und beiderseits distributive Multiplikation erkl\"art ist."`
-    - Sec. 2 Satz 11 (p. 259, 19 words): `"Ein prim\"arer Ring \mathfrak{S} mit Haupteinheit ist direktes Produkt eines vollst\"andig prim\"aren Ringes \Xi mit einem System von Matrizeneinheiten."`
   - **Reason for rejection:** Full-text inspection of pp. 251--260 confirms that Artin (1927) treats exclusively associative rings (Artin--Wedderburn structure theory; zero occurrences of alternative or Cayley/octonion algebras). Replaced by full-text-verified `Zorn1931Alternativen` (`10.1007/BF02940993`, p. 123) co-cited with `Baez2002Octonions`.
 
 ## Retired entries

@@ -11749,7 +11749,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
 - **Notes**: Also audited under `bib-fields`; optional `eprint = {1407.4370}` missing from `.bib`.
 
 ### Bohm1952Suggested
-- **Metadata and index**: Bohm, David, "A Suggested Interpretation of the Quantum Theory in Terms of ``Hidden'' Variables. I", *Physical Review* 85(2), 166–179 (1952), DOI `10.1103/PhysRev.85.166`. Cross-checked via Crossref and published scan; `.bib` is missing `number = {2}`.
+- **Metadata and index**: Bohm, David, "A Suggested Interpretation of the Quantum Theory in Terms of ``Hidden'' Variables. I", *Physical Review* 85(2), 166–179 (1952), DOI `10.1103/PhysRev.85.166`. Cross-checked via Crossref and published scan (`number = {2}` added in Paper VI `bib/references-octonionic-reality.bib`; older companion `.bib` files may omit `number = {2}`).
 - **Access and status**: Legitimate Rung 4–5 OA PDF scan (USI Lugano archive, 14 pp., `Bohm1952Suggested.pdf`, OCR verified). Consulted version: published *Phys. Rev.* 85(2), 166–179 (1952). Status: **`VERIFIED`**.
 - **Contexts**:
   - `[sgm_particle.tex, L2029, Null-horizon vacuum-energy decoupling and representative measurement completions]` Claim: "(M2) Polar Madelung / Bohmian guidance~\citep{Bohm1952Suggested,Durr2009Bohmian,HutchisonSGM2026}: Configuration-space trajectories $\dot{\mathbf{X}}_a = \mathbf{J}_a/\rho$ guided by the quaternionic Dirac current $\mathbf{J}/c = \mathbf{s}_R - \mathbf{s}_L$, reproducing Born statistics identically under quantum equilibrium $\rho=|\Psi|^2$."
@@ -12762,7 +12762,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 ```
 
 #### 11. `GunaydinPironRuegg1978` — Foundational primary source (integrated in V6) for $J_3(\mathbb{O})$ / Moufang-plane octonionic QM
-- **Access/status:** `LOCATOR-ONLY` (pre-arXiv CMP; Crossref + INSPIRE-HEP verified, pages `69--85` confirmed via Crossref API; summarized verbatim in Günaydin's own review `arx_2507.17938/content.lines#L33`).
+- **Access/status:** `LOCATOR-ONLY` (superseded: upgraded to full-text `VERIFIED` in Paper VI Round 6, see `### GunaydinPironRuegg1978`) (pre-arXiv CMP; Crossref + INSPIRE-HEP verified, pages `69--85` confirmed via Crossref API; summarized verbatim in Günaydin's own review `arx_2507.17938/content.lines#L33`).
 - **Target in `sgm_particle.tex`:** `thm:albert_three_gen_bracket` (`L460`) and `thm:7d_foundations_audit` (`L1695-1715`).
 - **Verified secondary quote** (`arx_2507.17938/content.lines#L33`):
   > "Notwithstanding the intrinsic non-associativity of the exceptional Jordan algebra $J_3^{\mathbb{O}}$ it was shown by G{\"u}naydin, Piron and Ruegg (GPR) that one can formulate quantum mechanics over $J_3^{\mathbb{O}}$ satisfying all the axioms of QM as formulated by von Neumann [9]."

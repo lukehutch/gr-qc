@@ -9,7 +9,7 @@ import Mathlib.Tactic
 
 /-!
 # Paper VI — Three-Body Chaos, SBNI Orbital Capture, and Vacuum-Bandwidth Planck-Aperture Portal
-(`octonionic_reality_full.tex`: Section 4.4 `thm:planck_aperture_portal` and Section 8.3
+(`octonionic_reality_full.tex`: Section 6.1 `thm:planck_aperture_portal` and Section 8.3
 `thm:three_body_capture_sbni`, `cor:portal_throttling_landauer`;
 `eq:portal_areal_cap`--`eq:portal_tier3_censor`, `eq:kepler_lrl_three_body_break`--`eq:portal_ehrenfest_throttle`)
 
@@ -706,5 +706,126 @@ theorem planck_aperture_portal_bounds
     have hrate : 0 < h_mu / Real.log 2 := by positivity
     exact mul_le_of_le_one_left hrate.le halpha_le1
   exact ⟨h1, h2a, h2b, h2c, h3, h4, h5, h6, h7, hK_strict, h8b, hCN_strict, h9, h10, h11a, h11b, h11c⟩
+
+/-- **Parallel Multi-Pointer and Multi-Shot Portal Censorship** (`thm:planck_aperture_portal`(iii)):
+1. For ANY finite family `J` of Dirichlet-confined pointers (`1 ≤ K j` for all `j ∈ J`) sharing
+   non-collapsed total energy budget `∑ j ∈ J, (K j : ℝ) < R² / (2 ℓ_P²)`, the union-bound hit
+   probability across all `J` pointers still enforces the IDENTICAL single-shot bit ceiling
+   `n < 4 log₂(R / ℓ_P) - 4` (using `2 K_j + 1 ≤ 3 K_j` and `3 / (2 π) < 1 / 2`).
+2. Repeating `N ≥ 1` sequential orthogonal shots (each obeying per-shot ceiling
+   `p_shot < (1 / 2) (R² / ℓ_P²) 2^{-(n+4)/2}`) shifts the union-bound ceiling at most
+   logarithmically in `N`: `n < 4 log₂(R / ℓ_P) - 4 + 2 log₂(N)`. -/
+theorem planck_aperture_parallel_and_multishot_censorship
+    (R lP n : ℝ) (hR : 0 < R) (hlP : 0 < lP) :
+    -- (1) J parallel confined pointers sharing total energy E < c^4 R / (2 G)
+    (∀ {ι : Type*} (J : Finset ι) (K : ι → ℕ),
+      (∀ j ∈ J, 1 ≤ K j) →
+      (∑ j ∈ J, (K j : ℝ)) < R ^ 2 / (2 * lP ^ 2) →
+      (1 : ℝ) / 2 ≤ ∑ j ∈ J,
+        (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) * Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) →
+      n < 4 * (Real.log (R / lP) / Real.log 2) - 4) ∧
+    -- (2) N sequential orthogonal shots over finite duration T
+    (∀ (N p_shot : ℝ), 1 ≤ N →
+      p_shot < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) →
+      (1 : ℝ) / 2 ≤ N * p_shot →
+      n < 4 * (Real.log (R / lP) / Real.log 2) - 4 + 2 * (Real.log N / Real.log 2)) := by
+  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hpi_pos : (0 : ℝ) < Real.pi := by linarith
+  have hln2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hexp_pos : 0 < Real.exp (-((n + 4) / 2) * Real.log 2) := Real.exp_pos _
+  constructor
+  · intro ι J K hKge1 hsumK haim
+    have harctan : Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) <
+        Real.exp (-((n + 4) / 2) * Real.log 2) := Real.arctan_lt_self hexp_pos
+    have hterm_le : ∀ j ∈ J,
+        (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) *
+          Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) ≤
+        (3 * (K j : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      intro j hj
+      have h1 : ((2 * K j + 1 : ℕ) : ℝ) ≤ 3 * (K j : ℝ) := by
+        have hnat : 2 * K j + 1 ≤ 3 * K j := by have := hKge1 j hj; omega
+        exact_mod_cast hnat
+      have h2 : (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) ≤ 3 * (K j : ℝ) / Real.pi :=
+        div_le_div_of_nonneg_right h1 hpi_pos.le
+      have h3 : 0 ≤ Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) :=
+        (Real.arctan_pos.mpr hexp_pos).le
+      exact le_trans (mul_le_mul_of_nonneg_right h2 h3)
+        (mul_le_mul_of_nonneg_left harctan.le (by positivity))
+    have hsum_le : ∑ j ∈ J,
+          (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) *
+            Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) ≤
+        (3 / Real.pi) * (∑ j ∈ J, (K j : ℝ)) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      calc ∑ j ∈ J, (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) *
+              Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2))
+          ≤ ∑ j ∈ J, (3 * (K j : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+            Finset.sum_le_sum hterm_le
+        _ = (3 / Real.pi) * (∑ j ∈ J, (K j : ℝ)) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+            rw [← Finset.sum_mul, Finset.mul_sum]
+            congr 1
+            exact Finset.sum_congr rfl fun j _ => by ring
+    have hstrict1 : (3 / Real.pi) * (∑ j ∈ J, (K j : ℝ)) * Real.exp (-((n + 4) / 2) * Real.log 2) <
+        (3 / Real.pi) * (R ^ 2 / (2 * lP ^ 2)) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      have hpos_fac : 0 < 3 / Real.pi := by positivity
+      exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hsumK hpos_fac) hexp_pos
+    have h3pi_lt1 : 3 / Real.pi < 1 := (div_lt_one hpi_pos).mpr hpi3
+    have hstrict2 : (3 / Real.pi) * (R ^ 2 / (2 * lP ^ 2)) * Real.exp (-((n + 4) / 2) * Real.log 2) <
+        (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      have hrew : (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) = 1 * (R ^ 2 / (2 * lP ^ 2)) := by ring
+      rw [hrew]
+      have hpos_rhs : 0 < (R ^ 2 / (2 * lP ^ 2)) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+        positivity
+      nlinarith
+    have hhalf_lt : (1 / 2 : ℝ) < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+      lt_of_le_of_lt haim (lt_of_le_of_lt hsum_le (lt_trans hstrict1 hstrict2))
+    have h1_lt : 1 < (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by linarith
+    have hratio : lP ^ 2 / R ^ 2 < Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      have hfac : 0 < lP ^ 2 / R ^ 2 := by positivity
+      have hmul := mul_lt_mul_of_pos_left h1_lt hfac
+      have hcancel : lP ^ 2 / R ^ 2 * ((R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) =
+          Real.exp (-((n + 4) / 2) * Real.log 2) := by field_simp [hlP.ne', hR.ne']
+      linarith
+    have hlog_lt := Real.log_lt_log (by positivity : 0 < lP ^ 2 / R ^ 2) hratio
+    rw [Real.log_exp] at hlog_lt
+    have hlog_lhs : Real.log (lP ^ 2 / R ^ 2) = -2 * Real.log (R / lP) := by
+      have hrew : lP ^ 2 / R ^ 2 = ((R / lP) ^ 2)⁻¹ := by field_simp [hlP.ne', hR.ne']
+      rw [hrew, Real.log_inv, Real.log_pow]; ring
+    rw [hlog_lhs] at hlog_lt
+    have hdiv : (n + 4) / 2 < 2 * (Real.log (R / lP) / Real.log 2) := by
+      have hmul2 : ((n + 4) / 2) * Real.log 2 <
+          (2 * (Real.log (R / lP) / Real.log 2)) * Real.log 2 := by
+        have hrew2 : (2 * (Real.log (R / lP) / Real.log 2)) * Real.log 2 =
+            2 * Real.log (R / lP) := by field_simp [hln2.ne']
+        linarith
+      exact lt_of_mul_lt_mul_right hmul2 hln2.le
+    linarith
+  · intro N p_shot hN1 hpshot haim
+    have hN_pos : 0 < N := by linarith
+    have hhalf_lt : (1 / 2 : ℝ) <
+        N * ((1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) :=
+      lt_of_le_of_lt haim (mul_lt_mul_of_pos_left hpshot hN_pos)
+    have h1_lt : 1 < N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by linarith
+    have hfac : 0 < lP ^ 2 / (N * R ^ 2) := by positivity
+    have hratio : lP ^ 2 / (N * R ^ 2) < Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      have hmul := mul_lt_mul_of_pos_left h1_lt hfac
+      have hcancel : lP ^ 2 / (N * R ^ 2) *
+          (N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) =
+          Real.exp (-((n + 4) / 2) * Real.log 2) := by field_simp [hN_pos.ne', hlP.ne', hR.ne']
+      linarith
+    have hlog_lt := Real.log_lt_log hfac hratio
+    rw [Real.log_exp] at hlog_lt
+    have hlog_lhs : Real.log (lP ^ 2 / (N * R ^ 2)) = -2 * Real.log (R / lP) - Real.log N := by
+      have hrew : lP ^ 2 / (N * R ^ 2) = (N * (R / lP) ^ 2)⁻¹ := by
+        field_simp [hN_pos.ne', hlP.ne', hR.ne']
+      rw [hrew, Real.log_inv, Real.log_mul hN_pos.ne' (by positivity), Real.log_pow]
+      ring
+    rw [hlog_lhs] at hlog_lt
+    have hdiv : (n + 4) / 2 < 2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2) := by
+      have hmul2 : ((n + 4) / 2) * Real.log 2 <
+          (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 := by
+        have hrew2 : (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 =
+            2 * Real.log (R / lP) + Real.log N := by field_simp [hln2.ne']
+        linarith
+      exact lt_of_mul_lt_mul_right hmul2 hln2.le
+    linarith
 
 end SGM.Reality

@@ -15871,7 +15871,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Kurt Gödel, "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I," *Monatshefte für Mathematik und Physik* **38**, 173--198 (1931), DOI: `10.1007/BF01700692`. Verified via web bibliographic search and DOI record.
 - **Access and status**: Canonical historical primary source; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Every consistent recursively axiomatizable $3+1\mathrm{D}$ theory interpreting Robinson arithmetic $Q$ leaves $G_{\mathcal{T}}$ and $\mathrm{Con}(\mathcal{T})$ unprovable ($\mathrm{Thm}(\mathcal{T}) \in \Sigma^0_1 \setminus \Delta^0_1$).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Every consistent recursively axiomatizable $3+1\mathrm{D}$ theory interpreting Robinson arithmetic $Q$ leaves $G_{\mathcal{T}}$ and $\mathrm{Con}(\mathcal{T})$ unprovable ($\mathrm{Thm}(\mathcal{T}) \in \Sigma^0_1 \setminus \Delta^0_1$).
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -15880,7 +15880,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: J. Barkley Rosser, "Extensions of some theorems of Gödel and Church," *Journal of Symbolic Logic* **1**(3), 87--91 (1936), DOI: `10.2307/2269028`. Verified via Cambridge Core / JSTOR metadata.
 - **Access and status**: Paywalled historical article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i),(iii) & proof)]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (including relativized jump levels $\mathcal{T}^{(k)}$).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i),(iii) & proof)]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (including relativized jump levels $\mathcal{T}^{(k)}$).
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -15889,7 +15889,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski, "Der Wahrheitsbegriff in den formalisierten Sprachen," *Studia Philosophica* **1**, 261--405 (1935). Verified via bibliographic record (German translation of the 1933 Polish monograph; imprint dated 1935, often cited 1936).
 - **Access and status**: Pre-DOI historical monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Tarski's undefinability theorem proving that no consistent formal system interpreting arithmetic can define its own truth predicate.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Tarski's undefinability theorem proving that no consistent formal system interpreting arithmetic can define its own truth predicate.
     - Verdict: **METADATA ONLY** (canonical primary source).
 
 ---
@@ -15898,7 +15898,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski (prepared with J. C. C. McKinsey), *A Decision Method for Elementary Algebra and Geometry*, 2nd rev. ed., University of California Press, Berkeley (1951). Verified via UC Press / RAND bibliographic records.
 - **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
     - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `Seidenberg1954New`).
 
 ---
@@ -15907,7 +15907,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: A. Seidenberg, "A New Decision Method for Elementary Algebra," *Annals of Mathematics* **60**(2), 365--374 (1954), DOI: `10.2307/1969640`. Verified via Crossref/JSTOR bibliographic record.
 - **Access and status**: Paywalled JSTOR article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Tarski--Seidenberg quantifier elimination and decidability of real closed fields.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Tarski--Seidenberg quantifier elimination and decidability of real closed fields.
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical co-citation with `Tarski1951Decision`).
 
 ---
@@ -15916,7 +15916,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Lou van den Dries, *Tame Topology and O-minimal Structures*, London Mathematical Society Lecture Note Series Vol. 248, Cambridge University Press, Cambridge (1998), DOI: `10.1017/CBO9780511525919`. Verified via Cambridge University Press metadata.
 - **Access and status**: Paywalled monograph; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: o-minimality of $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every definable subset of $\mathbb{R}$ is a finite union of points and open intervals, forbidding first-order definability of $\mathbb{N}$ inside pure continuous $\mathbb{O}$ or $J_3(\mathbb{O})$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: o-minimality of $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every definable subset of $\mathbb{R}$ is a finite union of points and open intervals, forbidding first-order definability of $\mathbb{N}$ inside pure continuous $\mathbb{O}$ or $J_3(\mathbb{O})$.
     - Verdict: **METADATA ONLY — PAYWALLED** (standard textbook reference).
 
 ---
@@ -15925,7 +15925,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Gerald E. Sacks, *Degrees of Unsolvability*, Annals of Mathematics Studies No. 55, Princeton University Press, Princeton, NJ (1963). Verified via Princeton University Press / ResearchGate bibliographic records.
 - **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iv) & proof)]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, the set $\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}$ has Lebesgue measure zero (co-cited with `DowneyHirschfeldt2010Algorithmic`).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iv) & proof)]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, the set $\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}$ has Lebesgue measure zero (co-cited with `DowneyHirschfeldt2010Algorithmic`).
     - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `DowneyHirschfeldt2010Algorithmic`).
 
 ---
@@ -15934,7 +15934,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Yoshihiko Futamura, "Partial Evaluation of Computation Process---An Approach to a Compiler-Compiler," *Systems, Computers, Controls* **2**(5), 45--50 (1971); reprinted in *Higher-Order and Symbolic Computation* **12**(4), 381--391 (1999), DOI: `10.1023/A:1010095604496`. Verified via Semantic Scholar / Springer metadata.
 - **Access and status**: Paywalled journal reprint; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: The three classical Futamura projections specializing an interpreter/prover via a total computable partial evaluator $\mathrm{mix}$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: The three classical Futamura projections specializing an interpreter/prover via a total computable partial evaluator $\mathrm{mix}$.
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -15943,5 +15943,42 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: F. William Lawvere, "Diagonal arguments and cartesian closed categories," in *Category Theory, Homology Theory and their Applications II*, Lecture Notes in Mathematics Vol. 92, pp. 134--145, Springer-Verlag, Berlin (1969), DOI: `10.1007/BFb0080769` (OA reprint in *Reprints in Theory and Applications of Categories* No. 15, pp. 1--13, 2006). Verified via Springer / TAC metadata.
 - **Access and status**: Metadata and fixed-point theorem verified via nCatLab/TAC summary. Status: **VERIFIED (SECONDARY SUMMARY + METADATA)**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Cantor--Lawvere diagonal fixed-point obstruction barring any consistent self-referential system from defining its own truth predicate or deciding its own jump.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Cantor--Lawvere diagonal fixed-point obstruction barring any consistent self-referential system from defining its own truth predicate or deciding its own jump.
     - Verdict: **SUPPORTED**.
+
+
+---
+
+### Craig1953Axiomatizability
+- **Metadata and index**: William Craig, "On axiomatizability within a system," *Journal of Symbolic Logic* **18**(1), 30--32 (1953), DOI: `10.2307/2266324`. Verified via Crossref API.
+- **Access and status**: Paywalled journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Craig's re-axiomatization theorem guarantees that any computably enumerable axiom set admits a primitive-recursive proof verifier $\mathrm{Check}(\mathcal{T}, \varphi, \pi) \in \{0,1\}$.
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+
+---
+
+### JockuschSoare1972Classes
+- **Metadata and index**: Carl G. Jockusch, Jr. and Robert I. Soare, "$\Pi^0_1$ classes and degrees of theories," *Transactions of the American Mathematical Society* **173**, 33--56 (1972), DOI: `10.1090/S0002-9947-1972-0316227-0`. Verified via Crossref API.
+- **Access and status**: Paywalled / AMS archive article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Low basis theorem for nonempty $\Pi^0_1$ classes implies the existence of complete consistent extensions $\mathcal{T}^* \supseteq \mathsf{PA}$ of low Turing degree $\le_{\mathrm{T}} \mathbf{0}'$.
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+
+---
+
+### BezboruahShepherdson1976Second
+- **Metadata and index**: A. Bezboruah and J. C. Shepherdson, "Gödel's Second Incompleteness Theorem for $Q$," *Journal of Symbolic Logic* **41**(2), 503--512 (1976), DOI: `10.2307/2272251`. Verified via Crossref API.
+- **Access and status**: Paywalled journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Separates plain Robinson arithmetic $Q$ from theories obeying Hilbert--Bernays--Löb derivability conditions ($\mathsf{EA}$, $\mathsf{PA}$) for Gödel's Second Incompleteness Theorem.
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+
+---
+
+### Watson1944Bessel
+- **Metadata and index**: G. N. Watson, *A Treatise on the Theory of Bessel Functions*, 2nd ed., Cambridge University Press, Cambridge (1944) (§15.3, p. 485). Verified via Cambridge University Press bibliographic record.
+- **Access and status**: Standard monograph; metadata verified. Status: **METADATA ONLY**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, yielding $\lvert m \rvert \le \ell < RE/(\hbar c)$ for Dirichlet-confined modes inside radius $R$.
+    - Verdict: **METADATA ONLY**.

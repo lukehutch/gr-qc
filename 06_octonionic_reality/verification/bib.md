@@ -1,10 +1,10 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **107**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **107**
+- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **120**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **120**
 - Missing keys: **[]**
 - Unused keys: **[]**
-- Verification coverage: **40** in `common/verification/bib.md` + **32** in Paper VI primary-source audit + **11** replacement/companion entries + **24** imported from `OCTONIONIC/verification/bib.md` = **107/107 (100%)**.
+- Verification coverage: **40** in `common/verification/bib.md` + **32** in Paper VI primary-source audit + **11** pre-Round-1 replacement/companion entries + **24** imported from `OCTONIONIC/verification/bib.md` + **9** Round 2 logic/computability entries + **4** Round 3 Crossref-verified entries (`Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `BezboruahShepherdson1976Second`, `Watson1944Bessel`) = **120/120 (100%)**.
 
 ## Post-Audit Resolution Summary (2026-12-07)
 
@@ -18,7 +18,7 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 7. **`Maudlin1995Three`, `Einstein1948Quanten`, `Uhlmann1976Transition`, `Bruns1887Integrale`:** Aligned prose strictly with primary sources ("Maudlin's three measurement problems", spatial independence in Einstein 1948, Bennett 1973 + Uhlmann 1976 for coherent uncomputation/fidelity, "algebraic or single-valued analytic" for Bruns + Poincaré).
 8. **`.bib` metadata fixes:** Replaced `Poincare1890Probleme`'s chapter-1-only DOI (`10.1007/BF02392507`) with the full chapter-DOI span note (`BF02392505--BF02392513`, §22 `BF02392512`), added all missing `number` and `series` fields, cleaned `Malinowski2018Probing` `pages = {050102}`, and braced German nouns in `Schnorr1971Zufalligkeit`.
 
-## Complete 107-Key Citation Ledger
+## Complete 120-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -108,7 +108,7 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 | `DonaldsonSegal2011Gauge` | 2011 | Donaldson, Simon and Segal, Ed | Gauge theory in higher dimensions, II | DOI `10.4310/SDG.2011.v16.n1.a1` | Verified below (imported from `OCTONIONIC/verification/bib.md`) |
 | `McLean1998Deformations` | 1998 | McLean, Robert C. | Deformations of calibrated submanifolds | DOI `10.4310/CAG.1998.v6.n4.a4` | Verified below (imported from `OCTONIONIC/verification/bib.md`) |
 | `CookMertz2024Tree` | 2024 | Cook, James and Mertz, Ian | Tree evaluation is in space $O(\log n \cdot \log\log n)$ | DOI `10.1145/3618260.3649664` | Verified below (imported from `OCTONIONIC/verification/bib.md`) |
-| `Williams2025Simulating` | 2025 | Williams, Ryan | Simulating time with square-root space | DOI `10.1145/3798104` | Verified below (imported from `OCTONIONIC/verification/bib.md`) |
+| `Williams2025Simulating` | 2026 | Williams, R. Ryan | Simulating time with square-root space | DOI `10.1145/3798104` (*J. ACM* 73(3), 1--25, 2026; prelim. STOC '25) | Verified below (Crossref + arXiv:2502.17779) |
 | `Einstein1935Can` | 1935 | Einstein, A. and Podolsky, B. and Rosen, N. | Can Quantum-Mechanical Description of Physical Reality Be Considered | DOI `10.1103/PhysRev.47.777` | Verified in `common/verification/bib.md` |
 | `Einstein1948Quanten` | 1948 | Einstein, Albert | Quanten-Mechanik und Wirklichkeit | DOI `10.1111/j.1746-8361.1948.tb00704.x` | Verified below (Paper VI primary-source audit) |
 | `KochenSpecker1967` | 1967 | Kochen, Simon and Specker, Ernst P. | The Problem of Hidden Variables in Quantum Mechanics | DOI `10.1512/iumj.1968.17.17004` | Verified below (Paper VI primary-source audit) |
@@ -129,10 +129,23 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 | `Moser1973Stable` | 1973 | Moser, J{\"u}rgen | Stable and Random Motions in Dynamical Systems | DOI `10.1515/9781400882694` | Verified below (Round 1 addition) |
 | `Pesin1977Characteristic` | 1977 | Pesin, Ya. B. | Characteristic Lyapunov exponents and smooth ergodic theory | DOI `10.1070/RM1977v032n04ABEH001639` | Verified below (Round 1 addition) |
 | `Brudno1978Complexity` | 1978 | Brudno, A. A. | The complexity of the trajectories of a dynamical system | DOI `10.1070/RM1978v033n01ABEH002243` | Verified below (Round 1 addition) |
+| `Godel1931Unentscheidbare` | 1931 | G\"odel, Kurt | \"Uber formal unentscheidbare S\"atze der Principia Mathematica und verwandter Systeme I | DOI `10.1007/BF01700692` | Verified below (Round 2 addition) |
+| `Rosser1936Extensions` | 1936 | Rosser, J. Barkley | Extensions of some theorems of G\"odel and Church | DOI `10.2307/2269028` | Verified below (Round 2 addition) |
+| `Tarski1935Wahrheitsbegriff` | 1935 | Tarski, Alfred | Der Wahrheitsbegriff in den formalisierten Sprachen | *Studia Philosophica* **1**, 261--405 | Verified below (Round 2 addition) |
+| `Tarski1951Decision` | 1951 | Tarski, Alfred | A Decision Method for Elementary Algebra and Geometry | UC Press (2nd ed.) | Verified below (Round 2 addition) |
+| `Seidenberg1954New` | 1954 | Seidenberg, A. | A New Decision Method for Elementary Algebra | DOI `10.2307/1969640` | Verified below (Round 2 addition) |
+| `vanDenDries1998Tame` | 1998 | van den Dries, Lou | Tame Topology and O-minimal Structures | DOI `10.1017/CBO9780511525919` | Verified below (Round 2 addition) |
+| `Sacks1963Degrees` | 1963 | Sacks, Gerald E. | Degrees of Unsolvability | Annals of Math. Studies 55 | Verified below (Round 2 addition) |
+| `Futamura1971Partial` | 1971 | Futamura, Yoshihiko | Partial Evaluation of Computation Process---An Approach to a Compiler-Compiler | DOI `10.1023/A:1010095604496` (1999 reprint) | Verified below (Round 2 addition) |
+| `Lawvere1969Diagonal` | 1969 | Lawvere, F. William | Diagonal arguments and cartesian closed categories | DOI `10.1007/BFb0080769` | Verified below (Round 2 addition) |
+| `Craig1953Axiomatizability` | 1953 | Craig, William | On axiomatizability within a system | DOI `10.2307/2266324` | Verified below (Round 3 addition, Crossref) |
+| `JockuschSoare1972Classes` | 1972 | Jockusch, Jr., Carl G. and Soare, Robert I. | $\Pi^0_1$ classes and degrees of theories | DOI `10.1090/S0002-9947-1972-0316227-0` | Verified below (Round 3 addition, Crossref) |
+| `BezboruahShepherdson1976Second` | 1976 | Bezboruah, A. and Shepherdson, J. C. | G\"odel's Second Incompleteness Theorem for $Q$ | DOI `10.2307/2272251` | Verified below (Round 3 addition, Crossref) |
+| `Watson1944Bessel` | 1944 | Watson, G. N. | A Treatise on the Theory of Bessel Functions (2nd ed.) | Cambridge University Press | Verified below (Round 3 addition) |
 
 ---
 
-## Paper VI Primary-Source Verification Entries (61 Entries Not Already in `common/verification/bib.md`)
+## Paper VI Primary-Source Verification Entries (80 Entries Not Already in `common/verification/bib.md` Prior to Round 2)
 
 ### Baez2002Octonions
 - **Verified authors**: John C. Baez
@@ -859,14 +872,14 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 3), L1355]` Claim: Under KCBS pentagon ($S \le 2$ vs. $\le \sqrt{5}$), "Single-photon $S = 2.2233 \pm 0.0015$~\citep{Lapkiewicz2011Experimental}".
     - Evidence: `"In our measurements, we find that \varepsilon = 0.081(2), thus bounding the left-hand side of inequality (3) by -3.081(2), and that each of the terms on the left-hand side is less than -0.7, adding to give -3.893(6). This represents a violation of inequality (3) by more than 120 standard deviations"` (`arx_1106.4481/content.lines#L32`; confirmed identically in OpenAlex PDF `W2028741675`).
-    - Verdict: **PARTIALLY SUPPORTED**. The quoted number `2.2233 ± 0.0015` does **not** appear in Lapkiewicz et al. (2011); it is an unannounced linear conversion $S = (5 - S_{\mathrm{corr}})/4 = (5 - (-3.893))/4 = 2.22325 \approx 2.2233$ with uncertainty $0.006/4 = 0.0015$. Crucially, because Lapkiewicz et al. implemented a 6-observable chain ($A_1, \dots, A_5, A'_1$) with measured imperfection $\varepsilon = 1 - \langle A'_1 A_1\rangle = 0.081(2)$, their actual noncontextual bound was shifted from $-3$ to $-3.081(2)$ (which rescales to $S \le 2.0203(5)$, not $S \le 2$).
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Initial draft omitted the explicit linear rescaling and shifted bound; Table `tab:six_witness_handbook` Row 3 now reports both Lapkiewicz et al.'s raw correlator `-3.893(6)` vs. shifted bound `-3.081(2)` and the rescaled values `2.2233(15)` vs. `2.0203(5)`.)
 - **Notes**: Add `number = {7352}` to `.bib`, and either quote the paper's directly reported correlator sum $-3.893(6)$ (against $-3.081(2)$) or state the $(5 - S_{\mathrm{corr}})/4$ rescaling and shifted classical bound $2.0203(5)$ explicitly in Table `tab:six_witness_handbook`.
 
 ---
 
 ### Malinowski2018Probing
 - **Metadata and index**: M. Malinowski, C. Zhang, F. M. Leupold, A. Cabello, J. Alonso, and J. P. Home, "Probing the limits of correlations in an indivisible quantum system," *Physical Review A* **98**(5), 050102 (2018) [Rapid Communication]. DOI: `10.1103/PhysRevA.98.050102`, arXiv: `1712.06494` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_1712.06494/content.lines`). **Metadata discrepancies with `.bib`**: (1) Crossref `article-number` is `050102`, whereas `.bib` has `pages = {050102(R)}`; (2) published PRA/Crossref uses author initials (`M.`, `C.`, `F. M.`, `A.`, `J.`, `J. P.`), expanded to full names in `.bib` (note also arXiv preprint listed A. Cabello last, whereas published PRA and `.bib` place Cabello 4th).
-- **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1712.06494/content.lines`, 157 lines) and OpenAlex OA PDF (`W2775928554`). Status: **VERIFIED — CRITICAL FACTUAL ERROR IN MANUSCRIPT**.
+- **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1712.06494/content.lines`, 157 lines) and OpenAlex OA PDF (`W2775928554`). Status: **VERIFIED — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{Malinowski2018Probing,
@@ -887,14 +900,14 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 3), L1355]` Claim: "$^{138}\mathrm{Ba}^+$ ion $S = 2.2343 \pm 0.0035$~\citep{Malinowski2018Probing}".
     - Evidence: `"We encode the qutrit basis states |0\rangle, |1\rangle, |2\rangle onto internal electronic energy levels of a single ^{40}\text{Ca}^+ ion confined in a cryogenic surface-electrode radio-frequency trap."` (`arx_1712.06494/content.lines#L9`); Table I (`#L31`): `"Normal ... Total S_5 = -3.915(14), S_5^{(ext)} = -3.864(34)"` and `"Reverse ... Total S_5 = -3.937(14), S_5^{(ext)} = -3.890(34)"` (confirmed identically in OpenAlex PDF `W2775928554`).
-    - Verdict: **UNSUPPORTED**. **Two errors**: (1) **Wrong ion species** — the experiment uses a single **$^{40}\mathrm{Ca}^+$** ion, NOT **$^{138}\mathrm{Ba}^+$**; (2) the number `2.2343 ± 0.0035` does not appear in the paper — it is an unannounced conversion $(5 - S_5)/4$ of specifically the **reverse-order raw** witness $S_5 = -3.937(14)$ ($(5+3.937)/4 = 2.23425$, $0.014/4 = 0.0035$), omitting that normal order gave $S_5 = -3.915(14) \mapsto 2.2288 \pm 0.0035$ and the signaling-penalized extended witness gave $S_5^{(\mathrm{ext})} = -3.890(34)$ (reverse) and $-3.864(34)$ (normal).
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Initial draft misprinted `$^{138}\mathrm{Ba}^+$` and omitted normal-order $S_5$; Table `tab:six_witness_handbook` Row 3 now cites `$^{40}\mathrm{Ca}^+$` and both normal/reverse raw and rescaled values `S_5 = -3.915(14) / -3.937(14)` [`2.2288(35) / 2.2343(35)`], and `.bib` uses `pages = {050102}`.)
 - **Notes**: Fix `$^{138}\mathrm{Ba}^+$` $\to$ `$^{40}\mathrm{Ca}^+$` in `tab:six_witness_handbook` L1355, clarify the rescaling (or quote $S_5$ directly), and optionally normalize `pages = {050102}`.
 
 ---
 
 ### PalaciosLaloy2010Experimental
 - **Metadata and index**: Agustin Palacios-Laloy, François Mallet, François Nguyen, Patrice Bertet, Denis Vion, Daniel Esteve, and Alexander N. Korotkov, "Experimental violation of a Bell's inequality in time with weak measurement," *Nature Physics* **6**(6), 442--447 (2010). DOI: `10.1038/nphys1641`, arXiv: `1005.3435` [`quant-ph`]. Verified via Crossref, OpenAlex, Nature Physics article page & official ESM PDF (`41567_2010_BFnphys1641_MOESM20_ESM.pdf`), and `paperclip` (`/papers/arx_1005.3435/content.lines`). **Metadata discrepancy with `.bib`**: `.bib` omits `number = {6}` (and optional `eprint = {1005.3435}`).
-- **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1005.3435/content.lines`, 127 lines, posted 19 May 2010 after publication), OpenAlex OA PDF (`W1992717068`), and official Nature Physics ESM PDF (`41567_2010_BFnphys1641_MOESM20_ESM.pdf`). Status: **VERIFIED — CRITICAL NUMERICAL & PROTOCOL MISMATCH IN MANUSCRIPT**.
+- **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_1005.3435/content.lines`, 127 lines, posted 19 May 2010 after publication), OpenAlex OA PDF (`W1992717068`), and official Nature Physics ESM PDF (`41567_2010_BFnphys1641_MOESM20_ESM.pdf`). Status: **VERIFIED — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{PalaciosLaloy2010Experimental,
@@ -915,14 +928,14 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 4), L1357]` Claim: Under Row 4 `Leggett--Garg (K_3)` (`3 two-time projective QND runs`), "Transmon $1.34\pm 0.02$~\citep{PalaciosLaloy2010Experimental}".
     - Evidence: `"The spin (or TLS) is a Cooper pair box of the transmon type (magenta) capacitively coupled to a microwave resonator"` (`arx_1005.3435/content.lines#L32`); `"Most importantly, we observe that f_{LG}(\tau) goes above the classical limit of 1, reaching 1.44(\pm 0.12) \pm 2 \times (\sigma = 0.065) at \tau = 17 ns \sim \pi/3\omega_R and thus violating inequality (4) by 5 standard deviations \sigma."` (`#L47`; theoretical quantum prediction `1.36` at `#L48`; official Nature Physics ESM PDF confirms `σ_s ≡ σ_2 = 0.065`).
-    - Verdict: **UNSUPPORTED**. **Two errors**: (1) **Wrong numerical value and uncertainty** — `1.34 ± 0.02` does **not** appear in Palacios-Laloy et al. (2010); the measured maximum is **`1.44 ± 0.12 (sys) ± 2 × 0.065 (stat)`** (with $1\sigma_{\mathrm{stat}} = 0.065$, $5\sigma$ violation, quantum prediction `1.36`); (2) **Protocol mismatch** — the experiment uses **continuous weak measurement**, NOT "3 two-time projective QND runs" as described in Column 2 of Row 4.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Initial draft misprinted `1.34 ± 0.02`; Table `tab:six_witness_handbook` Row 4 now reports `Transmon weak f_LG = 1.44 ± 0.12 (5 sigma)` and explicitly includes weak/NDC protocols in Column 2.)
 - **Notes**: Correct `1.34 ± 0.02` in Table `tab:six_witness_handbook` L1357 and add `number = {6}` to `.bib`.
 
 ---
 
 ### Robens2015Ideal
 - **Metadata and index**: Carsten Robens, Wolfgang Alt, Dieter Meschede, Clive Emary, and Andrea Alberti, "Ideal Negative Measurements in Quantum Walks Disprove Theories Based on Classical Trajectories," *Physical Review X* **5**(1), 011003 (2015). DOI: `10.1103/PhysRevX.5.011003`, arXiv: `1404.3912` [`quant-ph`]. Verified via Crossref, OpenAlex, published gold-OA *Phys. Rev. X* PDF, and `paperclip` (`/papers/arx_1404.3912/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {1404.3912}`).
-- **Access and status**: Full published gold-OA PDF (`https://link.aps.org/pdf/10.1103/PhysRevX.5.011003`) and `paperclip` (`/papers/arx_1404.3912/content.lines`, 93 lines) retrieved and verified. Status: **VERIFIED — CRITICAL NUMERICAL MISMATCH IN MANUSCRIPT**.
+- **Access and status**: Full published gold-OA PDF (`https://link.aps.org/pdf/10.1103/PhysRevX.5.011003`) and `paperclip` (`/papers/arx_1404.3912/content.lines`, 93 lines) retrieved and verified. Status: **VERIFIED — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{Robens2015Ideal,
@@ -943,14 +956,14 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 4), L1357]` Claim: "$^{133}\mathrm{Cs}$ walk $1.39\pm 0.03$~\citep{Robens2015Ideal}".
     - Evidence: `"Taken together, the three correlation functions yield K = 1.435 \pm 0.074 > 1, which violates the LG inequality by about 6\sigma."` (`Robens2015_PRX.pdf` Sec. III; `arx_1404.3912/content.lines#L44`); `"For instance, for the fair coin, we obtain K = 1.435 \pm 0.068 with Monte Carlo and K = 1.435 \pm 0.074 with bootstrapping."` (`#L63`). Full-text grep of `Robens2015_PRX.pdf` returns **zero** matches for `1.39`.
-    - Verdict: **UNSUPPORTED**. **Critical numerical mismatch**: `1.39 ± 0.03` does **not** appear anywhere in Robens et al. (2015). The reported violation is **`K = 1.435 ± 0.074`** (bootstrapping; `1.435 ± 0.068` Monte Carlo; $\sim 6\sigma$ above $1$, and against venality-adjusted bound $K \le 1.02$). (Minor: paper refers to a "cesium atom" / "Cs atom" rather than explicitly writing `$^{133}\mathrm{Cs}$`, though $^{133}\mathrm{Cs}$ is the sole stable isotope.)
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Initial draft misprinted `1.39 ± 0.03`; Table `tab:six_witness_handbook` Row 4 now reports exact published `K = 1.435 ± 0.074`.)
 - **Notes**: Replace `1.39 ± 0.03` with `1.435 ± 0.074` in Table `tab:six_witness_handbook` L1357.
 
 ---
 
 ### Knee2016Strict
 - **Metadata and index**: George C. Knee, Kosuke Kakuyanagi, Mao-Chuang Yeh, Yuichiro Matsuzaki, Hiraku Toida, Hiroshi Yamaguchi, Shiro Saito, Anthony J. Leggett, and William J. Munro, "A strict experimental test of macroscopic realism in a superconducting flux qubit," *Nature Communications* **7**(1), 13253 (2016). DOI: `10.1038/ncomms13253`, arXiv: `1601.03728` [`quant-ph`], PMCID: `PMC5097155`. Verified via Crossref, OpenAlex, published gold-OA *Nature Communications* PDF, and `paperclip` (`/papers/arx_1601.03728/content.lines`). **Minor metadata omission in `.bib`**: missing `number = {1}` (optional `eprint = {1601.03728}`).
-- **Access and status**: Full published gold-OA PDF (`https://www.nature.com/articles/ncomms13253.pdf`) and `paperclip` (`/papers/arx_1601.03728/content.lines`, 123 lines) retrieved and verified. Status: **VERIFIED (PROTOCOL MISCLASSIFICATION FLAG)**.
+- **Access and status**: Full published gold-OA PDF (`https://www.nature.com/articles/ncomms13253.pdf`) and `paperclip` (`/papers/arx_1601.03728/content.lines`, 123 lines) retrieved and verified. Status: **VERIFIED — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{Knee2016Strict,
@@ -971,14 +984,14 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 4), L1357]` Claim: Listed under Row 4 `Leggett--Garg (K_3)` (`3 two-time projective QND runs`, `$K_3 \le 1$ vs. $\le 3/2$`), "flux qubit ($84\sigma$)~\citep{Knee2016Strict}".
     - Evidence: `"We find d_e > d_g, and a violation of (7) d_\rho - d_g = -0.063177 which is \sim 84 s.d. away from zero (shown in Fig. 2)."` (`arx_1601.03728/content.lines#L41`; `|d_\rho - d_g|/\sqrt{\mathrm{Var}(d_\rho - d_g)} \approx 84` at `#L56`, confirmed in `Knee2016_NatComm.pdf`); `"Note that the visibility of our measurement V \approx 0.28 is far below that required to find a violation of the LGI—this showcases the advantage of our scheme over standard tests of macrorealism. By eschewing LGI's inequality, but upholding their methodology"` (`#L43`; confirmed in `Knee2016_NatComm.pdf`).
-    - Verdict: **PARTIALLY SUPPORTED**. The superconducting flux qubit and the **`~84\sigma`** (`84 s.d.`) violation of macrorealism are exact, **however** placing it in Row 4 as a `Leggett--Garg (K_3)` / "3 two-time projective QND runs" benchmark is inaccurate: Knee et al. (2016) **explicitly eschewed LGI ($K_3$)** (their visibility $V \approx 0.28$ could not violate $K_3 \le 1$) and instead tested a single-time **non-disturbance condition (NDC)** using a blind measurement pulse $O$ at $t_2$ with disturbance witness $d_\rho - d_g = -0.063177$.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Table `tab:six_witness_handbook` Row 4 now explicitly labels Row 4 `Leggett--Garg (K_3, NDC)` and designates Knee et al. (2016) as `flux-qubit NDC (84 sigma)`.)
 - **Notes**: Clarify in Table `tab:six_witness_handbook` Row 4 that Knee et al. (2016) tested an NDC disturbance witness (not $K_3$), and add `number = {1}` to `.bib`.
 
 ---
 
 ### Bollinger1989Test
 - **Metadata and index**: J. J. Bollinger, D. J. Heinzen, Wayne M. Itano, S. L. Gilbert, and D. J. Wineland, "Test of the linearity of quantum mechanics by rf spectroscopy of the $^9\mathrm{Be}^+$ ground state," *Physical Review Letters* **63**(10), 1031--1034 (1989). DOI: `10.1103/PhysRevLett.63.1031`. Verified via Crossref, OpenAlex, INSPIRE-HEP, and PubMed (`PMID: 10040447`). Matches `.bib` cleanly.
-- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, PubMed, NIST publications search (no open PDF located for this 1989 PRL). Paywalled APS article; full official APS abstract retrieved verbatim via OpenAlex. Status: **ABSTRACT-ONLY (PAYWALLED) — NUMERICAL & QUANTITY-INTERPRETATION FLAGS**.
+- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, PubMed, NIST publications search (no open PDF located for this 1989 PRL). Paywalled APS article; full official APS abstract retrieved verbatim via OpenAlex. Status: **ABSTRACT-ONLY (PAYWALLED) — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{Bollinger1989Test,
@@ -1231,24 +1244,26 @@ doi:10.1145/3618260.3649664.
 
 ### Williams2025Simulating
 ```bibtex
-@inproceedings{Williams2025SqrtSpace,
+@article{Williams2025Simulating,
   author        = {Williams, R. Ryan},
-  title         = {Simulating Time With Square-Root Space},
-  booktitle     = {Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)},
-  year          = {2025},
+  title         = {Simulating time with square-root space},
+  journal       = {Journal of the ACM},
+  volume        = {73},
+  number        = {3},
+  pages         = {1--25},
+  year          = {2026},
+  doi           = {10.1145/3798104},
   eprint        = {2502.17779},
   archivePrefix = {arXiv},
-  note          = {Journal version: J. ACM 73(3), 1--25 (2026), doi:10.1145/3798104; see also \texttt{Williams2026SqrtSpace}}
+  note          = {Preliminary version in \textit{Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC '25)}, pp.~13--23 (2025), doi:10.1145/3717823.3718225}
 }
 ```
-- **Metadata and index**: R. Ryan Williams, *Simulating Time With Square-Root Space*, Proc. 57th Annual ACM Symposium on Theory of Computing (STOC 2025); `arXiv:2502.17779` (journal version recorded under `Williams2026SqrtSpace`, J. ACM 73(3), 1--25, 2026, `doi:10.1145/3798104`).
-- **Access and status**: Channels tried in order: paperclip (`/papers/arx_2502.17779`, hit), arXiv LaTeX source (`https://arxiv.org/src/2502.17779`, retrieved to `/tmp`, `main.tex`). Consulted version: `arXiv:2502.17779` LaTeX source (`main.tex`, footnoted `"To appear in STOC 2025"`). Status: VERIFIED.
+- **Metadata and index**: R. Ryan Williams, "Simulating time with square-root space," *Journal of the ACM* **73**(3), 1--25 (2026), DOI `10.1145/3798104`; preliminary proceedings version in *Proc. 57th Annual ACM Symposium on Theory of Computing (STOC '25)*, pp. 13--23 (2025), DOI `10.1145/3717823.3718225`; `arXiv:2502.17779`. Verified via Crossref API (`10.1145/3798104` and `10.1145/3717823.3718225`) and `arXiv:2502.17779` LaTeX source (`main.tex`).
+- **Access and status**: Full `arXiv:2502.17779` LaTeX source (`main.tex`) + Crossref JACM metadata verified. Status: **VERIFIED**.
 - **Contexts**:
-  - `[anthropic-vp-nvp-response.tex, sec:contracting_alg L452, L489, L507]` Claim: Any deterministic $T(n)$-time multitape Turing machine can be simulated in deterministic space $O(\sqrt{T(n)\log T(n)})$.
+  - `[octonionic_reality_full.tex Sec. 1 (Intro) & Sec. 6.3 (eq:aperture_hyperbola_pair)]` Claim: Time-$t$ deterministic multitape Turing simulation in space $O(\sqrt{t \log t})$ via reversible catalytic tree evaluation, illustrating the finite-aperture memory-versus-history tradeoff $S_{\mathrm{data}} \cdot S_{\mathrm{stack}} \ge \kappa t$.
     - Evidence: `"Theorem 1.1. For every function t(n) >= n, TIME[t(n)] \subseteq SPACE[\sqrt{t(n) \log t(n)}]."` (`main.tex#L113-L115`); `"every multitape Turing machine running in time t can be simulated in space only O(\sqrt{t \log t})."` (`main.tex#L95`, Abstract).
-    - Verdict: SUPPORTED.
-- **Notes**: Title page proofread (`main.tex#L83-L86`); zero diacritics. Cross-referenced to `Williams2026SqrtSpace` (same work, JACM 2026 key used in `physical_complexity.tex`).
-- **Status:** VERIFIED (arXiv:2502.17779 full LaTeX source `main.tex`).
+    - Verdict: **SUPPORTED**.
 
 ---
 
@@ -1823,5 +1838,41 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: F. William Lawvere, "Diagonal arguments and cartesian closed categories," in *Category Theory, Homology Theory and their Applications II*, Lecture Notes in Mathematics Vol. 92, pp. 134--145, Springer-Verlag, Berlin (1969), DOI: `10.1007/BFb0080769` (OA reprint in *Reprints in Theory and Applications of Categories* No. 15, pp. 1--13, 2006). Verified via Springer / TAC metadata.
 - **Access and status**: Metadata and fixed-point theorem verified via nCatLab/TAC summary. Status: **VERIFIED (SECONDARY SUMMARY + METADATA)**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Cantor--Lawvere diagonal fixed-point obstruction barring any consistent self-referential system from defining its own truth predicate or deciding its own jump.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Cantor--Lawvere diagonal fixed-point obstruction barring any consistent self-referential system from defining its own truth predicate or deciding its own jump.
     - Verdict: **SUPPORTED**.
+
+---
+
+### Craig1953Axiomatizability
+- **Metadata and index**: William Craig, "On axiomatizability within a system," *Journal of Symbolic Logic* **18**(1), 30--32 (1953), DOI: `10.2307/2266324`. Verified via Crossref API.
+- **Access and status**: Paywalled journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Craig's re-axiomatization theorem guarantees that any computably enumerable axiom set admits a primitive-recursive proof verifier $\mathrm{Check}(\mathcal{T}, \varphi, \pi) \in \{0,1\}$.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical textbook primary source).
+
+---
+
+### JockuschSoare1972Classes
+- **Metadata and index**: Carl G. Jockusch, Jr. and Robert I. Soare, "$\Pi^0_1$ classes and degrees of theories," *Transactions of the American Mathematical Society* **173**, 33--56 (1972), DOI: `10.1090/S0002-9947-1972-0316227-0`. Verified via Crossref API.
+- **Access and status**: Paywalled / AMS archive article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Low basis theorem for nonempty $\Pi^0_1$ classes implies the existence of complete consistent extensions $\mathcal{T}^* \supseteq \mathsf{PA}$ of low Turing degree $\le_{\mathrm{T}} \mathbf{0}'$, showing why $\mathbf{0}^{(k)}$-representability (or soundness) is required in relativized incompleteness.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
+
+---
+
+### BezboruahShepherdson1976Second
+- **Metadata and index**: A. Bezboruah and J. C. Shepherdson, "Gödel's Second Incompleteness Theorem for $Q$," *Journal of Symbolic Logic* **41**(2), 503--512 (1976), DOI: `10.2307/2272251`. Verified via Crossref API.
+- **Access and status**: Paywalled journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Separates plain Robinson arithmetic $Q$ (which admits nonstandard consistency proofs under alternative proof codings) from theories obeying Hilbert--Bernays--Löb derivability conditions (e.g., $\mathsf{EA}$ or $\mathsf{PA}$) for Gödel's Second Incompleteness Theorem.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
+
+---
+
+### Watson1944Bessel
+- **Metadata and index**: G. N. Watson, *A Treatise on the Theory of Bessel Functions*, 2nd ed., Cambridge University Press, Cambridge (1944) (§15.3, p. 485). Verified via Cambridge University Press bibliographic record.
+- **Access and status**: Standard monograph; metadata verified. Status: **METADATA ONLY**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, giving $j_{\ell+1/2, 1} > \ell + \frac{1}{2}$ and hence $\lvert m \rvert \le \ell < RE/(\hbar c)$ for Dirichlet-confined relativistic modes inside a cavity of radius $R$.
+    - Verdict: **METADATA ONLY** (canonical reference monograph).

@@ -486,10 +486,19 @@ lemma prefixDoubleEnc_prefix_free :
       congr 1
       exact ih rest' ⟨t, htail⟩
 
+/-- Individual prefix-free bit-doubling Kraft weight `2^{-(2|π| + 2)}` of a derivation string `π`. -/
+noncomputable def kraftTerm (pi : List Bool) : ℝ :=
+  ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length
+
 /-- Prefix-free Kraft proof weight `p₁(S) = ∑_{π ∈ S} 2^{-(2|π| + 2)}` on any finite set of
 derivation strings `S : Finset (List Bool)`. -/
 noncomputable def kraftProofWeight (S : Finset (List Bool)) : ℝ :=
-  ∑ pi ∈ S, ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length
+  ∑ pi ∈ S, kraftTerm pi
+
+/-- Infinite-series prefix-free Kraft proof weight `p₁(V) = ∑'_{π : V π} 2^{-(2|π| + 2)}` over ANY
+(finite or countably infinite) proof predicate `V : List Bool → Prop`. -/
+noncomputable def kraftProofWeightInf (V : List Bool → Prop) : ℝ :=
+  ∑' pi : List Bool, Set.indicator {pi | V pi} kraftTerm pi
 
 /-- Four-way syntactic status of a sentence `φ` relative to a formal theory `T`
 (`thm:godel_completeness_7d`(ii), `eq:tier3_four_way_decider`). -/
@@ -507,43 +516,58 @@ def classifyFourWay : Bool → Bool → FourWayStatus
   | false, false => .independent
   | true, true => .inconsistent
 
-/-- Universe-polymorphic partial evaluator `mix` (`s-m-n` specialization) for the three classical
-Futamura projections (`thm:godel_completeness_7d`(i), `eq:futamura_degree_invariance`). -/
-def mixEval {α : Sort*} {β : Sort*} {γ : Sort*} (f : α → β → γ) (a : α) : β → γ := fun b => f a b
-
 /-- **Four-Part G\"odel--Tarski--Chaitin Completeness, Futamura Invariance, & Portal Censorship**
 (`thm:godel_completeness_7d`, `eq:futamura_degree_invariance`--`eq:double_portal_censorship`):
-1. **Futamura 1--2--3 operational equivalence & halting-domain invariance**: partial evaluation
-   `mixEval f a b := f a b` satisfies the 1st/2nd/3rd Futamura identities and preserves the exact
-   dovetailing case-decider halting domain `{C | ∃ φ ∈ C, ∃ π, Check T φ π}`.
-2. **Prefix-free Kraft proof weight**: `prefixDoubleEnc` is prefix-free of length `2 |π| + 2`,
-   and for EVERY finite proof set `S : Finset (List Bool)`, `0 ≤ kraftProofWeight S < 1 / 2`
-   and `0 < kraftProofWeight S ↔ S.Nonempty`.
+1. **Abstract Kleene `s-m-n` Futamura 1--2--3 projections & halting-domain invariance**: for ANY
+   untyped program-code space `Code` equipped with pairing `pair`, operational semantics `eval`,
+   code-transformer execution `run`, and a partial-evaluator code `mixCode` obeying the Kleene
+   `s-m-n` axioms `eval (run mixCode (pair p s)) d = eval p (pair s d)` and
+   `run (run mixCode (pair p s)) d = run p (pair s d)`, the 1st/2nd/3rd Futamura projections
+   (`targetT`, `compiler`, `compGen`) satisfy exact operational equivalence and preserve the
+   dovetailing halting domain `{C | eval targetT C} = {C | eval decide (pair T C)}`.
+2. **Prefix-free Kraft proof weight (both finite `Finset` AND arbitrary infinite `tsum`)**:
+   `prefixDoubleEnc` is prefix-free of length `2 |π| + 2`; for every finite `S`,
+   `0 ≤ kraftProofWeight S < 1 / 2`; and for EVERY arbitrary (possibly infinite) proof predicate
+   `V : List Bool → Prop`, `Set.indicator {pi | V pi} kraftTerm` is `Summable`,
+   `0 ≤ kraftProofWeightInf V ≤ 1 / 2` (hence `< 1`), and
+   `0 < kraftProofWeightInf V ↔ ∃ pi, V pi`.
 3. **Exact Tier-3 Cartan indicator limit & 4-way total decision**: for EVERY `p₁ ∈ [0, 1)`,
    `lim_{λ → +∞} p₁ / (p₁ + e^{-4λ}(1 - p₁)) = 1_{p₁ > 0}` (proved via `Filter.Tendsto`),
    and `classifyFourWay` bijectively separates Provable / Refutable / Independent / Inconsistent.
-4. **Chaitin counting, Cantor--Lawvere diagonalization, & cosmic Planck-aperture bit cap**:
+4. **Chaitin counting, Cantor--Lawvere diagonalization, & exact rational cosmic ceilings**:
    - For all `c ≤ n`, strictly more than `1 - 2^{-c}` of `n`-bit strings escape programs of
      length `< n - c`;
-   - For ANY type `α` and `f : α → (α → Bool)`, `¬ Function.Surjective f` (forbidding self-complete
-     truth predicates at every Turing degree);
-   - Exact dyadic aperture equivalence `2^{L+4} < (2^k)^2 ↔ L ≤ 2 k - 5` (certifying `k = 405 → 805`
-     and `k = 408 → 811`). -/
+   - For ANY type `α` and `f : α → (α → Bool)`, `¬ Function.Surjective f`;
+   - General dyadic aperture equivalence `2^{L+4} < (2^k)^2 ↔ L ≤ 2 k - 5`;
+   - Exact rational Hubble-sphere (`R_H / ℓ_P = 1.3725e26 / 1.616255e-35`) enclosure
+     `2^809 < (R_H/ℓ_P)^4 < 2^810` certifying `L_max ≤ 805` and raw proof cap `|π|_max ≤ 401`;
+   - Exact rational particle-horizon (`R_obs / ℓ_P = 4.4e26 / 1.616255e-35`) enclosure
+     `2^816 < (R_obs/ℓ_P)^4 < 2^817` certifying `L_max ≤ 812` and raw proof cap `|π|_max ≤ 405`. -/
 theorem godel_tarski_chaitin_completeness_and_censorship :
-    -- (1) Futamura 1--2--3 specialization & domain invariance
-    (∀ {Theory Sent Proof : Type*} (Check : Theory → Sent → Proof → Prop) (T : Theory)
-        (C : Set Sent),
-      let Decide : Theory → Set Sent → Prop := fun T' C' => ∃ φ ∈ C', ∃ π, Check T' φ π
-      let TargetT := mixEval Decide T
-      let Comp := mixEval (@mixEval Theory (Set Sent) Prop) Decide
-      let CompGen := mixEval (@mixEval (Theory → Set Sent → Prop) Theory (Set Sent → Prop))
-                             (@mixEval Theory (Set Sent) Prop)
-      CompGen Decide = Comp ∧ Comp T = TargetT ∧ (TargetT C ↔ Decide T C)) ∧
-    -- (2) Prefix-free Kraft proof weight bounds
+    -- (1) Abstract Kleene s-m-n Futamura 1--2--3 projections & halting-domain invariance
+    (∀ {Code Output : Type*} (eval : Code → Code → Output) (run : Code → Code → Code)
+        (pair : Code → Code → Code) (mixCode decide T : Code)
+        (_hsmn_eval : ∀ p s d, eval (run mixCode (pair p s)) d = eval p (pair s d))
+        (_hsmn_run : ∀ p s d, run (run mixCode (pair p s)) d = run p (pair s d)),
+      let targetT := run mixCode (pair decide T)
+      let compiler := run mixCode (pair mixCode decide)
+      let compGen := run mixCode (pair mixCode mixCode)
+      (∀ C, eval targetT C = eval decide (pair T C)) ∧
+      (run compiler T = targetT ∧ ∀ C, eval (run compiler T) C = eval decide (pair T C)) ∧
+      (run compGen decide = compiler ∧ run (run compGen decide) T = targetT)) ∧
+    (∀ {Code : Type*} (halts : Code → Code → Prop) (run : Code → Code → Code)
+        (pair : Code → Code → Code) (mixCode decide T : Code)
+        (_hsmn_halts : ∀ p s d, halts (run mixCode (pair p s)) d ↔ halts p (pair s d)),
+      {C | halts (run mixCode (pair decide T)) C} = {C | halts decide (pair T C)}) ∧
+    -- (2) Prefix-free Kraft proof weight bounds (finite Finset + arbitrary infinite tsum)
     (∀ xs ys : List Bool, prefixDoubleEnc xs <+: prefixDoubleEnc ys → xs = ys) ∧
     (∀ S : Finset (List Bool),
       0 ≤ kraftProofWeight S ∧ kraftProofWeight S < 1 / 2 ∧
       (0 < kraftProofWeight S ↔ S.Nonempty)) ∧
+    (∀ V : List Bool → Prop,
+      Summable (Set.indicator {pi | V pi} kraftTerm) ∧
+      0 ≤ kraftProofWeightInf V ∧ kraftProofWeightInf V ≤ 1 / 2 ∧
+      (0 < kraftProofWeightInf V ↔ ∃ pi, V pi)) ∧
     -- (3) Exact Tier-3 singular Cartan indicator limit & 4-way classification
     (∀ p1 : ℝ, 0 ≤ p1 → p1 < 1 →
       Filter.Tendsto (fun lam : ℝ => p1 / (p1 + Real.exp (-4 * lam) * (1 - p1)))
@@ -558,14 +582,22 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
       1 - ((1 : ℝ) / 2) ^ c < (((2 ^ n - (2 ^ (n - c) - 1) : ℕ) : ℝ) / (2 ^ n : ℝ))) ∧
     -- (4b) Cantor--Lawvere diagonal no-surjection theorem (no self-complete truth predicate)
     (∀ {α : Type*} (f : α → α → Bool), ¬ Function.Surjective f) ∧
-    -- (4c) Exact dyadic Planck-aperture bit ceiling (Hubble/observable horizon bounds)
-    (∀ k L : ℕ, 3 ≤ k → (2 ^ (L + 4) < (2 ^ k) ^ 2 ↔ L ≤ 2 * k - 5)) := by
-  refine ⟨?_, prefixDoubleEnc_prefix_free, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro Theory Sent Proof Check T C
-    exact ⟨rfl, rfl, Iff.rfl⟩
-  · intro S
-    have hterm_pos : ∀ pi : List Bool, 0 < ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length := fun pi => by
-      positivity
+    -- (4c) Dyadic Planck-aperture bit ceiling + exact rational Hubble (805/401) & particle-horizon (812/405) caps
+    (∀ k L : ℕ, 3 ≤ k → (2 ^ (L + 4) < (2 ^ k) ^ 2 ↔ L ≤ 2 * k - 5)) ∧
+    (let rH : ℚ := (13725 * 10 ^ 63 : ℚ) / 1616255
+     (2 : ℚ) ^ 809 < rH ^ 4 ∧ rH ^ 4 < (2 : ℚ) ^ 810 ∧
+     (∀ L : ℕ, (2 : ℚ) ^ (L + 4) < rH ^ 4 ↔ L ≤ 805) ∧
+     (∀ piLen : ℕ, 2 * piLen + 2 ≤ 805 ↔ piLen ≤ 401)) ∧
+    (let rObs : ℚ := (44 * 10 ^ 66 : ℚ) / 1616255
+     (2 : ℚ) ^ 816 < rObs ^ 4 ∧ rObs ^ 4 < (2 : ℚ) ^ 817 ∧
+     (∀ L : ℕ, (2 : ℚ) ^ (L + 4) < rObs ^ 4 ↔ L ≤ 812) ∧
+     (∀ piLen : ℕ, 2 * piLen + 2 ≤ 812 ↔ piLen ≤ 405)) := by
+  have hterm_pos : ∀ pi : List Bool, 0 < kraftTerm pi := fun pi => by
+    unfold kraftTerm; positivity
+  have hfin_bound : ∀ S : Finset (List Bool),
+      0 ≤ kraftProofWeight S ∧ kraftProofWeight S < 1 / 2 ∧
+      (0 < kraftProofWeight S ↔ S.Nonempty) := by
+    intro S
     have hnn : 0 ≤ kraftProofWeight S :=
       Finset.sum_nonneg fun pi _ => (hterm_pos pi).le
     have hpos_iff : 0 < kraftProofWeight S ↔ S.Nonempty := by
@@ -576,10 +608,9 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
         rw [hempty] at hpos
         simp [kraftProofWeight] at hpos
       · rintro ⟨pi0, hpi0⟩
-        have hle : ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi0).length ≤ kraftProofWeight S :=
+        have hle : kraftTerm pi0 ≤ kraftProofWeight S :=
           Finset.single_le_sum (fun pi _ => (hterm_pos pi).le) hpi0
         exact lt_of_lt_of_le (hterm_pos pi0) hle
-    -- Strict Kraft upper bound `< 1/2` by fiberwise length decomposition
     have hlt_half : kraftProofWeight S < 1 / 2 := by
       set N := S.sup List.length
       have hmaps : ∀ pi ∈ S, pi.length ∈ Finset.range (N + 1) := fun pi hpi => by
@@ -587,27 +618,24 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
         exact Nat.lt_succ_of_le (Finset.le_sup (f := List.length) hpi)
       have hdecomp : kraftProofWeight S =
           ∑ k ∈ Finset.range (N + 1),
-            ∑ pi ∈ S.filter (fun pi => pi.length = k),
-              ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length := by
+            ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi := by
         unfold kraftProofWeight
         exact (Finset.sum_fiberwise_of_maps_to hmaps _).symm
       rw [hdecomp]
       have hfiber_le : ∀ k : ℕ,
-          ∑ pi ∈ S.filter (fun pi => pi.length = k),
-            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length ≤ (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
+          ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi ≤
+            (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
         intro k
-        have hconst : ∑ pi ∈ S.filter (fun pi => pi.length = k),
-            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length =
+        have hconst : ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi =
             ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-          calc ∑ pi ∈ S.filter (fun pi => pi.length = k),
-                ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length
+          calc ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi
               = ∑ _pi ∈ S.filter (fun pi => pi.length = k), ((1 : ℝ) / 2) ^ (2 * k + 2) := by
                   refine Finset.sum_congr rfl fun pi hpi => ?_
+                  unfold kraftTerm
                   rw [prefixDoubleEnc_length, (Finset.mem_filter.mp hpi).2]
             _ = ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
                   rw [Finset.sum_const, nsmul_eq_mul]
         rw [hconst]
-        -- Injection of length-k binary lists into `Fin k → Bool` (card = 2^k)
         have hcard_le : (S.filter (fun pi => pi.length = k)).card ≤ 2 ^ k := by
           let f : List Bool → (Fin k → Bool) := fun pi i => pi.getD i.val false
           have hinj : Set.InjOn f (S.filter (fun pi => pi.length = k) : Set (List Bool)) := by
@@ -640,8 +668,7 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
                 _ = ((1 : ℝ) / 2) ^ k * (1 / 4 : ℝ) := by rw [hmul, hhalf]
                 _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by ring
       have hsum_le : ∑ k ∈ Finset.range (N + 1),
-          ∑ pi ∈ S.filter (fun pi => pi.length = k),
-            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length ≤
+          ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi ≤
           ∑ k ∈ Finset.range (N + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k :=
         Finset.sum_le_sum fun k _ => hfiber_le k
       have hgeom : ∀ m : ℕ, ∑ k ∈ Finset.range (m + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k =
@@ -658,6 +685,54 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
         linarith
       exact lt_of_le_of_lt hsum_le hstrict
     exact ⟨hnn, hlt_half, hpos_iff⟩
+  refine ⟨?_, ?_, prefixDoubleEnc_prefix_free, hfin_bound, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- (1a) Abstract Kleene s-m-n derivation of Futamura Projections 1, 2, 3
+    intro Code Output eval run pair mixCode decide T hsmn_eval hsmn_run
+    refine ⟨fun C => hsmn_eval decide T C, ?_, ?_⟩
+    · have hcomp : run (run mixCode (pair mixCode decide)) T = run mixCode (pair decide T) :=
+        hsmn_run mixCode decide T
+      exact ⟨hcomp, fun C => by rw [hcomp]; exact hsmn_eval decide T C⟩
+    · have hgen : run (run mixCode (pair mixCode mixCode)) decide =
+          run mixCode (pair mixCode decide) :=
+        hsmn_run mixCode mixCode decide
+      exact ⟨hgen, by rw [hgen]; exact hsmn_run mixCode decide T⟩
+  · -- (1b) Halting-domain invariance under s-m-n partial evaluation
+    intro Code halts run pair mixCode decide T hsmn_halts
+    ext C
+    exact hsmn_halts decide T C
+  · -- (2b) Arbitrary infinite proof-set tsum Kraft bound ≤ 1/2
+    intro V
+    have hsum_all : Summable kraftTerm :=
+      summable_of_sum_le (fun pi => (hterm_pos pi).le) (fun S => (hfin_bound S).2.1.le)
+    have htsum_all_le : ∑' pi : List Bool, kraftTerm pi ≤ 1 / 2 :=
+      Real.tsum_le_of_sum_le (fun pi => (hterm_pos pi).le) (fun S => (hfin_bound S).2.1.le)
+    have hV_nn : ∀ pi : List Bool, 0 ≤ Set.indicator {pi | V pi} kraftTerm pi := fun pi =>
+      Set.indicator_nonneg (fun _ _ => (hterm_pos _).le) pi
+    have hV_le : ∀ pi : List Bool, Set.indicator {pi | V pi} kraftTerm pi ≤ kraftTerm pi := fun pi =>
+      Set.indicator_le_self' (fun _ _ => (hterm_pos _).le) pi
+    have hsum_V : Summable (Set.indicator {pi | V pi} kraftTerm) :=
+      Summable.of_nonneg_of_le hV_nn hV_le hsum_all
+    have hnn_V : 0 ≤ kraftProofWeightInf V := tsum_nonneg hV_nn
+    have hle_half : kraftProofWeightInf V ≤ 1 / 2 :=
+      le_trans (hsum_V.tsum_le_tsum hV_le hsum_all) htsum_all_le
+    have hpos_iff : 0 < kraftProofWeightInf V ↔ ∃ pi, V pi := by
+      constructor
+      · intro hpos
+        by_contra hno
+        have hzero : ∀ pi, Set.indicator {pi | V pi} kraftTerm pi = 0 := fun pi => by
+          apply Set.indicator_of_notMem
+          intro hmem
+          exact hno ⟨pi, hmem⟩
+        have heq : kraftProofWeightInf V = 0 := by
+          unfold kraftProofWeightInf
+          simp [hzero]
+        linarith
+      · rintro ⟨pi0, hpi0⟩
+        have hsingle : kraftTerm pi0 ≤ kraftProofWeightInf V := by
+          have h1 := hsum_V.le_tsum pi0 (fun b _ => hV_nn b)
+          simpa [kraftProofWeightInf, Set.indicator_of_mem (show pi0 ∈ {pi | V pi} from hpi0)] using h1
+        exact lt_of_lt_of_le (hterm_pos pi0) hsingle
+    exact ⟨hsum_V, hnn_V, hle_half, hpos_iff⟩
   · intro p1 hp0 _hp1
     by_cases hp : 0 < p1
     · simp only [hp, ↓reduceIte]
@@ -715,5 +790,53 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
     have hsq : (2 ^ k) ^ 2 = 2 ^ (2 * k) := by rw [← pow_mul]; ring_nf
     rw [hsq, Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)]
     omega
+  · dsimp only
+    have hlo : (2 : ℚ) ^ 809 < ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 := by
+      have h2 : (2 : ℚ) ^ 809 = (((2 : ℚ) ^ 101) ^ 2) ^ 4 * 2 := by
+        rw [← pow_mul, ← pow_mul, ← pow_succ]
+      rw [h2]
+      norm_num
+    have hhi : ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 < (2 : ℚ) ^ 810 := by
+      have h2 : (2 : ℚ) ^ 810 = (((2 : ℚ) ^ 101) ^ 2) ^ 4 * (2 : ℚ) ^ 2 := by
+        rw [← pow_mul, ← pow_mul, ← pow_add]
+      rw [h2]
+      norm_num
+    refine ⟨hlo, hhi, ?_, fun piLen => by omega⟩
+    intro L
+    constructor
+    · intro hlt
+      by_contra hnot
+      have hge : 810 ≤ L + 4 := by omega
+      have hpow : (2 : ℚ) ^ 810 ≤ (2 : ℚ) ^ (L + 4) :=
+        pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 2) hge
+      exact not_lt_of_ge hpow (lt_trans hlt hhi)
+    · intro hle
+      have hpow : (2 : ℚ) ^ (L + 4) ≤ (2 : ℚ) ^ 809 :=
+        pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 2) (by omega)
+      exact lt_of_le_of_lt hpow hlo
+  · dsimp only
+    have hlo : (2 : ℚ) ^ 816 < ((44 * 10 ^ 66 : ℚ) / 1616255) ^ 4 := by
+      have h2 : (2 : ℚ) ^ 816 = (((2 : ℚ) ^ 102) ^ 2) ^ 4 := by
+        rw [← pow_mul, ← pow_mul]
+      rw [h2]
+      norm_num
+    have hhi : ((44 * 10 ^ 66 : ℚ) / 1616255) ^ 4 < (2 : ℚ) ^ 817 := by
+      have h2 : (2 : ℚ) ^ 817 = (((2 : ℚ) ^ 102) ^ 2) ^ 4 * 2 := by
+        rw [← pow_mul, ← pow_mul, ← pow_succ]
+      rw [h2]
+      norm_num
+    refine ⟨hlo, hhi, ?_, fun piLen => by omega⟩
+    intro L
+    constructor
+    · intro hlt
+      by_contra hnot
+      have hge : 817 ≤ L + 4 := by omega
+      have hpow : (2 : ℚ) ^ 817 ≤ (2 : ℚ) ^ (L + 4) :=
+        pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 2) hge
+      exact not_lt_of_ge hpow (lt_trans hlt hhi)
+    · intro hle
+      have hpow : (2 : ℚ) ^ (L + 4) ≤ (2 : ℚ) ^ 816 :=
+        pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 2) (by omega)
+      exact lt_of_le_of_lt hpow hlo
 
 end SGM.Reality

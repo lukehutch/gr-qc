@@ -926,19 +926,19 @@ mutant("weakened threshold (> Omega_2 - 2^{-2} = 1/2) prematurely stops at {\"0\
 mutant("zero-weight non-halting program stays 0 != 1", (Fraction(0) / (Fraction(0) + Fraction(1, 2 ** 60))) != Fraction(1))
 
 # eq:alignment_bound (octonionic_reality_full.tex L580)
-# States: Tier-3 basis-alignment bound tan^2(theta_err) <= (eta/(1-eta)) 2^{-(n+2)} giving |theta_err| <= arctan(2^{-(n+4)/2}) at eta=1/5.
+# States: Tier-3 basis-alignment bound tan^2(theta_err) <= (varepsilon_err/(1-varepsilon_err)) 2^{-(n+2)} giving |theta_err| <= arctan(2^{-(n+4)/2}) at varepsilon_err=1/5.
 # Derived from: eq:freudenthal_det, eq:k_tm_def
-# Test: Exact rational boost leakage amplification p_1'(lambda_n) == eta at boundary tan^2(theta_err) = 2^{-(n+4)}.
-# Mutant: Basis tilt 2x above bound violates soundness p_1'(lambda_n) <= eta.
-eq("eq:alignment_bound", 580, "Exponential basis-alignment bound tan^2(theta_err) <= (eta/(1-eta)) 2^{-(n+2)}")
+# Test: Exact rational boost leakage amplification p_1'(lambda_n) == varepsilon_err at boundary tan^2(theta_err) = 2^{-(n+4)}.
+# Mutant: Basis tilt 2x above bound violates soundness p_1'(lambda_n) <= varepsilon_err.
+eq("eq:alignment_bound", 580, "Exponential basis-alignment bound tan^2(theta_err) <= (varepsilon_err/(1-varepsilon_err)) 2^{-(n+2)}")
 n_al = 10
-eta_al = Fraction(1, 5)
+eps_al = Fraction(1, 5)
 e_neg4lam = Fraction(1, 2 ** (n_al + 2))
-tan2_max = (eta_al / (1 - eta_al)) * e_neg4lam
-check("tan^2(theta_err) at eta=1/5 equals 2^{-(n+4)}", tan2_max, Fraction(1, 2 ** (n_al + 4)))
+tan2_max = (eps_al / (1 - eps_al)) * e_neg4lam
+check("tan^2(theta_err) at varepsilon_err=1/5 equals 2^{-(n+4)}", tan2_max, Fraction(1, 2 ** (n_al + 4)))
 p1_prime = tan2_max / (tan2_max + e_neg4lam)
-check("boosted leakage at boundary equals eta = 1/5", p1_prime, eta_al)
-mutant("2x larger tan^2 violates soundness p_1' <= eta", (2 * tan2_max) / (2 * tan2_max + e_neg4lam) > eta_al)
+check("boosted leakage at boundary equals varepsilon_err = 1/5", p1_prime, eps_al)
+mutant("2x larger tan^2 violates soundness p_1' <= varepsilon_err", (2 * tan2_max) / (2 * tan2_max + e_neg4lam) > eps_al)
 
 # eq:zurek_landauer_excess (octonionic_reality_full.tex L594)
 # States: Zurek-Landauer excess heat K^t - K_TM = (K^t - QK^t) + (QK^t - K_TM) >= 0.
@@ -1103,11 +1103,11 @@ check("Heisenberg RHS == hbar/2", (c_SI ** 2 / (2.0 * G_SI)) * Phi_vac, 0.5 * hb
 mutant("missing 1/2 factor violates Robertson-Heisenberg RHS", abs((c_SI ** 2 / G_SI) * Phi_vac - 0.5 * hbar_SI) / (0.5 * hbar_SI) > 0.5)
 
 # eq:portal_areal_cap (octonionic_reality_full.tex L725)
-# States: Holographic areal expectation ceiling E[I_fib] = H(O_k) <= ln|O_k| <= c A/(4 Phi_vac), geometric-mean floor exp(-c A/(4 Phi_vac)), and Markov (1-delta)-confidence tail floor P[mu(F_k)/mu(F_0) >= delta exp(-c A/(4 Phi_vac))] >= 1 - delta.
+# States: Holographic areal expectation ceiling E[I_fib] = H(O_k) <= ln|O_k| <= c A/(4 Phi_vac), geometric-mean floor exp(-c A/(4 Phi_vac)), and counting (union) (1-delta)-confidence tail floor P[mu(F_k)/mu(F_0) >= delta exp(-c A/(4 Phi_vac))] >= 1 - delta.
 # Derived from: ax:O4, eq:fiber_lyapunov, eq:hbar_7d_aperture
-# Test: Verify exact SI equivalence eta A == c A / (4 Phi_vac), minimal kugelblitz capacity 2*pi nats == 9.0647 bits at R_{s,min}=sqrt(2)*ell_P, Gibbs/Shannon expectation bound & Markov tail on an asymmetric partition, and Compton pixel dilution N_pix(m_e) == 2/u_self(m_e).
-# Mutant: A naive pointwise cap I_fib <= ln|O_k| fails on a rare binary outcome p = 1e-6 (-ln p = 13.82 > ln 2), proving expectation + Markov tail are strictly needed; omitting factor 4 overestimates areal capacity by 4x.
-eq("eq:portal_areal_cap", 725, "Holographic areal expectation cap, geometric-mean floor, and Markov tail floor")
+# Test: Verify exact SI equivalence eta A == c A / (4 Phi_vac), minimal kugelblitz capacity 2*pi nats == 9.0647 bits at R_{s,min}=sqrt(2)*ell_P, Gibbs/Shannon expectation bound & counting (union) tail on an asymmetric partition, and Compton pixel dilution N_pix(m_e) == 2/u_self(m_e).
+# Mutant: A naive pointwise cap I_fib <= ln|O_k| fails on a rare binary outcome p = 1e-6 (-ln p = 13.82 > ln 2), proving expectation + counting (union) tail are strictly needed; omitting factor 4 overestimates areal capacity by 4x.
+eq("eq:portal_areal_cap", 725, "Holographic areal expectation cap, geometric-mean floor, and counting (union) tail floor")
 A_kug = 4.0 * math.pi * (2.0 * ell_P ** 2)
 I_kug_eta = eta_vac * A_kug
 I_kug_phi = c_SI * A_kug / (4.0 * Phi_vac)
@@ -1115,15 +1115,15 @@ check("eta A_min == c A_min / (4 Phi_vac) == 2 pi nats", I_kug_eta, 2.0 * math.p
 check("c A_min / (4 Phi_vac) matches eta A_min", I_kug_phi, I_kug_eta, rel_tol=1e-14)
 check("minimal kugelblitz cell capacity in bits == 2 pi / ln 2", I_kug_eta / math.log(2.0), 2.0 * math.pi / math.log(2.0), rel_tol=1e-14)
 boolcheck("geometric-mean Haar floor exp(-2 pi) > 0", math.exp(-I_kug_phi) > 0.0 and math.exp(-I_kug_phi) < 1.0)
-# Exact Gibbs/Shannon expectation and Markov tail check on 4-cell partition (|O_k|=4, cap=ln 4)
+# Exact Gibbs/Shannon expectation and counting (union) tail check on 4-cell partition (|O_k|=4, cap=ln 4)
 p_part = [0.65, 0.25, 0.09, 0.01]
 H_part = -sum(p * math.log(p) for p in p_part)
 geom_mean_part = math.exp(sum(p * math.log(p) for p in p_part))
 delta_tail = 0.05
 tail_prob = sum(p for p in p_part if p >= delta_tail * (1.0 / len(p_part)))
-boolcheck("E[I_fib] = H(O_k) <= ln|O_k|, geom mean >= 1/|O_k|, Markov tail >= 1-delta",
+boolcheck("E[I_fib] = H(O_k) <= ln|O_k|, geom mean >= 1/|O_k|, counting tail >= 1-delta",
           H_part <= math.log(len(p_part)) and geom_mean_part >= 1.0 / len(p_part) and tail_prob >= 1.0 - delta_tail)
-# Negative mutant: rare binary lune p_rare = 1e-6 violates naive pointwise cap I_fib <= ln 2 while obeying E[I_fib] <= ln 2 and Markov tail
+# Negative mutant: rare binary lune p_rare = 1e-6 violates naive pointwise cap I_fib <= ln 2 while obeying E[I_fib] <= ln 2 and counting (union) tail
 p_rare = 1e-6
 H_rare = -(p_rare * math.log(p_rare) + (1.0 - p_rare) * math.log(1.0 - p_rare))
 mutant("naive pointwise cap fails on rare binary lune p=1e-6 (-ln p = 13.82 > ln 2) while expectation holds",
@@ -1561,21 +1561,29 @@ mutant("dyadic 1/2 has non-unique terminating vs trailing-ones representation",
        Fraction(1, 2) == Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) + Fraction(1, 16))
 
 # eq:double_portal_censorship (octonionic_reality_full.tex L1022)
-# States: Double portal censorship: Sacks measure-zero obstruction mu_{S^6}{A <=_T U(Lambda)} = 0 and Planck-aperture bit ceiling L_max(A) < 2 log2(eta A / pi) - 4 = 4 log2(R/ell_P) - 4.
+# States: Double portal censorship: Sacks measure-zero obstruction mu_{S^6}{A <=_T U(Lambda)} = 0 and Planck-aperture bit ceiling L_max(A) < 2 log2(eta A / pi) - 4 = 4 log2(R/ell_P) - 4 (raw |pi|_max < 2 log2(R/ell_P) - 3).
 # Derived from: eq:portal_tier3_censor, eq:randomness_hierarchy
-# Test: Exact Chaitin Kraft incompressibility fraction > 1 - 2^{-c}, dyadic Sacks prefix measure 2^{-m} -> 0, and exact integer dyadic ceilings 2^{L+4} < (2^k)^2 <=> L <= 2k - 5 at k = 405 (Hubble: 805) and k = 408 (particle horizon: 811).
-# Mutant: Dropping the factor 2 in 2*k - 5 violates strict non-collapse inequality.
-eq("eq:double_portal_censorship", 1022, "Double portal censorship: Sacks measure-zero obstruction and cosmic L_max cap")
+# Test: Exact Chaitin Kraft incompressibility fraction > 1 - 2^{-c}, dyadic Sacks prefix measure 2^{-m} -> 0, exact rational cosmic enclosures 2^809 < (R_H/ell_P)^4 < 2^810 (L_max<=805, |pi|_max<=401) and 2^816 < (R_obs/ell_P)^4 < 2^817 (L_max<=812, |pi|_max<=405), and Hubble-age multi-shot ceiling L_max^{(N)} <= 1611 (|pi| <= 804).
+# Mutant: Exceeding L_max + 1 violates strict non-collapse inequality 2^{L+4} < (R/ell_P)^4.
+eq("eq:double_portal_censorship", 1022, "Double portal censorship: Sacks measure-zero obstruction and cosmic L_max / |pi|_max caps")
 for _n_k in (4, 8, 12):
     _c_k = 2
     _frac_incomp = Fraction((1 << _n_k) - ((1 << (_n_k - _c_k)) - 1), 1 << _n_k)
     boolcheck(f"Chaitin Kraft incompressible fraction at n={_n_k}, c=2 strictly exceeds 3/4", _frac_incomp > Fraction(3, 4))
 check("64-bit fixed oracle prefix covers exact dyadic measure 2^{-64}", Fraction(1, 1 << 64), Fraction(1, 18446744073709551616))
-for _k_holo, _l_exp in [(10, 15), (405, 805), (408, 811)]:
-    _n_h = 1 << _k_holo
-    boolcheck(f"exact dyadic ceiling at eta*A/pi = 2^{_k_holo} is L_max = {_l_exp}",
-              (1 << (_l_exp + 4)) < _n_h * _n_h and (1 << (_l_exp + 5)) >= _n_h * _n_h)
-mutant("L_max + 1 = 806 at k = 405 violates 2^{L+4} < (2^k)^2", (1 << (806 + 4)) >= (1 << 405) ** 2)
+_rH_exact = Fraction(13725 * 10**63, 1616255)
+_rObs_exact = Fraction(44 * 10**66, 1616255)
+boolcheck("exact rational Hubble enclosure 2^809 < (R_H/ell_P)^4 < 2^810 (L_max <= 805, |pi|_max <= 401)",
+          (1 << 809) < _rH_exact**4 < (1 << 810) and 2 * 401 + 2 <= 805 and 2 * 402 + 2 > 805)
+boolcheck("exact rational particle-horizon enclosure 2^816 < (R_obs/ell_P)^4 < 2^817 (L_max <= 812, |pi|_max <= 405)",
+          (1 << 816) < _rObs_exact**4 < (1 << 817) and 2 * 405 + 2 <= 812 and 2 * 406 + 2 > 812)
+_L_multishot_H = 8.0 * math.log2(float(_rH_exact)) - 4.0 - 2.0 * math.log2(math.pi)
+boolcheck("Hubble-age Margolus-Levitin multi-shot ceiling gives L_max^(N) <= 1611 (raw |pi| <= 804)",
+          1611.0 < _L_multishot_H < 1612.0 and 2 * 804 + 2 <= 1611 and 2 * 805 + 2 > 1611)
+boolcheck("parallel J-pointer factor 3/(2 pi) < 1/2 preserves single-shot ceiling unchanged",
+          3.0 / (2.0 * math.pi) < 0.5)
+mutant("L_max + 1 = 806 violates Hubble non-collapse 2^{L+4} < (R_H/ell_P)^4", (1 << (806 + 4)) >= _rH_exact**4)
+mutant("L_max + 1 = 813 violates particle-horizon non-collapse 2^{L+4} < (R_obs/ell_P)^4", (1 << (813 + 4)) >= _rObs_exact**4)
 
 # ============================================================================
 part("Section 7: Conditional necessity of the seven-dimensional octonionic regime")

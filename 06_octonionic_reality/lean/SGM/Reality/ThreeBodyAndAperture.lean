@@ -427,7 +427,7 @@ and `h_μ / ln 2 ≤ 2 E / (π ℏ)`:
    - For ALL `K : ℕ` (handling both `K = 0` and `K ≥ 1` cleanly via `3 / π < 1`) and ALL `n ≥ 0`,
      whenever the Cauchy--Schwarz `S¹` hit-probability bound satisfies
      `1/2 ≤ ((2 K + 1) / π) * 2^(-(n + 4)/2)`, strictly `n < 4 * log₂(R / ℓ_P) - 4`.
-   - Carruthers--Nieto periodic RMS floor: for `meanCos ≠ 0`, `(π / (η * Area)) * |meanCos| < dSin`.
+   - Carruthers--Nieto periodic RMS floor (unconditional, for all `meanCos`): `(π / (η * Area)) * |meanCos| < dSin`.
 4. **Gravitational bandwidth-loading throttling (`eq:portal_ehrenfest_throttle`)**:
    With background lapse `α = √(1 - u_bg) ∈ (0, 1]` and subsystem self-loading `u_sys = R_s / R < 1`:
    `t_Ehr(α * λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)`,
@@ -721,7 +721,12 @@ theorem planck_aperture_portal_bounds
    `n < 4 log₂(R / ℓ_P) - 4` (using `2 K_j + 1 ≤ 3 K_j` and `3 / (2 π) < 1 / 2`).
 2. Repeating `N ≥ 1` sequential orthogonal shots (each obeying per-shot ceiling
    `p_shot < (1 / 2) (R² / ℓ_P²) 2^{-(n+4)/2}`) shifts the union-bound ceiling at most
-   logarithmically in `N`: `n < 4 log₂(R / ℓ_P) - 4 + 2 log₂(N)`. -/
+   logarithmically in `N`: `n < 4 log₂(R / ℓ_P) - 4 + 2 log₂(N)`.
+3. **End-to-end derivation of the per-shot ceiling from `(K, R, ℓ_P)`**: for ANY `K : ℕ` obeying
+   `2 K < R² / ℓ_P²`, under the explicit sharp hypothesis `1 ≤ K ∨ 2 / π ≤ R² / ℓ_P²`
+   (in particular whenever `1 ≤ K` or `√2 · ℓ_P ≤ R`), the `S¹` bandlimited hit probability obeys
+   `((2 K + 1) / π) * arctan(2^{-(n+4)/2}) < (1 / 2) (R² / ℓ_P²) 2^{-(n+4)/2}`, so `N ≥ 1`
+   sequential shots unconditionally enforce `n < 4 log₂(R / ℓ_P) - 4 + 2 log₂(N)`. -/
 theorem planck_aperture_parallel_and_multishot_censorship
     (R lP n : ℝ) (hR : 0 < R) (hlP : 0 < lP) :
     -- (1) J parallel confined pointers sharing total energy E < c^4 R / (2 G)
@@ -731,16 +736,58 @@ theorem planck_aperture_parallel_and_multishot_censorship
       (1 : ℝ) / 2 ≤ ∑ j ∈ J,
         (((2 * K j + 1 : ℕ) : ℝ) / Real.pi) * Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) →
       n < 4 * (Real.log (R / lP) / Real.log 2) - 4) ∧
-    -- (2) N sequential orthogonal shots over finite duration T
+    -- (2) N sequential orthogonal shots over finite duration T (general per-shot ceiling)
     (∀ (N p_shot : ℝ), 1 ≤ N →
       p_shot < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) →
       (1 : ℝ) / 2 ≤ N * p_shot →
-      n < 4 * (Real.log (R / lP) / Real.log 2) - 4 + 2 * (Real.log N / Real.log 2)) := by
+      n < 4 * (Real.log (R / lP) / Real.log 2) - 4 + 2 * (Real.log N / Real.log 2)) ∧
+    -- (3) End-to-end per-shot ceiling & multi-shot bound directly from K and (1 ≤ K ∨ 2/π ≤ R²/ℓ_P²)
+    (∀ (K : ℕ) (N : ℝ), 1 ≤ N →
+      2 * (K : ℝ) < R ^ 2 / lP ^ 2 →
+      (1 ≤ K ∨ 2 / Real.pi ≤ R ^ 2 / lP ^ 2) →
+      (((2 * K + 1 : ℕ) : ℝ) / Real.pi) * Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) <
+        (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) ∧
+      ((1 : ℝ) / 2 ≤ N * ((((2 * K + 1 : ℕ) : ℝ) / Real.pi) *
+          Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2))) →
+        n < 4 * (Real.log (R / lP) / Real.log 2) - 4 + 2 * (Real.log N / Real.log 2))) := by
   have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
   have hpi_pos : (0 : ℝ) < Real.pi := by linarith
   have hln2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hexp_pos : 0 < Real.exp (-((n + 4) / 2) * Real.log 2) := Real.exp_pos _
-  constructor
+  have hpart2 : ∀ (N p_shot : ℝ), 1 ≤ N →
+      p_shot < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) →
+      (1 : ℝ) / 2 ≤ N * p_shot →
+      n < 4 * (Real.log (R / lP) / Real.log 2) - 4 + 2 * (Real.log N / Real.log 2) := by
+    intro N p_shot hN1 hpshot haim
+    have hN_pos : 0 < N := by linarith
+    have hhalf_lt : (1 / 2 : ℝ) <
+        N * ((1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) :=
+      lt_of_le_of_lt haim (mul_lt_mul_of_pos_left hpshot hN_pos)
+    have h1_lt : 1 < N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by linarith
+    have hfac : 0 < lP ^ 2 / (N * R ^ 2) := by positivity
+    have hratio : lP ^ 2 / (N * R ^ 2) < Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      have hmul := mul_lt_mul_of_pos_left h1_lt hfac
+      have hcancel : lP ^ 2 / (N * R ^ 2) *
+          (N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) =
+          Real.exp (-((n + 4) / 2) * Real.log 2) := by field_simp [hN_pos.ne', hlP.ne', hR.ne']
+      linarith
+    have hlog_lt := Real.log_lt_log hfac hratio
+    rw [Real.log_exp] at hlog_lt
+    have hlog_lhs : Real.log (lP ^ 2 / (N * R ^ 2)) = -2 * Real.log (R / lP) - Real.log N := by
+      have hrew : lP ^ 2 / (N * R ^ 2) = (N * (R / lP) ^ 2)⁻¹ := by
+        field_simp [hN_pos.ne', hlP.ne', hR.ne']
+      rw [hrew, Real.log_inv, Real.log_mul hN_pos.ne' (by positivity), Real.log_pow]
+      ring
+    rw [hlog_lhs] at hlog_lt
+    have hdiv : (n + 4) / 2 < 2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2) := by
+      have hmul2 : ((n + 4) / 2) * Real.log 2 <
+          (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 := by
+        have hrew2 : (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 =
+            2 * Real.log (R / lP) + Real.log N := by field_simp [hln2.ne']
+        linarith
+      exact lt_of_mul_lt_mul_right hmul2 hln2.le
+    linarith
+  refine ⟨?_, hpart2, ?_⟩
   · intro ι J K hKge1 hsumK haim
     have harctan : Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) <
         Real.exp (-((n + 4) / 2) * Real.log 2) := Real.arctan_lt_self hexp_pos
@@ -805,34 +852,69 @@ theorem planck_aperture_parallel_and_multishot_censorship
         linarith
       exact lt_of_mul_lt_mul_right hmul2 hln2.le
     linarith
-  · intro N p_shot hN1 hpshot haim
-    have hN_pos : 0 < N := by linarith
-    have hhalf_lt : (1 / 2 : ℝ) <
-        N * ((1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) :=
-      lt_of_le_of_lt haim (mul_lt_mul_of_pos_left hpshot hN_pos)
-    have h1_lt : 1 < N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by linarith
-    have hfac : 0 < lP ^ 2 / (N * R ^ 2) := by positivity
-    have hratio : lP ^ 2 / (N * R ^ 2) < Real.exp (-((n + 4) / 2) * Real.log 2) := by
-      have hmul := mul_lt_mul_of_pos_left h1_lt hfac
-      have hcancel : lP ^ 2 / (N * R ^ 2) *
-          (N * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) =
-          Real.exp (-((n + 4) / 2) * Real.log 2) := by field_simp [hN_pos.ne', hlP.ne', hR.ne']
-      linarith
-    have hlog_lt := Real.log_lt_log hfac hratio
-    rw [Real.log_exp] at hlog_lt
-    have hlog_lhs : Real.log (lP ^ 2 / (N * R ^ 2)) = -2 * Real.log (R / lP) - Real.log N := by
-      have hrew : lP ^ 2 / (N * R ^ 2) = (N * (R / lP) ^ 2)⁻¹ := by
-        field_simp [hN_pos.ne', hlP.ne', hR.ne']
-      rw [hrew, Real.log_inv, Real.log_mul hN_pos.ne' (by positivity), Real.log_pow]
-      ring
-    rw [hlog_lhs] at hlog_lt
-    have hdiv : (n + 4) / 2 < 2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2) := by
-      have hmul2 : ((n + 4) / 2) * Real.log 2 <
-          (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 := by
-        have hrew2 : (2 * (Real.log (R / lP) / Real.log 2) + (Real.log N / Real.log 2)) * Real.log 2 =
-            2 * Real.log (R / lP) + Real.log N := by field_simp [hln2.ne']
-        linarith
-      exact lt_of_mul_lt_mul_right hmul2 hln2.le
-    linarith
+  · intro K N hN1 hKcap hcase
+    have harctan : Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) <
+        Real.exp (-((n + 4) / 2) * Real.log 2) := Real.arctan_lt_self hexp_pos
+    have hpshot : (((2 * K + 1 : ℕ) : ℝ) / Real.pi) *
+        Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) <
+        (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+      rcases hcase with hK1 | hR2pi
+      · have h2k1 : ((2 * K + 1 : ℕ) : ℝ) ≤ 3 * (K : ℝ) := by
+          have hnat : 2 * K + 1 ≤ 3 * K := by omega
+          exact_mod_cast hnat
+        have hcoeff_le : (((2 * K + 1 : ℕ) : ℝ) / Real.pi) ≤ 3 * (K : ℝ) / Real.pi :=
+          div_le_div_of_nonneg_right h2k1 hpi_pos.le
+        have hcoeff_lt : 3 * (K : ℝ) / Real.pi < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) := by
+          have hKlt : (K : ℝ) < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) := by linarith
+          have h3pi : 3 / Real.pi < 1 := (div_lt_one hpi_pos).mpr hpi3
+          have hKpos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (show 0 < K by omega)
+          have h1 : (3 / Real.pi) * (K : ℝ) < 1 * (K : ℝ) := mul_lt_mul_of_pos_right h3pi hKpos
+          have h2 : 3 * (K : ℝ) / Real.pi = (3 / Real.pi) * (K : ℝ) := by ring
+          linarith
+        have hcoeff_pos : 0 < (((2 * K + 1 : ℕ) : ℝ) / Real.pi) := by positivity
+        calc (((2 * K + 1 : ℕ) : ℝ) / Real.pi) *
+                Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2))
+            < (((2 * K + 1 : ℕ) : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+              mul_lt_mul_of_pos_left harctan hcoeff_pos
+          _ ≤ (3 * (K : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+              mul_le_mul_of_nonneg_right hcoeff_le hexp_pos.le
+          _ < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+              mul_lt_mul_of_pos_right hcoeff_lt hexp_pos
+      · by_cases hK0 : K = 0
+        · subst hK0
+          have hcoeff_le : (1 / Real.pi : ℝ) ≤ (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) := by
+            have hrew : (1 / Real.pi : ℝ) = (1 / 2 : ℝ) * (2 / Real.pi) := by ring
+            linarith
+          have hinv_pos : (0 : ℝ) < 1 / Real.pi := by positivity
+          calc (((2 * 0 + 1 : ℕ) : ℝ) / Real.pi) *
+                  Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2))
+              = (1 / Real.pi) * Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2)) := by norm_num
+            _ < (1 / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+                mul_lt_mul_of_pos_left harctan hinv_pos
+            _ ≤ (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+                mul_le_mul_of_nonneg_right hcoeff_le hexp_pos.le
+        · have hK1 : 1 ≤ K := Nat.one_le_iff_ne_zero.mpr hK0
+          have h2k1 : ((2 * K + 1 : ℕ) : ℝ) ≤ 3 * (K : ℝ) := by
+            have hnat : 2 * K + 1 ≤ 3 * K := by omega
+            exact_mod_cast hnat
+          have hcoeff_le : (((2 * K + 1 : ℕ) : ℝ) / Real.pi) ≤ 3 * (K : ℝ) / Real.pi :=
+            div_le_div_of_nonneg_right h2k1 hpi_pos.le
+          have hcoeff_lt : 3 * (K : ℝ) / Real.pi < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) := by
+            have hKlt : (K : ℝ) < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) := by linarith
+            have h3pi : 3 / Real.pi < 1 := (div_lt_one hpi_pos).mpr hpi3
+            have hKpos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (show 0 < K by omega)
+            have h1 : (3 / Real.pi) * (K : ℝ) < 1 * (K : ℝ) := mul_lt_mul_of_pos_right h3pi hKpos
+            have h2 : 3 * (K : ℝ) / Real.pi = (3 / Real.pi) * (K : ℝ) := by ring
+            linarith
+          have hcoeff_pos : 0 < (((2 * K + 1 : ℕ) : ℝ) / Real.pi) := by positivity
+          calc (((2 * K + 1 : ℕ) : ℝ) / Real.pi) *
+                  Real.arctan (Real.exp (-((n + 4) / 2) * Real.log 2))
+              < (((2 * K + 1 : ℕ) : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+                mul_lt_mul_of_pos_left harctan hcoeff_pos
+            _ ≤ (3 * (K : ℝ) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+                mul_le_mul_of_nonneg_right hcoeff_le hexp_pos.le
+            _ < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+                mul_lt_mul_of_pos_right hcoeff_lt hexp_pos
+    exact ⟨hpshot, fun haim => hpart2 N _ hN1 hpshot haim⟩
 
 end SGM.Reality

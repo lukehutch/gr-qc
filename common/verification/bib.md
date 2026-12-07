@@ -13283,13 +13283,13 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 10`).
 
 ### GunaydinPironRuegg1978
-- **Metadata and index**: M. G{\"u}naydin, C. Piron, and H. Ruegg, "Moufang Plane and Octonionic Quantum Mechanics", *Communications in Mathematical Physics* **61**(1), 69--85 (1978), DOI `10.1007/BF01609468`. Verified via Crossref and INSPIRE-HEP (pages `69--85` confirmed via Crossref API); matches `papers/references-sgm-particle.bib`.
-- **Access and status**: `ABSTRACT-ONLY` (published Springer abstract, DOI `10.1007/BF01609468`; summarized verbatim by G\"unaydin in `/papers/arx_2507.17938/content.lines#L33`). Status: **`ABSTRACT-ONLY` (author-review corroborated)**.
+- **Metadata and index**: M. G{\"u}naydin, C. Piron, and H. Ruegg, "Moufang Plane and Octonionic Quantum Mechanics", *Communications in Mathematical Physics* **61**(1), 69--85 (1978), DOI `10.1007/BF01609468`, report `UGVA-DPT-1977-12-154`. Verified via Crossref, INSPIRE-HEP, and printed title/closing pages pp. 69--85; matches `papers/references-sgm-particle.bib` and `bib/references-octonionic-reality.bib`.
+- **Access and status**: Upgraded to full-text **`VERIFIED`** in Paper VI Round 6 via approved C12 verification-only fallback (`libgen.li`, `md5=684281676e5b96ef9efdd86ac2e6a4d4`, 17-page Springer scan pp. 69--85; after Rungs 1--5 failed: Project Euclid Incapsula-blocked, CDS Anubis-blocked, archive.org TOC-only, Springer paywall). Every quote visually verified against rendered page images (`p-01.png`, `p-02.png`, `p-13.png`, `p-17.png`). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
-  - `[sgm_particle.tex, thm:albert_three_gen_bracket L461, thm:7d_foundations_audit L1702; sgm_particle_medium.tex]` Claim: Foundational formulation of single-system octonionic quantum mechanics on the non-Desarguesian Moufang projective plane $\mathbb{OP}^2$ and exceptional Jordan algebra $J_3(\mathbb{O})$.
-    - Evidence: `"Notwithstanding the intrinsic non-associativity of the exceptional Jordan algebra J_3^{\mathbb{O}} it was shown by G{\"u}naydin, Piron and Ruegg (GPR) that one can formulate quantum mechanics over J_3^{\mathbb{O}} satisfying all the axioms of QM as formulated by von Neumann [9]."` (`arx_2507.17938/content.lines#L33`).
-    - Verdict: `SUPPORTED (integrated in V6)`.
-- **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 11`).
+  - `[sgm_particle.tex, thm:albert_three_gen_bracket L461, thm:7d_foundations_audit L1702; sgm_particle_medium.tex; octonionic_reality_full.tex Sec. 1 L102]` Claim: Foundational formulation of single-system octonionic quantum mechanics on the non-Desarguesian Moufang projective plane $\mathbb{OP}^2$ and exceptional Jordan algebra $J_3(\mathbb{O})$, with automorphism group $F_4$ and unique Gleason probability function $W_p(l) = \operatorname{tr}(P \circ l)$.
+    - Evidence (primary full text): `"It is shown that the usual axioms of one-particle Quantum Mechanics can be implemented with projection operators belonging to the exceptional Jordan algebra J_3^8 over real octonions."` (Abstract, p. 69, 27 words); `"The automorphism group of the orthocomplemented Moufang plane is again F_4 [3]."` (Sec. 5, p. 81, 12 words); `"We now show that given any one-dimensional projector P, there exists a unique probability function W_p(l)=\operatorname{tr}(P\circ l)\; l\in G satisfying Gleason's axioms [28]"` (Sec. 6, Eq. (6.1), p. 81, 26 words).
+    - Verdict: `SUPPORTED`.
+- **Notes**: Upgraded from `ABSTRACT-ONLY` to full-text `VERIFIED` (2026-12-07). Keep C12 verification-only URL strictly in `verification/bib.md`, never in `.bib`.
 
 ### HalvorsonClifton2002NoPlace
 - **Metadata and index**: Hans Halvorson and Rob Clifton, "No Place for Particles in Relativistic Quantum Theories?", *Philosophy of Science* **69**(1), 1--28 (2002), DOI `10.1086/338939`, `arXiv:quant-ph/0103041`. Verified via Crossref, DataCite, INSPIRE-HEP, and `paperclip`; matches `papers/references-sgm-particle.bib`.
@@ -14395,16 +14395,12 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 ---
 
 ### Glennie1966Identities
-```latex
-\bibitem{Glennie1966}
-C.~M.~Glennie,
-``Some identities valid in special Jordan algebras but not valid in all Jordan algebras,''
-\emph{Pacific Journal of Mathematics} \textbf{16}, 47--59 (1966).
-\href{https://doi.org/10.2140/pjm.1966.16.47}{doi:10.2140/pjm.1966.16.47}.
-```
-- **Primary-source verification:**
- - Bibliographic metadata verified (Authors: Charles Glennie; Title:"Some identities valid in special Jordan algebras but not valid in all Jordan algebras"; Venue: Pacific Journal of Mathematics 16(1), 47-59 (1966); DOI: `doi:10.2140/pjm.1966.16.47`).
-- **Status:** METADATA-ONLY (paywalled / pre-arXiv; no verbatim quote retrieved).
+- **Metadata and index**: C. M. Glennie (cover/TOC: Charles M. Glennie), "Some identities valid in special Jordan algebras but not valid in all Jordan algebras," *Pacific Journal of Mathematics* **16**(1), 47--59 (November 1966), DOI `10.2140/pjm.1966.16.47`. Verified via Crossref, OpenAlex (`W1995617269`), and official MSP publisher OA PDF (`https://msp.org/pjm/1966/16-1/pjm-v16-n1-p05-s.pdf`).
+- **Access and status**: Official publisher OA PDF (`https://msp.org/pjm/1966/16-1/pjm-v16-n1-p05-s.pdf`, pp. 47--59) + OpenAlex GROBID TEI XML (`W1995617269`). Visually verified against rendered page scans (`p-01.png`--`p-17.png`). Status: **`VERIFIED` (`FULL-TEXT`)**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 1, Sec. 2 (thm:order2_order3_engine), Sec. 8.2 (prop:physics_2to3_necessity, thm:glennie_operational_protocol, cor:glennie_triple_vandermonde)]` Claim: Minimum degree of a 3-generator special Jordan $S$-identity is $8$ (Theorem 2, p. 48), with explicit degree-8 identity Eq. (9) (p. 57) vanishing on all special Jordan algebras and failing on $H(C_3) = J_3(\mathbb{O})$ (pp. 56--57; equals $-2 G_8(X,Y,Z)$ under Glennie's $\{abc\} = \frac{1}{2}(abc+cba)$ and $(x,z,y) \mapsto (X,Y,Z)$).
+    - Evidence: `"It is the purpose of this paper to establish that the minimum possible degree for an S-identity is 8 and to give an example of an S-identity of degree 8."` (p. 47, 30 words); `"THEOREM 2. K_3 contains no (nonzero) element of degree less than eight."` (Sec. 1, p. 48, 12 words); `"By construction it holds in J_0^{(3)} and we may see that it does not hold in H(C_3), where C is the eight-dimensional Cayley algebra"` (Sec. 2, p. 56, 24 words); `"Substitution in (9) of the same elements as were substituted in (8) shows that (9) is an S-identity."` (Sec. 2, p. 57, 18 words).
+    - Verdict: `SUPPORTED`.
 
 ---
 
@@ -15990,17 +15986,49 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Lindblad1975Completely
-- **Metadata and index**: Göran Lindblad, "Completely positive maps and entropy inequalities," *Communications in Mathematical Physics* **40**(2), 147--151 (1975), DOI: `10.1007/BF01609396`. Verified via Crossref API.
-- **Access and status**: Paywalled Springer journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Metadata and index**: Göran Lindblad, "Completely positive maps and entropy inequalities," *Communications in Mathematical Physics* **40**(2), 147--151 (1975), DOI `10.1007/BF01609396`. Verified via Crossref, OpenAlex (`W2027561650`), and published Springer PDF pp. 147--151.
+- **Access and status**: Approved C12 verification-only fallback (`libgen.li`, `md5=d42a3894492692fd25feceb9eb861cfe`, pp. 147--151 visually verified). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 5.1 (prop:unitary_landauer_uhlmann (ii) proof)]` Claim: Monotonicity of quantum relative entropy under completely positive trace-preserving maps (projective support measurement).
-    - Verdict: **METADATA ONLY — PAYWALLED**.
+    - Evidence: `"Theorem. If \Phi is a completely positive trace-preserving map of T(\mathscr{H}) into itself, then for all A, B \in T_+(\mathscr{H}) S(\Phi A|\Phi B) \leqq S(A|B)."` (Main Theorem, p. 149; 22 words).
+    - Verdict: `SUPPORTED`.
 
 ---
 
 ### Bennett1989TimeSpace
-- **Metadata and index**: Charles H. Bennett, "Time/Space Trade-Offs for Reversible Computation," *SIAM Journal on Computing* **18**(4), 766--776 (1989), DOI: `10.1137/0218053`. Verified via Crossref API.
-- **Access and status**: Paywalled SIAM journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Metadata and index**: Charles H. Bennett, "Time/Space Trade-Offs for Reversible Computation," *SIAM Journal on Computing* **18**(4), 766--776 (1989), DOI `10.1137/0218053`. Verified via Crossref, OpenAlex (`W2061073612`), and published SIAM PDF pp. 766--776.
+- **Access and status**: Approved C12 verification-only fallback (`libgen.li`, `md5=7f61d7f321f360a39432533d63440fb8`, pp. 766--776 visually verified). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 5.2 (thm:kolmogorov_landauer_unification (iii) & proof)]` Claim: Reversible time/space simulation tradeoff $t' = O(t^{1+\varepsilon})$ with space $O(S \log t)$ (complementing `Bennett1973Logical` linear-time $O(t)$ simulation).
-    - Verdict: **METADATA ONLY — PAYWALLED**.
+    - Evidence: `"THEOREM 1. For any \varepsilon > 0, any multitape Turing machine running in time T and space S can be simulated by a reversible input-saving machine using time O(T^{1+\varepsilon}) and space O(S \cdot \log T)."` (§2, p. 768; 28 words).
+    - Verdict: `SUPPORTED`.
+
+---
+
+### Stone1932
+- **Metadata and index**: M. H. Stone (Marshall H. Stone), "On One-Parameter Unitary Groups in Hilbert Space," *Annals of Mathematics* **33**(3), 643--648 (July 1932), DOI `10.2307/1968538`. Verified via Crossref, OpenAlex (`W2318411205`), and Internet Archive open microfilm scan (`sim_annals-of-mathematics_1932_33`, leaves `n654`--`n659`, confirming closing page `648` omitted by Crossref/OpenAlex).
+- **Access and status**: Open Internet Archive microfilm (`https://archive.org/download/sim_annals-of-mathematics_1932_33/page/n654.jpg`--`n659.jpg`), visually verified character-by-character. Status: **`VERIFIED` (`FULL-TEXT`)**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 1 L98, Sec. 3.1 (prop:time_forces_complex)]` Claim: Bijection between strongly continuous one-parameter unitary groups $U(t) = \exp(-iHt/\hbar)$ and unique self-adjoint Hamiltonian generators $H$ on complex Hilbert space.
+    - Evidence: `"If H is a self-adjoint transformation in abstract Hilbert space \mathfrak{H}, then U(\tau) \equiv e^{i\tau H}, -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) [...] and the continuity property (\beta)"` (Theorem A, p. 643, 31 words); `"If U(\tau), -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) and the continuity property (\beta), then there exists a unique self-adjoint transformation H such that U(\tau) \equiv e^{i\tau H}."` (Theorem B, p. 644, 33 words).
+    - Verdict: `SUPPORTED`.
+
+---
+
+### Einstein1935Can
+- **Metadata and index**: A. Einstein, B. Podolsky, and N. Rosen, "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?," *Physical Review* **47**(10), 777--780 (May 15, 1935), DOI `10.1103/PhysRev.47.777`. Verified via Crossref, INSPIRE-HEP, OpenAlex (`W1986407511`), and OpenAlex cached published PDF (`https://content.openalex.org/works/W1986407511.pdf`).
+- **Access and status**: OpenAlex cached published PDF + GROBID XML (`W1986407511`), visually verified across all 4 pages (`p-1.png`--`p-4.png`). Status: **`VERIFIED` (`FULL-TEXT`)**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 7.1 (subsec:einstein_locality_measurement)]` Claim: Foundational EPR realist incompleteness critique arguing that the wave function does not provide a complete description of single-system physical reality under non-disturbance of separated systems.
+    - Evidence: `"every element of the physical reality must have a counterpart in the physical theory."` (Sec. 1, p. 777, 14 words); `"since at the time of measurement the two systems no longer interact, no real change can take place in the second system in consequence of anything that may be done to the first system."` (Sec. 2, p. 779, 34 words); `"We are thus forced to conclude that the quantum-mechanical description of physical reality given by wave functions is not complete."` (Sec. 2, p. 780, 20 words).
+    - Verdict: `SUPPORTED`.
+
+---
+
+### Bohm1952SuggestedB
+- **Metadata and index**: David Bohm, "A Suggested Interpretation of the Quantum Theory in Terms of ``Hidden'' Variables. II," *Physical Review* **85**(2), 180--193 (January 15, 1952), DOI `10.1103/PhysRev.85.180`. Verified via Crossref, INSPIRE-HEP, OpenAlex (`W4249821837`, rejecting corrupted `Böhm` umlaut), and Internet Archive open microfilm (`sim_physical-review_1952-01-15_85_2`, leaves `n21`--`n34`, confirming `VOLUME 85, NUMBER 2`).
+- **Access and status**: Open Internet Archive microfilm (`https://archive.org/download/sim_physical-review_1952-01-15_85_2/page/n21.jpg`--`n34.jpg`), visually verified across pp. 180--193. Status: **`VERIFIED` (`FULL-TEXT`)**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 1 L100, Sec. 7 (thm:rival_models_exclusion (3), tab:five_interpretations Row 3)]` Claim: Bohmian pilot-wave mechanics (Part II: measurement, EPR nonlocality, dual particle + $\psi$-field ontology, special equilibrium assumption $P = |\psi(\mathbf{x})|^2$, and instantaneous inter-particle disturbance with Lorentz-covariance tension; modern "preferred simultaneity foliation" phrasing follows later relativistic analyses of this instantaneous guiding structure).
+    - Evidence: `"(3) We have a statistical ensemble of particle positions, with a probability density, P=|\psi(\mathbf{x})|^2."` (Sec. 1, p. 180, 15 words); `"Thus, the ``quantum-mechanical'' forces may be said to transmit uncontrollable disturbances instantaneously from one particle to another through the medium of the \psi-field."` (Sec. 8, p. 186, 23 words); `"Secondly, it is possible that the application of the usual criteria of Lorentz covariance may not be appropriate when the usual interpretation of quantum theory breaks down."` (Sec. 8, p. 187, 27 words); `"leads us to regard a quantum-mechanical system as a synthesis of a precisely definable particle and a precisely definable \psi-field which exerts a force on this particle."` (Sec. 10, p. 188, 27 words).
+    - Verdict: `SUPPORTED`.

@@ -793,15 +793,17 @@ def classifyFourWay : Bool → Bool → FourWayStatus
 
 /-- **Exact Multi-Shot Hubble Spacetime Enclosure (`n_max^{(N)} ≤ 1611`, `d ≤ 804/1610`)**
 (`thm:planck_aperture_portal`(iii), `thm:godel_completeness_7d`(iv)):
-For `rH = R_H / ℓ_P = 1.3725e26 / 1.616255e-35`, proves `2^{1615} < rH^8 / π^2 < 2^{1616}`
-from exact rational 4th-power enclosures and `3.141592 < π < 3.141593` (`Real.pi_gt_d6`,
+For `rH = R_H / ℓ_P = 1.3725e26 / 1.616255e-35`, proves the exact full multi-shot polynomial
+enclosure `2^{1615} < rH^4 * (1 + rH^2 / π)^2 < 2^{1616}` (strictly sharper than enclosing only
+`rH^8 / π^2`) from exact rational enclosures and `3.141592 < π < 3.141593` (`Real.pi_gt_d6`,
 `Real.pi_lt_d6`), certifying integer aiming ceiling `L ≤ 1611` and raw derivation-length caps
 `d ≤ 804` (canonical) / `d ≤ 1610` (unconditional aggregate). -/
 theorem hubble_multishot_enclosure :
     let rH : ℝ := (((13725 * 10 ^ 63 : ℚ) / 1616255 : ℚ) : ℝ)
-    (2 : ℝ) ^ (1615 : ℝ) < rH ^ 8 / Real.pi ^ 2 ∧
-    rH ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (1616 : ℝ) ∧
-    (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < rH ^ 8 / Real.pi ^ 2 ↔ L ≤ 1611) ∧
+    let polyH : ℝ := rH ^ 4 * (1 + rH ^ 2 / Real.pi) ^ 2
+    (2 : ℝ) ^ (1615 : ℝ) < polyH ∧
+    polyH < (2 : ℝ) ^ (1616 : ℝ) ∧
+    (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < polyH ↔ L ≤ 1611) ∧
     (∀ d : ℕ, 2 * d + 2 ≤ 1611 ↔ d ≤ 804) ∧
     (∀ d : ℕ, d + 1 ≤ 1611 ↔ d ≤ 1610) := by
   have hlift : ∀ (k : ℕ) (rHq piLo piHi : ℚ),
@@ -809,51 +811,60 @@ theorem hubble_multishot_enclosure :
       (0 : ℝ) < (piLo : ℝ) →
       (piLo : ℝ) < Real.pi →
       Real.pi < (piHi : ℝ) →
-      (3 / 2 : ℚ) * (2 : ℚ) ^ k < rHq ^ 4 / piHi →
-      rHq ^ 4 / piLo < (2 : ℚ) ^ (k + 1) →
-      (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) < (rHq : ℝ) ^ 8 / Real.pi ^ 2 ∧
-      (rHq : ℝ) ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
+      (3 / 2 : ℚ) * (2 : ℚ) ^ k < rHq ^ 2 + rHq ^ 4 / piHi →
+      rHq ^ 2 + rHq ^ 4 / piLo < (2 : ℚ) ^ (k + 1) →
+      (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) < (rHq : ℝ) ^ 4 * (1 + (rHq : ℝ) ^ 2 / Real.pi) ^ 2 ∧
+      (rHq : ℝ) ^ 4 * (1 + (rHq : ℝ) ^ 2 / Real.pi) ^ 2 < (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
     intro k rHq piLo piHi hrpos hpil_pos hpi_lo hpi_hi h4lo_q h4hi_q
     have hr4_pos : (0 : ℝ) < (rHq : ℝ) ^ 4 := pow_pos hrpos 4
-    have hcast_lo : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 4 / (piHi : ℝ) := by
-      have h0 : (((3 / 2 : ℚ) * (2 : ℚ) ^ k : ℚ) : ℝ) < ((rHq ^ 4 / piHi : ℚ) : ℝ) :=
+    have hcast_lo : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / (piHi : ℝ) := by
+      have h0 : (((3 / 2 : ℚ) * (2 : ℚ) ^ k : ℚ) : ℝ) < ((rHq ^ 2 + rHq ^ 4 / piHi : ℚ) : ℝ) :=
         Rat.cast_lt.mpr h4lo_q
       push_cast at h0
       exact h0
-    have h4lo_r : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 4 / Real.pi :=
-      lt_trans hcast_lo (div_lt_div_of_pos_left hr4_pos Real.pi_pos hpi_hi)
-    have hcast_hi : (rHq : ℝ) ^ 4 / (piLo : ℝ) < (2 : ℝ) ^ (k + 1) := by
-      have h0 : ((rHq ^ 4 / piLo : ℚ) : ℝ) < (((2 : ℚ) ^ (k + 1) : ℚ) : ℝ) :=
+    have h4lo_r : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / Real.pi := by
+      have hdiv := div_lt_div_of_pos_left hr4_pos Real.pi_pos hpi_hi
+      linarith
+    have hcast_hi : (rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / (piLo : ℝ) < (2 : ℝ) ^ (k + 1) := by
+      have h0 : ((rHq ^ 2 + rHq ^ 4 / piLo : ℚ) : ℝ) < (((2 : ℚ) ^ (k + 1) : ℚ) : ℝ) :=
         Rat.cast_lt.mpr h4hi_q
       push_cast at h0
       exact h0
-    have h4hi_r : (rHq : ℝ) ^ 4 / Real.pi < (2 : ℝ) ^ (k + 1) :=
-      lt_trans (div_lt_div_of_pos_left hr4_pos hpil_pos hpi_lo) hcast_hi
-    have hsq_eq : ((rHq : ℝ) ^ 4 / Real.pi) ^ 2 = (rHq : ℝ) ^ 8 / Real.pi ^ 2 := by
-      rw [div_pow, ← pow_mul]
+    have h4hi_r : (rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / Real.pi < (2 : ℝ) ^ (k + 1) := by
+      have hdiv := div_lt_div_of_pos_left hr4_pos hpil_pos hpi_lo
+      linarith
+    have hsq_eq : ((rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / Real.pi) ^ 2 =
+        (rHq : ℝ) ^ 4 * (1 + (rHq : ℝ) ^ 2 / Real.pi) ^ 2 := by
+      ring
     have hsq_step : ∀ x y : ℝ, 0 < x → (3 / 2 : ℝ) * x < y → 2 * x ^ 2 < y ^ 2 := by
       intro x y hx hxy
       nlinarith
-    have hlo_r : (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) < (rHq : ℝ) ^ 8 / Real.pi ^ 2 := by
+    have hlo_r : (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) <
+        (rHq : ℝ) ^ 4 * (1 + (rHq : ℝ) ^ 2 / Real.pi) ^ 2 := by
       rw [Real.rpow_natCast]
       have hpow1 : (2 : ℝ) ^ (2 * k + 1) = 2 * ((2 : ℝ) ^ k) ^ 2 := by
         rw [pow_succ', ← pow_mul, mul_comm k 2]
       rw [hpow1, ← hsq_eq]
-      exact hsq_step ((2 : ℝ) ^ k) ((rHq : ℝ) ^ 4 / Real.pi) (pow_pos (by norm_num) k) h4lo_r
-    have hhi_r : (rHq : ℝ) ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
+      exact hsq_step ((2 : ℝ) ^ k) ((rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / Real.pi)
+        (pow_pos (by norm_num) k) h4lo_r
+    have hhi_r : (rHq : ℝ) ^ 4 * (1 + (rHq : ℝ) ^ 2 / Real.pi) ^ 2 <
+        (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
       rw [Real.rpow_natCast]
       have hpow2 : ((2 : ℝ) ^ (k + 1)) ^ 2 = (2 : ℝ) ^ (2 * (k + 1)) := by
         rw [← pow_mul, mul_comm (k + 1) 2]
       rw [← hsq_eq, ← hpow2]
-      exact pow_lt_pow_left₀ h4hi_r (div_nonneg hr4_pos.le Real.pi_pos.le) (by norm_num)
+      have hbase_nn : 0 ≤ (rHq : ℝ) ^ 2 + (rHq : ℝ) ^ 4 / Real.pi := by positivity
+      exact pow_lt_pow_left₀ h4hi_r hbase_nn (by norm_num)
     exact ⟨hlo_r, hhi_r⟩
   have h4lo_q : (3 / 2 : ℚ) * (2 : ℚ) ^ 807 <
-      ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141593 / 1000000 : ℚ) := by
+      ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 2 +
+        ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141593 / 1000000 : ℚ) := by
     have h2 : (2 : ℚ) ^ 807 = (((2 : ℚ) ^ 100) ^ 2) ^ 4 * (2 : ℚ) ^ 7 := by
       rw [← pow_mul, ← pow_mul, ← pow_add]
     rw [h2]
     norm_num
-  have h4hi_q : ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141592 / 1000000 : ℚ) <
+  have h4hi_q : ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 2 +
+        ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141592 / 1000000 : ℚ) <
       (2 : ℚ) ^ 808 := by
     have h2 : (2 : ℚ) ^ 808 = (((2 : ℚ) ^ 101) ^ 2) ^ 4 := by
       rw [← pow_mul, ← pow_mul]
@@ -975,8 +986,9 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
      (∀ d : ℕ, 2 * d + 2 ≤ 812 ↔ d ≤ 405) ∧
      (∀ d : ℕ, d + 1 ≤ 812 ↔ d ≤ 811)) ∧
     (let rH : ℝ := (((13725 * 10 ^ 63 : ℚ) / 1616255 : ℚ) : ℝ)
-     (2 : ℝ) ^ (1615 : ℝ) < rH ^ 8 / Real.pi ^ 2 ∧ rH ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (1616 : ℝ) ∧
-     (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < rH ^ 8 / Real.pi ^ 2 ↔ L ≤ 1611) ∧
+     let polyH : ℝ := rH ^ 4 * (1 + rH ^ 2 / Real.pi) ^ 2
+     (2 : ℝ) ^ (1615 : ℝ) < polyH ∧ polyH < (2 : ℝ) ^ (1616 : ℝ) ∧
+     (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < polyH ↔ L ≤ 1611) ∧
      (∀ d : ℕ, 2 * d + 2 ≤ 1611 ↔ d ≤ 804) ∧
      (∀ d : ℕ, d + 1 ≤ 1611 ↔ d ≤ 1610)) := by
   have hterm_pos : ∀ pi : List Bool, 0 < kraftTerm pi := fun pi => by

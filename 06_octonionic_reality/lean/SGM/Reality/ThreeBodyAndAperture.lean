@@ -49,6 +49,11 @@ Formalizes all coupled parts of Theorems `thm:three_body_capture_sbni` and `thm:
      (`α = √(1 - u_bg)`) and subsystem self-loading `u_sys < 1`, certifying both
      `t_Ehr(α λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)` and the coordinate-throttled Margolus--Levitin
      chain `α (h_μ / ln 2) ≤ α u_sys (c² R / (π Φ_vac)) < α (c² R / (π Φ_vac))`.
+5. **`planck_aperture_parallel_and_multishot_censorship` (`thm:planck_aperture_portal`(iii))**:
+   - Parallel `J`-pointer sharing (`1 ≤ K j`, `∑ K j < R² / (2 ℓ_P²)`): preserves the identical
+     single-shot bit ceiling `n < 4 log₂(R / ℓ_P) - 4` via `2 K_j + 1 ≤ 3 K_j` and `3 / (2 π) < 1 / 2`;
+   - Sequential `N`-shot repetition (`1 ≤ N`): shifts the union-bound bit ceiling at most
+     logarithmically in `N`: `n < 4 log₂(R / ℓ_P) - 4 + 2 log₂(N)`.
 -/
 
 namespace SGM.Reality

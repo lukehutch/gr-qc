@@ -15982,3 +15982,22 @@ doi:10.1145/3618260.3649664.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, yielding $\lvert m \rvert \le \ell < RE/(\hbar c)$ for Dirichlet-confined modes inside radius $R$.
     - Verdict: **METADATA ONLY**.
+
+
+---
+
+### Lindblad1975Completely
+- **Metadata and index**: Göran Lindblad, "Completely positive maps and entropy inequalities," *Communications in Mathematical Physics* **40**(2), 147--151 (1975), DOI: `10.1007/BF01609396`. Verified via Crossref API.
+- **Access and status**: Paywalled Springer journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.1 (prop:unitary_landauer_uhlmann (ii) proof)]` Claim: Monotonicity of quantum relative entropy under completely positive trace-preserving maps (projective support measurement).
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+
+---
+
+### Bennett1989TimeSpace
+- **Metadata and index**: Charles H. Bennett, "Time/Space Trade-Offs for Reversible Computation," *SIAM Journal on Computing* **18**(4), 766--776 (1989), DOI: `10.1137/0218053`. Verified via Crossref API.
+- **Access and status**: Paywalled SIAM journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.2 (thm:kolmogorov_landauer_unification (iii) & proof)]` Claim: Reversible time/space simulation tradeoff $t' = O(t^{1+\varepsilon})$ with space $O(S \log t)$ (complementing `Bennett1973Logical` linear-time $O(t)$ simulation).
+    - Verdict: **METADATA ONLY — PAYWALLED**.

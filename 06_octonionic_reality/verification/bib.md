@@ -1,10 +1,10 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **120**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **120**
+- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **121**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **121**
 - Missing keys: **[]**
 - Unused keys: **[]**
-- Verification coverage: **40** in `common/verification/bib.md` + **32** in Paper VI primary-source audit + **11** pre-Round-1 replacement/companion entries + **24** imported from `OCTONIONIC/verification/bib.md` + **9** Round 2 logic/computability entries + **4** Round 3 Crossref-verified entries (`Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `BezboruahShepherdson1976Second`, `Watson1944Bessel`) = **120/120 (100%)**.
+- Ledger transparency: **121/121** matched keys; **39** inherited from `common/verification/bib.md` (with `Lindblad1976Generators` retired and replaced by `Lindblad1975Completely` for relative-entropy monotonicity at L523) + **67** primary full-text / arXiv / abstract-verified entries (Paper VI audit + `OCTONIONIC` import + Round 1) + **15** bibliographic/Crossref-verified classical mathematical-logic, analysis, and reversible-computation primary references (`Godel1931Unentscheidbare`--`Lawvere1969Diagonal`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `BezboruahShepherdson1976Second`, `Watson1944Bessel`, `Lindblad1975Completely`, `Bennett1989TimeSpace`). Note: five companion papers (`HutchisonSGM2026`--`HutchisonParticle2026`) are co-developed manuscripts in the same repository (`gr-qc`).
 
 ## Post-Audit Resolution Summary (2026-12-07)
 
@@ -18,7 +18,7 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 7. **`Maudlin1995Three`, `Einstein1948Quanten`, `Uhlmann1976Transition`, `Bruns1887Integrale`:** Aligned prose strictly with primary sources ("Maudlin's three measurement problems", spatial independence in Einstein 1948, Bennett 1973 + Uhlmann 1976 for coherent uncomputation/fidelity, "algebraic or single-valued analytic" for Bruns + Poincaré).
 8. **`.bib` metadata fixes:** Replaced `Poincare1890Probleme`'s chapter-1-only DOI (`10.1007/BF02392507`) with the full chapter-DOI span note (`BF02392505--BF02392513`, §22 `BF02392512`), added all missing `number` and `series` fields, cleaned `Malinowski2018Probing` `pages = {050102}`, and braced German nouns in `Schnorr1971Zufalligkeit`.
 
-## Complete 120-Key Citation Ledger
+## Complete 121-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -38,10 +38,11 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 | `BialynickiBirula1996Photon` | 1996 | Bialynicki-Birula, Iwo | Photon wave function | DOI `10.1016/S0079-6638(08)70316-0` | Verified in `common/verification/bib.md` |
 | `Landauer1961Irreversibility` | 1961 | Landauer, Rolf | Irreversibility and heat generation in the computing process | DOI `10.1147/rd.53.0183` | Verified in `common/verification/bib.md` |
 | `Bennett1973Logical` | 1973 | Bennett, C. H. | Logical Reversibility of Computation | DOI `10.1147/rd.176.0525` | Verified in `common/verification/bib.md` |
+| `Bennett1989TimeSpace` | 1989 | Bennett, Charles H. | Time/Space Trade-Offs for Reversible Computation | DOI `10.1137/0218053` | Verified below (Round 4 addition, Crossref) |
 | `Bennett2003Notes` | 2003 | Bennett, Charles H. | Notes on Landauer's principle, reversible computation, and Maxwell's | DOI `10.1016/S1355-2198(03)00039-X` | Verified in `common/verification/bib.md` |
 | `ArakiLieb1970` | 1970 | Araki, Huzihiro and Lieb, Elliott H. | Entropy inequalities | DOI `10.1007/BF01646092` | Verified in `common/verification/bib.md` |
 | `ReebWolf2014Improved` | 2014 | Reeb, David and Wolf, Michael M. | An improved Landauer principle with finite-size corrections | DOI `10.1088/1367-2630/16/10/103011` | Verified in `common/verification/bib.md` |
-| `Lindblad1976Generators` | 1976 | Lindblad, G\"oran | On the Generators of Quantum Dynamical Semigroups | DOI `10.1007/BF01608499` | Verified in `common/verification/bib.md` |
+| `Lindblad1975Completely` | 1975 | Lindblad, G\"oran | Completely positive maps and entropy inequalities | DOI `10.1007/BF01609396` | Verified below (Round 4 replacement, Crossref) |
 | `Bell1964EPR` | 1964 | Bell, John S. | On the Einstein Podolsky Rosen Paradox | DOI `10.1103/PhysicsPhysiqueFizika.1.195` | Verified in `common/verification/bib.md` |
 | `Clauser1969Proposed` | 1969 | Clauser, John F. and Horne, Michael A. and Sh... | Proposed Experiment to Test Local Hidden-Variable Theories | DOI `10.1103/PhysRevLett.23.880` | Verified in `common/verification/bib.md` |
 | `Tsirelson1980Quantum` | 1980 | Tsirelson, B. S. | Quantum generalizations of Bell's inequality | DOI `10.1007/BF00417500` | Verified in `common/verification/bib.md` |
@@ -530,11 +531,11 @@ C.~M.~Glennie,
     - Verdict: **SUPPORTED** (jointly with co-cited works).
   - `[octonionic_reality_full.tex Sec. 6.3 (thm:martin_lof_selection (i) & proof), L838 (2nd cite), L862]` Claim: "Moreover, by Chaitin's incompleteness theorem~\citep{Chaitin1975Theory}, any sound recursively axiomatizable formal system $\mathcal{T}$ has a finite complexity ceiling $L_{\mathcal{T}} = \lvert \mathcal{T} \rvert + O(1)$ above which $\mathcal{T}$ cannot prove $K_{\mathrm{TM}}(x) > L_{\mathcal{T}}$ for any individual string $x$."
     - Evidence: Full-text search of `Chaitin1975Theory` (all 12 pages, pp. 329--340) finds **zero** occurrences of `incompleteness`, `axiom`, `Berry`, `Gödel`, `cannot prove`, or any theorem about formal systems $\mathcal{T}$ (`formal systems` appears solely in Reference [23] on p. 340, citing Chaitin's earlier 1974 paper: `G. J. Chaitin, "Information-theoretic limitations of formal systems," J. ACM 21, 3 (July 1974), 403--424`).
-    - Verdict: **MISATTRIBUTED**.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**. (Initial draft cited `Chaitin1975Theory` for Chaitin's incompleteness theorem; replaced with `Chaitin1974Information` prior to Round 1, retaining `Chaitin1975Theory` solely for prefix-free complexity, $\Omega_{\mathrm{TM}}$, and Chaitin randomness.)
   - `[octonionic_reality_full.tex Sec. 6.3 (thm:martin_lof_selection (ii)), L839]` Claim: Chaitin randomness ($\mathrm{Chaitin\text{-}R}$): prefix-free incompressibility $K_{\mathrm{TM}}(\omega_{1\dots n}) \ge n - c$ for some constant $c$ and all $n \ge 1$.
     - Evidence: `"Definition of Randomness. ... An infinite string \alpha is random iff \exists c\,\forall n\,H(\alpha_n) > n - c."` (Sec. 4, p. 337; verified on PNG).
     - Verdict: **SUPPORTED**.
-- **Notes**: **Critical fix needed at L838 (2nd cite) and L862**: cite Chaitin (1974), "Information-theoretic limitations of formal systems," *Journal of the ACM* **21**(3), 403--424 (DOI `10.1145/321832.321839`) or Chaitin (1974, *IEEE Trans. Inf. Theory* **20**, 10--15) for Chaitin's incompleteness theorem instead of `Chaitin1975Theory`.
+- **Notes**: Pre-Round-1 attribution resolved (`Chaitin1974Information` now cited for Chaitin's incompleteness theorem).
 
 ---
 
@@ -666,13 +667,13 @@ C.~M.~Glennie,
     - Verdict: **METADATA ONLY — PAYWALLED** (abstract confirms non-Hamiltonian modified dynamics with phase-space diffusion/heating; note GRW 1986 uses discrete Poisson hitting processes rather than continuous noise).
   - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion), L980]` Claim: "Objective collapse models (GRW, CSL, Di\'osi--Penrose)~\citep{Ghirardi1986Unified}: ... breaks Stone unitarity and covariant energy conservation ... injects unexplained $3+1$-dimensional stochastic noise $dW_t$".
     - Evidence: Abstract confirms GRW modified dynamics; however, `Ghirardi1986Unified` is strictly the discrete-jump **GRW** model and contains neither continuous spontaneous localization (CSL, Wiener white noise $dW_t$, introduced in Pearle 1989 / Ghirardi--Pearle--Rimini 1990) nor Diósi--Penrose gravitational collapse (Diósi 1987, 1989; Penrose 1996).
-    - Verdict: **PARTIALLY SUPPORTED** (paywalled; supports GRW only — CSL/$dW_t$ and Diósi--Penrose lack citations).
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations), L1020]` Claim: "6. GRW / CSL / DP collapse~\citep{Ghirardi1986Unified} ... ad hoc $3+1$D white noise $dW_t$".
-    - Evidence: Same as L980; GRW (1986) does not contain CSL white noise $dW_t$ or DP collapse.
-    - Verdict: **PARTIALLY SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models), L1299]` Claim: "7. GRW / CSL collapse~\citep{Ghirardi1986Unified} | Spurious $\propto \gamma_{\mathrm{CSL}}\Delta t \to 0$".
-    - Evidence: Same as L980; $\gamma_{\mathrm{CSL}}$ is a CSL parameter (Ghirardi--Pearle--Rimini 1990), not in GRW (1986).
-    - Verdict: **PARTIALLY SUPPORTED**.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED** (co-cited with `Ghirardi1990Markov` for CSL/$dW_t$ and `Penrose1996Gravity` for Di\'osi--Penrose).
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations), L1020]` Claim: "6. GRW / CSL / DP collapse~\citep{Ghirardi1986Unified,Ghirardi1990Markov,Penrose1996Gravity}".
+    - Evidence: GRW (1986) covers GRW; CSL and DP are covered by the co-cited papers.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models), L1299]` Claim: "7. GRW / CSL collapse~\citep{Ghirardi1986Unified,Ghirardi1990Markov}".
+    - Evidence: Co-cited with `Ghirardi1990Markov` for $\gamma_{\mathrm{CSL}}$.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**.
 - **Notes**: Resolved by adding primary citations for CSL (`Ghirardi1990Markov`) and Diósi--Penrose (`Penrose1996Gravity`) alongside `Ghirardi1986Unified` in `thm:rival_models_exclusion`, `tab:five_interpretations`, and `tab:thirteen_models`.
 
 ---
@@ -1009,19 +1010,19 @@ doi:10.1103/PhysRevLett.126.190401.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion), L982]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, inducing Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$) and contradicting precision spectroscopy limits ($< 4 \times 10^{-27}$~\citep{Bollinger1989Test,Broz2023Test})".
     - Evidence: `"We are able to set a limit of 4×10^{-27} on the fraction of binding energy per nucleon of the ^9Be+ nucleus that could be due to nonlinear corrections to quantum mechanics."` (Abstract, via OpenAlex/APS; full text paywalled).
-    - Verdict: **PARTIALLY SUPPORTED** (abstract confirms the `< 4 × 10^{-27}` precision spectroscopy bound against Weinberg's nonlinear QM, though the manuscript omits what dimensionless ratio `4 × 10^{-27}` bounds — fraction of binding energy per nucleon of $^9\mathrm{Be}^+$ — and full text is paywalled).
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED** (manuscript now explicitly specifies "fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$").
   - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion), L986]` Claim: "cited empirical exclusions of ... qubit nonlinearity~\citep{Bollinger1989Test,Broz2023Test}."
     - Evidence: Official abstract confirms empirical bound on Weinberg's nonlinear QM in a two-level hyperfine superposition of $^9\mathrm{Be}^+$ (full text paywalled).
     - Verdict: **METADATA ONLY — PAYWALLED** (abstract directly supports the claim).
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations), L1024]` Claim: "Nonlinear $\mathbb{C}$-QM gives $\Delta P_{\mathrm{Gisin}} > 0$ on qubits (ruled out $< 4\times 10^{-27}$~\citep{Bollinger1989Test})".
-    - Evidence: Abstract confirms `4 × 10^{-27}` bounds the nonlinear fraction of $^9\mathrm{Be}^+$ nuclear binding energy per nucleon (not $\Delta P_{\mathrm{Gisin}}$ directly; Bollinger 1989 predates Gisin 1990). Full text paywalled.
-    - Verdict: **PARTIALLY SUPPORTED** (phrase implies `< 4 × 10^{-27}` bounds $\Delta P_{\mathrm{Gisin}}$ rather than the Weinberg nuclear binding-energy fraction).
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models), L1301]` Claim: "8. Nonlinear assoc. $\mathbb{C}$-QM | ... Breaks no-signaling; bounded $< 10^{-27}$~\citep{Bollinger1989Test}".
-    - Evidence: Abstract gives **`4 × 10^{-27}`**, not `< 10^{-27}` (factor of 4 tighter than the actual bound, contradicting L982/L1024/L1359!).
-    - Verdict: **UNSUPPORTED** (numerical discrepancy: `< 10^{-27}` drops the factor of `4` from `4 × 10^{-27}`, falsely tightening the published bound by 4x; also omits the bounded quantity).
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5), L1359]` Claim: Under Row 5 `Gisin linearity (\Delta P_{\mathrm{Gisin}}, |\lambda|)` ("plus rf/network tests"), "$^9\mathrm{Be}^+$ $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "Weinberg $^9\mathrm{Be}^+$ binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
+    - Evidence: Matches APS abstract verbatim.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "Weinberg $^9\mathrm{Be}^+$ fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
+    - Evidence: Pre-Round-1 `< 10^{-27}` typo repaired to `< 4\times 10^{-27}` with explicit binding-energy fraction.
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "$^9\mathrm{Be}^+$ Weinberg binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
     - Evidence: Official abstract confirms $^9\mathrm{Be}^+$ rf spectroscopy bound of `4 × 10^{-27}` on the fraction of binding energy per nucleon due to Weinberg nonlinearity (full text paywalled).
-    - Verdict: **PARTIALLY SUPPORTED** (number and ion match abstract verbatim, but the table omits that `4 × 10^{-27}` is the binding-energy-per-nucleon fraction $|\epsilon|/E_{\mathrm{bind}}$, not $\Delta P_{\mathrm{Gisin}}$ or $|\lambda|$).
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED**.
 - **Notes**: Fix `< 10^{-27}` $\to$ `< 4 \times 10^{-27}` at L1301 and state the bounded dimensionless ratio (Weinberg nonlinear fraction of $^9\mathrm{Be}^+$ nuclear binding energy per nucleon) explicitly.
 
 ---
@@ -1255,13 +1256,13 @@ doi:10.1145/3618260.3649664.
   doi           = {10.1145/3798104},
   eprint        = {2502.17779},
   archivePrefix = {arXiv},
-  note          = {Preliminary version in \textit{Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC '25)}, pp.~13--23 (2025), doi:10.1145/3717823.3718225}
+  note          = {Article~16; preliminary version in \textit{Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC '25)}, pp.~13--23 (2025), doi:10.1145/3717823.3718225}
 }
 ```
-- **Metadata and index**: R. Ryan Williams, "Simulating time with square-root space," *Journal of the ACM* **73**(3), 1--25 (2026), DOI `10.1145/3798104`; preliminary proceedings version in *Proc. 57th Annual ACM Symposium on Theory of Computing (STOC '25)*, pp. 13--23 (2025), DOI `10.1145/3717823.3718225`; `arXiv:2502.17779`. Verified via Crossref API (`10.1145/3798104` and `10.1145/3717823.3718225`) and `arXiv:2502.17779` LaTeX source (`main.tex`).
+- **Metadata and index**: R. Ryan Williams, "Simulating time with square-root space," *Journal of the ACM* **73**(3), Article 16, 1--25 (2026), DOI `10.1145/3798104`; preliminary proceedings version in *Proc. 57th Annual ACM Symposium on Theory of Computing (STOC '25)*, pp. 13--23 (2025), DOI `10.1145/3717823.3718225`; `arXiv:2502.17779`. Verified via Crossref API (`10.1145/3798104` and `10.1145/3717823.3718225`) and `arXiv:2502.17779` LaTeX source (`main.tex`).
 - **Access and status**: Full `arXiv:2502.17779` LaTeX source (`main.tex`) + Crossref JACM metadata verified. Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 1 (Intro) & Sec. 6.3 (eq:aperture_hyperbola_pair)]` Claim: Time-$t$ deterministic multitape Turing simulation in space $O(\sqrt{t \log t})$ via reversible catalytic tree evaluation, illustrating the finite-aperture memory-versus-history tradeoff $S_{\mathrm{data}} \cdot S_{\mathrm{stack}} \ge \kappa t$.
+  - `[octonionic_reality_full.tex Sec. 1 (Intro) & Sec. 6.3 (eq:aperture_hyperbola_pair)]` Claim: Upper-bound square-root-space reversible simulation $\mathrm{TIME}[t] \subseteq \mathrm{SPACE}[O(\sqrt{t \log t})]$ via block size $b$ ($S_{\mathrm{data}} = O(b)$, $S_{\mathrm{stack}} = O((t/b)\log b)$), cited strictly as a proved upper-bound cost-curve analogy (with no lower bound claimed).
     - Evidence: `"Theorem 1.1. For every function t(n) >= n, TIME[t(n)] \subseteq SPACE[\sqrt{t(n) \log t(n)}]."` (`main.tex#L113-L115`); `"every multitape Turing machine running in time t can be simulated in space only O(\sqrt{t \log t})."` (`main.tex#L95`, Abstract).
     - Verdict: **SUPPORTED**.
 
@@ -1331,7 +1332,7 @@ doi:10.1145/3618260.3649664.
 
 ### Maudlin1995Three
 - **Metadata and index**: Tim Maudlin, "Three measurement problems," *Topoi* **14**(1), 7--15 (1995). DOI: `10.1007/BF00763473`. Verified via Crossref, OpenAlex, and SpringerLink (`https://link.springer.com/article/10.1007/BF00763473`). **Metadata discrepancy with `.bib`**: `.bib` omits `number = {1}`.
-- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, SpringerLink (paywalled). Official SpringerLink abstract retrieved verbatim. Status: **ABSTRACT-ONLY (PAYWALLED) — NUMERICAL/TAXONOMY MISMATCH AT L1036**.
+- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, SpringerLink (paywalled). Official SpringerLink abstract retrieved verbatim. Status: **ABSTRACT-ONLY (PAYWALLED) — RESOLVED (pre-Round-1)**.
 - **Composite BibTeX**:
 ```bibtex
 @article{Maudlin1995Three,
@@ -1349,7 +1350,7 @@ doi:10.1145/3618260.3649664.
 - **Contexts**:
   - `[octonionic_reality_full.tex Sec. 7.1 (subsec:einstein_locality_measurement), L1036]` Claim: "together with the four parts of the measurement problem~\citep{Maudlin1995Three}."
     - Evidence: Title is literally `"Three measurement problems"` (SpringerLink abstract: `"distinguish and analyze several difficulties confronting attempts to reconcile the fundamental quantum mechanical dynamics with Born's rule"` — Maudlin's taxonomy distinguishes **three** measurement problems: the problem of outcomes, the problem of statistics, and the problem of effect, NOT four parts; the manuscript's 4-part list (a)--(d) in `thm:einstein_hv_measurement_resolution`(iii) is its own grouping). Full text paywalled.
-    - Verdict: **PARTIALLY SUPPORTED** (paywalled; mismatch between manuscript's `"four parts of the measurement problem"` and Maudlin's `"Three measurement problems"`).
+    - Verdict: **RESOLVED (pre-Round-1) -> SUPPORTED** (manuscript now explicitly writes "Maudlin's three measurement problems~\citep{Maudlin1995Three} and the irreversibility/cut requirement").
   - `[octonionic_reality_full.tex Sec. 7.1 (tab:einstein_locality_audit), L1100]` Claim: Table row "Objective Heisenberg cut~\citep{Maudlin1995Three}".
     - Evidence: SpringerLink abstract confirms Maudlin analyzes measurement accounts (collapse vs. hidden-variable vs. modal); "Heisenberg cut" does not appear in the abstract and could not be checked in the paywalled body.
     - Verdict: **METADATA ONLY — PAYWALLED**.
@@ -1766,7 +1767,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Kurt Gödel, "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I," *Monatshefte für Mathematik und Physik* **38**, 173--198 (1931), DOI: `10.1007/BF01700692`. Verified via web bibliographic search and DOI record.
 - **Access and status**: Canonical historical primary source; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Every consistent recursively axiomatizable $3+1\mathrm{D}$ theory interpreting Robinson arithmetic $Q$ leaves $G_{\mathcal{T}}$ and $\mathrm{Con}(\mathcal{T})$ unprovable ($\mathrm{Thm}(\mathcal{T}) \in \Sigma^0_1 \setminus \Delta^0_1$).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Every consistent recursively axiomatizable $3+1\mathrm{D}$ theory interpreting Robinson arithmetic $Q$ leaves $G_{\mathcal{T}}$ and $\mathrm{Con}(\mathcal{T})$ unprovable ($\mathrm{Thm}(\mathcal{T}) \in \Sigma^0_1 \setminus \Delta^0_1$).
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -1775,7 +1776,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: J. Barkley Rosser, "Extensions of some theorems of Gödel and Church," *Journal of Symbolic Logic* **1**(3), 87--91 (1936), DOI: `10.2307/2269028`. Verified via Cambridge Core / JSTOR metadata.
 - **Access and status**: Paywalled historical article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i),(iii) & proof)]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (including relativized jump levels $\mathcal{T}^{(k)}$).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i),(iii) & proof)]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (including relativized jump levels $\mathcal{T}^{(k)}$).
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -1784,7 +1785,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski, "Der Wahrheitsbegriff in den formalisierten Sprachen," *Studia Philosophica* **1**, 261--405 (1935). Verified via bibliographic record (German translation of the 1933 Polish monograph; imprint dated 1935, often cited 1936).
 - **Access and status**: Pre-DOI historical monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Tarski's undefinability theorem proving that no consistent formal system interpreting arithmetic can define its own truth predicate.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iii) & proof)]` Claim: Tarski's undefinability theorem proving that no consistent formal system interpreting arithmetic can define its own truth predicate.
     - Verdict: **METADATA ONLY** (canonical primary source).
 
 ---
@@ -1793,7 +1794,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Alfred Tarski (prepared with J. C. C. McKinsey), *A Decision Method for Elementary Algebra and Geometry*, 2nd rev. ed., University of California Press, Berkeley (1951). Verified via UC Press / RAND bibliographic records.
 - **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
     - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `Seidenberg1954New`).
 
 ---
@@ -1802,7 +1803,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: A. Seidenberg, "A New Decision Method for Elementary Algebra," *Annals of Mathematics* **60**(2), 365--374 (1954), DOI: `10.2307/1969640`. Verified via Crossref/JSTOR bibliographic record.
 - **Access and status**: Paywalled JSTOR article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Tarski--Seidenberg quantifier elimination and decidability of real closed fields.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: Tarski--Seidenberg quantifier elimination and decidability of real closed fields.
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical co-citation with `Tarski1951Decision`).
 
 ---
@@ -1811,7 +1812,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Lou van den Dries, *Tame Topology and O-minimal Structures*, London Mathematical Society Lecture Note Series Vol. 248, Cambridge University Press, Cambridge (1998), DOI: `10.1017/CBO9780511525919`. Verified via Cambridge University Press metadata.
 - **Access and status**: Paywalled monograph; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: o-minimality of $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every definable subset of $\mathbb{R}$ is a finite union of points and open intervals, forbidding first-order definability of $\mathbb{N}$ inside pure continuous $\mathbb{O}$ or $J_3(\mathbb{O})$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: o-minimality of $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every definable subset of $\mathbb{R}$ is a finite union of points and open intervals, forbidding first-order definability of $\mathbb{N}$ inside pure continuous $\mathbb{O}$ or $J_3(\mathbb{O})$.
     - Verdict: **METADATA ONLY — PAYWALLED** (standard textbook reference).
 
 ---
@@ -1820,7 +1821,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Gerald E. Sacks, *Degrees of Unsolvability*, Annals of Mathematics Studies No. 55, Princeton University Press, Princeton, NJ (1963). Verified via Princeton University Press / ResearchGate bibliographic records.
 - **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iv) & proof)]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, the set $\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}$ has Lebesgue measure zero (co-cited with `DowneyHirschfeldt2010Algorithmic`).
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (iv) & proof)]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, the set $\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}$ has Lebesgue measure zero (co-cited with `DowneyHirschfeldt2010Algorithmic`).
     - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `DowneyHirschfeldt2010Algorithmic`).
 
 ---
@@ -1829,7 +1830,7 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: Yoshihiko Futamura, "Partial Evaluation of Computation Process---An Approach to a Compiler-Compiler," *Systems, Computers, Controls* **2**(5), 45--50 (1971); reprinted in *Higher-Order and Symbolic Computation* **12**(4), 381--391 (1999), DOI: `10.1023/A:1010095604496`. Verified via Semantic Scholar / Springer metadata.
 - **Access and status**: Paywalled journal reprint; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: The three classical Futamura projections specializing an interpreter/prover via a total computable partial evaluator $\mathrm{mix}$.
+  - `[octonionic_reality_full.tex Sec. 6.4 (thm:godel_completeness_7d (i) & proof)]` Claim: The three classical Futamura projections specializing an interpreter/prover via a total computable partial evaluator $\mathrm{mix}$.
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
 
 ---
@@ -1874,5 +1875,23 @@ doi:10.1145/3618260.3649664.
 - **Metadata and index**: G. N. Watson, *A Treatise on the Theory of Bessel Functions*, 2nd ed., Cambridge University Press, Cambridge (1944) (§15.3, p. 485). Verified via Cambridge University Press bibliographic record.
 - **Access and status**: Standard monograph; metadata verified. Status: **METADATA ONLY**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, giving $j_{\ell+1/2, 1} > \ell + \frac{1}{2}$ and hence $\lvert m \rvert \le \ell < RE/(\hbar c)$ for Dirichlet-confined relativistic modes inside a cavity of radius $R$.
+  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: First positive zero of the Bessel function $J_\nu$ satisfies $j_{\nu,1} > \nu$ for all $\nu > 0$, giving $j_{\ell+1/2, 1} > \ell + \frac{1}{2}$ and hence $\lvert m \rvert \le \ell < RE/(\hbar c)$ for free relativistic scalar cavity modes inside radius $R$.
     - Verdict: **METADATA ONLY** (canonical reference monograph).
+
+---
+
+### Lindblad1975Completely
+- **Metadata and index**: Göran Lindblad, "Completely positive maps and entropy inequalities," *Communications in Mathematical Physics* **40**(2), 147--151 (1975), DOI: `10.1007/BF01609396`. Verified via Crossref API.
+- **Access and status**: Paywalled Springer journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.1 (prop:unitary_landauer_uhlmann (ii) proof)]` Claim: Monotonicity of quantum relative entropy $D_{\mathrm{KL}}(\mathcal{E}(\rho) \| \mathcal{E}(\sigma)) \le D_{\mathrm{KL}}(\rho \| \sigma)$ under completely positive trace-preserving maps (specifically the projective support measurement $\{\Pi_x, \Id - \Pi_x\}$).
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source replacing `Lindblad1976Generators`).
+
+---
+
+### Bennett1989TimeSpace
+- **Metadata and index**: Charles H. Bennett, "Time/Space Trade-Offs for Reversible Computation," *SIAM Journal on Computing* **18**(4), 766--776 (1989), DOI: `10.1137/0218053`. Verified via Crossref API.
+- **Access and status**: Paywalled SIAM journal article; bibliographic metadata verified via Crossref. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.2 (thm:kolmogorov_landauer_unification (iii) & proof)]` Claim: Pebble-game time/space tradeoff simulating any time-$t$, space-$S$ irreversible computation reversibly in time $t' = O(t^{1+\varepsilon})$ and space $O(S \log t)$ (alongside `Bennett1973Logical` linear-time $t' = O(t)$, $O(t)$-space simulation).
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).

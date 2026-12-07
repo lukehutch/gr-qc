@@ -9,7 +9,7 @@ in exact physical line order, checking exact algebraic, geometric, thermodynamic
 computability, quantum-foundational, and 27D J_3(O) Glennie G_8 identities
 alongside strict negative-control mutants.
 """
-from decimal import Decimal, Context, ROUND_FLOOR, ROUND_CEILING
+from decimal import Decimal, Context, ROUND_CEILING
 from fractions import Fraction
 import math
 import random
@@ -170,10 +170,6 @@ def mat_mul(A, B):
 
 def mat_add(A, B):
     return [[A[i][j] + B[i][j] for j in range(len(A[0]))] for i in range(len(A))]
-
-
-def mat_sub(A, B):
-    return [[A[i][j] - B[i][j] for j in range(len(A[0]))] for i in range(len(A))]
 
 
 def mat_scale(s, A):
@@ -565,19 +561,75 @@ boolcheck("qubitization precision term positive and non-decreasing across (0, 1)
 _q_singular_half = math.log(1.0 / 0.5) / math.log(math.log(1.0 / 0.5))
 mutant("unsafeguarded ln(1/eps)/ln(ln(1/eps)) turns negative at eps = 0.5 in (0, 1)",
        _q_singular_half < -1.0)
-# Coherent isometry simulation bound: block error delta -> ||WJ - JU||_op <= sqrt(2*delta), and exact Clifford+T determinant floor sin(pi/16)
-_delta_blk = 1e-4
-# Explicit 4x4 unitary W = [[(1-d)I_2, -sqrt(2d-d^2)I_2], [sqrt(2d-d^2)I_2, (1-d)I_2]] encoding U = I_2 with block error delta
-_iso_err_exact = math.sqrt((_delta_blk ** 2) + (2.0 * _delta_blk - _delta_blk ** 2))
-check("block-encoding error delta gives exact coherent isometry error sqrt(2*delta)", _iso_err_exact, math.sqrt(2.0 * _delta_blk), rel_tol=1e-14)
-_eps_iso = 0.01
-check("budgeting delta = eps^2/2 achieves coherent isometry error == eps", math.sqrt(2.0 * (_eps_iso ** 2 / 2.0)), _eps_iso, rel_tol=1e-14)
-# Clifford+T exact-clean 1-qubit determinant floor for H = (pi/16) E_loc I_2 -> U = exp(-i pi/16) I_2, det(U) = exp(-i pi/8), det(V) in mu_8
+# Coherent isometry simulation bound: explicit 4x4 unitary W with block error delta -> ||W J_anc - J_anc U||_op == sqrt(2*delta),
+# exact-clean Clifford+T determinant floor sin(pi/16), AND 1-ancilla unaugmented {H,T} phase synthesis achieving 0.056175 << sin(pi/16)
+_delta_blk = 1.0 / 8192.0  # exact dyadic 2^{-13}: sqrt(2*delta) = 1/64 = 128*delta exactly!
+_s_blk = math.sqrt(2.0 * _delta_blk - _delta_blk * _delta_blk)
+_W4_iso = [
+    [1.0 - _delta_blk, 0.0, -_s_blk, 0.0],
+    [0.0, 1.0 - _delta_blk, 0.0, -_s_blk],
+    [_s_blk, 0.0, 1.0 - _delta_blk, 0.0],
+    [0.0, _s_blk, 0.0, 1.0 - _delta_blk],
+]
+# Verify exact 4x4 unitarity W^T W == I_4 entrywise
+_W4_unit_res = max(abs(sum(_W4_iso[k][i] * _W4_iso[k][j] for k in range(4)) - (1.0 if i == j else 0.0))
+                   for i in range(4) for j in range(4))
+check("explicit 4x4 block-encoding matrix W is unitary (max |W^dag W - I| == 0)", _W4_unit_res, 0.0, abs_tol=1e-14)
+# Compute D = W J_anc - J_anc I_2 (4x2 matrix, first two columns of W minus [I_2; 0]) and its operator norm sqrt(lambda_max(D^dag D))
+_D42 = [[_W4_iso[r][c] - (1.0 if r == c else 0.0) for c in range(2)] for r in range(4)]
+_DtD = [[sum(_D42[r][i] * _D42[r][j] for r in range(4)) for j in range(2)] for i in range(2)]
+_tr_DtD = _DtD[0][0] + _DtD[1][1]
+_det_DtD = _DtD[0][0] * _DtD[1][1] - _DtD[0][1] * _DtD[1][0]
+_iso_op_norm = math.sqrt(0.5 * (_tr_DtD + math.sqrt(max(0.0, _tr_DtD * _tr_DtD - 4.0 * _det_DtD))))
+_blk_op_err = max(abs(_W4_iso[i][j] - (1.0 if i == j else 0.0)) for i in range(2) for j in range(2))
+check("explicit 4x4 block error == delta = 2^{-13}", _blk_op_err, _delta_blk, rel_tol=1e-14)
+check("explicit 4x4 matrix operator norm ||W J_anc - J_anc I_2||_op == sqrt(2*delta) = 1/64", _iso_op_norm, math.sqrt(2.0 * _delta_blk), rel_tol=1e-14)
+mutant("isometry norm sqrt(2*delta) strictly exceeds linear delta (by 128x at delta=2^{-13})", _iso_op_norm > 100.0 * _delta_blk)
+# Clifford+T exact-clean 1-qubit determinant floor sin(pi/16) vs 1-ancilla unaugmented {H,T} phase synthesis (I8.1)
 _det_U_ct = complex(math.cos(-math.pi / 8.0), math.sin(-math.pi / 8.0))
 _mu8_roots = [complex(math.cos(k * math.pi / 4.0), math.sin(k * math.pi / 4.0)) for k in range(8)]
 _ct_det_floor = 0.5 * min(abs(_det_U_ct - r) for r in _mu8_roots)
 check("Clifford+T exact-clean phase-sensitive floor == sin(pi/16) ~ 0.19509", _ct_det_floor, math.sin(math.pi / 16.0), rel_tol=1e-14)
-mutant("exact-clean unaugmented Clifford+T cannot achieve phase-sensitive eps=0.1 on scalar H=(pi/16)E_loc I", _ct_det_floor > 0.195)
+def _cm2(A, B):
+    return [[A[i][0] * B[0][j] + A[i][1] * B[1][j] for j in range(2)] for i in range(2)]
+def _cpow2(A, k):
+    R = [[1.0 + 0j, 0j], [0j, 1.0 + 0j]]
+    for _ in range(k):
+        R = _cm2(R, A)
+    return R
+def _cdet2(A):
+    return A[0][0] * A[1][1] - A[0][1] * A[1][0]
+_s2i = 1.0 / math.sqrt(2.0)
+_H2 = [[_s2i + 0j, _s2i + 0j], [_s2i + 0j, -_s2i + 0j]]
+_T2 = [[1.0 + 0j, 0j], [0j, complex(_s2i, _s2i)]]
+# Verify explicit determinant-1 inverse-closed dense SU(2) generators a1 = H T H T^7 and a2 = T H T H T^6
+_a1_su2 = _cm2(_cm2(_cm2(_H2, _T2), _H2), _cpow2(_T2, 7))
+_a2_su2 = _cm2(_cm2(_cm2(_cm2(_T2, _H2), _T2), _H2), _cpow2(_T2, 6))
+_comm_a12 = [[_cm2(_a1_su2, _a2_su2)[i][j] - _cm2(_a2_su2, _a1_su2)[i][j] for j in range(2)] for i in range(2)]
+_c_ct_c = [[sum(_comm_a12[k][i].conjugate() * _comm_a12[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+_tr_c = _c_ct_c[0][0].real + _c_ct_c[1][1].real
+_det_c = (_c_ct_c[0][0] * _c_ct_c[1][1] - _c_ct_c[0][1] * _c_ct_c[1][0]).real
+_op_comm_a12 = math.sqrt(0.5 * (_tr_c + math.sqrt(max(0.0, _tr_c * _tr_c - 4.0 * _det_c))))
+check("determinant-1 Clifford+T generators a1, a2 have tr == 1 + 1/sqrt(2)", (_a1_su2[0][0] + _a1_su2[1][1]).real, 1.0 + _s2i, rel_tol=1e-13)
+check("determinant-1 generators commutator op norm ||[a1, a2]||_op == 1 - 1/sqrt(2)", _op_comm_a12, 1.0 - _s2i, rel_tol=1e-13)
+boolcheck("a1, a2 lie in SU(2) (det == 1) and tr satisfies non-monic 2y^2 - 4y + 1 == 0",
+          abs(_cdet2(_a1_su2) - 1.0) < 1e-13 and abs(_cdet2(_a2_su2) - 1.0) < 1e-13
+          and abs(2.0 * ((1.0 + _s2i) ** 2) - 4.0 * (1.0 + _s2i) + 1.0) < 1e-13)
+# Explicit 8-Hadamard pure {H, T} word A in SU(2) achieving 1-ancilla isometry error 0.056175 << sin(pi/16) on U = exp(-i pi/16) I_2
+_A_ht = [[1.0 + 0j, 0j], [0j, 1.0 + 0j]]
+for _k_ht in (1, 3, 1, 5, 7, 3, 7, 5):
+    _A_ht = _cm2(_A_ht, _cm2(_H2, _cpow2(_T2, _k_ht)))
+_ph_tgt = complex(math.cos(-math.pi / 16.0), math.sin(-math.pi / 16.0))
+_err_1anc = math.sqrt(abs(_A_ht[0][0] - _ph_tgt) ** 2 + abs(_A_ht[1][0]) ** 2)
+# Ancilla-free distance ||A - exp(-i pi/16) I_2||_op (largest singular value of A - ph_tgt * I_2)
+_diff_af = [[_A_ht[i][j] - (_ph_tgt if i == j else 0j) for j in range(2)] for i in range(2)]
+_dd_af = [[sum(_diff_af[k][i].conjugate() * _diff_af[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+_tr_af = _dd_af[0][0].real + _dd_af[1][1].real
+_det_af = (_dd_af[0][0] * _dd_af[1][1] - _dd_af[0][1] * _dd_af[1][0]).real
+_err_af = math.sqrt(0.5 * (_tr_af + math.sqrt(max(0.0, _tr_af * _tr_af - 4.0 * _det_af))))
+check("1-ancilla unaugmented {H,T} word A has det(A) == 1 and achieves isometry error ~0.056175", _err_1anc, 0.05617455, rel_tol=1e-5)
+mutant("1-ancilla {H,T} isometry error 0.0562 beats exact-clean floor sin(pi/16)=0.1951 while ancilla-free ||A - U||_op >= sin(pi/16)",
+       _err_1anc < 0.3 * _ct_det_floor and _err_af >= _ct_det_floor and abs(_cdet2(_A_ht) - 1.0) < 1e-12)
 
 # eq:pst_su2_conj (octonionic_reality_full.tex L317)
 # States: Step-history conjugation W_C^dag (H_C^PST + (hbar omega_0 K / 2) I) W_C = I_data x hbar omega_0 J_x.
@@ -811,7 +863,10 @@ x1_q = oadd(e8(0), e8(3))
 # (U_b U_a)^{-1} = conj(U_b U_a) since unit norm
 x2_q = omul(oconj(omul(Ub, Ua)), omul(omul(Ua, Ub), x1_q))
 check("|x_2 - x_1|^2 == 4 sin^2 a sin^2 b |a x b|^2 |x_1|^2", onorm2(osub(x2_q, x1_q)), 4 * sa * sa * sb * sb * onorm2(x1_q))
-mutant("parallel axes a=b=e1 commute (gap = 0)", osub(omul(Ua, Ua), omul(Ua, Ua)) == O0 and gap != O0)
+# Distinct angle beta != alpha along the SAME axis e1 commutes (non-tautological parallel-axis control)
+Ua2 = oadd(oscale(cb, e8(0)), oscale(sb, e8(1)))
+mutant("distinct rotations along parallel axis a=b=e1 commute (Ua*Ua2 - Ua2*Ua == 0) while orthogonal axes do not",
+       Ua != Ua2 and osub(omul(Ua, Ua2), omul(Ua2, Ua)) == O0 and gap != O0)
 
 # eq:forward_influence (octonionic_reality_full.tex L472)
 # States: Earlier measurement shifts later conditional distribution P(O2 | O1, F0, m1, m2) != P(O2 | F0, m2) via exact Haar fiber disintegration.
@@ -884,19 +939,27 @@ _jt_b = _s2_joint_table(3.0 * math.pi / 4.0)
 check("no backward influence marginal P(O1=+1 | phi=pi/3) == 1/2 from direct S^2 joint table", _jt_a[0] + _jt_a[1], 0.5, rel_tol=1e-7)
 check("no backward influence marginal P(O1=+1 | phi=3pi/4) == 1/2 from direct S^2 joint table", _jt_b[0] + _jt_b[1], 0.5, rel_tol=1e-7)
 check("joint probabilities sum to 1 across both later settings", sum(_jt_a), sum(_jt_b), rel_tol=1e-12)
-# Adaptive setting counterexample (m_2 chosen as m_2 = O_1 * e_1) computed directly from the S^2 joint table:
-# P(O1=+1, m2=+e1) = P(O1=+1) = _jt_a[0] + _jt_a[1] and P(m2=+e1) = P(O1=+1) -> observational P(O1=+1 | m2=+e1) == 1 != 1/2
-_p_joint_adap = _jt_a[0] + _jt_a[1]
-_p_m2_adap = _p_joint_adap
-_p_o1_given_adaptive_m2 = _p_joint_adap / _p_m2_adap
-mutant("adaptive m_2 = O_1 breaks observational P(O1=+1 | m_2) == 1/2 (gives 1), requiring do(m_2 = m)",
-       abs(_p_o1_given_adaptive_m2 - 1.0) < 1e-12 and abs(_p_o1_given_adaptive_m2 - 0.5) > 0.4)
+# Adaptive setting counterexample (m_2 chosen as m_2 = O_1 * e_1) computed explicitly over both o_1 in {+1, -1}:
+_adap_table = [(+1, +1, _jt_a[0] + _jt_a[1]), (-1, -1, _jt_a[2] + _jt_a[3])]  # (o_1, sign(m_2), prob)
+_p_joint_adap = sum(p for o1, m2s, p in _adap_table if o1 == +1 and m2s == +1)
+_p_m2_pos_adap = sum(p for _, m2s, p in _adap_table if m2s == +1)
+_p_o1_given_adaptive_m2 = _p_joint_adap / _p_m2_pos_adap
+mutant("adaptive m_2 = O_1 breaks observational P(O1=+1 | m_2=+e1) == 1/2 (gives 1), requiring do(m_2 = m)",
+       abs(sum(p for _, _, p in _adap_table) - 1.0) < 1e-12
+       and abs(_p_o1_given_adaptive_m2 - 1.0) < 1e-12 and abs(_p_o1_given_adaptive_m2 - 0.5) > 0.4)
 # Non-signaling ontic retrocausal XOR counterexample O_1 = U XOR m_2 (uniform U in {0, 1}):
 # preserves operational interventional marginals P(O1=1 | do(m2=0)) == P(O1=1 | do(m2=1)) == 1/2 yet breaks ontic fixed-past O1(0, u) == O1(1, u)
 _xor_marg_0 = sum(Fraction(1, 2) for u in (0, 1) if (u ^ 0) == 1)
 _xor_marg_1 = sum(Fraction(1, 2) for u in (0, 1) if (u ^ 1) == 1)
 boolcheck("XOR retrocausal model O_1 = U XOR m_2 keeps interventional marginals 1/2 while breaking fixed-past O_1(0,u)==O_1(1,u) for every u",
           _xor_marg_0 == Fraction(1, 2) and _xor_marg_1 == Fraction(1, 2) and all((u ^ 0) != (u ^ 1) for u in (0, 1)))
+# Endogenous-apparatus retrocausal counterexample (I8.5): Z_{m2} = u XOR m2, O_1 = Z_{m2} XOR m2 = u
+# preserves BOTH interventional marginals AND pointwise O_1(0,u)==O_1(1,u)==u, yet violates whole-past structural invariance Z(0,u)==Z(1,u)!
+_endo_Z = {(m2, u): (u ^ m2) for m2 in (0, 1) for u in (0, 1)}
+_endo_O = {(m2, u): (_endo_Z[(m2, u)] ^ m2) for m2 in (0, 1) for u in (0, 1)}
+boolcheck("endogenous retrocausal apparatus Z=u^m2, O1=Z^m2=u keeps O1 invariant pointwise while breaking whole-past Z(0,u)==Z(1,u)",
+          all(_endo_O[(0, u)] == _endo_O[(1, u)] == u for u in (0, 1))
+          and all(_endo_Z[(0, u)] != _endo_Z[(1, u)] for u in (0, 1)))
 # Ordinary two-time quantum sequence summed over a complete final basis {Q_0, Q_1} leaves Tr(sum_b Q_b P_a rho P_a Q_b) == Tr(P_a rho)
 _rho_2t = [[Fraction(3, 4), Fraction(1, 5)], [Fraction(1, 5), Fraction(1, 4)]]
 _Pa_2t = [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(0)]]
@@ -983,29 +1046,44 @@ _qlad_3, _err_3 = _swap_ladder(3)
 check("quasistatic m=2 thermal swap ladder approaches ln 2 (cap=25, dx=0.001)", _qlad_2, math.log(2.0), abs_tol=5e-4)
 check("quasistatic m=3 thermal swap ladder approaches ln 3 (cap=25, dx=0.001)", _qlad_3, math.log(3.0), abs_tol=5e-4)
 boolcheck("swap ladder residual reset error p(25) < 3e-11 for m=2,3", _err_2 < 3e-11 and _err_3 < 3e-11)
-# Conditional exponential identity sum_{x, b_i, b_f} (e^{-beta E_{b_i}}/Z) |<y, b_f| U |x, b_i>|^2 e^{-beta(E_{b_f}-E_{b_i})} == 1 on explicit 4x4 unitary
-_E_exp_b = [0.0, 1.5]
-_b_exp = 1.2
-_Z_exp = sum(math.exp(-_b_exp * e) for e in _E_exp_b)
-_th_u = 0.7
-_c_u, _s_u = math.cos(_th_u), math.sin(_th_u)
-# 4x4 unitary U_AB mixing (x, b) in {(0,0),(0,1),(1,0),(1,1)}
-_U_4x4 = [
-    [_c_u, 0.0, _s_u, 0.0],
-    [0.0, _c_u, 0.0, _s_u],
-    [-_s_u, 0.0, _c_u, 0.0],
-    [0.0, -_s_u, 0.0, _c_u],
-]
-_cond_exp_sum = 0.0
-for _x_i in range(2):
-    for _bi in range(2):
-        _pi_b = math.exp(-_b_exp * _E_exp_b[_bi]) / _Z_exp
-        for _bf in range(2):
-            _prob_tr = _U_4x4[0 * 2 + _bf][_x_i * 2 + _bi] ** 2  # target y = 0
-            _q_tr = _E_exp_b[_bf] - _E_exp_b[_bi]
-            _cond_exp_sum += _pi_b * _prob_tr * math.exp(-_b_exp * _q_tr)
-check("conditional exponential identity sum_x E[1_{Y=0} exp(-beta q) | x] == 1 for full unitary U_AB",
-      _cond_exp_sum, 1.0, rel_tol=1e-14)
+# Nontrivial-heat 2-bit SWAP U_AB|x, b> = |b, x> with bath Gibbs weights (2/3, 1/3), beta*(E_1 - E_0) = ln 2 (I8.2 / C4):
+# Observing Y=0 selects b_i=0, b_f=x, so q(x=0)=0, beta*q(x=1)=+ln 2, giving exact sum 2/3 + 1/3 = 1,
+# proper-subset values 2/3 and 1/3, omitted factor 4/3, and sign-reversed (+beta*q) mutant 2.0 != 1.0!
+_g_sw = [Fraction(2, 3), Fraction(1, 3)]
+# U_SWAP[(y, bf), (x, bi)] = 1 iff y == bi and bf == x
+_swap_sum_full = sum(_g_sw[bi] * (_g_sw[bf] / _g_sw[bi])
+                     for x in (0, 1) for bi in (0, 1) for bf in (0, 1) if bi == 0 and bf == x)
+_swap_sub_0 = sum(_g_sw[bi] * (_g_sw[bf] / _g_sw[bi])
+                  for bi in (0, 1) for bf in (0, 1) if bi == 0 and bf == 0)
+_swap_sub_1 = sum(_g_sw[bi] * (_g_sw[bf] / _g_sw[bi])
+                  for bi in (0, 1) for bf in (0, 1) if bi == 0 and bf == 1)
+_swap_omit = sum(_g_sw[bi]
+                 for x in (0, 1) for bi in (0, 1) for bf in (0, 1) if bi == 0 and bf == x)
+_swap_rev_sign = sum(_g_sw[bi] * (_g_sw[bi] / _g_sw[bf])
+                     for x in (0, 1) for bi in (0, 1) for bf in (0, 1) if bi == 0 and bf == x)
+check("nontrivial-heat SWAP conditional exponential sum == 1 (2/3 + 1/3)", _swap_sum_full, Fraction(1))
+boolcheck("SWAP proper-subset conditional sums == 2/3 and 1/3 (<= 1)", _swap_sub_0 == Fraction(2, 3) and _swap_sub_1 == Fraction(1, 3))
+mutant("reversing beta*q sign on SWAP gives 2 != 1 and omitting exp(-beta*q) gives 4/3 != 1",
+       _swap_rev_sign == Fraction(2) and _swap_omit == Fraction(4, 3))
+# 3-cycle U_ARB|x, r, b> = |r, b, x> with strictly cyclically restored mixed auxiliary rho_R = rho_B = diag(p, 1-p) (I8.2 / C8.2):
+# proves omitting Delta s_R gives 2p > 1 and violates the naive conditional heat floor at p=3/5, while including Delta s_R restores exact 1!
+_p_3c = Fraction(3, 5)
+_g_3c = [_p_3c, Fraction(1) - _p_3c]
+_sum_3c_no_dsR = sum(_g_3c[0] * _g_3c[bi] * (_g_3c[x] / _g_3c[bi]) for x in (0, 1) for bi in (0, 1))
+_sum_3c_with_dsR = sum(_g_3c[0] * _g_3c[bi] * (_g_3c[x] / _g_3c[bi]) * (_g_3c[bi] / _g_3c[0]) for x in (0, 1) for bi in (0, 1))
+_avg_q_3c = 0.5 * sum(sum(float(_g_3c[bi]) * math.log(float(_g_3c[bi] / _g_3c[x])) for bi in (0, 1)) for x in (0, 1))
+check("3-cycle mixed auxiliary with Delta s_R restores exact conditional exponential identity == 1", _sum_3c_with_dsR, Fraction(1))
+mutant("3-cycle strictly restored mixed auxiliary (p=3/5) without Delta s_R gives 6/5 > 1 and violates naive floor ln 2 + ln(3/5)",
+       _sum_3c_no_dsR == Fraction(6, 5) and _avg_q_3c < math.log(2.0) + math.log(0.6) - 0.1)
+# Per-fiber rank criterion m_y * r <= d (I8.2 / M2): fibers (3, 1), d=2, r=1 passes total 4 <= 4 yet fails per-fiber 3 > 2
+boolcheck("per-fiber rank criterion m_y*r <= d catches (3,1) fiber obstruction on d=2, r=1 despite total rank 4 <= 4",
+          (3 + 1) * 1 <= 2 * 2 and max(3, 1) * 1 > 2)
+# Read-once AND=0 posterior correlation check (I8.2 / M2): fair inputs conditioned on AND=0 give P(x1=1|0)=P(x2=1|0)=1/3 yet P(1,1|0)=0 != 1/9
+_and0_pairs = [(a, b) for a in (0, 1) for b in (0, 1) if (a & b) == 0]
+_p_x1_and0 = Fraction(sum(1 for a, _ in _and0_pairs if a == 1), len(_and0_pairs))
+_p_11_and0 = Fraction(sum(1 for a, b in _and0_pairs if a == 1 and b == 1), len(_and0_pairs))
+mutant("read-once AND=0 posterior bits are correlated: P(1,1|0)=0 != P(x1=1|0)*P(x2=1|0)=1/9",
+       _p_x1_and0 == Fraction(1, 3) and _p_11_and0 == Fraction(0) and _p_11_and0 != _p_x1_and0 * _p_x1_and0)
 mutant("dropping chi_fib breaks mixing identity", abs(lhs_mix - DKL(rho_bar, [r0, r1])) > 1e-2)
 
 # eq:uhlmann_heat_fidelity (octonionic_reality_full.tex L524)
@@ -1030,7 +1108,7 @@ code_lens = [1, 2, 3, 3]
 check("prefix code Kraft sum <= 1", sum(Fraction(1, 2 ** l) for l in code_lens), Fraction(1))
 # Exact Tier-1 delayed-print-routine counterexample: m(x)=10, t_0(x)=1000, fast padded program |p'|=24 halting in 30 steps; at t=50, search |p|<=t finds |p'|=24 while min(m(x),t)=10 misses it.
 _m_x, _t0_x, _t_lim = 10, 1000, 50
-_progs_demo = [(10, 1000), (24, 30)]  # (length, runtime)
+_progs_demo = [(_m_x, _t0_x), (24, 30)]  # (length, runtime)
 _kt_exact = min((plen for plen, rt in _progs_demo if plen <= _t_lim and rt <= _t_lim), default=math.inf)
 _kt_buggy = min((plen for plen, rt in _progs_demo if plen <= min(_m_x, _t_lim) and rt <= _t_lim), default=math.inf)
 check("Tier-1 exact search |p| <= t finds fast padded program |p'|=24 when m(x) < t < t_0(x)", _kt_exact, 24)
@@ -1472,6 +1550,12 @@ _C_L1, _C_L3 = Fraction(64, 1), Fraction(64, 3)
 _raw_E_L1 = Fraction(1, 4) * onorm2(osub(psi_A_e, psi_B_e)) * Fraction(64, 1)  # int |grad psi_*|^2 / 4 on L=1
 _raw_E_L3 = Fraction(1, 4) * onorm2(osub(psi_A_e, psi_B_e)) * Fraction(1, 9) * Fraction(3 * 64, 1)  # (1/L^2) * L * 64 = 64/L
 check("capacity cancellation on (0,L)x(0,2)^6: L=1 and L=3 yield identical S_7^min", _raw_E_L1 / _C_L1, _raw_E_L3 / _C_L3)
+# Edge-touching Dirichlet caps logarithmic divergence (I8.3 / C1): on (-1,1)x(0,1)x(0,1)^5 with caps x<0, x>0 on y=0,
+# Cauchy-Schwarz gives int_0^pi |d_theta h|^2 dtheta >= 1/pi, so energy across dyadic shells [2^{-k}R, R] >= k ln(2)/pi -> infinity
+_edge_bounds = [k * math.log(2.0) / math.pi for k in (10, 20, 40)]
+check("edge-touching Dirichlet caps k=10 logarithmic lower bound == 10 ln(2)/pi ~ 2.20636", _edge_bounds[0], 2.2063560015265156, rel_tol=1e-12)
+mutant("edge-touching Dirichlet caps diverge logarithmically (k=40 bound > 8.82), requiring finite-energy H^1 trace lifting",
+       _edge_bounds[2] > 8.82 and _edge_bounds[2] == 4.0 * _edge_bounds[0])
 # Boundary-shifted action mutant g(s) = 3s^2 - 2s^3: preserves interior minimizer and g(1-s)=1-g(s), yet gives E(1/4) = -11/16 != -1/2
 _g_bshift = lambda s: 3 * s * s - 2 * s * s * s
 _s_quarter = Fraction(1, 4)
@@ -1506,7 +1590,8 @@ for t_num, t_den, s_num, s_den, exp_u in [
     check(f"decreasing branch 1 - G_Beta({t_num}/{t_den}) calibrated to {Fraction(1,1) - exp_u}", u_dec, Fraction(1, 1) - exp_u)
 boolcheck("increasing G_Beta and decreasing 1 - G_Beta differ pointwise at t=3/4", Fraction(47, 64) != Fraction(17, 64))
 # Atomic U === 1/2 at s = 1/2 (theta = pi/2) with sgn(0) = +1 gives AB = sgn(0) = +1 -> E = +1 == 2 P[U <= 1/2] - 1
-_atom_E = 1 if (Fraction(1, 2) - Fraction(1, 2) >= 0) else -1
+_s_atom, _U_atom = Fraction(1, 2), Fraction(1, 2)
+_atom_E = 1 if (_s_atom - _U_atom >= 0) else -1
 _F_le_half = 1  # P[1/2 <= 1/2]
 _F_lt_half = 0  # P[1/2 < 1/2]
 check("atomic U=1/2 at theta=pi/2 obeys right-continuous E == 2 P[U <= s] - 1 == +1", _atom_E, 2 * _F_le_half - 1)
@@ -1557,6 +1642,19 @@ check("3-qubit GHZ cumulative action Q_0 == 1/2",
       Fraction(1, 4) * sum((a + b) ** 2 for a, b in zip(ghz_n, ref_ghz_0)) / n2_ghz, Fraction(1, 2))
 check("3-qubit GHZ cumulative action Q_1 == 1",
       Fraction(1, 4) * sum((a + b) ** 2 for a, b in zip(ghz_n, ref_ghz_07)) / n2_ghz, Fraction(1, 1))
+# Total Borel selector exceptional-input checks (I8.3 / M4): interior U = 32/63 = 0.overline(100000)_2 de-interleaves across 6 coords to (1, 0, 0, 0, 0, 0)
+_u_32_63 = Fraction(32, 63)
+_bits_32_63 = []
+_rem_32_63 = _u_32_63
+for _ in range(18):
+    _rem_32_63 *= 2
+    _b_32 = int(_rem_32_63)
+    _bits_32_63.append(_b_32)
+    _rem_32_63 -= _b_32
+_deint_c0 = _bits_32_63[0::6]
+_deint_rest = [_bits_32_63[j::6] for j in range(1, 6)]
+mutant("interior U = 32/63 de-interleaves into 6-coord boundary endpoints (1,0,0,0,0,0), requiring total Borel endpoint clamping to 1/2",
+       _deint_c0 == [1, 1, 1] and all(c == [0, 0, 0] for c in _deint_rest))
 R_bad_n = [[4 * P_anti_n[i][j] - I4_n[i][j] for j in range(4)] for i in range(4)]
 psi_bad_n = _mv(R_bad_n, psi_s_n)
 mutant("non-idempotent 2*Q breaks Householder boundary isometry", sum(x * x for x in psi_bad_n) != n2_in)
@@ -1751,6 +1849,12 @@ eq("eq:levin_schnorr_cylinder", 917, "Two-sided Levin-Schnorr cylinder-informati
 _H_bin = lambda p: 0.0 if p in (0.0, 1.0) else -(p * math.log2(p) + (1.0 - p) * math.log2(1.0 - p))
 _H_third = _H_bin(1.0 / 3.0)
 check("Bernoulli(1/3) entropy H(1/3) == log2(3) - 2/3 ~ 0.918296", _H_third, math.log2(3.0) - 2.0 / 3.0, rel_tol=1e-14)
+# Uniform second-moment bound E[I_k^2] <= 8 / (e^2 ln^2 2) justifying Kolmogorov SLLN for non-i.i.d. independent binary trials (I8.6 / M1)
+_M2_bound = 8.0 / ((math.e ** 2) * (math.log(2.0) ** 2))
+_M2_max_grid = max(p * (math.log2(p) ** 2) + (1.0 - p) * (math.log2(1.0 - p) ** 2)
+                   for p in [i / 2000.0 for i in range(1, 2000)])
+boolcheck("uniform binary surprisal second-moment bound E[I_k^2] <= 8/(e^2 ln^2 2) ~ 2.25346 holds across (0,1)",
+          _M2_max_grid < _M2_bound and abs(_M2_bound - 2.25346128) < 1e-6)
 # Oscillating computable atomless Born kernel 1: fair bits (p=1/2) on odd blocks ending at N_j = 2^{2^j}, deterministic 0 on even blocks
 _N_osc = [2 ** (2 ** j) for j in range(1, 6)]
 _fair_cum, _prev_N = 0, 0
@@ -2206,8 +2310,8 @@ def spin1_projs(X):
     return jscale(Fraction(1, 2), jadd(X2, X)), jsub(Id3, X2), jscale(Fraction(1, 2), jsub(X2, X))
 
 Pp, P0, Pm = spin1_projs(A_op)
-Qp, Q0, Qm = spin1_projs(B_op)
-Rp, R0, Rm = spin1_projs(C_op)
+Qp, _, Qm = spin1_projs(B_op)
+Rp, _, Rm = spin1_projs(C_op)
 boolcheck("A, B, C are exact spin-1 (X^3 == X)",
           all(jcirc(X, jcirc(X, X)) == X for X in (A_op, B_op, C_op)))
 U_A_dict = jsub(jadd(jscale(2, jU(Pp, Y_j)), jscale(2, jU(Pm, Y_j))), jU(jadd(Pp, Pm), Y_j))
@@ -2271,11 +2375,18 @@ boolcheck("derived 95% experimental bounds: Storz c_phi=1 Bonf-4 <= 0.0067 (sing
           and 0.00941 < _storz_azim_bonf4 <= 0.00942
           and 0.00836 < _storz_azim_single <= 0.00837
           and 0.0105 < _jin_95 <= 0.0106)
-boolcheck("derived 95% regime-labeled Sorkin bounds: Kauten classical < 6.1e-5 (single-photon <= 3.14e-3), Pleinert IC <= 0.0174 (PC <= 0.154)",
+boolcheck("derived 95% regime-labeled Sorkin bounds: Kauten classical < 6.1e-5 (single-photon <= 3.14e-3), Pleinert 2-particle I_5^(2) IC <= 0.0174 (PC <= 0.154)",
           6.0e-5 < _kauten_cl_95 < 6.1e-5
           and 3.13e-3 < _kauten_sp_95 <= 3.14e-3
           and 0.0173 < _pleinert_ic_95 <= 0.0174
           and 0.153 < _pleinert_pc_95 <= 0.154)
+# Two-particle equal-phase coincidence k^4 finite differences (I8.7 / M5): Born allows 3rd/4th order (36, 24) and vanishes at 5th order I_5^(2) == 0
+_tp_k4 = [k ** 4 for k in range(6)]
+_tp_d3 = _tp_k4[3] - 3 * _tp_k4[2] + 3 * _tp_k4[1] - _tp_k4[0]
+_tp_d4 = _tp_k4[4] - 4 * _tp_k4[3] + 6 * _tp_k4[2] - 4 * _tp_k4[1] + _tp_k4[0]
+_tp_d5 = _tp_k4[5] - 5 * _tp_k4[4] + 10 * _tp_k4[3] - 10 * _tp_k4[2] + 5 * _tp_k4[1] - _tp_k4[0]
+boolcheck("two-particle Born interference k^4 has nonzero 3rd/4th differences (36, 24) and vanishes at 5th order I_5^(2) == 0",
+          _tp_d3 == 36 and _tp_d4 == 24 and _tp_d5 == 0)
 mutant("downward-truncated 0.00941 is strictly below worst-azimuth simultaneous bound sqrt(2)*Bonf-4 = 0.009418",
        0.00941 < _storz_azim_bonf4)
 mutant("superseded pre-V6 doubled bounds (0.00922 Storz, 0.0210 Jin) exceed verified 95% bounds by >35%",
@@ -2441,11 +2552,35 @@ for terms in settings_64.values():
     _ds = _eps_drift * sum(abs(w) for w, _ in terms)
     _V64_robust_ceil += _vs + _eps_drift * sum(w * w for w, _ in terms) + 2 * abs(_mus) * _ds + _ds * _ds
 boolcheck("drift-robust variance ceiling strictly upper-bounds perturbed V'_64", _V64_robust_ceil >= _V64_drifted)
-# Distribution-free finite-sample Hoeffding range sum: each setting outcome score lies in [min(0, min w), max(0, max w)]
+# Distribution-free finite-sample Hoeffding range sum & exact scale-sensitive tail test (I8.8 / C4 / M6):
+# Rank-(1,1): sum (b_s - a_s)^2 == 1000 = 500*(1^2+1^2); at M=1e6, r=0.04, exp(-2 M r^2 / 1000) == exp(-3.2) ~ 0.0407622
 _hoeff_range_sq = sum((max(Fraction(0), max(w for w, _ in terms)) - min(Fraction(0), min(w for w, _ in terms))) ** 2
                       for terms in settings_64.values())
-boolcheck("Hoeffding setting-range squared sum is strictly positive and yields valid exponential tail bound",
-          _hoeff_range_sq > 0 and math.exp(-2.0 * 1000000.0 * (0.04 ** 2) / float(_hoeff_range_sq)) < 1.0)
+check("rank-(1,1) Hoeffding squared range sum sum_s (b_s - a_s)^2 == 1000", _hoeff_range_sq, Fraction(1000))
+_hoeff_p_exact = math.exp(-2.0 * 1000000.0 * (0.04 ** 2) / float(_hoeff_range_sq))
+_hoeff_p_bad_scale = math.exp(-0.002 * 1000000.0 * (0.04 ** 2) / float(_hoeff_range_sq))
+check("exact rank-(1,1) one-sided Hoeffding bound at M=1e6, r=0.04 == exp(-3.2) ~ 0.0407622",
+      _hoeff_p_exact, math.exp(-3.2), rel_tol=1e-13)
+mutant("corrupting Hoeffding exponent coefficient -2 -> -0.002 raises tail bound from 0.0408 to 0.9968 (> 0.95)",
+       _hoeff_p_bad_scale > 0.95 and abs(_hoeff_p_bad_scale - _hoeff_p_exact) > 0.9)
+# General-rank (r_+, r_-) squared-weight and squared-range formulas (I8.8 / M6): 2916*(r_+^2 + r_-^2) and 500*(r_+^2 + r_-^2)
+_w_r21_list = [c_r * w0 * w1 * w2 * w3 * cr2
+               for c_r in (Fraction(2), Fraction(-1))
+               for w0 in (Fraction(1, 2), Fraction(-1, 2), Fraction(-1, 2), Fraction(1, 2))
+               for w1 in (Fraction(2), Fraction(2), Fraction(-1))
+               for w2 in (Fraction(2), Fraction(2), Fraction(-1))
+               for w3 in (Fraction(2), Fraction(2), Fraction(-1))
+               for cr2 in (Fraction(1), Fraction(-1))
+               for _ in (0, 1)]
+check("rank-(2,1) exact sum of squared weights == 2916*(2^2+1^2) = 14580",
+      sum(w * w for w in _w_r21_list), Fraction(14580))
+# Re-scale per-setting weights for rank (2,1) (s_rho == 0 gets factor 2, s_rho == 1 gets factor 1)
+_hoeff_range_sq_r21 = sum(
+    (max(Fraction(0), max((Fraction(2) if key[0] == 0 else Fraction(1)) * w for w, _ in terms))
+     - min(Fraction(0), min((Fraction(2) if key[0] == 0 else Fraction(1)) * w for w, _ in terms))) ** 2
+    for key, terms in settings_64.items()
+)
+check("rank-(2,1) exact Hoeffding squared range sum == 500*(2^2+1^2) = 2500", _hoeff_range_sq_r21, Fraction(2500))
 var_exact_rat = sum((w * w * p * (1 - p) for w, p in zip(weights, probs)), Fraction(0))
 var_exact = float(var_exact_rat)
 boolcheck("exact integer independent-binomial ceiling 155392 * q^2 < 25 * V_indep <= 155393 * q^2",
@@ -2549,7 +2684,7 @@ _r1_inner = _U3(_Rr3[0], _U3(_Pr3[0], _Qr3[0]))
 check("generic H_3(R) single rank-1 chain == +8192/12252303 != 0",
       _mtr(_mm(_C3r, _ma(_U3(_Qr3[0], _U3(_Pr3[0], _r1_inner)), _U3(_Pr3[0], _U3(_Qr3[0], _r1_inner)), Fraction(-1)))),
       Fraction(8192, 12252303))
-Rpa, R0a, Rma = spin1_projs(C_assoc)
+Rpa, _, Rma = spin1_projs(C_assoc)
 def apply_noisy(P_list, S, g):
     if len(P_list) == 1:
         return jU(P_list[0], S)
@@ -2655,9 +2790,9 @@ _Cm = _jadd_f(_jadd_f(_jscale_f(c1m, _F23f(_e8f(4))), _jscale_f(c2m, _F31f(_e8f(
 def _s1p_f(X):
     X2 = _jcirc_f(X, X)
     return _jscale_f(0.5, _jadd_f(X2, X)), _jsub_f(_Id3f, X2), _jscale_f(0.5, _jsub_f(X2, X))
-_Ppm, _P0m, _Pmm = _s1p_f(_Am)
-_Qpm, _Q0m, _Qmm = _s1p_f(_Bm)
-_Rpm, _R0m, _Rmm = _s1p_f(_Cm)
+_Ppm, _, _Pmm = _s1p_f(_Am)
+_Qpm, _, _Qmm = _s1p_f(_Bm)
+_Rpm, _, _Rmm = _s1p_f(_Cm)
 _s64m, _wtm, _prm, _qm_sum = {}, [], [], 0.0
 _LA_m = [(0, 0.5, _Ppm), (0, -0.5, _jsub_f(_Id3f, _Ppm)), (1, -0.5, _Pmm), (1, 0.5, _jsub_f(_Id3f, _Pmm))]
 _Ut_m = lambda Xp, Xm: [(0, 2.0, Xp), (0, 2.0, Xm), (1, -1.0, _jadd_f(Xp, Xm))]
@@ -2968,18 +3103,19 @@ def _v3cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 def _v3dot(a, b):
     return sum(x * y for x, y in zip(a, b))
-# Exact Pythagorean rational configuration: r = (3, 4, 0) -> |r|=5; p = (-1, 2, 1); m=1, mu_K=10; r3 = (3, -1, -12) -> r-r3 = (0, 5, 12) -> |r-r3|=13.
+# Exact Pythagorean rational configuration with nontrivial mass m=3: r = (3, 4, 0) -> |r|=5; p = (-1, 2, 1); m=3, mu_K=10; r3 = (3, -1, -12) -> r-r3 = (0, 5, 12) -> |r-r3|=13.
 r_k = [Fraction(3), Fraction(4), Fraction(0)]
 p_k = [Fraction(-1), Fraction(2), Fraction(1)]
 r_norm_k = Fraction(5)
-m_k, mu_k = Fraction(1), Fraction(10)
+m_k, mu_k = Fraction(3), Fraction(10)
 L_k = _v3cross(r_k, p_k)
 F12_k = [-mu_k * x / (r_norm_k ** 3) for x in r_k]
-# Exact canonical time derivative dA_12/dt = {A_12, H_12}: F_12 x L + p x (r x F_12) - m mu_K (p/|r| - (r.p) r / |r|^3)/m
+# Exact canonical time derivative dA_12/dt = {A_12, H_12}: F_12 x L + p x (r x F_12) - m_k * mu_K * (dr_hat/dt), with dr_hat/dt = (p/m_k)/|r| - (r.(p/m_k)) r / |r|^3
 dpxL_12 = [a + b for a, b in zip(_v3cross(F12_k, L_k), _v3cross(p_k, _v3cross(r_k, F12_k)))]
-drhat_dt = [p_k[i] / r_norm_k - _v3dot(r_k, p_k) * r_k[i] / (r_norm_k ** 3) for i in range(3)]
-pb_AH12 = [dpxL_12[i] - mu_k * drhat_dt[i] for i in range(3)]
-boolcheck("exact 2-body LRL conservation {A_12, H_12} == (0, 0, 0)", pb_AH12 == [Fraction(0)] * 3)
+v_k = [pi / m_k for pi in p_k]
+drhat_dt = [v_k[i] / r_norm_k - _v3dot(r_k, v_k) * r_k[i] / (r_norm_k ** 3) for i in range(3)]
+pb_AH12 = [dpxL_12[i] - m_k * mu_k * drhat_dt[i] for i in range(3)]
+boolcheck("exact 2-body LRL conservation {A_12, H_12} == (0, 0, 0) at nontrivial reduced mass m=3", pb_AH12 == [Fraction(0)] * 3)
 # Exact 3-body perturbation: F_3 = -mu_3 (r - r_3)/|r - r_3|^3 with r-r_3 = (0, 5, 12), |r-r_3|=13, mu_3 = 13^3 = 2197
 d3_k = [Fraction(0), Fraction(5), Fraction(12)]
 F3_k = [-x for x in d3_k]  # exact integer force vector (0, -5, -12)
@@ -3013,7 +3149,12 @@ _t_1rad_lin = 1.0 / (1.5 * 0.01)
 check("exact 1-radian Kepler phase shear time (a=1, 1.01, GM=1) == 67.50069", _t_1rad_kepler, 67.5006909914923, rel_tol=1e-10)
 check("linearized Kepler phase shear time == 200/3", _t_1rad_lin, 200.0 / 3.0, rel_tol=1e-14)
 check("exact pi-radian Kepler phase shear time == 212.05967", math.pi * _t_1rad_kepler, 212.05967493110697, rel_tol=1e-10)
-check("fixed-action isochronous Kepler slice (a1 == a2) has zero phase shear", _om_k1 - _om_k1, 0.0, abs_tol=1e-15)
+# Isochronous fixed-action Kepler orbits with DISTINCT eccentricities e1=0 (r_p=1, r_a=1) vs e2=1/2 (r_p=1/2, r_a=3/2) share equal semi-major axis a = (r_p+r_a)/2 = 1 and equal omega
+_a_iso_1 = Fraction(1, 2) * (Fraction(1) + Fraction(1))
+_a_iso_2 = Fraction(1, 2) * (Fraction(1, 2) + Fraction(3, 2))
+_om_iso_1 = float(_a_iso_1) ** (-1.5)
+_om_iso_2 = float(_a_iso_2) ** (-1.5)
+check("distinct-eccentricity isochronous Kepler orbits (e=0 vs e=1/2, equal a=1) have zero frequency shear", _om_iso_1 - _om_iso_2, 0.0, abs_tol=1e-15)
 mutant("zero third-body force F_3 = 0 restores {A_12, H} == 0",
        [a + b for a, b in zip(_v3cross([Fraction(0)] * 3, L_k), _v3cross(p_k, _v3cross(r_k, [Fraction(0)] * 3)))] == [Fraction(0)] * 3)
 
@@ -3052,21 +3193,34 @@ t_ehr_1 = math.log(ratio_hbar) / (2.0 * lam_L_test)
 t_ehr_smaller_hbar = math.log(ratio_hbar * 1e6) / (2.0 * lam_L_test)
 boolcheck("finite positive t_Ehr at hbar > 0 and strictly increases as hbar shrinks",
           35.0 < t_ehr_1 < 45.0 and t_ehr_smaller_hbar > t_ehr_1)
-check("metric entropy bit rate h_mu / ln 2 at h_mu = ln 2 equals 1 bit/s", math.log(2.0) / math.log(2.0), 1.0, rel_tol=1e-14)
+# Non-tautological Pesin metric-entropy bit rate on Arnold's cat map [[2,1],[1,1]] (eigenvalues (3 +- sqrt(5))/2) + 4-symbol pointer log2(d_ptr) ML check (I8.9 / M7)
+_cat_tr, _cat_det = 3.0, 1.0
+_cat_eig_p = 0.5 * (_cat_tr + math.sqrt(_cat_tr * _cat_tr - 4.0 * _cat_det))
+_cat_eig_m = 0.5 * (_cat_tr - math.sqrt(_cat_tr * _cat_tr - 4.0 * _cat_det))
+_h_cat = math.log(_cat_eig_p)
+check("Arnold cat map area preservation lambda_+ + lambda_- == 0", _h_cat + math.log(_cat_eig_m), 0.0, abs_tol=1e-14)
+check("Arnold cat map Pesin bit rate h_mu / ln 2 == log2((3+sqrt(5))/2) ~ 1.3884838",
+      _h_cat / math.log(2.0), math.log2(0.5 * (3.0 + math.sqrt(5.0))), rel_tol=1e-13)
+# 4-symbol parallel block pointer H = E(I - X) on each of 4 blocks: at t = pi*hbar/(2E), U(t)|blank> = (1/2)(1+e^{-i pi})|blank> + (1/2)(1-e^{-i pi})|s> == |s>
+_amp_blank = 0.5 * (1.0 + complex(math.cos(-math.pi), math.sin(-math.pi)))
+_amp_sym = 0.5 * (1.0 - complex(math.cos(-math.pi), math.sin(-math.pi)))
+boolcheck("4-symbol orthogonal block pointer H=E(I-X) writes exact |s> (log2(4) = 2 bits) in one ML time pi*hbar/(2E)",
+          abs(_amp_blank) < 1e-15 and abs(_amp_sym - 1.0) < 1e-15 and abs(math.log2(4) - 2.0) < 1e-15)
 mutant("smaller hbar strictly increases Ehrenfest horizon (diverges as hbar -> 0)", t_ehr_smaller_hbar - t_ehr_1 > 6.0)
 
 # eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1601)
-# States: Gravitational bandwidth throttling t_{Ehr,coord}(r) = t_{Ehr,prop}/sqrt(1 - u(r)) and b_dot_{fib,coord}(r) = sqrt(1 - u(r)) h_{mu,prop}/ln 2 <= sqrt(1 - u(r)) u_sys(R) c^2 R/(pi Phi_vac) < sqrt(1 - u(r)) c^2 R/(pi Phi_vac) -> 0 as u(r) -> 1.
+# States: Gravitational bandwidth throttling t_{Ehr,coord}(r) = t_{Ehr,prop}/sqrt(1 - u(r)) and b_dot_{fib,coord}(r) = sqrt(1 - u(r)) h_{mu,prop}/ln 2 <= sqrt(1 - u(r)) u_sys(R) c^2 R/(pi Phi_vac) log_2 d_ptr -> 0 as u(r) -> 1.
 # Derived from: eq:portal_areal_cap, eq:lyapunov_ehrenfest_aperture
-# Test: Verify exact dilation and throttling factors at u in {0, 3/4, 15/16, 99/100} and strict horizon throttling limit as u -> 1.
+# Test: Verify exact dilation and throttling factors at u in {0, 3/4, 15/16, 99/100} using non-unit Arnold-cat rate h_cat/ln 2 and strict horizon throttling limit as u -> 1.
 # Mutant: Inverting alpha = sqrt(1 - u) speeds up coordinate bit rate near a horizon instead of throttling it.
 eq("eq:portal_ehrenfest_throttle", 1601, "Gravitational bandwidth-loading throttling of Ehrenfest portal and fiber bit rate")
+_b_cat_prop = _h_cat / math.log(2.0)
 for u_val, alpha_exp in [(0.0, 1.0), (0.75, 0.5), (0.9375, 0.25), (0.99, 0.1)]:
     alpha_u = math.sqrt(1.0 - u_val)
     check(f"lapse alpha=sqrt(1-u) at u={u_val}", alpha_u, alpha_exp, rel_tol=1e-14)
     t_coord = t_ehr_1 / alpha_u
-    b_coord = alpha_u * (math.log(2.0) / math.log(2.0))
-    check(f"t_Ehr,coord * b_dot_coord invariant at u={u_val}", t_coord * b_coord, t_ehr_1, rel_tol=1e-13)
+    b_coord = alpha_u * _b_cat_prop
+    check(f"t_Ehr,coord * b_dot_coord invariant at u={u_val}", t_coord * b_coord, t_ehr_1 * _b_cat_prop, rel_tol=1e-13)
 boolcheck("coordinate fiber pull-through rate throttles monotonically toward 0 as u -> 1",
           math.sqrt(1.0 - 0.9999) < 0.02 and t_ehr_1 / math.sqrt(1.0 - 0.9999) > 50.0 * t_ehr_1)
 # Dimensionally consistent Brudno sampled-map Landauer heat tariff: n=100 steps, Delta t=1/4 s, h_mu=ln 2 s^{-1} -> 25 bits = 25 k_B T ln 2 [J]

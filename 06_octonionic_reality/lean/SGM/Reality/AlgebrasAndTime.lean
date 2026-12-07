@@ -6,6 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
@@ -377,18 +378,22 @@ noncomputable def betaPDF (t : ℝ) : ℝ :=
 /-- **Exact `SO(7)`-Haar `Beta(2, 3/2)` CDF Properties**
 (`prop:projection_geometry`, `eq:haar_product_measure`, `eq:beta_cdf`):
 1. `G_Beta(0) = 0` and `G_Beta(1) = 1`.
-2. For every `t ∈ (0, 1)`, `HasDerivAt G_Beta ((15/4) t sqrt(1 - t)) t`, proving exact
-   normalization `∫_0^1 f_Beta(t) dt = G_Beta(1) - G_Beta(0) = 1` and strict monotonicity.
-3. For every `t ∈ (0, 1)`, `f_Beta(t) > 0`. -/
+2. For every `t ∈ (0, 1)`, `HasDerivAt G_Beta ((15/4) t sqrt(1 - t)) t`.
+3. For every `t ∈ (0, 1)`, `f_Beta(t) > 0`.
+4. `G_Beta` is continuous and strictly increasing on `[0, 1]`, with exact normalization
+   `∫ t in (0 : ℝ)..1, f_Beta(t) = 1`. -/
 theorem s6_beta_haar_cdf_exact :
     betaCDF 0 = 0 ∧
     betaCDF 1 = 1 ∧
     (∀ t : ℝ, 0 < t → t < 1 → HasDerivAt betaCDF (betaPDF t) t) ∧
-    (∀ t : ℝ, 0 < t → t < 1 → 0 < betaPDF t) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [betaCDF]
-  · simp [betaCDF]
-  · intro t _ht0 ht1
+    (∀ t : ℝ, 0 < t → t < 1 → 0 < betaPDF t) ∧
+    ContinuousOn betaCDF (Set.Icc 0 1) ∧
+    StrictMonoOn betaCDF (Set.Icc 0 1) ∧
+    (∫ t in (0 : ℝ)..1, betaPDF t) = 1 := by
+  have h0 : betaCDF 0 = 0 := by simp [betaCDF]
+  have h1 : betaCDF 1 = 1 := by simp [betaCDF]
+  have hderiv : ∀ t : ℝ, 0 < t → t < 1 → HasDerivAt betaCDF (betaPDF t) t := by
+    intro t _ht0 ht1
     have h1mt : 1 - t ≠ 0 := by linarith
     have hpos : 0 < 1 - t := by linarith
     have hs_pos : 0 < Real.sqrt (1 - t) := Real.sqrt_pos.mpr hpos
@@ -419,10 +424,30 @@ theorem s6_beta_haar_cdf_exact :
     unfold betaPDF
     field_simp [hs_pos.ne']
     nlinarith [hsq]
-  · intro t ht0 ht1
+  have hpdf_pos : ∀ t : ℝ, 0 < t → t < 1 → 0 < betaPDF t := by
+    intro t ht0 ht1
     unfold betaPDF
     have hs : 0 < Real.sqrt (1 - t) := Real.sqrt_pos.mpr (by linarith)
     positivity
+  have hcont_cdf : Continuous betaCDF := by
+    unfold betaCDF
+    fun_prop
+  have hcont_pdf : Continuous betaPDF := by
+    unfold betaPDF
+    fun_prop
+  have hstrict : StrictMonoOn betaCDF (Set.Icc 0 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc (0 : ℝ) 1) hcont_cdf.continuousOn ?_
+    intro x hx
+    rw [interior_Icc] at hx
+    rw [(hderiv x hx.1 hx.2).deriv]
+    exact hpdf_pos x hx.1 hx.2
+  have hint : (∫ t in (0 : ℝ)..1, betaPDF t) = 1 := by
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (a := (0 : ℝ)) (b := 1)
+      (by norm_num) hcont_cdf.continuousOn
+      (fun x hx => hderiv x hx.1 hx.2)
+      (hcont_pdf.intervalIntegrable 0 1)
+    rw [hftc, h1, h0, sub_zero]
+  exact ⟨h0, h1, hderiv, hpdf_pos, hcont_cdf.continuousOn, hstrict, hint⟩
 
 /-! ### Part 5: Quaternionic Order Gap and Monotone Fiber-Restriction Lyapunov Arrow -/
 

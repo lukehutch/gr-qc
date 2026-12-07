@@ -41,10 +41,10 @@ Formalizes all coupled parts of Theorems `thm:three_body_capture_sbni` and `thm:
    - Unconditional Gibbs/Shannon expectation bound, geometric-mean floor, and counting (union)
      tail bound on ANY finite record partition with `0 ≤ p_i` (allowing zero-probability cells).
    - Margolus--Levitin temporal pull-through ceiling `2 E / (π ℏ) = u_sys (c² R / (π Φ_vac)) < c² R / (π Φ_vac)`.
-   - Contradiction-free bandlimited `S¹` Cauchy--Schwarz Tier-3 bit ceiling: from `K ≤ R E / (ℏ c)`
-     and `2 G E / c⁴ < R` alone (no compact support), proves `2 K < R² / ℓ_P²` and for ALL `K : ℕ`
-     and `n ≥ 0`, `1/2 ≤ ((2 K + 1) / π) 2^{-(n+4)/2} → n < 4 log₂(R / ℓ_P) - 4`, paired with the
-     Carruthers--Nieto periodic RMS bound `(π / (η Area)) |⟨cos θ⟩| < Δ(sin θ)` for `⟨cos θ⟩ ≠ 0`.
+    - Contradiction-free bandlimited `S¹` Cauchy--Schwarz Tier-3 bit ceiling: from `K ≤ R E / (ℏ c)`
+      and `2 G E / c⁴ < R` alone (no compact support), proves `2 K < R² / ℓ_P²` and for ALL `K : ℕ`
+      and `n ≥ 0`, `1/2 ≤ ((2 K + 1) / π) 2^{-(n+4)/2} → n < 4 log₂(R / ℓ_P) - 4`, paired with the
+      unconditional Carruthers--Nieto periodic RMS bound `(π / (η Area)) |⟨cos θ⟩| < Δ(sin θ)` for `0 < Δ(sin θ)`.
    - Gravitational bandwidth-loading throttling with separate background loading `u_bg ∈ [0, 1)`
      (`α = √(1 - u_bg)`) and subsystem self-loading `u_sys < 1`, certifying both
      `t_Ehr(α λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)` and the coordinate-throttled Margolus--Levitin
@@ -444,6 +444,7 @@ theorem planck_aperture_portal_bounds
     (hholo : Real.log (Fintype.card ι : ℝ) ≤
       (c * (4 * Real.pi * R ^ 2)) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))
     (hK_cap : (K : ℝ) ≤ R * E / (ℏ * c))
+    (hdSin : 0 < dSin)
     (hCN : ℏ * c / (2 * R * E) * |meanCos| ≤ dSin)
     (hlam : 0 < lamL) (hS : ℏ < S_orb) (hu0 : 0 ≤ u_bg) (hu1 : u_bg < 1)
     (hmu : 0 < h_mu) (hML_dyn : h_mu / Real.log 2 ≤ 2 * E / (Real.pi * ℏ))
@@ -469,7 +470,7 @@ theorem planck_aperture_portal_bounds
     (∀ n : ℝ, 0 ≤ n →
       (1 : ℝ) / 2 ≤ ((2 * (K : ℝ) + 1) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) →
       n < 4 * (Real.log (R / lP) / Real.log 2) - 4) ∧
-    (meanCos ≠ 0 → (Real.pi / (eta * Area)) * |meanCos| < dSin) ∧
+    ((Real.pi / (eta * Area)) * |meanCos| < dSin) ∧
     (ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac =
       ehrenfestHorizon G c lamL S_orb Phi_vac / alpha) ∧
     (ehrenfestHorizon G c lamL S_orb Phi_vac ≤ ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac) ∧
@@ -655,24 +656,25 @@ theorem planck_aperture_portal_bounds
           linarith
         exact lt_of_mul_lt_mul_right hmul2 hln2.le
       linarith
-  -- Carruthers--Nieto periodic RMS bound:
-  have hCN_strict : meanCos ≠ 0 → (Real.pi / (eta * Area)) * |meanCos| < dSin := by
-    intro hmne
-    have hmc_pos : 0 < |meanCos| := abs_pos.mpr hmne
-    rw [← h7, ← h6, hlP_sq]
-    have hstrict : ℏ * G / c ^ 3 / R ^ 2 < ℏ * c / (2 * R * E) := by
-      have hden1 : 0 < c ^ 3 * R ^ 2 := by positivity
-      have hden2 : 0 < 2 * R * E := by positivity
-      have h1' : ℏ * G / c ^ 3 / R ^ 2 = ℏ * G / (c ^ 3 * R ^ 2) := by ring
-      rw [h1', div_lt_div_iff₀ hden1 hden2]
-      have hmul : 2 * G * E < R * c ^ 4 := (div_lt_iff₀ (by positivity : (0 : ℝ) < c ^ 4)).mp hnoncoll
-      have hpos_fac : 0 < ℏ * R := by positivity
-      have hprod := mul_lt_mul_of_pos_left hmul hpos_fac
-      have hl : ℏ * G * (2 * R * E) = (ℏ * R) * (2 * G * E) := by ring
-      have hr : ℏ * c * (c ^ 3 * R ^ 2) = (ℏ * R) * (R * c ^ 4) := by ring
-      rw [hl, hr]
-      exact hprod
-    exact lt_of_lt_of_le (mul_lt_mul_of_pos_right hstrict hmc_pos) hCN
+  -- Unconditional Carruthers--Nieto periodic RMS bound (for all states with 0 < Δ(sin θ)):
+  have hCN_strict : (Real.pi / (eta * Area)) * |meanCos| < dSin := by
+    by_cases hmne : meanCos = 0
+    · simp [hmne, hdSin]
+    · have hmc_pos : 0 < |meanCos| := abs_pos.mpr hmne
+      rw [← h7, ← h6, hlP_sq]
+      have hstrict : ℏ * G / c ^ 3 / R ^ 2 < ℏ * c / (2 * R * E) := by
+        have hden1 : 0 < c ^ 3 * R ^ 2 := by positivity
+        have hden2 : 0 < 2 * R * E := by positivity
+        have h1' : ℏ * G / c ^ 3 / R ^ 2 = ℏ * G / (c ^ 3 * R ^ 2) := by ring
+        rw [h1', div_lt_div_iff₀ hden1 hden2]
+        have hmul : 2 * G * E < R * c ^ 4 := (div_lt_iff₀ (by positivity : (0 : ℝ) < c ^ 4)).mp hnoncoll
+        have hpos_fac : 0 < ℏ * R := by positivity
+        have hprod := mul_lt_mul_of_pos_left hmul hpos_fac
+        have hl : ℏ * G * (2 * R * E) = (ℏ * R) * (2 * G * E) := by ring
+        have hr : ℏ * c * (c ^ 3 * R ^ 2) = (ℏ * R) * (R * c ^ 4) := by ring
+        rw [hl, hr]
+        exact hprod
+      exact lt_of_lt_of_le (mul_lt_mul_of_pos_right hstrict hmc_pos) hCN
   have halpha_pos : 0 < alpha := Real.sqrt_pos.mpr (by linarith)
   have halpha_le1 : alpha ≤ 1 := by
     calc alpha ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by linarith)

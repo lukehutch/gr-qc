@@ -4,6 +4,8 @@ import SGM.Fields.BandwidthGravity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
@@ -13,10 +15,12 @@ import Mathlib.Tactic
 
 Formalizes the core thermodynamic, vacuum-aperture, Bell--CHSH, superdeterminism,
 Wigner's-friend associator, and PBR disjoint-fiber results of Paper VI:
-1. **`reeb_wolf_zurek_landauer_and_monoid_entropy`**:
-   Exact Reeb--Wolf heat identity `β Q_heat = -ΔS_vN + I + D_KL ≥ -ΔS_vN`,
-   monoid entropy production `Σ = I + D_KL ≥ 0`, and exact Zurek--Landauer
-   excess dissipation ratio `ΔQ_excess / (k_B T ln 2) = K^t - K_TM ≥ 0`.
+1. **`reeb_wolf_discrete_gibbs_kl_exact`** and **`reeb_wolf_zurek_landauer_and_monoid_entropy`**:
+   Non-circular derivation of the Reeb--Wolf heat equality `β Q_heat = -ΔS_A + I + D_KL ≥ -ΔS_A`
+   directly from finite-state Shannon entropy, Gibbs microstate weights `q_i = e^{-β E_i}/Z`,
+   relative entropy `D_KL(p ‖ q) ≥ 0` (proved via Gibbs' inequality), unitary invariance, and
+   mutual information, plus monoid entropy production `Σ = I + D_KL ≥ 0` and Zurek--Landauer
+   codeword-length excess ratio.
 2. **`aperture_hbar_and_heisenberg_bound`**:
    Exact aperture identity `ℏ = c^3 / (4 η G) = (c^2 / G) Φ_vac`, Robertson--Heisenberg
    lower bound `Δx Δp ≥ (c^2 / (2 G)) Φ_vac`, and classical decoupling `Φ_vac → 0`.
@@ -31,61 +35,165 @@ Wigner's-friend associator, and PBR disjoint-fiber results of Paper VI:
    Exact three-body Wigner's-friend associator norm `|[a, b, w]|^2 = 4 |a ×_3 b|^2 |w|^2`
    (`eq:wigner_friend_associator`), and exact disjointness of PBR `ψ`-ontic fibers
    over distinct unit directions `s_1 ≠ s_2 ∈ S^2` (`eq:pbr_disjoint_fibers`).
-5. **`godel_tarski_chaitin_completeness_and_censorship`** (`thm:godel_completeness_7d`,
+5. **`kraftProofWeightInf_le_pow_half_succ`**, **`canonicalShortlexMin_unique_weight`**, and
+   **`godel_tarski_chaitin_completeness_and_censorship`** (`thm:godel_completeness_7d`,
    `eq:futamura_degree_invariance`--`eq:double_portal_censorship`):
    - Abstract Kleene `s-m-n` derivation of Futamura Projections 1--3 and halting-domain invariance
      over arbitrary untyped program-code spaces `Code`;
    - Explicit prefix-free bit-doubling code `prefixDoubleEnc` with proved prefix-freeness, finite
      `Finset` Kraft sum `< 1/2`, arbitrary infinite proof-set `tsum` (`kraftProofWeightInf V ≤ 1/2`,
-     `> 0 ↔ ∃ pi, V pi`), AND exact multi-proof geometric tail enclosure
-     `(∀ pi, V pi → d ≤ pi.length) → kraftProofWeightInf V ≤ (1/2)^(d+1)`;
+     `> 0 ↔ ∃ pi, V pi`), standalone multi-proof geometric tail theorem
+     `kraftProofWeightInf_le_pow_half_succ` (`≤ (1/2)^(d+1)`), and canonical unique-witness theorem
+     `canonicalShortlexMin_unique_weight` (`= (1/2)^(2 d + 2)`);
    - Exact real `Filter.Tendsto` Tier-3 Cartan indicator limit `lim_{λ→+∞} p₁/(p₁ + e^{-4λ}(1-p₁)) = 1_{p₁>0}`
      and exact 4-way Provable/Refutable/Independent/Inconsistent classification;
-   - Chaitin Kraft incompressibility fraction `> 1 - 2^{-c}`, Cantor--Lawvere diagonal
+   - Chaitin string-counting incompressibility fraction `> 1 - 2^{-c}`, Cantor--Lawvere diagonal
      impossibility `∀ f : α → α → Bool, ¬ Function.Surjective f`, dyadic Planck-aperture ceiling,
-     and exact rational cosmic enclosures for Hubble (`L_max ≤ 805`; `d ≤ 401` canonical / `d ≤ 804`
-     aggregate) and particle horizon (`L_max ≤ 812`; `d ≤ 405` canonical / `d ≤ 811` aggregate).
+     and exact rational cosmic enclosures (bridging real `p₁` to integer `d`) for Hubble
+     (`n_max ≤ 805`, `d ≤ 401/804`), particle horizon (`n_max ≤ 812`, `d ≤ 405/811`), and
+     multi-shot Hubble spacetime (`n_max^{(N)} ≤ 1611`, `d ≤ 804/1610`).
 -/
 
 namespace SGM.Reality
 
 open SGM.Algebra SGM.Particle SGM.Fields
 
-/-! ### Part 1: Reeb--Wolf Heat, Monoid Entropy Production, and Zurek--Landauer Excess Heat -/
+/-! ### Part 1: Reeb--Wolf Heat (from Discrete Gibbs/KL Definitions), Monoid Entropy Production, and Zurek--Landauer Excess Heat -/
 
-/-- **Reeb--Wolf Equality, Monoid Entropy Production, and Zurek--Landauer Excess Heat**
+/-- Discrete Shannon entropy `S(p) = -∑_i p_i ln(p_i)` on a finite state space `ι`. -/
+noncomputable def shannonEntropy {ι : Type*} [Fintype ι] (p : ι → ℝ) : ℝ :=
+  -∑ i : ι, p i * Real.log (p i)
+
+/-- Discrete Kullback--Leibler divergence `D_KL(p ‖ q) = ∑_i p_i ln(p_i / q_i)` on `ι`. -/
+noncomputable def klDiv {ι : Type*} [Fintype ι] (p q : ι → ℝ) : ℝ :=
+  ∑ i : ι, p i * Real.log (p i / q i)
+
+/-- **Finite-State Reeb--Wolf Equality from Raw Shannon, Gibbs, and KL Definitions**
+(`prop:unitary_landauer_uhlmann`, `eq:reeb_wolf_heat`, `eq:entropy_production_monoid`):
+For ANY finite bath microstate space `ι` with energies `E : ι → ℝ`, inverse temperature `β > 0`,
+Gibbs distribution `q_i = exp(-β E_i) / Z` (`Z = ∑_i exp(-β E_i)`), and ANY strictly positive
+final bath distribution `p` (`∑_i p_i = 1`), proves directly from the raw sums:
+1. Exact Gibbs entropy identity `S(q) = β ⟨E⟩_q + ln Z`.
+2. Exact KL-to-Gibbs identity `D_KL(p ‖ q) = -S(p) + β ⟨E⟩_p + ln Z`.
+3. Nonnegativity `0 ≤ D_KL(p ‖ q)` via Gibbs' inequality (`ln x ≤ x - 1`).
+4. Exact Reeb--Wolf heat equality `β (⟨E⟩_p - ⟨E⟩_q) = -(S_A' - S_A) + I_mut + D_KL(p ‖ q)`
+   and Landauer bound `-(S_A' - S_A) ≤ β Q_heat` under unitary invariance `S_AB' = S_A + S(q)`
+   and nonnegative mutual information `I_mut = S_A' + S(p) - S_AB' ≥ 0`. -/
+theorem reeb_wolf_discrete_gibbs_kl_exact {ι : Type*} [Fintype ι] [Nonempty ι]
+    (E p : ι → ℝ) (β SA SA' SAB' I_mut : ℝ)
+    (hp_pos : ∀ i, 0 < p i) (hp_sum : ∑ i : ι, p i = 1)
+    (hunit : SAB' = SA + shannonEntropy (fun i => Real.exp (-β * E i) / ∑ j : ι, Real.exp (-β * E j)))
+    (hI : I_mut = SA' + shannonEntropy p - SAB')
+    (hI_nn : 0 ≤ I_mut) :
+    let Z := ∑ j : ι, Real.exp (-β * E j)
+    let q : ι → ℝ := fun i => Real.exp (-β * E i) / Z
+    let Q_heat := (∑ i : ι, p i * E i) - (∑ i : ι, q i * E i)
+    0 < Z ∧
+    shannonEntropy q = β * (∑ i : ι, q i * E i) + Real.log Z ∧
+    klDiv p q = -shannonEntropy p + β * (∑ i : ι, p i * E i) + Real.log Z ∧
+    0 ≤ klDiv p q ∧
+    β * Q_heat = -(SA' - SA) + I_mut + klDiv p q ∧
+    -(SA' - SA) ≤ β * Q_heat := by
+  dsimp only
+  set Z := ∑ j : ι, Real.exp (-β * E j)
+  set q : ι → ℝ := fun i => Real.exp (-β * E i) / Z
+  have hZ_pos : 0 < Z := by
+    obtain ⟨i0⟩ := ‹Nonempty ι›
+    have hle : Real.exp (-β * E i0) ≤ Z :=
+      Finset.single_le_sum (fun j _ => (Real.exp_pos _).le) (Finset.mem_univ i0)
+    exact lt_of_lt_of_le (Real.exp_pos _) hle
+  have hq_pos : ∀ i, 0 < q i := fun i => div_pos (Real.exp_pos _) hZ_pos
+  have hq_sum : ∑ i : ι, q i = 1 := by
+    dsimp only [q]
+    rw [← Finset.sum_div, div_self hZ_pos.ne']
+  have hlog_q : ∀ i, Real.log (q i) = -β * E i - Real.log Z := fun i => by
+    dsimp only [q]
+    rw [Real.log_div (Real.exp_pos _).ne' hZ_pos.ne', Real.log_exp]
+  have hGibbs : shannonEntropy q = β * (∑ i : ι, q i * E i) + Real.log Z := by
+    unfold shannonEntropy
+    have hterm : ∀ i, q i * Real.log (q i) = -(β * (q i * E i)) - q i * Real.log Z := fun i => by
+      rw [hlog_q i]; ring
+    simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.mul_sum,
+      ← Finset.sum_mul, hq_sum, one_mul]
+    ring
+  have hKL_id : klDiv p q = -shannonEntropy p + β * (∑ i : ι, p i * E i) + Real.log Z := by
+    unfold klDiv shannonEntropy
+    have hterm : ∀ i, p i * Real.log (p i / q i) =
+        p i * Real.log (p i) + β * (p i * E i) + p i * Real.log Z := fun i => by
+      rw [Real.log_div (hp_pos i).ne' (hq_pos i).ne', hlog_q i]
+      ring
+    simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hp_sum, one_mul]
+    ring
+  have hKL_nn : 0 ≤ klDiv p q := by
+    unfold klDiv
+    have hneg : ∑ i : ι, p i * Real.log (q i / p i) ≤ 0 := by
+      have hstep : ∀ i, p i * Real.log (q i / p i) ≤ q i - p i := fun i => by
+        have hpos_r : 0 < q i / p i := div_pos (hq_pos i) (hp_pos i)
+        have hlog := Real.log_le_sub_one_of_pos hpos_r
+        have hmul := mul_le_mul_of_nonneg_left hlog (hp_pos i).le
+        have hrhs : p i * (q i / p i - 1) = q i - p i := by
+          field_simp [(hp_pos i).ne']
+        linarith
+      calc ∑ i : ι, p i * Real.log (q i / p i)
+          ≤ ∑ i : ι, (q i - p i) := Finset.sum_le_sum fun i _ => hstep i
+        _ = (∑ i : ι, q i) - (∑ i : ι, p i) := Finset.sum_sub_distrib _ _
+        _ = 0 := by rw [hq_sum, hp_sum, sub_self]
+    have hflip : ∑ i : ι, p i * Real.log (p i / q i) =
+        -(∑ i : ι, p i * Real.log (q i / p i)) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hinv : p i / q i = (q i / p i)⁻¹ := (inv_div (q i) (p i)).symm
+      rw [hinv, Real.log_inv]
+      ring
+    linarith
+  have hRW : β * ((∑ i : ι, p i * E i) - (∑ i : ι, q i * E i)) =
+      -(SA' - SA) + I_mut + klDiv p q := by
+    rw [hI, hunit, hGibbs, hKL_id]
+    ring
+  exact ⟨hZ_pos, hGibbs, hKL_id, hKL_nn, hRW, by linarith⟩
+
+/-- **Reeb--Wolf Equality from Entropy/Gibbs Definitions & Zurek--Landauer Codeword Excess**
 (`prop:unitary_landauer_uhlmann`, `thm:kolmogorov_landauer_unification`,
 `thm:algebraic_arrow_of_time`, `eq:reeb_wolf_heat`, `eq:zurek_landauer_excess`,
 `eq:entropy_production_monoid`):
-Given `k_B, T > 0`, `I ≥ 0`, `D_KL ≥ 0`, and `K_TM ≤ K^t`:
-1. `β Q_heat = -ΔS_vN + Σ` with `Σ = I + D_KL ≥ 0` and `β Q_heat ≥ -ΔS_vN`.
-2. `(Q_3+1D - Q_min) / (k_B T ln 2) = K^t - K_TM ≥ 0`. -/
+Derives `β (E_B' - E_B) = -(S_A' - S_A) + Σ` non-circularly from unitary invariance
+`S_AB' = S_A + S_B`, mutual information `I = S_A' + S_B' - S_AB' ≥ 0`, Gibbs bath entropy
+`S_B = β E_B + ln Z`, and relative entropy `D_KL = -S_B' + β E_B' + ln Z ≥ 0`, together with the
+monoid entropy production `Σ = I + D_KL ≥ 0` and Zurek--Landauer codeword-length ordering
+`K_TM ≤ QK_t' ≤ K_t`. -/
 theorem reeb_wolf_zurek_landauer_and_monoid_entropy
-    {kB T dS I_mut D_kl K_tm K_t : ℝ}
-    (hkB : 0 < kB) (hT : 0 < T) (hI : 0 ≤ I_mut) (hD : 0 ≤ D_kl) (hK : K_tm ≤ K_t) :
+    {kB T SA SB SA' SB' SAB' EB EB' lnZ I_mut D_kl K_tm QK_t' K_t : ℝ}
+    (hkB : 0 < kB) (hT : 0 < T)
+    (hunit : SAB' = SA + SB)
+    (hI_def : I_mut = SA' + SB' - SAB')
+    (hGibbs : SB = (kB * T)⁻¹ * EB + lnZ)
+    (hD_def : D_kl = -SB' + (kB * T)⁻¹ * EB' + lnZ)
+    (hI : 0 ≤ I_mut) (hD : 0 ≤ D_kl)
+    (hK1 : K_tm ≤ QK_t') (hK2 : QK_t' ≤ K_t) :
     let beta := (kB * T)⁻¹
-    let Q_heat := (kB * T) * (-dS + I_mut + D_kl)
+    let Q_heat := EB' - EB
+    let dS_A := SA' - SA
     let Sigma := I_mut + D_kl
-    let Q_excess := kB * T * Real.log 2 * K_t - kB * T * Real.log 2 * K_tm
-    beta * Q_heat = -dS + Sigma ∧
+    let Q_excess := kB * T * Real.log 2 * (K_t - K_tm)
+    beta * Q_heat = -dS_A + Sigma ∧
     0 ≤ Sigma ∧
-    -dS ≤ beta * Q_heat ∧
-    Q_excess / (kB * T * Real.log 2) = K_t - K_tm ∧
+    -dS_A ≤ beta * Q_heat ∧
+    Q_excess / (kB * T * Real.log 2) = (K_t - QK_t') + (QK_t' - K_tm) ∧
+    0 ≤ K_t - QK_t' ∧
+    0 ≤ QK_t' - K_tm ∧
     0 ≤ Q_excess := by
   dsimp only
   have hkBT : 0 < kB * T := mul_pos hkB hT
   have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hden : 0 < kB * T * Real.log 2 := mul_pos hkBT hln2
-  have hq : (kB * T)⁻¹ * (kB * T * (-dS + I_mut + D_kl)) = -dS + (I_mut + D_kl) := by
-    rw [inv_mul_cancel_left₀ hkBT.ne']; ring
-  refine ⟨hq, by linarith, by linarith, ?_, ?_⟩
-  · have hsub : kB * T * Real.log 2 * K_t - kB * T * Real.log 2 * K_tm =
-        (K_t - K_tm) * (kB * T * Real.log 2) := by ring
-    rw [hsub, mul_div_cancel_right₀ _ hden.ne']
-  · have hsub : kB * T * Real.log 2 * K_t - kB * T * Real.log 2 * K_tm =
-        (kB * T * Real.log 2) * (K_t - K_tm) := by ring
-    rw [hsub]
-    exact mul_nonneg hden.le (sub_nonneg.mpr hK)
+  have hRW : (kB * T)⁻¹ * (EB' - EB) = -(SA' - SA) + (I_mut + D_kl) := by
+    rw [hI_def, hD_def, hunit, hGibbs]
+    ring
+  refine ⟨hRW, by linarith, by linarith, ?_, by linarith, by linarith, ?_⟩
+  · have hmul : kB * T * Real.log 2 * (K_t - K_tm) =
+        ((K_t - QK_t') + (QK_t' - K_tm)) * (kB * T * Real.log 2) := by ring
+    rw [hmul, mul_div_cancel_right₀ _ hden.ne']
+  · exact mul_nonneg hden.le (by linarith)
 
 /-! ### Part 2: Finite Vacuum Planck Aperture and Heisenberg Uncertainty -/
 
@@ -504,6 +612,169 @@ noncomputable def kraftProofWeight (S : Finset (List Bool)) : ℝ :=
 noncomputable def kraftProofWeightInf (V : List Bool → Prop) : ℝ :=
   ∑' pi : List Bool, Set.indicator {pi | V pi} kraftTerm pi
 
+private lemma kraftTerm_fiber_le (S : Finset (List Bool)) (k : ℕ) :
+    ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi ≤
+      (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
+  have hconst : ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi =
+      ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+    calc ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi
+        = ∑ _pi ∈ S.filter (fun pi => pi.length = k), ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+            refine Finset.sum_congr rfl fun pi hpi => ?_
+            unfold kraftTerm
+            rw [prefixDoubleEnc_length, (Finset.mem_filter.mp hpi).2]
+      _ = ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+  rw [hconst]
+  have hcard_le : (S.filter (fun pi => pi.length = k)).card ≤ 2 ^ k := by
+    let f : List Bool → (Fin k → Bool) := fun pi i => pi.getD i.val false
+    have hinj : Set.InjOn f (S.filter (fun pi => pi.length = k) : Set (List Bool)) := by
+      intro a ha b hb hab
+      have hal : a.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
+      have hbl : b.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
+      apply List.ext_get (hal.trans hbl.symm)
+      intro i hi1 hi2
+      have hfi := congr_fun hab ⟨i, hal ▸ hi1⟩
+      simp only [f, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1,
+                 List.getElem?_eq_getElem hi2, Option.getD_some] at hfi
+      exact hfi
+    have hsub := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
+    simpa [Fintype.card_pi, Fintype.card_bool] using hsub
+  have hcard_real : ((S.filter (fun pi => pi.length = k)).card : ℝ) ≤ (2 : ℝ) ^ k := by
+    exact_mod_cast hcard_le
+  have hpow_nn : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (2 * k + 2) := by positivity
+  calc ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2)
+      ≤ (2 : ℝ) ^ k * ((1 : ℝ) / 2) ^ (2 * k + 2) :=
+        mul_le_mul_of_nonneg_right hcard_real hpow_nn
+    _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
+        rw [pow_add, pow_mul]
+        have hhalf : ((1 : ℝ) / 2) ^ 2 = (1 / 4 : ℝ) := by norm_num
+        have hmul : (2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k = ((1 : ℝ) / 2) ^ k := by
+          rw [← mul_pow]
+          have h2 : (2 : ℝ) * ((1 : ℝ) / 2) ^ 2 = (1 : ℝ) / 2 := by norm_num
+          rw [h2]
+        calc (2 : ℝ) ^ k * ((((1 : ℝ) / 2) ^ 2) ^ k * ((1 : ℝ) / 2) ^ 2)
+            = ((2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k) * ((1 : ℝ) / 2) ^ 2 := by ring
+          _ = ((1 : ℝ) / 2) ^ k * (1 / 4 : ℝ) := by rw [hmul, hhalf]
+          _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by ring
+
+/-- **Multi-Proof Geometric Tail Bound** (`thm:godel_completeness_7d`(iv)):
+If every valid proof `π` accepted by `V` has length `≥ d`, then the aggregate infinite-series
+Kraft proof weight obeys `p₁(V) ≤ (1 / 2)^{d + 1}` unconditionally across arbitrary multiplicity. -/
+theorem kraftProofWeightInf_le_pow_half_succ (V : List Bool → Prop) (d : ℕ)
+    (hmind : ∀ pi, V pi → d ≤ pi.length) :
+    kraftProofWeightInf V ≤ ((1 : ℝ) / 2) ^ (d + 1) := by
+  have hterm_pos : ∀ pi : List Bool, 0 < kraftTerm pi := fun pi => by
+    unfold kraftTerm; positivity
+  have hV_nn : ∀ pi : List Bool, 0 ≤ Set.indicator {pi | V pi} kraftTerm pi := fun pi =>
+    Set.indicator_nonneg (fun _ _ => (hterm_pos _).le) pi
+  refine Real.tsum_le_of_sum_le hV_nn fun S => ?_
+  have hS_eq : ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi ≤
+      ∑ pi ∈ S.filter (fun pi => d ≤ pi.length), kraftTerm pi := by
+    have h1 : ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi ≤
+        ∑ pi ∈ S, Set.indicator {pi | d ≤ pi.length} kraftTerm pi := by
+      refine Finset.sum_le_sum fun pi _ => ?_
+      by_cases hV : V pi
+      · have hge : d ≤ pi.length := hmind pi hV
+        simp [Set.indicator_of_mem (show pi ∈ {pi | V pi} from hV),
+              Set.indicator_of_mem (show pi ∈ {pi | d ≤ pi.length} from hge)]
+      · rw [Set.indicator_of_notMem (show pi ∉ {pi | V pi} from hV)]
+        exact Set.indicator_nonneg (fun _ _ => (hterm_pos _).le) pi
+    have h2 : ∑ pi ∈ S, Set.indicator {pi | d ≤ pi.length} kraftTerm pi =
+        ∑ pi ∈ S.filter (fun pi => d ≤ pi.length), kraftTerm pi := by
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun pi _ => ?_
+      by_cases hge : d ≤ pi.length <;> simp [hge]
+    linarith
+  set S' := S.filter (fun pi => d ≤ pi.length)
+  set M := max d (S'.sup List.length)
+  have hmaps : ∀ pi ∈ S', pi.length ∈ Finset.Ico d (M + 1) := fun pi hpi => by
+    rw [Finset.mem_Ico]
+    exact ⟨(Finset.mem_filter.mp hpi).2,
+           Nat.lt_succ_of_le (le_trans (Finset.le_sup (f := List.length) hpi) (le_max_right _ _))⟩
+  have hdecomp : ∑ pi ∈ S', kraftTerm pi =
+      ∑ k ∈ Finset.Ico d (M + 1),
+        ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi :=
+    (Finset.sum_fiberwise_of_maps_to hmaps _).symm
+  have hsum_tail : ∑ k ∈ Finset.Ico d (M + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k ≤
+      ((1 : ℝ) / 2) ^ (d + 1) := by
+    have hgeom_tail : ∀ t : ℕ,
+        ∑ k ∈ Finset.Ico d (d + t + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k =
+          ((1 : ℝ) / 2) ^ (d + 1) - (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ (d + t) := by
+      intro t
+      induction t with
+      | zero =>
+        simp only [add_zero, Nat.Ico_succ_singleton, Finset.sum_singleton]
+        rw [pow_succ]; ring
+      | succ t ih =>
+        have hle : d ≤ d + t + 1 := by omega
+        rw [show d + (t + 1) + 1 = (d + t + 1) + 1 by omega,
+            Finset.sum_Ico_succ_top hle, ih]
+        rw [show d + (t + 1) = (d + t) + 1 by omega, pow_succ]; ring
+    have hdM : d ≤ M := le_max_left _ _
+    have hrew : M + 1 = d + (M - d) + 1 := by omega
+    rw [hrew, hgeom_tail (M - d)]
+    have hpos : (0 : ℝ) ≤ (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ (d + (M - d)) := by positivity
+    linarith
+  calc ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi
+      ≤ ∑ pi ∈ S', kraftTerm pi := hS_eq
+    _ = ∑ k ∈ Finset.Ico d (M + 1),
+          ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi := hdecomp
+    _ ≤ ∑ k ∈ Finset.Ico d (M + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k :=
+        Finset.sum_le_sum fun k _ => kraftTerm_fiber_le S' k
+    _ ≤ ((1 : ℝ) / 2) ^ (d + 1) := hsum_tail
+
+/-- **Canonical Shortlex-Minimal Verifier Exact Weight** (`thm:godel_completeness_7d`(iv)):
+If a canonical minimal verifier accepts uniquely the shortest witness `π₀` of length `d`, its
+infinite-series Kraft proof weight equals `2^{-(2 d + 2)}` identically. -/
+theorem canonicalShortlexMin_unique_weight (Vmin : List Bool → Prop) (pi0 : List Bool)
+    (huniq : ∀ pi, Vmin pi ↔ pi = pi0) :
+    kraftProofWeightInf Vmin = ((1 : ℝ) / 2) ^ (2 * pi0.length + 2) := by
+  unfold kraftProofWeightInf
+  have hset : {pi | Vmin pi} = ({pi0} : Set (List Bool)) := by
+    ext pi; exact huniq pi
+  rw [hset, tsum_eq_single pi0 (fun b hb => Set.indicator_of_notMem hb _),
+      Set.indicator_of_mem (Set.mem_singleton pi0)]
+  unfold kraftTerm
+  rw [prefixDoubleEnc_length]
+
+/-- **Real-Weight to Integer Raw-Proof-Length Bridge** (`thm:godel_completeness_7d`(iv)):
+For ANY positive real proof weight `p > 0` satisfying the Planck-aperture inequality
+`16 / p < bound` where `bound < 2^M` (e.g., `M = 810` for Hubble, `M = 817` for particle
+horizon, `M = 1616` for multi-shot Hubble):
+1. Under canonical unique-witness weight `p = (1/2)^(2 d + 2)`: `2 d + 6 < M` (hence
+   `d ≤ 401` at `M = 810`, `d ≤ 405` at `M = 817`, `d ≤ 804` at `M = 1616`).
+2. Under unrestricted aggregate weight `p ≤ (1/2)^(d + 1)`: `d + 5 < M` (hence
+   `d ≤ 804` at `M = 810`, `d ≤ 811` at `M = 817`, `d ≤ 1610` at `M = 1616`). -/
+theorem kraftProofWeightInf_real_d_caps {p bound : ℝ} {M d : ℕ}
+    (hp : 0 < p) (hcap : 16 / p < bound) (hbound : bound < (2 : ℝ) ^ M) :
+    (p = ((1 : ℝ) / 2) ^ (2 * d + 2) → 2 * d + 6 < M) ∧
+    (p ≤ ((1 : ℝ) / 2) ^ (d + 1) → d + 5 < M) := by
+  have h16 : (16 : ℝ) / p < (2 : ℝ) ^ M := lt_trans hcap hbound
+  constructor
+  · intro heq
+    have hpow : (2 : ℝ) ^ (2 * d + 6) = 16 / p := by
+      rw [heq, one_div, inv_pow, div_inv_eq_mul]
+      have h16_2 : (16 : ℝ) = (2 : ℝ) ^ 4 := by norm_num
+      rw [h16_2, ← pow_add]
+      congr 1; omega
+    have hlt : (2 : ℝ) ^ (2 * d + 6) < (2 : ℝ) ^ M := hpow ▸ h16
+    exact (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).mp hlt
+  · intro hle
+    have hinv : (2 : ℝ) ^ (d + 1) ≤ 1 / p := by
+      have h1 : (1 / ((1 : ℝ) / 2) ^ (d + 1)) ≤ 1 / p :=
+        one_div_le_one_div_of_le hp hle
+      simpa [one_div, inv_pow] using h1
+    have hmul : (2 : ℝ) ^ (d + 5) ≤ 16 / p := by
+      have h16_pos : (0 : ℝ) ≤ 16 := by norm_num
+      have h2 := mul_le_mul_of_nonneg_left hinv h16_pos
+      have hl : (16 : ℝ) * (2 : ℝ) ^ (d + 1) = (2 : ℝ) ^ (d + 5) := by
+        have h16_2 : (16 : ℝ) = (2 : ℝ) ^ 4 := by norm_num
+        rw [h16_2, ← pow_add]; congr 1; omega
+      have hr : (16 : ℝ) * (1 / p) = 16 / p := by ring
+      linarith
+    have hlt : (2 : ℝ) ^ (d + 5) < (2 : ℝ) ^ M := lt_of_le_of_lt hmul h16
+    exact (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).mp hlt
+
 /-- Four-way syntactic status of a sentence `φ` relative to a formal theory `T`
 (`thm:godel_completeness_7d`(ii), `eq:tier3_four_way_decider`). -/
 inductive FourWayStatus where
@@ -519,6 +790,106 @@ def classifyFourWay : Bool → Bool → FourWayStatus
   | false, true => .refutable
   | false, false => .independent
   | true, true => .inconsistent
+
+/-- **Exact Multi-Shot Hubble Spacetime Enclosure (`n_max^{(N)} ≤ 1611`, `d ≤ 804/1610`)**
+(`thm:planck_aperture_portal`(iii), `thm:godel_completeness_7d`(iv)):
+For `rH = R_H / ℓ_P = 1.3725e26 / 1.616255e-35`, proves `2^{1615} < rH^8 / π^2 < 2^{1616}`
+from exact rational 4th-power enclosures and `3.141592 < π < 3.141593` (`Real.pi_gt_d6`,
+`Real.pi_lt_d6`), certifying integer aiming ceiling `L ≤ 1611` and raw derivation-length caps
+`d ≤ 804` (canonical) / `d ≤ 1610` (unconditional aggregate). -/
+theorem hubble_multishot_enclosure :
+    let rH : ℝ := (((13725 * 10 ^ 63 : ℚ) / 1616255 : ℚ) : ℝ)
+    (2 : ℝ) ^ (1615 : ℝ) < rH ^ 8 / Real.pi ^ 2 ∧
+    rH ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (1616 : ℝ) ∧
+    (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < rH ^ 8 / Real.pi ^ 2 ↔ L ≤ 1611) ∧
+    (∀ d : ℕ, 2 * d + 2 ≤ 1611 ↔ d ≤ 804) ∧
+    (∀ d : ℕ, d + 1 ≤ 1611 ↔ d ≤ 1610) := by
+  have hlift : ∀ (k : ℕ) (rHq piLo piHi : ℚ),
+      (0 : ℝ) < (rHq : ℝ) →
+      (0 : ℝ) < (piLo : ℝ) →
+      (piLo : ℝ) < Real.pi →
+      Real.pi < (piHi : ℝ) →
+      (3 / 2 : ℚ) * (2 : ℚ) ^ k < rHq ^ 4 / piHi →
+      rHq ^ 4 / piLo < (2 : ℚ) ^ (k + 1) →
+      (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) < (rHq : ℝ) ^ 8 / Real.pi ^ 2 ∧
+      (rHq : ℝ) ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
+    intro k rHq piLo piHi hrpos hpil_pos hpi_lo hpi_hi h4lo_q h4hi_q
+    have hr4_pos : (0 : ℝ) < (rHq : ℝ) ^ 4 := pow_pos hrpos 4
+    have hcast_lo : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 4 / (piHi : ℝ) := by
+      have h0 : (((3 / 2 : ℚ) * (2 : ℚ) ^ k : ℚ) : ℝ) < ((rHq ^ 4 / piHi : ℚ) : ℝ) :=
+        Rat.cast_lt.mpr h4lo_q
+      push_cast at h0
+      exact h0
+    have h4lo_r : (3 / 2 : ℝ) * (2 : ℝ) ^ k < (rHq : ℝ) ^ 4 / Real.pi :=
+      lt_trans hcast_lo (div_lt_div_of_pos_left hr4_pos Real.pi_pos hpi_hi)
+    have hcast_hi : (rHq : ℝ) ^ 4 / (piLo : ℝ) < (2 : ℝ) ^ (k + 1) := by
+      have h0 : ((rHq ^ 4 / piLo : ℚ) : ℝ) < (((2 : ℚ) ^ (k + 1) : ℚ) : ℝ) :=
+        Rat.cast_lt.mpr h4hi_q
+      push_cast at h0
+      exact h0
+    have h4hi_r : (rHq : ℝ) ^ 4 / Real.pi < (2 : ℝ) ^ (k + 1) :=
+      lt_trans (div_lt_div_of_pos_left hr4_pos hpil_pos hpi_lo) hcast_hi
+    have hsq_eq : ((rHq : ℝ) ^ 4 / Real.pi) ^ 2 = (rHq : ℝ) ^ 8 / Real.pi ^ 2 := by
+      rw [div_pow, ← pow_mul]
+    have hsq_step : ∀ x y : ℝ, 0 < x → (3 / 2 : ℝ) * x < y → 2 * x ^ 2 < y ^ 2 := by
+      intro x y hx hxy
+      nlinarith
+    have hlo_r : (2 : ℝ) ^ (((2 * k + 1 : ℕ) : ℝ)) < (rHq : ℝ) ^ 8 / Real.pi ^ 2 := by
+      rw [Real.rpow_natCast]
+      have hpow1 : (2 : ℝ) ^ (2 * k + 1) = 2 * ((2 : ℝ) ^ k) ^ 2 := by
+        rw [pow_succ', ← pow_mul, mul_comm k 2]
+      rw [hpow1, ← hsq_eq]
+      exact hsq_step ((2 : ℝ) ^ k) ((rHq : ℝ) ^ 4 / Real.pi) (pow_pos (by norm_num) k) h4lo_r
+    have hhi_r : (rHq : ℝ) ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (((2 * (k + 1) : ℕ) : ℝ)) := by
+      rw [Real.rpow_natCast]
+      have hpow2 : ((2 : ℝ) ^ (k + 1)) ^ 2 = (2 : ℝ) ^ (2 * (k + 1)) := by
+        rw [← pow_mul, mul_comm (k + 1) 2]
+      rw [← hsq_eq, ← hpow2]
+      exact pow_lt_pow_left₀ h4hi_r (div_nonneg hr4_pos.le Real.pi_pos.le) (by norm_num)
+    exact ⟨hlo_r, hhi_r⟩
+  have h4lo_q : (3 / 2 : ℚ) * (2 : ℚ) ^ 807 <
+      ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141593 / 1000000 : ℚ) := by
+    have h2 : (2 : ℚ) ^ 807 = (((2 : ℚ) ^ 100) ^ 2) ^ 4 * (2 : ℚ) ^ 7 := by
+      rw [← pow_mul, ← pow_mul, ← pow_add]
+    rw [h2]
+    norm_num
+  have h4hi_q : ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 4 / (3141592 / 1000000 : ℚ) <
+      (2 : ℚ) ^ 808 := by
+    have h2 : (2 : ℚ) ^ 808 = (((2 : ℚ) ^ 101) ^ 2) ^ 4 := by
+      rw [← pow_mul, ← pow_mul]
+    rw [h2]
+    norm_num
+  have hpi_lo : ((3141592 / 1000000 : ℚ) : ℝ) < Real.pi := by
+    have h := Real.pi_gt_d6; push_cast; linarith
+  have hpi_hi : Real.pi < ((3141593 / 1000000 : ℚ) : ℝ) := by
+    have h := Real.pi_lt_d6; push_cast; linarith
+  have hrpos : (0 : ℝ) < (((13725 * 10 ^ 63 : ℚ) / 1616255 : ℚ) : ℝ) := by
+    have hq : (0 : ℚ) < (13725 * 10 ^ 63 : ℚ) / 1616255 := by positivity
+    exact_mod_cast hq
+  have hpil_pos : (0 : ℝ) < ((3141592 / 1000000 : ℚ) : ℝ) := by norm_num
+  obtain ⟨hlo_r, hhi_r⟩ := hlift 807 _ _ _ hrpos hpil_pos hpi_lo hpi_hi h4lo_q h4hi_q
+  have hexp1 : (((2 * 807 + 1 : ℕ) : ℝ)) = (1615 : ℝ) := by norm_num
+  have hexp2 : (((2 * (807 + 1) : ℕ) : ℝ)) = (1616 : ℝ) := by norm_num
+  rw [hexp1] at hlo_r
+  rw [hexp2] at hhi_r
+  dsimp only
+  refine ⟨hlo_r, hhi_r, ?_, fun d => by omega, fun d => by omega⟩
+  intro L
+  have hcast : ∀ n : ℕ, (2 : ℝ) ^ n = (2 : ℝ) ^ (n : ℝ) := fun n => (Real.rpow_natCast 2 n).symm
+  constructor
+  · intro hlt
+    by_contra hnot
+    have hge : (1616 : ℝ) ≤ ((L + 4 : ℕ) : ℝ) := by exact_mod_cast (show 1616 ≤ L + 4 by omega)
+    have hpow : (2 : ℝ) ^ (1616 : ℝ) ≤ (2 : ℝ) ^ (L + 4) := by
+      rw [hcast (L + 4)]
+      exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hge
+    exact not_lt_of_ge hpow (lt_trans hlt hhi_r)
+  · intro hle
+    have hle' : ((L + 4 : ℕ) : ℝ) ≤ (1615 : ℝ) := by exact_mod_cast (show L + 4 ≤ 1615 by omega)
+    have hpow : (2 : ℝ) ^ (L + 4) ≤ (2 : ℝ) ^ (1615 : ℝ) := by
+      rw [hcast (L + 4)]
+      exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hle'
+    exact lt_of_le_of_lt hpow hlo_r
 
 /-- **Four-Part G\"odel--Tarski--Chaitin Completeness, Futamura Invariance, & Portal Censorship**
 (`thm:godel_completeness_7d`, `eq:futamura_degree_invariance`--`eq:double_portal_censorship`):
@@ -590,7 +961,8 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
       1 - ((1 : ℝ) / 2) ^ c < (((2 ^ n - (2 ^ (n - c) - 1) : ℕ) : ℝ) / (2 ^ n : ℝ))) ∧
     -- (4b) Cantor--Lawvere diagonal no-surjection theorem (no self-complete truth predicate)
     (∀ {α : Type*} (f : α → α → Bool), ¬ Function.Surjective f) ∧
-    -- (4c) Dyadic ceiling + exact rational Hubble (805; 401/804) & particle-horizon (812; 405/811) caps
+    -- (4c) Dyadic ceiling + exact rational Hubble (805; 401/804), particle-horizon (812; 405/811),
+    -- and multi-shot Hubble spacetime (1611; 804/1610) enclosures
     (∀ k L : ℕ, 3 ≤ k → (2 ^ (L + 4) < (2 ^ k) ^ 2 ↔ L ≤ 2 * k - 5)) ∧
     (let rH : ℚ := (13725 * 10 ^ 63 : ℚ) / 1616255
      (2 : ℚ) ^ 809 < rH ^ 4 ∧ rH ^ 4 < (2 : ℚ) ^ 810 ∧
@@ -601,7 +973,12 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
      (2 : ℚ) ^ 816 < rObs ^ 4 ∧ rObs ^ 4 < (2 : ℚ) ^ 817 ∧
      (∀ L : ℕ, (2 : ℚ) ^ (L + 4) < rObs ^ 4 ↔ L ≤ 812) ∧
      (∀ d : ℕ, 2 * d + 2 ≤ 812 ↔ d ≤ 405) ∧
-     (∀ d : ℕ, d + 1 ≤ 812 ↔ d ≤ 811)) := by
+     (∀ d : ℕ, d + 1 ≤ 812 ↔ d ≤ 811)) ∧
+    (let rH : ℝ := (((13725 * 10 ^ 63 : ℚ) / 1616255 : ℚ) : ℝ)
+     (2 : ℝ) ^ (1615 : ℝ) < rH ^ 8 / Real.pi ^ 2 ∧ rH ^ 8 / Real.pi ^ 2 < (2 : ℝ) ^ (1616 : ℝ) ∧
+     (∀ L : ℕ, (2 : ℝ) ^ (L + 4) < rH ^ 8 / Real.pi ^ 2 ↔ L ≤ 1611) ∧
+     (∀ d : ℕ, 2 * d + 2 ≤ 1611 ↔ d ≤ 804) ∧
+     (∀ d : ℕ, d + 1 ≤ 1611 ↔ d ≤ 1610)) := by
   have hterm_pos : ∀ pi : List Bool, 0 < kraftTerm pi := fun pi => by
     unfold kraftTerm; positivity
   have hfin_bound : ∀ S : Finset (List Bool),
@@ -632,55 +1009,10 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
         unfold kraftProofWeight
         exact (Finset.sum_fiberwise_of_maps_to hmaps _).symm
       rw [hdecomp]
-      have hfiber_le : ∀ k : ℕ,
-          ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi ≤
-            (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
-        intro k
-        have hconst : ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi =
-            ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-          calc ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi
-              = ∑ _pi ∈ S.filter (fun pi => pi.length = k), ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-                  refine Finset.sum_congr rfl fun pi hpi => ?_
-                  unfold kraftTerm
-                  rw [prefixDoubleEnc_length, (Finset.mem_filter.mp hpi).2]
-            _ = ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-                  rw [Finset.sum_const, nsmul_eq_mul]
-        rw [hconst]
-        have hcard_le : (S.filter (fun pi => pi.length = k)).card ≤ 2 ^ k := by
-          let f : List Bool → (Fin k → Bool) := fun pi i => pi.getD i.val false
-          have hinj : Set.InjOn f (S.filter (fun pi => pi.length = k) : Set (List Bool)) := by
-            intro a ha b hb hab
-            have hal : a.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
-            have hbl : b.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
-            apply List.ext_get (hal.trans hbl.symm)
-            intro i hi1 hi2
-            have hfi := congr_fun hab ⟨i, hal ▸ hi1⟩
-            simp only [f, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1,
-                       List.getElem?_eq_getElem hi2, Option.getD_some] at hfi
-            exact hfi
-          have hsub := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
-          simpa [Fintype.card_pi, Fintype.card_bool] using hsub
-        have hcard_real : ((S.filter (fun pi => pi.length = k)).card : ℝ) ≤ (2 : ℝ) ^ k := by
-          exact_mod_cast hcard_le
-        have hpow_nn : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (2 * k + 2) := by positivity
-        calc ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2)
-            ≤ (2 : ℝ) ^ k * ((1 : ℝ) / 2) ^ (2 * k + 2) :=
-              mul_le_mul_of_nonneg_right hcard_real hpow_nn
-          _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
-              rw [pow_add, pow_mul]
-              have hhalf : ((1 : ℝ) / 2) ^ 2 = (1 / 4 : ℝ) := by norm_num
-              have hmul : (2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k = ((1 : ℝ) / 2) ^ k := by
-                rw [← mul_pow]
-                have h2 : (2 : ℝ) * ((1 : ℝ) / 2) ^ 2 = (1 : ℝ) / 2 := by norm_num
-                rw [h2]
-              calc (2 : ℝ) ^ k * ((((1 : ℝ) / 2) ^ 2) ^ k * ((1 : ℝ) / 2) ^ 2)
-                  = ((2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k) * ((1 : ℝ) / 2) ^ 2 := by ring
-                _ = ((1 : ℝ) / 2) ^ k * (1 / 4 : ℝ) := by rw [hmul, hhalf]
-                _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by ring
       have hsum_le : ∑ k ∈ Finset.range (N + 1),
           ∑ pi ∈ S.filter (fun pi => pi.length = k), kraftTerm pi ≤
           ∑ k ∈ Finset.range (N + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k :=
-        Finset.sum_le_sum fun k _ => hfiber_le k
+        Finset.sum_le_sum fun k _ => kraftTerm_fiber_le S k
       have hgeom : ∀ m : ℕ, ∑ k ∈ Finset.range (m + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k =
           1 / 2 - (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ m := by
         intro m
@@ -695,7 +1027,7 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
         linarith
       exact lt_of_le_of_lt hsum_le hstrict
     exact ⟨hnn, hlt_half, hpos_iff⟩
-  refine ⟨?_, ?_, prefixDoubleEnc_prefix_free, hfin_bound, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, prefixDoubleEnc_prefix_free, hfin_bound, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1a) Abstract Kleene s-m-n derivation of Futamura Projections 1, 2, 3
     intro Code Output eval run pair mixCode decide T hsmn_eval hsmn_run
     refine ⟨fun C => hsmn_eval decide T C, ?_, ?_⟩
@@ -742,115 +1074,7 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
           have h1 := hsum_V.le_tsum pi0 (fun b _ => hV_nn b)
           simpa [kraftProofWeightInf, Set.indicator_of_mem (show pi0 ∈ {pi | V pi} from hpi0)] using h1
         exact lt_of_lt_of_le (hterm_pos pi0) hsingle
-    have htail_bound : ∀ d : ℕ, (∀ pi, V pi → d ≤ pi.length) →
-        kraftProofWeightInf V ≤ ((1 : ℝ) / 2) ^ (d + 1) := by
-      intro d hmind
-      refine Real.tsum_le_of_sum_le hV_nn fun S => ?_
-      -- Every finite subset of {pi ∈ S | V pi} has all lengths in [d, N]
-      have hS_eq : ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi ≤
-          ∑ pi ∈ S.filter (fun pi => d ≤ pi.length), kraftTerm pi := by
-        have h1 : ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi ≤
-            ∑ pi ∈ S, Set.indicator {pi | d ≤ pi.length} kraftTerm pi := by
-          refine Finset.sum_le_sum fun pi _ => ?_
-          by_cases hV : V pi
-          · have hge : d ≤ pi.length := hmind pi hV
-            simp [Set.indicator_of_mem (show pi ∈ {pi | V pi} from hV),
-                  Set.indicator_of_mem (show pi ∈ {pi | d ≤ pi.length} from hge)]
-          · rw [Set.indicator_of_notMem (show pi ∉ {pi | V pi} from hV)]
-            exact Set.indicator_nonneg (fun _ _ => (hterm_pos _).le) pi
-        have h2 : ∑ pi ∈ S, Set.indicator {pi | d ≤ pi.length} kraftTerm pi =
-            ∑ pi ∈ S.filter (fun pi => d ≤ pi.length), kraftTerm pi := by
-          rw [Finset.sum_filter]
-          refine Finset.sum_congr rfl fun pi _ => ?_
-          by_cases hge : d ≤ pi.length
-          · simp [hge]
-          · simp [hge]
-        linarith
-      set S' := S.filter (fun pi => d ≤ pi.length)
-      set M := max d (S'.sup List.length)
-      have hmaps : ∀ pi ∈ S', pi.length ∈ Finset.Ico d (M + 1) := fun pi hpi => by
-        rw [Finset.mem_Ico]
-        exact ⟨(Finset.mem_filter.mp hpi).2,
-               Nat.lt_succ_of_le (le_trans (Finset.le_sup (f := List.length) hpi) (le_max_right _ _))⟩
-      have hdecomp : ∑ pi ∈ S', kraftTerm pi =
-          ∑ k ∈ Finset.Ico d (M + 1),
-            ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi :=
-        (Finset.sum_fiberwise_of_maps_to hmaps _).symm
-      have hfiber_le : ∀ k : ℕ,
-          ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi ≤
-            (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
-        intro k
-        have hconst : ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi =
-            ((S'.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-          calc ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi
-              = ∑ _pi ∈ S'.filter (fun pi => pi.length = k), ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-                  refine Finset.sum_congr rfl fun pi hpi => ?_
-                  unfold kraftTerm
-                  rw [prefixDoubleEnc_length, (Finset.mem_filter.mp hpi).2]
-            _ = ((S'.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
-                  rw [Finset.sum_const, nsmul_eq_mul]
-        rw [hconst]
-        have hcard_le : (S'.filter (fun pi => pi.length = k)).card ≤ 2 ^ k := by
-          let f : List Bool → (Fin k → Bool) := fun pi i => pi.getD i.val false
-          have hinj : Set.InjOn f (S'.filter (fun pi => pi.length = k) : Set (List Bool)) := by
-            intro a ha b hb hab
-            have hal : a.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
-            have hbl : b.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
-            apply List.ext_get (hal.trans hbl.symm)
-            intro i hi1 hi2
-            have hfi := congr_fun hab ⟨i, hal ▸ hi1⟩
-            simp only [f, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1,
-                       List.getElem?_eq_getElem hi2, Option.getD_some] at hfi
-            exact hfi
-          have hsub := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
-          simpa [Fintype.card_pi, Fintype.card_bool] using hsub
-        have hcard_real : ((S'.filter (fun pi => pi.length = k)).card : ℝ) ≤ (2 : ℝ) ^ k := by
-          exact_mod_cast hcard_le
-        have hpow_nn : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (2 * k + 2) := by positivity
-        calc ((S'.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2)
-            ≤ (2 : ℝ) ^ k * ((1 : ℝ) / 2) ^ (2 * k + 2) :=
-              mul_le_mul_of_nonneg_right hcard_real hpow_nn
-          _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
-              rw [pow_add, pow_mul]
-              have hhalf : ((1 : ℝ) / 2) ^ 2 = (1 / 4 : ℝ) := by norm_num
-              have hmul : (2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k = ((1 : ℝ) / 2) ^ k := by
-                rw [← mul_pow]
-                have h2 : (2 : ℝ) * ((1 : ℝ) / 2) ^ 2 = (1 : ℝ) / 2 := by norm_num
-                rw [h2]
-              calc (2 : ℝ) ^ k * ((((1 : ℝ) / 2) ^ 2) ^ k * ((1 : ℝ) / 2) ^ 2)
-                  = ((2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k) * ((1 : ℝ) / 2) ^ 2 := by ring
-                _ = ((1 : ℝ) / 2) ^ k * (1 / 4 : ℝ) := by rw [hmul, hhalf]
-                _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by ring
-      have hsum_tail : ∑ k ∈ Finset.Ico d (M + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k ≤
-          ((1 : ℝ) / 2) ^ (d + 1) := by
-        have hgeom_tail : ∀ t : ℕ,
-            ∑ k ∈ Finset.Ico d (d + t + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k =
-              ((1 : ℝ) / 2) ^ (d + 1) - (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ (d + t) := by
-          intro t
-          induction t with
-          | zero =>
-            simp only [add_zero, Nat.Ico_succ_singleton, Finset.sum_singleton]
-            rw [pow_succ]
-            ring
-          | succ t ih =>
-            have hle : d ≤ d + t + 1 := by omega
-            rw [show d + (t + 1) + 1 = (d + t + 1) + 1 by omega,
-                Finset.sum_Ico_succ_top hle, ih]
-            rw [show d + (t + 1) = (d + t) + 1 by omega, pow_succ]
-            ring
-        have hdM : d ≤ M := le_max_left _ _
-        have hrew : M + 1 = d + (M - d) + 1 := by omega
-        rw [hrew, hgeom_tail (M - d)]
-        have hpos : (0 : ℝ) ≤ (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ (d + (M - d)) := by positivity
-        linarith
-      calc ∑ pi ∈ S, Set.indicator {pi | V pi} kraftTerm pi
-          ≤ ∑ pi ∈ S', kraftTerm pi := hS_eq
-        _ = ∑ k ∈ Finset.Ico d (M + 1),
-              ∑ pi ∈ S'.filter (fun pi => pi.length = k), kraftTerm pi := hdecomp
-        _ ≤ ∑ k ∈ Finset.Ico d (M + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k :=
-            Finset.sum_le_sum fun k _ => hfiber_le k
-        _ ≤ ((1 : ℝ) / 2) ^ (d + 1) := hsum_tail
-    exact ⟨hsum_V, hnn_V, hle_half, hpos_iff, htail_bound⟩
+    exact ⟨hsum_V, hnn_V, hle_half, hpos_iff, fun d hmind => kraftProofWeightInf_le_pow_half_succ V d hmind⟩
   · intro p1 hp0 _hp1
     by_cases hp : 0 < p1
     · simp only [hp, ↓reduceIte]
@@ -956,5 +1180,6 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
       have hpow : (2 : ℚ) ^ (L + 4) ≤ (2 : ℚ) ^ 816 :=
         pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 2) (by omega)
       exact lt_of_le_of_lt hpow hlo
+  · exact hubble_multishot_enclosure
 
 end SGM.Reality

@@ -1380,11 +1380,8 @@ theorem glennie_gradient_and_gl3_closure :
       rw [harg, jQop_smul_third, hpoly s] at h1
       rw [← h1]
       field_simp [hs]
-    -- Since `jQop (A + s • C) B C` is a polynomial in `s`, evaluate at s = 1, 2, 3, -1 via
-    -- the Laurent form `-d2 / s - jQop C B A` to force `d2 = 0` and constancy in `s`!
-    -- Wait: extract `d2 = 0` directly from `s = 1` vs `s = -1`? We need polynomiality in `s` of `jQop (A + s • C) B C`!
-    -- Even better: `jQop (A + s • C) B C = -jQop B (A + s • C) C` is polynomial in `s` of degree ≤ 3,
-    -- which we prove directly via `jQop_swap_AB` + finite differences (4th difference = 0 -> pole `d2/s` must vanish)!
+    -- `jQop (A + s • C) B C` is a polynomial of degree ≤ 3 in `s`; comparing it against the
+    -- Laurent expansion `-d2 / s - jQop C B A` forces the pole residue `d2` to vanish.
     have hpoly_A : ∃ p0 p1 p2 p3 : ℝ, ∀ s : ℝ,
         jQop (A + s • C) B C = p0 + p1 * s + p2 * s ^ 2 + p3 * s ^ 3 := by
       set UC := jQuadRep C

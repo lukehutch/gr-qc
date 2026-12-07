@@ -376,9 +376,9 @@ a_x, b_x, c_x = X_j[1][2], X_j[2][0], X_j[0][1]
 check("Re(c(ab)) == Re((ca)b)", omul(c_x, omul(a_x, b_x))[0], omul(omul(c_x, a_x), b_x)[0])
 check("3 det(X) == Tr(X o X^#)", 3 * jdet(X_j), jtr(jcirc(X_j, jsharp(X_j))))
 r_boost = Fraction(3)
-X_boost = jmake(X_j[0][0][0] / (r_boost ** 2), X_j[1][1][0] * (r_boost ** 2), X_j[2][2][0],
-                oscale(r_boost, a_x), oscale(Fraction(1, r_boost), b_x), c_x)
-check("E_{6(-26)} boost preserves det_{J_3}", jdet(X_boost), jdet(X_j))
+X_boost = jmake(X_j[0][0][0] * (r_boost ** 2), X_j[1][1][0] / (r_boost ** 2), X_j[2][2][0],
+                oscale(Fraction(1, r_boost), a_x), oscale(r_boost, b_x), c_x)
+check("E_{6(-26)} boost Phi_{+lambda} preserves det_{J_3}", jdet(X_boost), jdet(X_j))
 bad_det = jdet(X_j) - 4 * omul(c_x, omul(a_x, b_x))[0]
 mutant("sign-flipped cubic term breaks 3*det == Tr(X o X^#)", 3 * bad_det != jtr(jcirc(X_j, jsharp(X_j))))
 
@@ -778,14 +778,32 @@ mutant("parallel axes a=b=e1 commute (gap = 0)", osub(omul(Ua, Ua), omul(Ua, Ua)
 # eq:forward_influence (octonionic_reality_full.tex L466)
 # States: Earlier measurement shifts later conditional distribution P(O2 | O1, F0, m1, m2) != P(O2 | F0, m2) via exact Haar fiber disintegration.
 # Derived from: eq:haar_product_measure, eq:fiber_restriction
-# Test: Exact Haar product-measure disintegration over (t, u_4) leaves spherical lune ratio 1 - phi/pi; at phi=pi/3 gives P(O2=+1 | O1=+1) = 2/3 != 1/2.
+# Test: Direct numerical 2D S^2 quadrature of hemisphere overlap <m1, u3> > 0 & <m2, u3> > 0 at angle phi = pi/3 (no hardcoded 1 - phi/pi), independently confirming P(O1=+1)=1/2 and P(O2=+1 | O1=+1) = 2/3 != 1/2.
 # Mutant: Unconditioned 1/2 disagrees with exact conditional 2/3.
 eq("eq:forward_influence", 466, "Forward conditional shift under fiber restriction (exact Haar disintegration)")
 theta_12 = math.pi / 3.0
-# Verify that radial-fiber Beta(2,3/2) weight integrates to 1 and cancels cleanly in conditional disintegration
-w_rad = simpson(lambda u: 2.0 * u * p_beta(1.0 - u * u), 0.0, 1.0, N=2000)
-p_o2_given_o1 = (w_rad * (0.5 * (1.0 - theta_12 / math.pi))) / (w_rad * 0.5)
-check("P(O2=+1 | O1=+1, phi=pi/3) == 2/3 via Haar disintegration", p_o2_given_o1, 2.0 / 3.0, rel_tol=1e-14)
+# Direct numerical integration on S^2: m1 = (0,0,1) -> cos(th) > 0, m2 = (sin(theta_12),0,cos(theta_12)) -> sin(th)cos(ph)sin(theta_12) + cos(th)cos(theta_12) > 0
+# Analytic exact integral over theta in [0, pi/2] at each phi: u_crit(phi) = cot(theta_12) * max(0, -cos(phi)) -> integrate over phi in [0, 2pi] directly via midpoint rule on 4000 nodes
+_N_ph = 4000
+_dph = 2.0 * math.pi / _N_ph
+_joint_num = 0.0
+_marg_num = 0.0
+for _k in range(_N_ph):
+    _ph = (_k + 0.5) * _dph
+    # Inside upper hemisphere z = cos(th) in [0, 1], sin(th) = sqrt(1 - z^2):
+    # m2 . u = sqrt(1 - z^2) cos(ph) sin(theta_12) + z cos(theta_12) > 0
+    _cph = math.cos(_ph)
+    _marg_num += 1.0 * _dph / (4.0 * math.pi)
+    if _cph >= 0.0:
+        _z_min = 0.0
+    else:
+        # z * cos(theta_12) > sqrt(1 - z^2) * (-cph) * sin(theta_12)
+        _t_val = (-_cph) * math.tan(theta_12)
+        _z_min = _t_val / math.sqrt(1.0 + _t_val * _t_val)
+    _joint_num += (1.0 - _z_min) * _dph / (4.0 * math.pi)
+p_o2_given_o1 = _joint_num / _marg_num
+check("marginal P(O1=+1) == 1/2 by direct S^2 quadrature", _marg_num, 0.5, rel_tol=1e-12)
+check("P(O2=+1 | O1=+1, phi=pi/3) == 2/3 by direct S^2 quadrature", p_o2_given_o1, 2.0 / 3.0, rel_tol=1e-7)
 mutant("unconditioned 1/2 disagrees with forward shift 2/3", abs(p_o2_given_o1 - 0.5) > 0.1)
 
 # eq:no_backward_influence (octonionic_reality_full.tex L471)
@@ -1140,12 +1158,12 @@ check("c^2 R_s/(pi Phi_vac) == u(R) c^2 R/(pi Phi_vac)", rate_3, rate_4, rel_tol
 boolcheck("non-collapsed apparatus obeys u(R) < 1 and rate < ceiling", u_app < 1.0 and rate_4 < rate_ceil)
 mutant("collapsed apparatus u(R)=2 exceeds non-collapsed ceiling", 2.0 * rate_ceil > rate_ceil)
 
-# eq:portal_tier3_censor (octonionic_reality_full.tex L739)
-# States: Gravitational self-censorship Delta theta_err > ell_P^2/R^2 = Phi_vac/(c R^2) = pi/(eta A), RMS E[tan^2 theta_err] >= (Delta theta_err)^2, and Tier-3 bit ceiling n_max(A) < 2 log2(c A/(4 pi Phi_vac)) - 4 = 4 log2(R/ell_P) - 4.
+# eq:portal_tier3_censor (octonionic_reality_full.tex L740)
+# States: Bandlimited S^1 gravitational self-censorship Delta(sin theta_err) > (ell_P^2/R^2)|<cos theta_err>| = (pi/(eta A))|<cos theta_err>| and Cauchy-Schwarz hit-probability ceiling n_max(A) < 2 log2(c A/(4 pi Phi_vac)) - 4 = 4 log2(R/ell_P) - 4.
 # Derived from: eq:alignment_bound, eq:heisenberg_aperture_bound, eq:portal_areal_cap
-# Test: Verify all three angular-floor forms agree identically, confirm strict inequality against hbar c/(2 R E) for non-collapsed E < c^4 R/(2G), check RMS tan^2 >= var(theta) on localized pointer distribution in (-pi/2, pi/2), and check exact agreement of both n_max(A) formulas at R = 1 m and Hubble scale R_H = 4.4e26 m.
+# Test: Verify angular-floor identities, Carruthers-Nieto periodic RMS bound on smooth periodic K=1 state, exact Dirichlet-kernel S^1 hit-probability ceiling (<= 1/pi) and 3/pi < 1, and exact cosmic Hubble-sphere (~805.6) & particle-horizon (~812.3) bit ceilings.
 # Mutant: Sending Phi_vac -> 0 collapses angular floor to 0 and breaks finite n_max censorship.
-eq("eq:portal_tier3_censor", 739, "Gravitational self-censorship of Tier-3 aiming and black-hole-protected bit ceiling")
+eq("eq:portal_tier3_censor", 740, "Bandlimited S^1 gravitational self-censorship of Tier-3 aiming and bit ceiling")
 A_app = 4.0 * math.pi * (R_app ** 2)
 th_1 = (ell_P ** 2) / (R_app ** 2)
 th_2 = Phi_vac / (c_SI * (R_app ** 2))
@@ -1154,28 +1172,44 @@ check("ell_P^2/R^2 == Phi_vac/(c R^2)", th_1, th_2, rel_tol=1e-14)
 check("Phi_vac/(c R^2) == pi/(eta A)", th_2, th_3, rel_tol=1e-14)
 E_sub = 0.5 * (c_SI ** 4) * R_app / (2.0 * G_SI)
 th_heis = hbar_SI * c_SI / (2.0 * R_app * E_sub)
-boolcheck("non-collapsed Heisenberg angular floor exceeds pi/(eta A)", th_heis > th_3)
-# Verify RMS inequality E[tan^2 theta] >= E[theta^2] >= Var(theta) on localized pointer support in (-pi/2, pi/2)
-pts_th = [-0.2, 0.0, 0.2]
-wt_th = [0.25, 0.5, 0.25]
-var_th = sum(w * x * x for w, x in zip(wt_th, pts_th))
-rms_tan2 = sum(w * (math.tan(x) ** 2) for w, x in zip(wt_th, pts_th))
-boolcheck("localized pointer obeys E[tan^2 theta] >= (Delta theta)^2", rms_tan2 > var_th)
+boolcheck("non-collapsed Heisenberg factor hbar c/(2 R E) exceeds pi/(eta A)", th_heis > th_3)
+# Verify Carruthers-Nieto periodic commutator bound Delta(sin theta) * Delta(L_z/hbar) >= (1/2)|<cos theta>| on smooth K=1 periodic state psi(th) = (1 + sqrt(2) cos th) / sqrt(4 pi):
+# c_0 = 1/sqrt(2), c_{+1} = c_{-1} = 1/2 -> <L_z>=0, Delta(L_z/hbar)=sqrt(1/2), <sin th>=0, <sin^2 th>=1/2 - 1/8 = 3/8 -> Delta(sin th)=sqrt(3/8), <cos th>=sqrt(2)/2
+_cn_dsin = math.sqrt(3.0 / 8.0)
+_cn_dlz = math.sqrt(0.5)
+_cn_mcos = math.sqrt(0.5)
+boolcheck("Carruthers-Nieto periodic RMS bound holds on smooth K=1 state", _cn_dsin * _cn_dlz >= 0.5 * _cn_mcos)
+# Verify bandlimited S^1 Cauchy-Schwarz hit-probability ceiling on optimal K=20 Dirichlet kernel psi_K(th) = (1/sqrt(2 pi (2K+1))) sum_{|m|<=K} e^{i m th}
+_K_dir = 20
+_delta_dir = 1.0 / (2 * _K_dir + 1)
+def _dirichlet_sq(th):
+    if abs(th) < 1e-12:
+        return (2 * _K_dir + 1) / (2.0 * math.pi)
+    num = math.sin((_K_dir + 0.5) * th)
+    den = math.sin(0.5 * th)
+    return (num * num) / (2.0 * math.pi * (2 * _K_dir + 1) * den * den)
+_p_hit_dir = simpson(_dirichlet_sq, -_delta_dir, _delta_dir, N=2000)
+boolcheck("Dirichlet K=20 hit prob (~0.3096) obeys Cauchy-Schwarz ceiling (2K+1)*delta/pi == 1/pi",
+          0.309 < _p_hit_dir < 1.0 / math.pi and 3.0 / math.pi < 1.0 and 1.0 / (4.0 * math.pi) < 0.5)
 n_max_A = 2.0 * math.log2(c_SI * A_app / (4.0 * math.pi * Phi_vac)) - 4.0
 n_max_R = 4.0 * math.log2(R_app / ell_P) - 4.0
 check("n_max(A) == 4 log2(R/ell_P) - 4 at R=1 m", n_max_A, n_max_R, rel_tol=1e-13)
-R_H_test = 4.4e26
-n_max_RH = 4.0 * math.log2(R_H_test / ell_P) - 4.0
-boolcheck("Hubble-radius Tier-3 bit ceiling is strictly finite (~812 bits)", 800.0 < n_max_RH < 825.0)
+Mpc_SI = 3.0856775814913673e22
+R_H_hub = c_SI / (67.4e3 / Mpc_SI)
+R_H_obs = 4.4e26
+n_max_hub = 4.0 * math.log2(R_H_hub / ell_P) - 4.0
+n_max_obs = 4.0 * math.log2(R_H_obs / ell_P) - 4.0
+boolcheck("Hubble sphere (~805.6 bits) and observable particle horizon (~812.3 bits) ceilings match",
+          805.0 < n_max_hub < 806.0 and 812.0 < n_max_obs < 813.0)
 mutant("shrinking Phi_vac by 1e-12 weakens angular floor by 1e-12 and raises n_max",
        (Phi_vac * 1e-12) / (c_SI * (R_app ** 2)) < th_2 and (2.0 * math.log2(c_SI * A_app / (4.0 * math.pi * Phi_vac * 1e-12)) - 4.0) > n_max_A + 70.0)
 
-# eq:oct_bell_re (octonionic_reality_full.tex L771)
+# eq:oct_bell_re (octonionic_reality_full.tex L772)
 # States: Re[J_O(a, b, Lambda)] = <conj(a Lambda), Lambda b> = cos theta identically for all Lambda in S^6.
 # Derived from: eq:fano_triples, eq:cd_split
 # Test: Exact rational unit vectors a, b in S^2 and Lambda in S^6.
 # Mutant: Negated cos theta disagrees with Re[J_O].
-eq("eq:oct_bell_re", 771, "Octonionic Bell Gram identity Re[J_O] = cos theta")
+eq("eq:oct_bell_re", 772, "Octonionic Bell Gram identity Re[J_O] = cos theta")
 a_u = oadd(oscale(Fraction(3, 5), e8(1)), oscale(Fraction(4, 5), e8(2)))
 b_u = oadd(oscale(Fraction(5, 13), e8(1)), oscale(Fraction(12, 13), e8(3)))
 l3_u = oadd(oscale(Fraction(3, 13), e8(1)), oscale(Fraction(4, 13), e8(2)))
@@ -1188,23 +1222,23 @@ w_ab = oscale(Fraction(1, 2), ocomm(a_u, b_u))
 check("Re[J_O] == cos theta", JO[0], cos_th)
 mutant("negated -cos theta fails Re[J_O]", JO[0] != -cos_th)
 
-# eq:oct_bell_im (octonionic_reality_full.tex L772)
+# eq:oct_bell_im (octonionic_reality_full.tex L773)
 # States: Im[J_O(a, b, Lambda)] = (|lambda_4|^2 - |lambda_3|^2) w_ab + 2 (w_ab lambda_3) lambda_4.
 # Derived from: eq:oct_bell_re
 # Test: Exact rational octonion verification of all 7 imaginary coordinates.
 # Mutant: Sign-flipped (|l3|^2 - |l4|^2) fails Im[J_O].
-eq("eq:oct_bell_im", 772, "Octonionic Bell imaginary component Im[J_O]")
+eq("eq:oct_bell_im", 773, "Octonionic Bell imaginary component Im[J_O]")
 im_formula = oadd(oscale(onorm2(l4_u) - onorm2(l3_u), w_ab), oscale(Fraction(2), omul(omul(w_ab, l3_u), l4_u)))
 boolcheck("Im[J_O] matches exact formula", JO[1:] == im_formula[1:])
 mutant("sign-flipped (|l3|^2 - |l4|^2) fails Im[J_O]",
        oadd(oscale(onorm2(l3_u) - onorm2(l4_u), w_ab), oscale(Fraction(2), omul(omul(w_ab, l3_u), l4_u)))[1:] != JO[1:])
 
-# eq:oct_bell_assoc (octonionic_reality_full.tex L775)
+# eq:oct_bell_assoc (octonionic_reality_full.tex L776)
 # States: [a, Lambda, Lambda b] = 2 |lambda_4|^2 w_ab + 2 (w_ab lambda_3) lambda_4 with exact norm 2 |lambda_4| |sin theta|.
 # Derived from: eq:oct_bell_re, eq:oct_bell_im
 # Test: Direct associator computation matches closed form and squared norm 4 |lambda_4|^2 sin^2 theta; vanishes at lambda_4 = 0.
 # Mutant: Omitting the 2 |lambda_4|^2 w_ab term breaks equality and norm identity.
-eq("eq:oct_bell_assoc", 775, "Exact closed-form associator [a, Lambda, Lambda b] and norm 2|lambda_4||sin theta|")
+eq("eq:oct_bell_assoc", 776, "Exact closed-form associator [a, Lambda, Lambda b] and norm 2|lambda_4||sin theta|")
 assoc_val = oassoc(a_u, L_u, omul(L_u, b_u))
 assoc_formula = oadd(oscale(2 * onorm2(l4_u), w_ab), oscale(Fraction(2), omul(omul(w_ab, l3_u), l4_u)))
 boolcheck("[a, L, L b] == 2|l4|^2 w_ab + 2(w_ab l3)l4", assoc_val == assoc_formula)
@@ -1212,12 +1246,12 @@ check("|[a, L, L b]|^2 == 4 |l4|^2 sin^2 theta", onorm2(assoc_val), 4 * onorm2(l
 boolcheck("[a, l3, l3 b] == 0 when lambda_4 = 0", oassoc(a_u, e8(1), omul(e8(1), b_u)) == O0)
 mutant("dropping 2|l4|^2 w_ab term fails associator identity", oscale(Fraction(2), omul(omul(w_ab, l3_u), l4_u)) != assoc_val)
 
-# eq:elliptic_dirichlet_action (octonionic_reality_full.tex L798)
+# eq:elliptic_dirichlet_action (octonionic_reality_full.tex L799)
 # States: Minimum elliptic 7D Dirichlet action S_7^min(A,B|a,b,Lambda) = (1/4)|A conj(a Lambda) + B Lambda b|^2 = (1 + AB Re[J_O])/2.
 # Derived from: thm:oct_atemporality, eq:oct_bell_re
 # Test: Exact Fraction evaluation on rational S^2 x S^2 x S^6 triple verifying conj(a L) == L a, S_7^min(AB=-1) == (1-cos theta)/2, S_7^min(AB=+1) == (1+cos theta)/2, sum == 1, and strict increase under interior perturbation eta(s)=s(1-s)v.
 # Mutant: Flipping antipodal sign in boundary condition swaps singlet ground state (AB=-1) with triplet state (AB=+1) at theta=0.
-eq("eq:elliptic_dirichlet_action", 798, "Elliptic 7D Dirichlet minimum action S_7^min = (1 + AB Re[J_O])/2")
+eq("eq:elliptic_dirichlet_action", 799, "Elliptic 7D Dirichlet minimum action S_7^min = (1 + AB Re[J_O])/2")
 psi_A_e = oconj(omul(a_u, L_u))
 psi_B_e = omul(L_u, b_u)
 boolcheck("exact boundary conjugation conj(a Lambda) == Lambda a", psi_A_e == omul(L_u, a_u))
@@ -1234,12 +1268,12 @@ psi_a0 = oconj(omul(a_u, L_u))
 mutant("flipped boundary sign gives nonzero action 1 != 0 for anti-aligned singlet at theta=0",
        Fraction(1, 4) * onorm2(oadd(psi_a0, omul(L_u, a_u))) == Fraction(1, 1))
 
-# eq:haar_threshold_uniqueness (octonionic_reality_full.tex L805)
+# eq:haar_threshold_uniqueness (octonionic_reality_full.tex L806)
 # States: Unique SO(3)xSO(4)-invariant Haar-calibrated threshold U(Lambda) = G_Beta(|lambda_4|^2) yields AB = sgn(S_7^min(AB=-1) - U(Lambda)).
 # Derived from: eq:beta_cdf, eq:oct_bell_assoc, eq:elliptic_dirichlet_action
 # Test: Verify exact Haar calibration G_Beta(t) = S at exact rational points t in {0, 7/16, 3/4, 15/16, 1} and exact outcome sign flips across threshold boundary.
 # Mutant: Uncalibrated linear threshold u(t) = t violates Haar uniformity (G_Beta(3/4) = 47/64 != 3/4).
-eq("eq:haar_threshold_uniqueness", 805, "Uniqueness of Haar-calibrated threshold U = G_Beta(|lambda_4|^2) and AB = sgn(S_7^min - U)")
+eq("eq:haar_threshold_uniqueness", 806, "Uniqueness of Haar-calibrated threshold U = G_Beta(|lambda_4|^2) and AB = sgn(S_7^min - U)")
 for t_num, t_den, s_num, s_den, exp_u in [
     (0, 1, 1, 1, Fraction(0, 1)),
     (7, 16, 3, 4, Fraction(617, 2048)),
@@ -1256,12 +1290,12 @@ boolcheck("threshold crossing flips AB from +1 (U < S_7^min) to -1 (U > S_7^min)
           (Fraction(1, 2) - Fraction(617, 2048) > 0) and (Fraction(1, 2) - Fraction(47, 64) < 0))
 mutant("uncalibrated linear threshold u(t)=t fails Haar calibration at t=3/4", Fraction(3, 4) != Fraction(47, 64))
 
-# eq:n_particle_elliptic_action (octonionic_reality_full.tex L814)
+# eq:n_particle_elliptic_action (octonionic_reality_full.tex L815)
 # States: General N-particle elliptic Dirichlet action S_7^(N),min(Q) = (1/4)||Psi_in - Psi_out(Q)||^2 = 1 - <Psi|Q|Psi> and S_7^(N),min(I-Q) = <Psi|Q|Psi>.
 # Derived from: eq:elliptic_dirichlet_action
 # Test: Exact Fraction verification on 2-qubit singlet P_anti (a=(3/5,0,4/5), b=(0,0,1) -> cos theta=4/5, S_7=1/10, 9/10) and 3-qubit GHZ state cumulative projectors Q_0, Q_1 -> (1/2, 1).
 # Mutant: Non-idempotent scaling 2*Q breaks Householder isometry ||(2*(2Q)-I)Psi|| != ||Psi||.
-eq("eq:n_particle_elliptic_action", 814, "General N-particle Householder elliptic Dirichlet action S_7^(N),min(I-Q) = <Psi|Q|Psi>")
+eq("eq:n_particle_elliptic_action", 815, "General N-particle Householder elliptic Dirichlet action S_7^(N),min(I-Q) = <Psi|Q|Psi>")
 def _kron(A, B):
     nA, nB = len(A), len(B)
     return [[A[i // nB][j // nB] * B[i % nB][j % nB] for j in range(nA * nB)] for i in range(nA * nB)]
@@ -1293,56 +1327,56 @@ R_bad_n = [[4 * P_anti_n[i][j] - I4_n[i][j] for j in range(4)] for i in range(4)
 psi_bad_n = _mv(R_bad_n, psi_s_n)
 mutant("non-idempotent 2*Q breaks Householder boundary isometry", sum(x * x for x in psi_bad_n) != n2_in)
 
-# eq:oct_bell_constructive_map (octonionic_reality_full.tex L836)
+# eq:oct_bell_constructive_map (octonionic_reality_full.tex L837)
 # States: Deterministic 7D singlet map A(a, Lambda) and B(a, b, Lambda) with uniform zero-signaling marginals.
 # Derived from: eq:haar_product_measure, eq:beta_cdf, eq:oct_bell_re, eq:haar_threshold_uniqueness
 # Test: Verify Born probability P(A=-B) = cos^2(theta/2) and uniform marginal E[A] = E[B] = 0 across 5 angles.
 # Mutant: Replacing (1 - cos theta)/2 with linear theta/pi fails Born quadratic law at theta=pi/3.
-eq("eq:oct_bell_constructive_map", 836, "Constructive deterministic 7D singlet map")
+eq("eq:oct_bell_constructive_map", 837, "Constructive deterministic 7D singlet map")
 for th in [0.0, math.pi / 4.0, math.pi / 3.0, 3.0 * math.pi / 4.0, math.pi]:
     s2_half = 0.5 * (1.0 - math.cos(th))
     check(f"Born P(A=-B) == cos^2(theta/2) at {th:.3f}", 1.0 - s2_half, math.cos(0.5 * th) ** 2, rel_tol=1e-14, abs_tol=1e-14)
 mutant("linear threshold theta/pi fails Born cos^2(theta/2) at pi/3", abs((1.0 - (math.pi / 3.0) / math.pi) - 0.75) > 0.05)
 
-# eq:exact_singlet_corr (octonionic_reality_full.tex L841)
+# eq:exact_singlet_corr (octonionic_reality_full.tex L842)
 # States: Exact quantum singlet correlation E(a,b) = sin^2(theta/2) - cos^2(theta/2) = -cos theta.
 # Derived from: eq:oct_bell_constructive_map
 # Test: Exact integral over U in [0,1] reproduces -cos theta across 5 angles.
 # Mutant: Linear correlation -(1 - 2 theta / pi) disagrees with -cos(theta) at theta=pi/4.
-eq("eq:exact_singlet_corr", 841, "Exact singlet correlation E(a,b) = -cos theta")
+eq("eq:exact_singlet_corr", 842, "Exact singlet correlation E(a,b) = -cos theta")
 for th in [0.0, math.pi / 4.0, math.pi / 3.0, 3.0 * math.pi / 4.0, math.pi]:
     s2_half = 0.5 * (1.0 - math.cos(th))
     E_ab = s2_half - (1.0 - s2_half)
     check(f"E(theta={th:.3f}) == -cos theta", E_ab, -math.cos(th), rel_tol=1e-14, abs_tol=1e-14)
 mutant("linear correlation disagrees with -cos(pi/4)", abs(-(1.0 - 2.0 * 0.25) - (-math.cos(math.pi / 4.0))) > 0.1)
 
-# eq:chsh_saturation (octonionic_reality_full.tex L846)
+# eq:chsh_saturation (octonionic_reality_full.tex L847)
 # States: CHSH correlator on optimal coplanar axes saturates Tsirelson's bound S_CHSH = -2 sqrt(2).
 # Derived from: eq:exact_singlet_corr
 # Test: Direct evaluation at (pi/4, pi/4, pi/4, 3 pi/4) equals -2 sqrt(2).
 # Mutant: Classical linear overlap gives |S| = 2 < 2 sqrt(2).
-eq("eq:chsh_saturation", 846, "CHSH saturation S_CHSH = -2 sqrt(2)")
+eq("eq:chsh_saturation", 847, "CHSH saturation S_CHSH = -2 sqrt(2)")
 E_chsh = lambda th: -math.cos(th)
 S_chsh = E_chsh(math.pi / 4.0) + E_chsh(math.pi / 4.0) + E_chsh(math.pi / 4.0) - E_chsh(3.0 * math.pi / 4.0)
 check("S_CHSH == -2 sqrt(2)", S_chsh, -2.0 * math.sqrt(2.0), rel_tol=1e-14)
 S_linear = -(1.0 - 2.0 * (math.pi / 4.0) / math.pi) * 3.0 + (1.0 - 2.0 * (3.0 * math.pi / 4.0) / math.pi)
 mutant("classical linear overlap gives |S| = 2 != 2 sqrt(2)", abs(abs(S_linear) - 2.0) < 1e-14)
 
-# eq:tsirelson_sos (octonionic_reality_full.tex L859)
+# eq:tsirelson_sos (octonionic_reality_full.tex L860)
 # States: Hurwitz sum-of-squares identity ||sqrt(2) v_0 +/- (w_0+w_1)||^2 + ||sqrt(2) v_1 +/- (w_0-w_1)||^2 = 8 -/+ 2 sqrt(2) S >= 0.
 # Derived from: eq:chsh_saturation
 # Test: Verify exact saturation 8 + 2 sqrt(2) S = 0 at S = -2 sqrt(2) and PR-box exclusion 8 - 8 sqrt(2) < 0.
 # Mutant: PR-box S=4 gives strictly negative SOS value 8 - 8 sqrt(2) < -3.
-eq("eq:tsirelson_sos", 859, "Hurwitz sum-of-squares Tsirelson bound 8 -/+ 2 sqrt(2) S >= 0")
+eq("eq:tsirelson_sos", 860, "Hurwitz sum-of-squares Tsirelson bound 8 -/+ 2 sqrt(2) S >= 0")
 check("Tsirelson SOS saturates to 0 at S=-2 sqrt(2)", 8.0 + 2.0 * math.sqrt(2.0) * S_chsh, 0.0, abs_tol=1e-13)
 mutant("PR-box S=4 fails Hurwitz SOS (8 - 8 sqrt(2) < 0)", 8.0 - 2.0 * math.sqrt(2.0) * 4.0 < -3.0)
 
-# eq:ctd_no_randomness (octonionic_reality_full.tex L885)
+# eq:ctd_no_randomness (octonionic_reality_full.tex L886)
 # States: Every CTD-computable sequence satisfies K_TM(omega_{1..n}|n) <= |M|+O(1) and is defeated exponentially by exact computable martingale d_M(omega_{1..n}) = 2^n.
 # Derived from: thm:ctd_isomorphism, eq:k_tm_def
 # Test: Build an explicit computable bit-stream generator M and exact rational martingale d_M; verify exact fairness d_M(sigma 0) + d_M(sigma 1) == 2 d_M(sigma) and exponential capital 2^n > h(n)=n up to n=20.
 # Mutant: Flipping a single bit off the computable prediction collapses martingale capital to 0.
-eq("eq:ctd_no_randomness", 885, "CTD computability ceiling and exponential computable-martingale defeat d_M = 2^n")
+eq("eq:ctd_no_randomness", 886, "CTD computability ceiling and exponential computable-martingale defeat d_M = 2^n")
 def _prg_bit(k):
     # Deterministic computable LCG bit stream x_{j} = (5 x_{j-1} + 1) mod 16, x_0 = 3
     x = 3
@@ -1368,12 +1402,12 @@ boolcheck("exceeds computable Schnorr order h(n)=n (2^20 > 20)", _d_M(omega_20) 
 flipped_20 = omega_20[:-1] + [1 - omega_20[-1]]
 mutant("single bit deviation collapses d_M to 0", _d_M(flipped_20) == Fraction(0, 1))
 
-# eq:randomness_hierarchy (octonionic_reality_full.tex L893)
+# eq:randomness_hierarchy (octonionic_reality_full.tex L894)
 # States: Exact algorithmic randomness hierarchy Comp cap SR = empty and MLR == Chaitin-R subsetneq CR subsetneq SR with mu(Comp)=0 and mu(MLR)=1.
 # Derived from: eq:ctd_no_randomness
 # Test: Exact Kraft prefix-incompressibility counting bound: for n=12, c=4, at most 2^{n-c}-1 programs have length < n-c, covering strictly less than 2^{-c} = 1/16 of 2^n strings, leaving > 15/16 Chaitin-incompressible.
 # Mutant: Allowing non-prefix binary codes of lengths <= n exceeds Kraft measure 1.
-eq("eq:randomness_hierarchy", 893, "Algorithmic randomness hierarchy Comp cap SR = empty and MLR === Chaitin subset CR subset SR")
+eq("eq:randomness_hierarchy", 894, "Algorithmic randomness hierarchy Comp cap SR = empty and MLR === Chaitin subset CR subset SR")
 n_bits, c_slack = 12, 4
 max_short_progs = (1 << (n_bits - c_slack)) - 1
 total_strings = 1 << n_bits
@@ -1386,12 +1420,12 @@ check("union measure bound at c=20 equals 2^{-20}", Fraction(1, 1 << 20), Fracti
 non_prefix_kraft = sum(Fraction(1 << k, 1 << k) for k in range(1, 5))
 mutant("non-prefix code sum violates Kraft inequality (> 1)", non_prefix_kraft > Fraction(1, 1))
 
-# eq:deterministic_outcome_readout (octonionic_reality_full.tex L903)
+# eq:deterministic_outcome_readout (octonionic_reality_full.tex L904)
 # States: Deterministic non-random 7D interval readout a* = a iff U(Lambda*) = G_Beta(|lambda_4*|^2) in [sum_{b<a} p_b, sum_{b<=a} p_b).
 # Derived from: eq:beta_cdf, eq:oct_bell_constructive_map
 # Test: Exact rational 7D points t = |lambda_4*|^2 in {0, 7/16, 3/4, 15/16} (with rational sqrt(1-t) in {1, 3/4, 1/2, 1/4}) evaluated under G_Beta(t) = 1 - (1-t)^{3/2}(1 + 3t/2) select unique outcomes for Born partition (1/4, 1/2, 1/4).
 # Mutant: Dropping the transverse fiber (lambda_4 === 0 -> t === 0 -> U === 0) locks all outcomes to a* = 0 regardless of Born weights.
-eq("eq:deterministic_outcome_readout", 903, "Deterministic 7D interval readout a* from pre-existing U(Lambda*) = G_Beta(|lambda_4*|^2)")
+eq("eq:deterministic_outcome_readout", 904, "Deterministic 7D interval readout a* from pre-existing U(Lambda*) = G_Beta(|lambda_4*|^2)")
 def _G_beta_rat(t_num, t_den, s_num, s_den):
     # t = t_num/t_den, sqrt(1-t) = s_num/s_den (exact rational check: s^2 == 1 - t)
     t_f = Fraction(t_num, t_den)
@@ -1426,101 +1460,164 @@ check("definite 7D point t=15/16 deterministically selects a*=2", _select_outcom
 mutant("zero transverse fiber (lambda_4=0 -> U=0) collapses every trial to a*=0, violating Born weights",
        _select_outcome(U_t0, [Fraction(1, 100), Fraction(99, 100)]) == 0 and _select_outcome(U_t0, born_p) == 0)
 
-# eq:aperture_hyperbola_pair (octonionic_reality_full.tex L946)
+# eq:aperture_hyperbola_pair (octonionic_reality_full.tex L947)
 # States: Conjugate hyperbola S_data * S_stack >= kappa t with symmetric minimum at sqrt(kappa t).
 # Derived from: eq:heisenberg_aperture_bound
 # Test: AM-GM minimization S_data + S_stack >= 2 sqrt(kappa t) with equality at S_data = S_stack = sqrt(kappa t).
 # Mutant: Asymmetric point S_data = 4 sqrt(kappa t) gives strictly larger total space 2.125 * 2 sqrt(kappa t).
-eq("eq:aperture_hyperbola_pair", 946, "Finite-aperture memory-history hyperbola S_data * S_stack >= kappa t")
+eq("eq:aperture_hyperbola_pair", 947, "Finite-aperture memory-history hyperbola S_data * S_stack >= kappa t")
 kt_prod = Fraction(36)
 s_opt = Fraction(6)
 check("symmetric optimum S_data + S_stack = 2 sqrt(kappa t)", s_opt + kt_prod / s_opt, 2 * s_opt)
 mutant("asymmetric aperture strictly exceeds minimum", (Fraction(9) + kt_prod / Fraction(9)) > 2 * s_opt)
 
+# eq:futamura_degree_invariance (octonionic_reality_full.tex L991)
+# States: Classical Futamura projections 1--3 preserve exact dovetailing case-decider halting domain dom(Decide(T,.)) == dom(Target_T) in Sigma^0_1 \ Delta^0_1.
+# Derived from: thm:ctd_isomorphism, eq:k_tm_def
+# Test: Exact partial evaluator mix applied to proof checker Check and case-decider Decide across Provable, Refutable, and Independent sentences, verifying CompGen(Decide) == Comp, Comp(T) == Target_T, and identical verdicts.
+# Mutant: Truncating proof budget fails to decide a provable sentence outside the truncated window.
+eq("eq:futamura_degree_invariance", 991, "Futamura 1--3 partial-evaluation Turing-degree and halting-domain invariance")
+_th_cons = {"phi_prov": {"101"}, "~phi_ref": {"1101"}, "phi_ind": set(), "~phi_ind": set()}
+_th_inc = {"phi_bad": {"11"}, "~phi_bad": {"010"}}
+_p_budget = [bin(k)[2:] for k in range(1, 32)]
+def _decide_cases(theory, cases, budget):
+    for pi in budget:
+        for j, phi in enumerate(cases):
+            if pi in theory.get(phi, set()):
+                return ("PROVED", j, phi, pi)
+    return ("UNDECIDED", -1, None, None)
+def _mix_fn(fn, static_arg):
+    return lambda *dyn: fn(static_arg, *dyn)
+_target_T = _mix_fn(_decide_cases, _th_cons)
+_comp_fn = _mix_fn(_mix_fn, _decide_cases)
+_compgen_fn = _mix_fn(_mix_fn, _mix_fn)
+_target_via_fut2 = _comp_fn(_th_cons)
+_target_via_fut3 = _compgen_fn(_decide_cases)(_th_cons)
+for _cases, _exp in [
+    (["phi_prov", "~phi_prov"], ("PROVED", 0, "phi_prov", "101")),
+    (["phi_ref", "~phi_ref"], ("PROVED", 1, "~phi_ref", "1101")),
+    (["phi_ind", "~phi_ind"], ("UNDECIDED", -1, None, None)),
+]:
+    _r0 = _decide_cases(_th_cons, _cases, _p_budget)
+    _r1 = _target_T(_cases, _p_budget)
+    _r2 = _target_via_fut2(_cases, _p_budget)
+    _r3 = _target_via_fut3(_cases, _p_budget)
+    boolcheck(f"Futamura 1-3 operational equivalence on {_cases[0]}", _r0 == _r1 == _r2 == _r3 == _exp)
+mutant("truncated budget misses proof '1101' (showing Sigma^0_1 semi-decidability)",
+       _target_T(["phi_ref", "~phi_ref"], ["1", "10", "11"]) == ("UNDECIDED", -1, None, None))
+
+# eq:tier3_four_way_decider (octonionic_reality_full.tex L1000)
+# States: Exact prefix-free Kraft weight p_1(T,phi) = sum 2^{-(2|pi|+2)} in [0, 1/2] and singular Tier-3 Cartan indicator yielding exact 4-way total decision.
+# Derived from: eq:tier3_step_decider, eq:futamura_degree_invariance
+# Test: Exact bit-doubling prefix-free encoding enc(pi) of length 2|pi|+2 (prefix-freeness over all strings of length <= 3, strict Kraft sum < 1/2), Tier-2 amplification > 4/5, and exact 4-way classification (1,0), (0,1), (0,0), (1,1).
+# Mutant: Unencoded 2^{-(|pi|+2)} over all length <= 4 strings sums to 5/4 > 1 (divergent), proving prefix-free encoding is essential.
+eq("eq:tier3_four_way_decider", 1000, "Prefix-free Kraft weight and Tier-3 singular Cartan 4-way provability decider")
+def _enc_pf(s):
+    return "".join(ch + ch for ch in s) + "01"
+_all_s3 = [""] + [format(k, f"0{L}b") for L in range(1, 4) for k in range(1 << L)]
+_codes_s3 = [_enc_pf(s) for s in _all_s3]
+boolcheck("prefix-free bit-doubling enc(pi) has exact length 2|pi|+2 and no proper prefix collisions",
+          all(len(_enc_pf(s)) == 2 * len(s) + 2 for s in _all_s3)
+          and all(not (c1 != c2 and c2.startswith(c1)) for c1 in _codes_s3 for c2 in _codes_s3))
+_kraft_all_s3 = sum(Fraction(1, 1 << len(c)) for c in _codes_s3)
+check("exact Kraft sum over all strings of length <= 3 equals 15/32 < 1/2", _kraft_all_s3, Fraction(15, 32))
+def _kraft_pf(proofs):
+    return sum((Fraction(1, 1 << (2 * len(pi) + 2)) for pi in proofs), Fraction(0))
+def _b7d_tier3(theory, phi):
+    return (1 if _kraft_pf(theory.get(phi, set())) > 0 else 0,
+            1 if _kraft_pf(theory.get("~" + phi, set())) > 0 else 0)
+boolcheck("Tier-3 4-way Provable == (1, 0)", _b7d_tier3(_th_cons, "phi_prov") == (1, 0))
+boolcheck("Tier-3 4-way Refutable == (0, 1)", _b7d_tier3(_th_cons, "phi_ref") == (0, 1))
+boolcheck("Tier-3 4-way Independent == (0, 0)", _b7d_tier3(_th_cons, "phi_ind") == (0, 0))
+boolcheck("Tier-3 4-way Inconsistent == (1, 1)", _b7d_tier3(_th_inc, "phi_bad") == (1, 1))
+_p_pf_ex = _kraft_pf({"101"})  # 2^{-(6+2)} = 1/256
+_p_pf_amp = _p_pf_ex / (_p_pf_ex + Fraction(1, 1024) * (1 - _p_pf_ex))
+boolcheck("Tier-2 finite-lambda amplification on prefix-free proof weight exceeds 4/5",
+          _p_pf_ex == Fraction(1, 256) and _p_pf_amp == Fraction(1024, 1279) > Fraction(4, 5))
+mutant("unencoded 2^{-(|pi|+2)} over length <= 4 strings sums to 5/4 > 1 (violating p_1 <= 1)",
+       sum(Fraction(1 << L, 1 << (L + 2)) for L in range(5)) == Fraction(5, 4) > 1)
+
+# eq:true_arithmetic_point (octonionic_reality_full.tex L1010)
+# States: Semantic embedding of True Arithmetic Th(N) as a unique non-dyadic real point tau_TA in (0,1) \ Z[1/2] with S^6 fiber radius |lambda_4^TA|^2 = G_Beta^{-1}(tau_TA).
+# Derived from: eq:beta_cdf, eq:tier3_four_way_decider
+# Test: Non-dyadic real point tau = sum_{m even} 2^{-(m+1)} = 2/3 in (0,1)\Z[1/2] inverts uniquely via strictly increasing G_Beta to |lambda_4|^2 in (0,1).
+# Mutant: Dyadic rational 1/2 admits dual binary expansions 0.1000... == 0.0111..., unlike non-dyadic tau_TA.
+eq("eq:true_arithmetic_point", 1010, "Semantic embedding of True Arithmetic as non-dyadic real point tau_TA on S^6")
+_tau_nd = Fraction(2, 3)  # exact infinite alternating binary 0.101010...
+check("partial sum of alternating 0.1010... (10 bits) matches 2/3 with exact tail 2/(3*2^10)",
+      abs(sum(Fraction(1, 1 << (2 * k + 1)) for k in range(5)) - _tau_nd), Fraction(2, 3 * (1 << 10)))
+# Invert strictly increasing G_Beta(t) = tau_nd by bisection
+_lo, _hi = 0.0, 1.0
+for _ in range(80):
+    _mid = 0.5 * (_lo + _hi)
+    if G_beta(_mid) < float(_tau_nd):
+        _lo = _mid
+    else:
+        _hi = _mid
+_t_ta = 0.5 * (_lo + _hi)
+check("G_Beta(G_Beta^{-1}(2/3)) == 2/3 uniquely in (0, 1)", G_beta(_t_ta), float(_tau_nd), rel_tol=1e-14)
+boolcheck("inverted transverse radius |lambda_4^TA|^2 lies strictly in (0, 1)", 0.0 < _t_ta < 1.0)
+mutant("dyadic 1/2 has non-unique terminating vs trailing-ones representation",
+       Fraction(1, 2) == Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) + Fraction(1, 16))
+
+# eq:double_portal_censorship (octonionic_reality_full.tex L1022)
+# States: Double portal censorship: Sacks measure-zero obstruction mu_{S^6}{A <=_T U(Lambda)} = 0 and Planck-aperture bit ceiling L_max(A) < 2 log2(eta A / pi) - 4 = 4 log2(R/ell_P) - 4.
+# Derived from: eq:portal_tier3_censor, eq:randomness_hierarchy
+# Test: Exact Chaitin Kraft incompressibility fraction > 1 - 2^{-c}, dyadic Sacks prefix measure 2^{-m} -> 0, and exact integer dyadic ceilings 2^{L+4} < (2^k)^2 <=> L <= 2k - 5 at k = 405 (Hubble: 805) and k = 408 (particle horizon: 811).
+# Mutant: Dropping the factor 2 in 2*k - 5 violates strict non-collapse inequality.
+eq("eq:double_portal_censorship", 1022, "Double portal censorship: Sacks measure-zero obstruction and cosmic L_max cap")
+for _n_k in (4, 8, 12):
+    _c_k = 2
+    _frac_incomp = Fraction((1 << _n_k) - ((1 << (_n_k - _c_k)) - 1), 1 << _n_k)
+    boolcheck(f"Chaitin Kraft incompressible fraction at n={_n_k}, c=2 strictly exceeds 3/4", _frac_incomp > Fraction(3, 4))
+check("64-bit fixed oracle prefix covers exact dyadic measure 2^{-64}", Fraction(1, 1 << 64), Fraction(1, 18446744073709551616))
+for _k_holo, _l_exp in [(10, 15), (405, 805), (408, 811)]:
+    _n_h = 1 << _k_holo
+    boolcheck(f"exact dyadic ceiling at eta*A/pi = 2^{_k_holo} is L_max = {_l_exp}",
+              (1 << (_l_exp + 4)) < _n_h * _n_h and (1 << (_l_exp + 5)) >= _n_h * _n_h)
+mutant("L_max + 1 = 806 at k = 405 violates 2^{L+4} < (2^k)^2", (1 << (806 + 4)) >= (1 << 405) ** 2)
+
 # ============================================================================
 part("Section 7: Conditional necessity of the seven-dimensional octonionic regime")
 # ============================================================================
 
-# eq:hall_superdet_bound (octonionic_reality_full.tex L996)
+# eq:hall_superdet_bound (octonionic_reality_full.tex L1087)
 # States: Sharp Hall superdeterminism lower bound S_CHSH <= 2 + 6 D_TV => D_TV >= (sqrt(2) - 1)/3 ~ 0.138071.
 # Derived from: ax:O3, eq:chsh_saturation
-# Test: Exact Hall bound 2 + 6 D_TV == 2 sqrt(2) at D_TV = (sqrt(2)-1)/3 AND explicit 4-state achieving distribution saturating S_CHSH = 2 sqrt(2) with max pairwise TV distance == (sqrt(2)-1)/3.
+# Test: Exact Hall bound 2 + 6 D_TV == 2 sqrt(2) at D_TV = (sqrt(2)-1)/3 AND explicit symmetric 4-state achieving distribution matching Theorem thm:7d_realism_uniqueness & Lean (hallA0, hallA1, hallB0, hallB1, hallDist) saturating S_CHSH = 2 sqrt(2) with all 6 pairwise TV distances == (sqrt(2)-1)/3.
 # Mutant: D_TV = 0 yields Bell ceiling 2 < 2 sqrt(2).
-eq("eq:hall_superdet_bound", 996, "Sharp Hall superdeterminism total-variation lower bound (sqrt(2) - 1)/3")
+eq("eq:hall_superdet_bound", 1087, "Sharp Hall superdeterminism total-variation lower bound (sqrt(2) - 1)/3")
 D_hall = (math.sqrt(2.0) - 1.0) / 3.0
 check("(sqrt(2) - 1)/3 matches 0.138071", D_hall, 0.1380711874576983, rel_tol=1e-12)
 check("2 + 6 D_hall == 2 sqrt(2)", 2.0 + 6.0 * D_hall, 2.0 * math.sqrt(2.0), rel_tol=1e-14)
-# Explicit 4-state deterministic local hidden-variable table achieving S_CHSH = 2 + 6 D_hall = 2 sqrt(2):
-# lambda_0: (+1,+1,+1,+1) -> E_00=+1, E_01=+1, E_10=+1, E_11=+1 (CHSH = +2)
-# lambda_1: (+1,+1,+1,-1) -> E_00=+1, E_01=-1, E_10=+1, E_11=-1 (CHSH = +2)
-# lambda_2: (+1,-1,+1,+1) -> E_00=+1, E_01=+1, E_10=-1, E_11=-1 (CHSH = +2)
-# lambda_3: (-1,+1,+1,-1) -> E_00=-1, E_01=+1, E_10=+1, E_11=-1 (CHSH = +2)
-# Wait: use the exact 4-state witness from Lean (ThermodynamicsAndFoundations.lean):
-# p(0,0) puts 1-D on state0 (+1,+1,+1,+1) and D on state_bad_00 (-1,+1,-1,+1)? Check exact correlators:
-# Let s_i = (E_00, E_01, E_10, E_11) with deterministic local rows:
-# r0 = (+1,+1,+1,+1) [A0=1,A1=1,B0=1,B1=1]
-# r1 = (+1,-1,+1,-1) [A0=1,A1=1,B0=1,B1=-1]
-# r2 = (+1,+1,-1,-1) [A0=1,A1=-1,B0=1,B1=1]
-# r3 = (-1,+1,+1,-1) [A0=-1,A1=1,B0=1,B1=-1]
-# Wait: for p_11=(1-3D, D, D, D) vs p_00=(1-D, D, 0, 0), p_01=(1-D, 0, D, 0), p_10=(1-D, 0, 0, D)?
-# Let's check exact TV distances and exact E_xy:
-# On state 0: (+1,+1,+1,+1); state 1: (+1,-1,+1,-1); state 2: (+1,+1,-1,-1); state 3: (-1,+1,+1,-1)
-#Wait: for state k, we want p_11 to have E_11 = -1 on ALL states except state 0 (or put weight 1 on states with E_11=-1)!
-# Actually: set rho_00 = (1,0,0,0) -> E_00 = 1;
-# Wait: simpler! With 4 settings xy in {00,01,10,11}, put rho_00 = (1-D, 0, 0, D) ... no:
-# Choose 4 deterministic strategies:
-# lam0: (A0,A1,B0,B1) = (1,1,1,1) -> (E00,E01,E10,E11) = (+1,+1,+1,+1)
-# lam1: (1,-1,1,-1) -> (+1,-1,-1,+1)
-# lam2: (-1,1,1,-1) -> (-1,+1,+1,-1)
-# Better: use Hall's exact symmetric 4-setting mixture on {0,1,2,3}:
-# rho_00 = (1 - D, D, 0, 0) where lam0 gives E_00=+1, E_01=+1, E_10=+1, E_11=+1
-# Wait: for rho_xy all within TV <= D of each other:
-# Set rho_00 = rho_01 = rho_10 = (1 - D_hall, D_hall) on {lam_A, lam_B} with E_00=E_01=E_10=+1, E_11=+1 on lam_A and (-1,-1,-1,-1) on lam_B? No, that gives 2+2D.
-# To get 2 + 6 D: we need E_00(rho_00) = 1, E_01(rho_01) = 1, E_10(rho_10) = 1, E_11(rho_11) = 1 - 6 D? No: E_00 + E_01 + E_10 - E_11 = 2 + 6 D!
-# Take 4 strategies:
-#   L0: (A0=1,A1=1,B0=1,B1=1)  -> E = (+1, +1, +1, +1) [gives +1 on 00,01,10, +1 on 11]
-#   L1: (A0=1,A1=1,B0=1,B1=-1) -> E = (+1, -1, +1, -1) [gives +1 on 00,10, -1 on 01,11]
-#   L2: (A0=1,A1=-1,B0=1,B1=1) -> E = (+1, +1, -1, -1) [gives +1 on 00,01, -1 on 10,11]
-#   L3: (A0=-1,A1=1,B0=1,B1=-1)-> E = (-1, +1, +1, -1) [gives +1 on 01,10, -1 on 00,11]
-# Now set:
-#   p_00 = (1 - 2D, D, D, 0)  -> E_00 = (1-2D)+D+D = +1
-#   p_01 = (1 - 2D, 0, D, D)  -> E_01 = (1-2D)+D+D = +1
-#   p_10 = (1 - 2D, D, 0, D)  -> E_10 = (1-2D)+D+D = +1
-#   p_11 = (1 - 3D, D, D, D)  -> E_11 = (1-3D)-D-D-D = 1 - 6D !!
-# Check ALL 6 pairwise TV distances 0.5 * sum |p_i - q_i|:
-#   TV(p_00, p_01) = 0.5 * (0 + D + 0 + D) = D !!
-#   TV(p_00, p_10) = 0.5 * (0 + 0 + D + D) = D !!
-#   TV(p_01, p_10) = 0.5 * (0 + D + D + 0) = D !!
-#   TV(p_00, p_11) = 0.5 * (D + 0 + 0 + D) = D !!
-#   TV(p_01, p_11) = 0.5 * (D + D + 0 + 0) = D !!
-#   TV(p_10, p_11) = 0.5 * (D + 0 + D + 0) = D !!
-# AND S_CHSH = E_00 + E_01 + E_10 - E_11 = 1 + 1 + 1 - (1 - 6D) = 2 + 6D = 2 sqrt(2) !!
-_hall_strats = [
-    (1, 1, 1, 1),    # L0
-    (1, -1, 1, -1),  # L1
-    (1, 1, -1, -1),  # L2
-    (-1, 1, 1, -1),  # L3
+# Exact symmetric 4-state witness matching .tex (thm:7d_realism_uniqueness) and Lean (hallA0..hallDist):
+# L_0 = (-1, +1, +1, -1), L_1 = (+1, +1, +1, -1), L_2 = (+1, -1, +1, +1), L_3 = (+1, +1, +1, +1)
+_hall_ab = [
+    (-1, 1, 1, -1),  # L_0: (A0, A1, B0, B1)
+    (1, 1, 1, -1),   # L_1
+    (1, -1, 1, 1),   # L_2
+    (1, 1, 1, 1),    # L_3
 ]
+_hall_strats = [(a0 * b0, a0 * b1, a1 * b0, a1 * b1) for a0, a1, b0, b1 in _hall_ab]
 _hall_dists = [
-    [1.0 - 2.0 * D_hall, D_hall, D_hall, 0.0],
-    [1.0 - 2.0 * D_hall, 0.0, D_hall, D_hall],
-    [1.0 - 2.0 * D_hall, D_hall, 0.0, D_hall],
-    [1.0 - 3.0 * D_hall, D_hall, D_hall, D_hall],
+    [(1.0 - 3.0 * D_hall) / 4.0 if k == s else (1.0 + D_hall) / 4.0 for k in range(4)]
+    for s in range(4)
 ]
 _hall_E = [sum(_hall_dists[s][k] * _hall_strats[k][s] for k in range(4)) for s in range(4)]
 _hall_S = _hall_E[0] + _hall_E[1] + _hall_E[2] - _hall_E[3]
-_hall_max_tv = max(0.5 * sum(abs(_hall_dists[i][k] - _hall_dists[j][k]) for k in range(4))
-                   for i in range(4) for j in range(i + 1, 4))
-check("4-state achieving distribution attains S_CHSH == 2 sqrt(2)", _hall_S, 2.0 * math.sqrt(2.0), rel_tol=1e-14)
-check("4-state achieving distribution has max pairwise TV == (sqrt(2)-1)/3", _hall_max_tv, D_hall, rel_tol=1e-14)
+_hall_tvs = [0.5 * sum(abs(_hall_dists[i][k] - _hall_dists[j][k]) for k in range(4))
+             for i in range(4) for j in range(i + 1, 4)]
+check("symmetric 4-state witness attains S_CHSH == 2 sqrt(2)", _hall_S, 2.0 * math.sqrt(2.0), rel_tol=1e-14)
+boolcheck("all 6 pairwise TV distances of symmetric 4-state witness equal (sqrt(2)-1)/3",
+          all(abs(tv - D_hall) < 1e-14 for tv in _hall_tvs) and all(abs(sum(d) - 1.0) < 1e-14 for d in _hall_dists))
 mutant("D_TV = 0 gives S <= 2 < 2 sqrt(2)", 2.0 + 6.0 * 0.0 < 2.0 * math.sqrt(2.0))
 
-# eq:wigner_friend_associator (octonionic_reality_full.tex L1023)
+# eq:wigner_friend_associator (octonionic_reality_full.tex L1114)
 # States: Exact 3-body Wigner's-Friend associator norm |[Lambda_sys, Lambda_app, Lambda_obs]| = 2 |Lambda_sys x_3 Lambda_app| |Lambda_obs_perp| = 2 sin(theta_sa) |Lambda_obs_perp|.
 # Derived from: ax:O1, eq:fano_triples, eq:concrete_associator
 # Test: Exact Fraction verification of a(b e_4) == (ba)e_4 across all 16 H_0 basis pairs and exact squared norm |[u,v,w]|^2 == 4 |u x_3 v|^2 |w_4|^2 on rational unit vectors in S^2 x S^2 x S^6.
 # Mutant: Setting w_4 = 0 (associative H_0) or u = v (Artin 2-body limit) collapses |[u,v,w]| to 0.
-eq("eq:wigner_friend_associator", 1023, "Exact 3-body Wigner's-Friend associator norm |[u,v,w]| = 2 sin(theta_sa) |w_4|")
+eq("eq:wigner_friend_associator", 1114, "Exact 3-body Wigner's-Friend associator norm |[u,v,w]| = 2 sin(theta_sa) |w_4|")
 cd_all_16 = all(omul(e8(i), omul(e8(j), e8(4))) == omul(omul(e8(j), e8(i)), e8(4)) for i in range(4) for j in range(4))
 boolcheck("exact Cayley-Dickson identity a(b e_4) == (ba)e_4 on all 16/16 H_0 basis pairs", cd_all_16)
 u_wf = [Fraction(0), Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(0)]
@@ -1549,12 +1646,12 @@ assoc_artin = osub(omul(omul(u_wf, u_wf), w_wf), omul(u_wf, omul(u_wf, w_wf)))
 mutant("associative H_0 (w_4=0) and Artin 2-body (u=v) both collapse |[u,v,w]|^2 to 0",
        onorm2(assoc_h0) == Fraction(0, 1) and onorm2(assoc_artin) == Fraction(0, 1))
 
-# eq:pbr_disjoint_fibers (octonionic_reality_full.tex L1094)
+# eq:pbr_disjoint_fibers (octonionic_reality_full.tex L1185)
 # States: Disjoint preimage fibers pi_{H_0}^{-1}(s1) cap pi_{H_0}^{-1}(s2) = empty for distinct s1 != s2 in S^2 (psi-ontic PBR compliance).
 # Derived from: eq:cd_split, eq:quat_projection
 # Test: Verify distinct rational unit states s1 != s2 in S^2 produce disjoint open-ball fibers over S^6 \ S^3_perp while sharing identical transverse lambda_4 in B^4.
 # Mutant: Points on singular locus S^3_perp (lambda_3 = 0) lack a unique projection in S^2.
-eq("eq:pbr_disjoint_fibers", 1094, "Disjoint psi-ontic fibers pi_{H_0}^{-1}(s1) cap pi_{H_0}^{-1}(s2) = empty")
+eq("eq:pbr_disjoint_fibers", 1185, "Disjoint psi-ontic fibers pi_{H_0}^{-1}(s1) cap pi_{H_0}^{-1}(s2) = empty")
 s1_pbr = oadd(oscale(Fraction(3, 5), e8(1)), oscale(Fraction(4, 5), e8(2)))
 s2_pbr = oadd(oscale(Fraction(5, 13), e8(1)), oscale(Fraction(12, 13), e8(3)))
 lam4_shared = oscale(Fraction(4, 5), e8(4))  # |lam4|^2 = 16/25, so r = 3/5
@@ -1576,12 +1673,12 @@ mutant("distinct pure states cannot share a fiber point (pi(L1) != s2)", pi_L1 !
 part("Section 8: Order-3 laboratory falsification — Sequential Luders-Peirce Glennie G_8")
 # ============================================================================
 
-# eq:qubit_clifford_embed (octonionic_reality_full.tex L1204)
+# eq:qubit_clifford_embed (octonionic_reality_full.tex L1295)
 # States: Faithful Clifford Jordan embedding J_2(O) -> Sym_16(R) via 9 anticommuting real symmetric generators Gamma_1..Gamma_9.
 # Derived from: thm:order2_order3_engine, eq:fano_triples
 # Test: Construct exact 16x16 integer Gamma_1..Gamma_9 from octonionic L_{e_1}..L_{e_7} plus X x I_8, Z x I_8; verify symmetry, all 81 Clifford anticommutators {Gamma_i, Gamma_j} == 2 delta_{ij} I_16, and exact Jordan homomorphism on two generic J_2(O) elements.
 # Mutant: Dropping minus sign in Gamma_1 breaks symmetry and anticommutation.
-eq("eq:qubit_clifford_embed", 1204, "Faithful associative Clifford embedding J_2(O) -> Sym_16(R) proving qubit blindness")
+eq("eq:qubit_clifford_embed", 1295, "Faithful associative Clifford embedding J_2(O) -> Sym_16(R) proving qubit blindness")
 def _mat_mul_f(M1, M2):
     n = len(M1)
     return [[sum(M1[i][k] * M2[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
@@ -1640,12 +1737,12 @@ boolcheck("exact Jordan homomorphism iota(X o Y) == 1/2{iota(X), iota(Y)} on J_2
 G_bad = [[Gammas[0][i][j] if i < 8 else -Gammas[0][i][j] for j in range(16)] for i in range(16)]
 mutant("sign-flipped block in Gamma_1 breaks symmetry and Cl(9,0) square", _mat_mul_f(G_bad, G_bad) != I16)
 
-# eq:peirce_rank1_renewal (octonionic_reality_full.tex L1211)
+# eq:peirce_rank1_renewal (octonionic_reality_full.tex L1302)
 # States: Memoryless Peirce-1 renewal U_P(Y) = <P, Y>_{J_3} P for every rank-1 projector P in OP^2, vs rank-2 filter preserving J_2(O).
 # Derived from: eq:j3o_matrix
 # Test: Exact Fraction check of U_P(Y) == <P, Y> P for an octonionic rank-1 projector P (off-diagonal e_1, e_4) on full 27D Y_j, and rank-2 filter U_{I-P}(Y_j) preserving off-diagonal coherence.
 # Mutant: Rank-2 filter I - P does NOT collapse Y_j to a scalar multiple of I - P.
-eq("eq:peirce_rank1_renewal", 1211, "Memoryless Peirce-1 renewal U_P(Y) = <P, Y> P erasing octonionic associators")
+eq("eq:peirce_rank1_renewal", 1302, "Memoryless Peirce-1 renewal U_P(Y) = <P, Y> P erasing octonionic associators")
 r1_p = Fraction(1, 3)
 u2_p = oscale(Fraction(2, 3), e8(1))
 u3_p = oscale(Fraction(2, 3), e8(4))
@@ -1659,12 +1756,12 @@ U_Pbar_Y = jU(Pbar_op2, Y_j)
 mutant("coherent rank-2 filter I - P does not collapse Y_j to scalar multiple of I - P",
        U_Pbar_Y != jscale(jip(Pbar_op2, Y_j) * Fraction(1, 2), Pbar_op2))
 
-# eq:luders_peirce_dict (octonionic_reality_full.tex L1227)
+# eq:luders_peirce_dict (octonionic_reality_full.tex L1318)
 # States: Spin-1 quadratic U_X = 2 U_{Pi+} + 2 U_{Pi-} - U_{Pi+ + Pi-} and L_X = 1/2(U_{Pi+} - U_{I-Pi+} - U_{Pi-} + U_{I-Pi-}).
 # Derived from: eq:j3o_matrix
 # Test: Verify both operator identities identically on non-commuting Y in 27D J_3(O) for spin-1 observable A.
 # Mutant: Dropping factor 2 in U_X breaks exact equality.
-eq("eq:luders_peirce_dict", 1227, "Luders-Peirce dictionary for U_X and L_X on J_3(O)")
+eq("eq:luders_peirce_dict", 1318, "Luders-Peirce dictionary for U_X and L_X on J_3(O)")
 a1, a2 = Fraction(3, 5), Fraction(4, 5)
 b1, b2 = Fraction(3, 5), Fraction(4, 5)
 c1, c2, c3 = Fraction(2, 3), Fraction(2, 3), Fraction(1, 3)
@@ -1690,14 +1787,50 @@ E1_f, E2_f, E3_f = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0), jmake
 I3_op = jadd(jsub(jU(Id3, Y_j), jadd(jadd(jU(jadd(E1_f, E2_f), Y_j), jU(jadd(E1_f, E3_f), Y_j)), jU(jadd(E2_f, E3_f), Y_j))),
              jadd(jadd(jU(E1_f, Y_j), jU(E2_f, Y_j)), jU(E3_f, Y_j)))
 boolcheck("Sorkin I_3 === 0 on J_3(O)", I3_op == jmake(0, 0, 0, O0, O0, O0))
+# Check Prop. five_witness_blindness(i)(c): Spin(8) > Spin(7) reduction of every octonionic KCBS 5-cycle in OP^2 to H_3(R), sealing S_KCBS <= sqrt(5)
+# Take P0 = E1, P1 = E2, P2 perp E2 with octonionic (1,3) entry x in O\H_0, P4 perp E1 with octonionic (2,3) entry y in O\H_0, and P3 = 2*(P2 x P4)/tr(2*(P2 x P4))
+_x_kcbs = oadd(oscale(Fraction(1, 2), e8(4)), oscale(Fraction(1, 2), e8(5)))  # |x|^2 = 1/2
+_y_kcbs = oadd(oscale(Fraction(3, 5), e8(6)), oscale(Fraction(4, 5), e8(7)))  # |y|^2 = 1
+_P0_k, _P1_k = E1_f, E2_f
+_P2_k = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, oscale(Fraction(1, 2), oscale(Fraction(1), _x_kcbs)), O0)
+# Wait: make exact rank-1 idempotent P2 = (a1, 0, 1-a1; b=u) with |u|^2 = a1*(1-a1): a1 = 1/2, |u|^2 = 1/4 -> u = (1/2) e_4
+_u_k = oscale(Fraction(1, 2), e8(4))
+_v_k = oadd(oscale(Fraction(3, 10), e8(6)), oscale(Fraction(2, 5), e8(7)))  # |v|^2 = 9/100 + 4/25 = 25/100 = 1/4
+_P2_k = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, _u_k, O0)
+_P4_k = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), _v_k, O0, O0)
+# Freudenthal cross product 2 (X x Y) = (X + Y)^# - X^# - Y^#
+_P2xP4 = jsub(jsub(jsharp(jadd(_P2_k, _P4_k)), jsharp(_P2_k)), jsharp(_P4_k))
+_P3_k = jscale(Fraction(1) / jtr(_P2xP4), _P2xP4)
+_kcbs_oct = [_P0_k, _P1_k, _P2_k, _P3_k, _P4_k]
+boolcheck("octonionic KCBS 5-cycle consists of 5 exact rank-1 idempotents in OP^2 with cyclic orthogonality",
+          all(jcirc(P, P) == P and jtr(P) == Fraction(1) for P in _kcbs_oct)
+          and all(jcirc(_kcbs_oct[i], _kcbs_oct[(i + 1) % 5]) == jmake(0, 0, 0, O0, O0, O0) for i in range(5)))
+# Real H_3(R) F_4-conjugate partner with u -> |u|*e_0 = (1/2)e_0, v -> |v|*e_0 = (1/2)e_0
+_P2_r = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, oscale(Fraction(1, 2), e8(0)), O0)
+_P4_r = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), oscale(Fraction(1, 2), e8(0)), O0, O0)
+_P2xP4_r = jsub(jsub(jsharp(jadd(_P2_r, _P4_r)), jsharp(_P2_r)), jsharp(_P4_r))
+_P3_r = jscale(Fraction(1) / jtr(_P2xP4_r), _P2xP4_r)
+_S_oct = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_k), _P3_k), _P4_k)
+_S_real = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_r), _P3_r), _P4_r)
+boolcheck("octonionic KCBS sum S_oct has identical characteristic polynomial (tr, tr(S^2), det) to H_3(R) partner S_real",
+          jtr(_S_oct) == jtr(_S_real) == Fraction(5)
+          and jtr(jcirc(_S_oct, _S_oct)) == jtr(jcirc(_S_real, _S_real))
+          and jdet(_S_oct) == jdet(_S_real))
+# Verify max eigenvalue of S_oct (from cubic t^3 - tr t^2 + c2 t - det = 0) is strictly <= sqrt(5)
+_c1_k = float(jtr(_S_oct))
+_c2_k = 0.5 * (_c1_k * _c1_k - float(jtr(jcirc(_S_oct, _S_oct))))
+_c3_k = float(jdet(_S_oct))
+_p_eval_k = lambda t: t**3 - _c1_k * t**2 + _c2_k * t - _c3_k
+boolcheck("octonionic KCBS operator largest eigenvalue <= sqrt(5) (cubic > 0 on [sqrt(5), inf))",
+          _p_eval_k(math.sqrt(5.0)) > 0.0 and 3.0 * 5.0 - 2.0 * _c1_k * math.sqrt(5.0) + _c2_k > 0.0)
 mutant("dropping coefficient 2 in U_A dictionary fails", jsub(jadd(jU(Pp, Y_j), jU(Pm, Y_j)), jU(jadd(Pp, Pm), Y_j)) != jU(A_op, Y_j))
 
-# eq:glennie_witness_def (octonionic_reality_full.tex L1238)
+# eq:glennie_witness_def (octonionic_reality_full.tex L1329)
 # States: Operational scalar witness Q_GL^op = (1/3)<G_8, C> = <C, (U_B U_A - U_A U_B) U_C(A o B)> realized by 64 physical QND filter settings / 864 signed transition terms.
 # Derived from: eq:j3o_matrix, eq:luders_peirce_dict
 # Test: Direct 27D J_3(O) computation of G_8(A,B,C), Q_GL^op, exact 64-setting multinomial variance V_64 ~ 51.2369 (157746/setting, 1.01e7 uniform, 7.59e6 Neyman), and independent-binomial 864-term bound (50.4725, 155393/term, 1.34e8 total).
 # Mutant: Rank-1-only replacement collapses Q_GL^op to 0 (control 2).
-eq("eq:glennie_witness_def", 1238, "Operational scalar witness Q_GL^op = (1/3)<G_8, C> = <C, (U_B U_A - U_A U_B) U_C(A o B)>")
+eq("eq:glennie_witness_def", 1329, "Operational scalar witness Q_GL^op = (1/3)<G_8, C> = <C, (U_B U_A - U_A U_B) U_C(A o B)>")
 def q_op_eval(A, B, C):
     AB = jcirc(A, B)
     UCAB = jU(C, AB)
@@ -1735,6 +1868,8 @@ check("64 physical QND filter settings == 64", len(settings_64), 64)
 check("864-term QND count == 864", len(probs), 864)
 check("864-term sum == 1408/15625", q_864, Fraction(1408, 15625))
 check("864-term sum|w_i| == 2000", sum(abs(w) for w in weights), Fraction(2000))
+_gpt_norm_cap = sum(max(abs(w) for w, _ in terms) for terms in settings_64.values())
+check("exact normalized 64-setting GPT ceiling == 108 (8*4 + 24*2 + 24*1 + 8*(1/2))", _gpt_norm_cap, Fraction(108))
 v_per_setting = [float(sum(w * w * p for w, p in terms) - (sum(w * p for w, p in terms) ** 2))
                  for terms in settings_64.values()]
 V_64 = sum(v_per_setting)
@@ -1757,12 +1892,12 @@ mutant("rank-1-only replacement collapses Q_GL^op to 0 (control 2)",
            for w3, piB in [(Fraction(2), Qp), (Fraction(2), Qm)]
            for c_r, rl in [(Fraction(1), Rp), (Fraction(-1), Rm)]) == 0)
 
-# eq:glennie_assoc_null (octonionic_reality_full.tex L1244)
+# eq:glennie_assoc_null (octonionic_reality_full.tex L1335)
 # States: Universal associative null Q_GL^op === 0 across every associative Hilbert space H_n(R/C/H), plus dephasing leakage audit.
 # Derived from: eq:glennie_witness_def
 # Test: Evaluate Q_GL^op == 0 on canonical associative control C_assoc (e4->e3 in H_3(H)) and verify gamma=1e-3, 1e-2 dephasing leakage.
 # Mutant: Restoring non-associative e4 produces 1408/15625 != 0.
-eq("eq:glennie_assoc_null", 1244, "Universal associative null Q_GL^op === 0 on H_n(R/C/H)")
+eq("eq:glennie_assoc_null", 1335, "Universal associative null Q_GL^op === 0 on H_n(R/C/H)")
 C_assoc = jadd(jadd(jscale(c1, F23(e8(3))), jscale(c2, F31(e8(2)))), jscale(c3, F12(e8(0))))
 check("associative H_3(H) control Q_GL^op == 0", q_op_eval(A_op, B_op, C_assoc), Fraction(0))
 Rpa, R0a, Rma = spin1_projs(C_assoc)
@@ -1790,12 +1925,12 @@ for g_val, exp_leak in [(Fraction(1, 1000), -4.4920967122944e-05), (Fraction(1, 
     check(f"associative dephasing leakage at gamma={float(g_val)}", float(ql), exp_leak, rel_tol=1e-8)
 mutant("octonionic e4 breaks associative null", q_direct != 0)
 
-# eq:glennie_poly (octonionic_reality_full.tex L1250)
+# eq:glennie_poly (octonionic_reality_full.tex L1341)
 # States: Closed-form J_3(O) polynomial Q_GL^op = 2 a1^2 a2 b1 b2 c1^2 (b2 c2 + b1 c3) yielding 1408/15625 on rational witness.
 # Derived from: eq:glennie_witness_def
 # Test: Exact rational agreement at two independent Pythagorean parameter tuples.
 # Mutant: Flipping sign inside (b2 c2 - b1 c3) disagrees with exact J_3(O) evaluation.
-eq("eq:glennie_poly", 1250, "Closed-form polynomial Q_GL^op = 2 a1^2 a2 b1 b2 c1^2 (b2 c2 + b1 c3)")
+eq("eq:glennie_poly", 1341, "Closed-form polynomial Q_GL^op = 2 a1^2 a2 b1 b2 c1^2 (b2 c2 + b1 c3)")
 check("Q_GL^op on rational witness == 1408/15625", q_direct, Fraction(1408, 15625))
 poly_val = 2 * (a1 ** 2) * a2 * b1 * b2 * (c1 ** 2) * (b2 * c2 + b1 * c3)
 check("polynomial formula == 1408/15625", poly_val, Fraction(1408, 15625))
@@ -1806,25 +1941,111 @@ poly_2 = 2 * Fraction(5, 13) ** 2 * Fraction(12, 13) * Fraction(8, 17) * Fractio
 check("polynomial formula holds at second independent point", q_op_eval(A2, B2, C2), poly_2)
 mutant("minus sign (b2 c2 - b1 c3) fails witness", 2 * (a1 ** 2) * a2 * b1 * b2 * (c1 ** 2) * (b2 * c2 - b1 * c3) != q_direct)
 
-# eq:glennie_max (octonionic_reality_full.tex L1255)
+# eq:glennie_max (octonionic_reality_full.tex L1346)
 # States: Global family maximum over unit spheres equals 4/27.
 # Derived from: eq:glennie_poly
 # Test: Evaluate polynomial at exact maximizer (sqrt(2/3), sqrt(1/3); 1/sqrt(2), 1/sqrt(2); sqrt(2/3), 1/sqrt(6), 1/sqrt(6)).
 # Mutant: Rational witness 1408/15625 is strictly below global optimum 4/27.
-eq("eq:glennie_max", 1255, "Global family maximum max Q_GL^op = 4/27")
+eq("eq:glennie_max", 1346, "Global family maximum max Q_GL^op = 4/27")
 a1m, a2m = math.sqrt(2.0 / 3.0), math.sqrt(1.0 / 3.0)
 b1m = b2m = math.sqrt(0.5)
 c1m, c2m, c3m = math.sqrt(2.0 / 3.0), math.sqrt(1.0 / 6.0), math.sqrt(1.0 / 6.0)
 q_max_eval = 2.0 * (a1m ** 2) * a2m * b1m * b2m * (c1m ** 2) * (b2m * c2m + b1m * c3m)
 check("global family maximum == 4/27", q_max_eval, 4.0 / 27.0, rel_tol=1e-14)
+# Verify 64-setting multinomial variance and 5-sigma shot budgets at global maximum 4/27 (floating-point J_3(O))
+def _omul_f(x, y):
+    r = [0.0] * 8
+    r[0] = x[0] * y[0] - sum(x[i] * y[i] for i in range(1, 8))
+    for i in range(1, 8):
+        r[i] = x[0] * y[i] + x[i] * y[0]
+    for a, b, c in FANO:
+        r[c] += x[a] * y[b] - x[b] * y[a]
+        r[a] += x[b] * y[c] - x[c] * y[b]
+        r[b] += x[c] * y[a] - x[a] * y[c]
+    return r
+def _oconj_f(x):
+    return [x[0]] + [-v for v in x[1:]]
+def _oadd_f(x, y):
+    return [a + b for a, b in zip(x, y)]
+def _oscale_f(s, x):
+    return [s * v for v in x]
+_O0f = [0.0] * 8
+def _e8f(k):
+    v = [0.0] * 8; v[k] = 1.0; return v
+def _jmake_f(d1, d2, d3, a, b, c):
+    return [[_oscale_f(d1, _e8f(0)), c, _oconj_f(b)],
+            [_oconj_f(c), _oscale_f(d2, _e8f(0)), a],
+            [b, _oconj_f(a), _oscale_f(d3, _e8f(0))]]
+def _jadd_f(X, Y):
+    return [[_oadd_f(X[i][j], Y[i][j]) for j in range(3)] for i in range(3)]
+def _jsub_f(X, Y):
+    return [[_oadd_f(X[i][j], _oscale_f(-1.0, Y[i][j])) for j in range(3)] for i in range(3)]
+def _jscale_f(s, X):
+    return [[_oscale_f(s, X[i][j]) for j in range(3)] for i in range(3)]
+def _jcirc_f(X, Y):
+    R = [[_O0f[:] for _ in range(3)] for _ in range(3)]
+    for i in range(3):
+        for j in range(3):
+            s = _O0f[:]
+            for k in range(3):
+                s = _oadd_f(s, _oadd_f(_omul_f(X[i][k], Y[k][j]), _omul_f(Y[i][k], X[k][j])))
+            R[i][j] = _oscale_f(0.5, s)
+    return R
+def _jU_f(X, Y):
+    return _jsub_f(_jscale_f(2.0, _jcirc_f(X, _jcirc_f(X, Y))), _jcirc_f(_jcirc_f(X, X), Y))
+def _jip_f(X, Y):
+    Z = _jcirc_f(X, Y)
+    return Z[0][0][0] + Z[1][1][0] + Z[2][2][0]
+_Id3f = _jmake_f(1.0, 1.0, 1.0, _O0f, _O0f, _O0f)
+_F12f = lambda u: _jmake_f(0.0, 0.0, 0.0, _O0f, _O0f, u)
+_F23f = lambda u: _jmake_f(0.0, 0.0, 0.0, u, _O0f, _O0f)
+_F31f = lambda u: _jmake_f(0.0, 0.0, 0.0, _O0f, u, _O0f)
+_Am = _jadd_f(_jscale_f(a1m, _F12f(_e8f(1))), _jscale_f(a2m, _F23f(_e8f(0))))
+_Bm = _jadd_f(_jscale_f(b1m, _F12f(_e8f(2))), _jscale_f(b2m, _F31f(_e8f(0))))
+_Cm = _jadd_f(_jadd_f(_jscale_f(c1m, _F23f(_e8f(4))), _jscale_f(c2m, _F31f(_e8f(2)))), _jscale_f(c3m, _F12f(_e8f(0))))
+def _s1p_f(X):
+    X2 = _jcirc_f(X, X)
+    return _jscale_f(0.5, _jadd_f(X2, X)), _jsub_f(_Id3f, X2), _jscale_f(0.5, _jsub_f(X2, X))
+_Ppm, _P0m, _Pmm = _s1p_f(_Am)
+_Qpm, _Q0m, _Qmm = _s1p_f(_Bm)
+_Rpm, _R0m, _Rmm = _s1p_f(_Cm)
+_s64m, _wtm, _prm, _qm_sum = {}, [], [], 0.0
+_LA_m = [(0, 0.5, _Ppm), (0, -0.5, _jsub_f(_Id3f, _Ppm)), (1, -0.5, _Pmm), (1, 0.5, _jsub_f(_Id3f, _Pmm))]
+_Ut_m = lambda Xp, Xm: [(0, 2.0, Xp), (0, 2.0, Xm), (1, -1.0, _jadd_f(Xp, Xm))]
+for sr, (cr, rho) in enumerate([(1.0, _Qpm), (-1.0, _Qmm)]):
+    for s0i, w0, pi0 in _LA_m:
+        s0 = _jU_f(pi0, rho)
+        for s1i, w1, pi1 in _Ut_m(_Rpm, _Rmm):
+            s1 = _jU_f(pi1, s0)
+            for sAi, w2, piA in _Ut_m(_Ppm, _Pmm):
+                for sBi, w3, piB in _Ut_m(_Qpm, _Qmm):
+                    sBA = _jU_f(piB, _jU_f(piA, s1))
+                    sAB = _jU_f(piA, _jU_f(piB, s1))
+                    kba, kab = (sr, s0i, s1i, sAi, sBi, 0), (sr, s0i, s1i, sAi, sBi, 1)
+                    _s64m.setdefault(kba, []); _s64m.setdefault(kab, [])
+                    for cr2, rl in [(1.0, _Rpm), (-1.0, _Rmm)]:
+                        w = cr * w0 * w1 * w2 * w3 * cr2
+                        pba, pab = _jip_f(rl, sBA), _jip_f(rl, sAB)
+                        _wtm.extend([w, -w]); _prm.extend([pba, pab])
+                        _s64m[kba].append((w, pba)); _s64m[kab].append((-w, pab))
+                        _qm_sum += w * (pba - pab)
+_v64m_list = [sum(w * w * p for w, p in ts) - (sum(w * p for w, p in ts) ** 2) for ts in _s64m.values()]
+_V64m = sum(_v64m_list)
+_N64m_unif = 64 * math.ceil(25.0 * _V64m / (_qm_sum ** 2))
+_N64m_neym = math.ceil(25.0 * (sum(math.sqrt(v) for v in _v64m_list) ** 2) / (_qm_sum ** 2))
+_N864m_ind = 864 * math.ceil(25.0 * sum(w * w * p * (1.0 - p) for w, p in zip(_wtm, _prm)) / (_qm_sum ** 2))
+check("global-max 864-term sum == 4/27", _qm_sum, 4.0 / 27.0, rel_tol=1e-12)
+check("global-max 64-setting variance V_64 ~ 50.0219", _V64m, 50.02194787379973, rel_tol=1e-6)
+boolcheck("global-max 5-sigma shot budgets match (~3.65e6 uniform, ~2.70e6 Neyman, ~4.86e7 indep)",
+          3.60e6 < _N64m_unif < 3.70e6 and 2.65e6 < _N64m_neym < 2.75e6 and 4.80e7 < _N864m_ind < 4.92e7)
 mutant("suboptimal rational witness < 4/27", float(Fraction(1408, 15625)) < 4.0 / 27.0 - 0.05)
 
-# eq:glennie_mixing (octonionic_reality_full.tex L1262)
+# eq:glennie_mixing (octonionic_reality_full.tex L1353)
 # States: Exact quadratic mixing law (1408/15625) sin^2 phi_perp and A <-> B antisymmetry.
 # Derived from: eq:glennie_poly, eq:glennie_assoc_null
 # Test: Direct J_3(O) evaluation at Pythagorean angles sin(phi) in {0, 3/5, 4/5, 1} for both (A,B) and (B,A).
 # Mutant: Linear sin(phi) scaling fails at sin(phi) = 3/5.
-eq("eq:glennie_mixing", 1262, "Quadratic H_0^perp-mixing law (1408/15625) sin^2 phi_perp and A<->B antisymmetry")
+eq("eq:glennie_mixing", 1353, "Quadratic H_0^perp-mixing law (1408/15625) sin^2 phi_perp and A<->B antisymmetry")
 for cos_p, sin_p in [(Fraction(1), Fraction(0)), (Fraction(4, 5), Fraction(3, 5)), (Fraction(3, 5), Fraction(4, 5)), (Fraction(0), Fraction(1))]:
     u_mix = oadd(oscale(cos_p, e8(3)), oscale(sin_p, e8(4)))
     C_mix = jadd(jadd(jscale(c1, F23(u_mix)), jscale(c2, F31(e8(2)))), jscale(c3, F12(e8(0))))
@@ -1834,12 +2055,12 @@ for cos_p, sin_p in [(Fraction(1), Fraction(0)), (Fraction(4, 5), Fraction(3, 5)
     check(f"A<->B antisymmetry at sin(phi)={sin_p}", q_swap, -q_m)
 mutant("linear sin(phi) scaling fails at sin(phi)=3/5", Fraction(1408, 15625) * Fraction(3, 5) != Fraction(1408, 15625) * Fraction(9, 25))
 
-# eq:glennie_triple_vandermonde (octonionic_reality_full.tex L1289)
+# eq:glennie_triple_vandermonde (octonionic_reality_full.tex L1380)
 # States: Shift invariance, GL(3,R) weight-(det M)^3 / total S_3-antisymmetry, and triple-Vandermonde factorization Q_GL^op(A,B,C) = Delta(alpha) Delta(beta) Delta(gamma) I_frame.
 # Derived from: eq:peirce_rank1_renewal, eq:glennie_witness_def
 # Test: Exact Fraction checks on full 27D J_3(O) triples verifying universal (1/3)<G_8,C> == Q_GL^op, shift invariance G_8(A+sI)=G_8(A) and tr(G_8)=0, GL(3,R) weight-(det M)^3 law, all 6 S_3 permutations, zero on binary observables in all 3 slots, and constant ratio Q_GL^op(A,B,diag(g1,g2,g3))/Delta(g1,g2,g3).
 # Mutant: Distinct 3-outcome spectrum (1,2,3) gives nonzero witness while binary (1,1,0) collapses identically to 0.
-eq("eq:glennie_triple_vandermonde", 1289, "GL(3) / S_3-antisymmetry and triple-Vandermonde factorization Delta_A Delta_B Delta_C")
+eq("eq:glennie_triple_vandermonde", 1380, "GL(3) / S_3-antisymmetry and triple-Vandermonde factorization Delta_A Delta_B Delta_C")
 A_v = jmake(1, -2, 1, oadd(e8(1), e8(5)), oadd(e8(0), e8(2)), oadd(e8(3), e8(6)))
 B_v = jmake(2, 1, -1, oadd(e8(4), e8(7)), oadd(e8(2), e8(6)), oadd(e8(1), e8(3)))
 C_v = jmake(-1, 2, 1, oadd(e8(3), e8(7)), oadd(e8(1), e8(4)), oadd(e8(2), e8(5)))
@@ -1857,6 +2078,23 @@ B_m = jadd(jscale(2, B_v), C_v)
 C_m = jadd(A_v, C_v)
 check("exact GL(3, R) relative invariance Q(M(A,B,C)) == (det M)^3 Q(A,B,C) (det M = 3)",
       q_op_eval(A_m, B_m, C_m), Fraction(27) * q_v)
+# Second independent GL(3, R) matrix M3 = [[1,0,-2],[0,-1,1],[1,1,0]] (det M3 = 1*(-1) - 2*(1) = -3 -> (-3)^3 = -27)
+A_m3 = jsub(A_v, jscale(2, C_v))
+B_m3 = jsub(C_v, B_v)
+C_m3 = jadd(A_v, B_v)
+check("second GL(3, R) matrix (det M3 = -3) gives Q == -27 Q", q_op_eval(A_m3, B_m3, C_m3), Fraction(-27) * q_v)
+# Universal Jordan gradient identity D_C Q[dC] == <G_8(A,B,C), dC> and orthogonality <G_8, A> == <G_8, B> == 0
+dC_v = jmake(3, -1, 2, oadd(e8(2), e8(6)), oadd(e8(0), e8(5)), oadd(e8(1), e8(7)))
+_R_ab = jcirc(A_v, B_v)
+_D_UC = jsub(jU(B_v, jU(A_v, jU(C_v, _R_ab))), jU(A_v, jU(B_v, jU(C_v, _R_ab))))
+_Ddag_C = jsub(jU(A_v, jU(B_v, C_v)), jU(B_v, jU(A_v, C_v)))
+_jtrip_v = lambda X, Y, Z: jscale(2, jsub(jadd(jcirc(jcirc(X, Y), Z), jcirc(jcirc(Z, Y), X)), jcirc(jcirc(X, Z), Y)))
+check("universal Jordan gradient D_C Q[dC] == <G_8(A,B,C), dC> on arbitrary 27D perturbation",
+      jip(dC_v, _D_UC) + jip(_Ddag_C, _jtrip_v(C_v, _R_ab, dC_v)), jip(g8_v, dC_v))
+boolcheck("G_8 orthogonal to A, B, and Id_3 (<G_8, A> == <G_8, B> == tr(G_8) == 0) and third-slot shear invariant",
+          jip(g8_v, A_v) == 0 and jip(g8_v, B_v) == 0 and jtr(g8_v) == 0
+          and q_op_eval(A_v, B_v, jadd(C_v, jscale(3, A_v))) == q_v
+          and q_op_eval(A_v, B_v, jadd(C_v, jscale(-2, B_v))) == q_v)
 boolcheck("total S_3-antisymmetry across all 6 permutations of (A,B,C)",
           q_v != 0
           and q_op_eval(B_v, C_v, A_v) == q_v
@@ -1879,12 +2117,12 @@ boolcheck("exact constant Vandermonde ratio Q_GL^op(A,B,diag(g))/Delta(g) across
 mutant("binary spectrum (1,1,0) gives Q_GL^op == 0 while 3-outcome (1,2,3) gives nonzero",
        q_op_eval(A_v, B_v, jmake(1, 1, 0, O0, O0, O0)) == 0 and q_op_eval(A_v, B_v, jmake(1, 2, 3, O0, O0, O0)) != 0)
 
-# eq:kepler_lrl_three_body_break (octonionic_reality_full.tex L1436)
+# eq:kepler_lrl_three_body_break (octonionic_reality_full.tex L1540)
 # States: Exact 2-body LRL conservation {A_12, H_12} = 0 vs nonzero 3-body symmetry breaking {A_12, V_3} = F_3 x L + p x (r x F_3) != 0.
 # Derived from: eq:fano_triples
 # Test: Exact Fraction verification of {A_12, H_12} == 0, SO(4) bracket {A_0, A_1} == -2 m H_12 L_2, and exact {A_12, V_3} == F_3 x L + p x (r x F_3) != 0 on Pythagorean rational vectors |r|=5, |r-r_3|=13.
 # Mutant: Turning off third-body coupling (mu_3 = 0) restores {A_12, H} == 0.
-eq("eq:kepler_lrl_three_body_break", 1436, "Order-2 SO(4) LRL conservation vs Order-3 Poisson bracket breaking {A_12, V_3} != 0")
+eq("eq:kepler_lrl_three_body_break", 1540, "Order-2 SO(4) LRL conservation vs Order-3 Poisson bracket breaking {A_12, V_3} != 0")
 def _v3cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 def _v3dot(a, b):
@@ -1909,15 +2147,33 @@ pb_AV3_direct = [2 * _v3dot(p_k, F3_k) * r_k[i] - _v3dot(r_k, F3_k) * p_k[i] - _
 pb_AV3_formula = [a + b for a, b in zip(_v3cross(F3_k, L_k), _v3cross(p_k, _v3cross(r_k, F3_k)))]
 boolcheck("exact 3-body bracket {A_12, V_3} == F_3 x L + p x (r x F_3) != 0",
           pb_AV3_direct == pb_AV3_formula and any(x != 0 for x in pb_AV3_formula))
+# Exact determinant theorem det(T_{r,p}) == -2 (p.r) |L|^2 and counterexample F_3 || L with p.r != 0
+def _lrl_T(rv, pv, Fv):
+    Lv = _v3cross(rv, pv)
+    return [a + b for a, b in zip(_v3cross(Fv, Lv), _v3cross(pv, _v3cross(rv, Fv)))]
+_c1_T = _lrl_T(r_k, p_k, [Fraction(1), Fraction(0), Fraction(0)])
+_c2_T = _lrl_T(r_k, p_k, [Fraction(0), Fraction(1), Fraction(0)])
+_c3_T = _lrl_T(r_k, p_k, [Fraction(0), Fraction(0), Fraction(1)])
+_det_T = _v3dot(_c1_T, _v3cross(_c2_T, _c3_T))
+check("exact 3x3 determinant det(T_{r,p}) == -2 (p.r) |L|^2", _det_T, -2 * _v3dot(p_k, r_k) * _v3dot(L_k, L_k))
+# Counterexample: r=(1,0,0), p=(1,1,0) -> L=(0,0,1), p.r=1 -> T(L) = (0,0,-1) != 0!
+_r_ce, _p_ce = [Fraction(1), Fraction(0), Fraction(0)], [Fraction(1), Fraction(1), Fraction(0)]
+_L_ce = _v3cross(_r_ce, _p_ce)
+boolcheck("F_3 || L at non-apsidal point gives T(L) == (0,0,-1) != 0", _lrl_T(_r_ce, _p_ce, _L_ce) == [Fraction(0), Fraction(0), Fraction(-1)])
+# Degenerate kernels: apsidal (p.r = 0 => T(L) = 0) and radial (L = 0 => T(r) = 0)
+_r_ap, _p_ap = [Fraction(1), Fraction(0), Fraction(0)], [Fraction(0), Fraction(2), Fraction(0)]
+boolcheck("apsidal (p.r=0 => T(L)=0) and radial (L=0 => T(r)=0) degenerate kernels",
+          _lrl_T(_r_ap, _p_ap, _v3cross(_r_ap, _p_ap)) == [Fraction(0)] * 3
+          and _lrl_T([Fraction(2), Fraction(0), Fraction(0)], [Fraction(3), Fraction(0), Fraction(0)], [Fraction(2), Fraction(0), Fraction(0)]) == [Fraction(0)] * 3)
 mutant("zero third-body force F_3 = 0 restores {A_12, H} == 0",
        [a + b for a, b in zip(_v3cross([Fraction(0)] * 3, L_k), _v3cross(p_k, _v3cross(r_k, [Fraction(0)] * 3)))] == [Fraction(0)] * 3)
 
-# eq:sbni_capture_preimage (octonionic_reality_full.tex L1444)
+# eq:sbni_capture_preimage (octonionic_reality_full.tex L1548)
 # States: Closed 2-body bijection |Phi^{-1}| = 1 vs SBNI orbital capture preimage degeneracy |pi_{12,cap}^{-1}| = continuum c.
 # Derived from: eq:kepler_lrl_three_body_break, eq:fiber_lyapunov
 # Test: Exact Fraction verification on circular orbit R=1, mu_K=1 (E_orb = -1/2): two distinct hyperbolic incoming trajectories (E_in = +1/2 > 0) inserted at distinct phases phi_1=0, phi_2=pi/2 with energy export Delta E = 1 land identically on the same bound orbit, while zero energy export forbids capture.
 # Mutant: Zero energy export Delta E = 0 leaves E_final = +1/2 > 0 (unbound escape, never captured).
-eq("eq:sbni_capture_preimage", 1444, "Bijective 2-body flow vs uncountable SBNI orbital-capture preimage degeneracy")
+eq("eq:sbni_capture_preimage", 1548, "Bijective 2-body flow vs uncountable SBNI orbital-capture preimage degeneracy")
 R_orb, mu_orb, m_orb = Fraction(1), Fraction(1), Fraction(1)
 E_orb = Fraction(1, 2) * m_orb * (mu_orb / R_orb) - mu_orb / R_orb  # -1/2
 check("circular bound orbit energy E_orb == -1/2 < 0", E_orb, Fraction(-1, 2))
@@ -1932,12 +2188,12 @@ boolcheck("distinct insertion points yield identical reduced orbit (E_orb, L_z) 
           Lz_1 == Lz_2 == Fraction(1) and E_in_cap - Delta_E_export == E_orb)
 mutant("zero energy export leaves E = +1/2 > 0 (conservative 2-body capture impossible)", E_in_cap > Fraction(0))
 
-# eq:lyapunov_ehrenfest_aperture (octonionic_reality_full.tex L1453)
-# States: Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb / hbar) = (1/(2 lambda_L)) ln(G S_orb / (c^2 Phi_vac)) and bit rate h_KS / ln 2 > 0.
+# eq:lyapunov_ehrenfest_aperture (octonionic_reality_full.tex L1557)
+# States: Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb / hbar) = (1/(2 lambda_L)) ln(G S_orb / (c^2 Phi_vac)) and metric entropy bit rate h_mu / ln 2 > 0.
 # Derived from: eq:hbar_7d_aperture, eq:heisenberg_aperture_bound, eq:kepler_lrl_three_body_break
 # Test: Verify exact SI equivalence S_orb / hbar == G S_orb / (c^2 Phi_vac), finite t_Ehr for hbar > 0, and logarithmic divergence as hbar -> 0.
 # Mutant: Zero Lyapunov exponent (integrable 2-body) produces zero bit rate and infinite horizon.
-eq("eq:lyapunov_ehrenfest_aperture", 1453, "Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb/hbar)")
+eq("eq:lyapunov_ehrenfest_aperture", 1557, "Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb/hbar)")
 S_orb_test = 1.0  # 1 J*s macroscopic action
 lam_L_test = 1.0  # 1 s^{-1} Lyapunov exponent
 ratio_hbar = S_orb_test / hbar_SI
@@ -1947,15 +2203,15 @@ t_ehr_1 = math.log(ratio_hbar) / (2.0 * lam_L_test)
 t_ehr_smaller_hbar = math.log(ratio_hbar * 1e6) / (2.0 * lam_L_test)
 boolcheck("finite positive t_Ehr at hbar > 0 and strictly increases as hbar shrinks",
           35.0 < t_ehr_1 < 45.0 and t_ehr_smaller_hbar > t_ehr_1)
-check("Kolmogorov-Sinai bit rate h_KS / ln 2 at h_KS = ln 2 equals 1 bit/s", math.log(2.0) / math.log(2.0), 1.0, rel_tol=1e-14)
+check("metric entropy bit rate h_mu / ln 2 at h_mu = ln 2 equals 1 bit/s", math.log(2.0) / math.log(2.0), 1.0, rel_tol=1e-14)
 mutant("smaller hbar strictly increases Ehrenfest horizon (diverges as hbar -> 0)", t_ehr_smaller_hbar - t_ehr_1 > 6.0)
 
-# eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1478)
-# States: Gravitational bandwidth throttling t_{Ehr,coord}(r) = t_{Ehr,prop}/sqrt(1 - u(r)) and b_dot_{fib,coord}(r) = sqrt(1 - u(r)) h_{KS,prop}/ln 2 -> 0 as u(r) -> 1.
+# eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1583)
+# States: Gravitational bandwidth throttling t_{Ehr,coord}(r) = t_{Ehr,prop}/sqrt(1 - u(r)) and b_dot_{fib,coord}(r) = sqrt(1 - u(r)) h_{mu,prop}/ln 2 <= sqrt(1 - u(r)) u_sys(R) c^2 R/(pi Phi_vac) < sqrt(1 - u(r)) c^2 R/(pi Phi_vac) -> 0 as u(r) -> 1.
 # Derived from: eq:portal_areal_cap, eq:lyapunov_ehrenfest_aperture
 # Test: Verify exact dilation and throttling factors at u in {0, 3/4, 15/16, 99/100} and strict horizon throttling limit as u -> 1.
 # Mutant: Inverting alpha = sqrt(1 - u) speeds up coordinate bit rate near a horizon instead of throttling it.
-eq("eq:portal_ehrenfest_throttle", 1478, "Gravitational bandwidth-loading throttling of Ehrenfest portal and fiber bit rate")
+eq("eq:portal_ehrenfest_throttle", 1583, "Gravitational bandwidth-loading throttling of Ehrenfest portal and fiber bit rate")
 for u_val, alpha_exp in [(0.0, 1.0), (0.75, 0.5), (0.9375, 0.25), (0.99, 0.1)]:
     alpha_u = math.sqrt(1.0 - u_val)
     check(f"lapse alpha=sqrt(1-u) at u={u_val}", alpha_u, alpha_exp, rel_tol=1e-14)

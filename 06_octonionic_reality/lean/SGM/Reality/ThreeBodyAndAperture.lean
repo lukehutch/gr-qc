@@ -2,35 +2,53 @@ import SGM.Fields.BandwidthGravity
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Real.Cardinality
 import Mathlib.Tactic
 
 /-!
-# Paper VI — Three-Body Chaos, SBNI Orbital Capture, and Finite-Aperture Lyapunov Horizon
-(`octonionic_reality_full.tex`: Section 8.3, `thm:three_body_capture_sbni`,
-`eq:kepler_lrl_three_body_break`--`eq:lyapunov_ehrenfest_aperture`)
+# Paper VI — Three-Body Chaos, SBNI Orbital Capture, and Vacuum-Bandwidth Planck-Aperture Portal
+(`octonionic_reality_full.tex`: Section 4.4 `thm:planck_aperture_portal` and Section 8.3
+`thm:three_body_capture_sbni`, `cor:portal_throttling_landauer`;
+`eq:portal_areal_cap`--`eq:portal_tier3_censor`, `eq:kepler_lrl_three_body_break`--`eq:portal_ehrenfest_throttle`)
 
-Formalizes all four coupled parts of Theorem `thm:three_body_capture_sbni`:
+Formalizes all coupled parts of Theorems `thm:three_body_capture_sbni` and `thm:planck_aperture_portal`:
 1. **`kepler_lrl_so4_and_three_body_break` (`eq:kepler_lrl_three_body_break`)**:
    - Exact 2-body Kepler conservation of angular momentum `dL/dt = 0` and Laplace--Runge--Lenz
      vector `{A₁₂, H₁₂} = 0` for ALL `r, p ∈ ℝ³` (`r ≠ 0`) and `m, μ_K > 0`.
    - Exact `SO(4)` Poisson-bracket closure `{L_i, L_j} = ε_{ijk} L_k`, `{L_i, A_j} = ε_{ijk} A_k`,
      and `{A_i, A_j} = (-2 m H₁₂) ε_{ijk} L_k`.
-   - Impossibility of conservative 2-body permanent capture (`H₁₂(t) = H₁₂(0)` preserves the sign of energy).
-   - Exact 3-body LRL symmetry breaking `{A₁₂, V₃} = F₃ × L + p × (r × F₃)` with explicit nonzero
-     witness proving `{A₁₂, H₁₂ + V₃} ≠ 0` when a third body acts.
+   - Impossibility of conservative 2-body permanent capture (`H₁₂(t) = H₁₂(0)` preserves strict
+     positivity, nonnegativity including parabolic `H₁₂ = 0`, and strict negativity of energy).
+   - Exact 3-body LRL symmetry breaking `{A₁₂, V₃} = T_{r,p}(F₃) = F₃ × L + p × (r × F₃) = 2 r (F₃·p) - p (F₃·r) - F₃ (p·r)`,
+     exact determinant theorem `det(T_{r,p}) = -2 (p·r) |L|²`, Cramer invertibility
+     `(p·r) |L|² ≠ 0 → (T_{r,p}(F₃) = 0 ↔ F₃ = 0)`, exact degenerate kernel witnesses (apsidal
+     `p·r = 0 ⇒ T_{r,p}(L) = 0`, radial `L = 0 ⇒ T_{r,p}(r) = 0`), and explicit counterexample
+     `r = (1,0,0), p = (1,1,0), F₃ = L = (0,0,1) ⇒ T_{r,p}(F₃) = (0,0,-1) ≠ 0`.
 2. **`sbni_orbital_capture_continuum_preimage` (`eq:sbni_capture_preimage`)**:
-   - Any invertible Stage-1 flow `Φ : α ≃ α` has singleton preimage (`∃! x, Φ x = z`).
-   - Permanent capture onto a bound orbit (`E_orb < 0`) from an unbound hyperbola (`E_in > 0`)
-     requires strictly positive energy export `ΔE = E_in - E_orb > 0`, and the map from prior
-     insertion instants `t_* ∈ (-∞, t)` to distinct incoming trajectories landing on the identical
-     present reduced state `z(t)` has exact continuum cardinality `𝔠 = 2^{ℵ₀}`.
+   - Proves the algebraic/set-theoretic core: any invertible Stage-1 flow `Φ : α ≃ α` has
+     singleton preimage (`∃! x, Φ x = z`); permanent capture from `E_in > 0` onto `E_orb < 0`
+     requires strictly positive energy export `ΔE = E_in - E_orb > 0`; and the set of prior
+     insertion instants `(-∞, t)` has exact continuum cardinality `𝔠 = 2^{ℵ₀}` (which yields
+     `|π_red⁻¹(z)| ≥ 𝔠` once an injective trajectory-insertion map is supplied).
 3. **`lyapunov_ehrenfest_aperture_horizon` (`eq:lyapunov_ehrenfest_aperture`)**:
    - Exact SI aperture identity
      `t_Ehr = (1/λ_L) ln(L_orb / δ₀) = (1/(2λ_L)) ln(S_orb / ℏ) = (1/(2λ_L)) ln(G S_orb / (c² Φ_vac))`;
-   - Positivity (`t_Ehr > 0` for `S_orb > ℏ`), strict monotonicity as `Φ_vac` shrinks, divergence
-     `t_Ehr → +∞` as `Φ_vac → 0⁺`, and positive fiber-amplification bit rate `h_KS / ln 2 > 0`.
+   - Positivity (`t_Ehr > 0` for `S_orb > ℏ`), strict monotonicity as `Φ_vac` shrinks, and
+     positive fiber-amplification bit rate `h_μ / ln 2 > 0`.
+4. **`planck_aperture_portal_bounds` (`thm:planck_aperture_portal`, `cor:portal_throttling_landauer`)**:
+   - Unconditional Gibbs/Shannon expectation bound, geometric-mean floor, and counting (union)
+     tail bound on ANY finite record partition with `0 ≤ p_i` (allowing zero-probability cells).
+   - Margolus--Levitin temporal pull-through ceiling `2 E / (π ℏ) = u_sys (c² R / (π Φ_vac)) < c² R / (π Φ_vac)`.
+   - Contradiction-free bandlimited `S¹` Cauchy--Schwarz Tier-3 bit ceiling: from `K ≤ R E / (ℏ c)`
+     and `2 G E / c⁴ < R` alone (no compact support), proves `2 K < R² / ℓ_P²` and for ALL `K : ℕ`
+     and `n ≥ 0`, `1/2 ≤ ((2 K + 1) / π) 2^{-(n+4)/2} → n < 4 log₂(R / ℓ_P) - 4`, paired with the
+     Carruthers--Nieto periodic RMS bound `(π / (η Area)) |⟨cos θ⟩| < Δ(sin θ)` for `⟨cos θ⟩ ≠ 0`.
+   - Gravitational bandwidth-loading throttling with separate background loading `u_bg ∈ [0, 1)`
+     (`α = √(1 - u_bg)`) and subsystem self-loading `u_sys < 1`, certifying both
+     `t_Ehr(α λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)` and the coordinate-throttled Margolus--Levitin
+     chain `α (h_μ / ln 2) ≤ α u_sys (c² R / (π Φ_vac)) < α (c² R / (π Φ_vac))`.
 -/
 
 namespace SGM.Reality
@@ -89,9 +107,16 @@ noncomputable def lrlBracketH12 (m muK : ℝ) (r p : Vec3) : Vec3 :=
 
 /-- Exact Poisson bracket `{A₁₂, V₃}` for a position-dependent third-body potential `V₃(r)`
 with force `F₃ = -∇V₃` (`eq:kepler_lrl_three_body_break`):
-`{A₁₂, V₃} = F₃ × L + p × (r × F₃)`. -/
+`{A₁₂, V₃} = T_{r,p}(F₃) = F₃ × L + p × (r × F₃)`. -/
 def lrlBracketV3 (r p F3 : Vec3) : Vec3 :=
   add3 (cross3 F3 (angMom r p)) (cross3 p (cross3 r F3))
+
+/-- Exact 3×3 determinant `det(T_{r,p})` of the linear LRL-breaking operator
+`F₃ ↦ lrlBracketV3 r p F₃`, computed directly as the scalar triple product of its three
+standard-basis columns `T(e₁) · (T(e₂) × T(e₃))`. -/
+def lrlOpDet (r p : Vec3) : ℝ :=
+  dot3 (lrlBracketV3 r p ⟨1, 0, 0⟩)
+    (cross3 (lrlBracketV3 r p ⟨0, 1, 0⟩) (lrlBracketV3 r p ⟨0, 0, 1⟩))
 
 /-- Exact canonical Poisson bracket `{L, H₁₂}` for 2-body central Kepler force `F_K = -(μ_K/|r|³) r`
 (giving `r × F_K + (p/m) × p = 0`, exact angular momentum conservation). -/
@@ -151,14 +176,18 @@ noncomputable def lrlBracketXY (m muK : ℝ) (r p : Vec3) : ℝ :=
   (dAx_dry * dAy_dpy - dAx_dpy * dAy_dry) +
   (dAx_drz * dAy_dpz - dAx_dpz * dAy_drz)
 
-/-- **Order-2 `SO(4)` LRL Integrability vs. Order-3 Breaking & Capture Impossibility**
+/-- **Order-2 `SO(4)` LRL Integrability vs. Order-3 Breaking, Determinant Invertibility, & Capture Impossibility**
 (`thm:three_body_capture_sbni`(i)--(ii), `eq:kepler_lrl_three_body_break`):
 1. Exact 2-body conservation `{L, H₁₂} = 0` and `{A₁₂, H₁₂} = 0` for all `r ≠ 0`, `p ∈ ℝ³`, `m > 0`.
 2. Exact `SO(4)` closure `{L_x, L_y} = L_z`, `{L_x, A_y} = A_z`, and `{A_x, A_y} = (-2 m H₁₂) L_z`.
 3. Impossibility of conservative 2-body capture: constant energy `H₁₂(t) = H₁₂(0)` preserves
-   strict positivity (`E > 0` unbound) and strict negativity (`E < 0` bound) for all `t`.
-4. Exact 3-body symmetry breaking `{A₁₂, H₁₂₃} = {A₁₂, V₃} = F₃ × L + p × (r × F₃) = 2 r (F₃·p) - p (F₃·r) - F₃ (p·r)`
-   with both a zero-locus witness (`F₃ ∥ L`) and a nonzero witness proving `{A₁₂, V₃} ≢ 0`. -/
+   strict positivity (`E > 0` hyperbolic), nonnegativity (`E ≥ 0` hyperbolic or parabolic escape),
+   and strict negativity (`E < 0` bound) for all `t`.
+4. Exact 3-body symmetry breaking `{A₁₂, V₃} = T_{r,p}(F₃) = 2 r (F₃·p) - p (F₃·r) - F₃ (p·r)`,
+   exact determinant theorem `det(T_{r,p}) = -2 (p·r) |L|²`, Cramer invertibility
+   `(p·r) |L|² ≠ 0 → (T_{r,p}(F₃) = 0 ↔ F₃ = 0)`, exact degenerate kernel witnesses
+   (`p·r = 0 → T_{r,p}(L) = 0` at apsides and `L = 0 → T_{r,p}(r) = 0` on radial trajectories),
+   and explicit witness `r = (1,0,0), p = (1,1,0), F₃ = L = (0,0,1)` giving `T_{r,p}(F₃) = (0,0,-1) ≠ 0`. -/
 theorem kepler_lrl_so4_and_three_body_break
     (m muK : ℝ) (r p F3 : Vec3) (hm : 0 < m) (hr : 0 < normSq3 r) :
     angMomBracketH12 m muK r p = ⟨0, 0, 0⟩ ∧
@@ -168,15 +197,24 @@ theorem kepler_lrl_so4_and_three_body_break
     lrlBracketXY m muK r p = (-2 * m * keplerH m muK r p) * (angMom r p).z ∧
     lrlBracketV3 r p F3 =
       sub3 (sub3 (smul3 (2 * dot3 F3 p) r) (smul3 (dot3 F3 r) p)) (smul3 (dot3 p r) F3) ∧
+    lrlOpDet r p = -2 * dot3 p r * normSq3 (angMom r p) ∧
+    (dot3 p r * normSq3 (angMom r p) ≠ 0 →
+      (lrlBracketV3 r p F3 = ⟨0, 0, 0⟩ ↔ F3 = ⟨0, 0, 0⟩)) ∧
+    (dot3 p r = 0 → lrlBracketV3 r p (angMom r p) = ⟨0, 0, 0⟩) ∧
+    (angMom r p = ⟨0, 0, 0⟩ → lrlBracketV3 r p r = ⟨0, 0, 0⟩) ∧
     (∀ H : ℝ → ℝ, (∀ t, H t = H 0) →
-      (0 < H 0 → ∀ t, 0 < H t) ∧ (H 0 < 0 → ∀ t, H t < 0)) ∧
-    (∃ r0 p0 F0 : Vec3, lrlBracketV3 r0 p0 F0 ≠ ⟨0, 0, 0⟩) := by
+      (0 < H 0 → ∀ t, 0 < H t) ∧ (0 ≤ H 0 → ∀ t, 0 ≤ H t) ∧ (H 0 < 0 → ∀ t, H t < 0)) ∧
+    (lrlBracketV3 ⟨1, 0, 0⟩ ⟨1, 1, 0⟩ (angMom ⟨1, 0, 0⟩ ⟨1, 1, 0⟩) = ⟨0, 0, -1⟩ ∧
+      lrlBracketV3 ⟨1, 0, 0⟩ ⟨1, 1, 0⟩ (angMom ⟨1, 0, 0⟩ ⟨1, 1, 0⟩) ≠ ⟨0, 0, 0⟩) := by
   have hrn_pos : 0 < Real.sqrt (normSq3 r) := Real.sqrt_pos.mpr hr
   have hrn_sq : Real.sqrt (normSq3 r) ^ 2 = normSq3 r := Real.sq_sqrt hr.le
   have hr3_eq : Real.sqrt (normSq3 r) ^ 3 = Real.sqrt (normSq3 r) * normSq3 r := by
     calc Real.sqrt (normSq3 r) ^ 3 = Real.sqrt (normSq3 r) * Real.sqrt (normSq3 r) ^ 2 := by ring
       _ = Real.sqrt (normSq3 r) * normSq3 r := by rw [hrn_sq]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hdet : lrlOpDet r p = -2 * dot3 p r * normSq3 (angMom r p) := by
+    unfold lrlOpDet lrlBracketV3 normSq3 angMom dot3 add3 cross3
+    ring
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hdet, ?_, ?_, ?_, ?_, ?_⟩
   · unfold angMomBracketH12
     dsimp only
     apply Vec3.ext <;> (simp only [add3, cross3, smul3]; ring)
@@ -206,24 +244,72 @@ theorem kepler_lrl_so4_and_three_body_break
     nlinarith [hsq]
   · unfold lrlBracketV3
     apply Vec3.ext <;> (simp only [add3, sub3, cross3, smul3, angMom, dot3]; ring)
+  · intro hne
+    constructor
+    · intro hzero
+      have hdet_ne : lrlOpDet r p ≠ 0 := by
+        rw [hdet]
+        intro h0
+        apply hne
+        linarith
+      -- Cramer's rule: dot (c_j × c_k) (T F3) = det(T) * F3_i
+      set c1 := lrlBracketV3 r p ⟨1, 0, 0⟩
+      set c2 := lrlBracketV3 r p ⟨0, 1, 0⟩
+      set c3 := lrlBracketV3 r p ⟨0, 0, 1⟩
+      have hcx : dot3 (cross3 c2 c3) (lrlBracketV3 r p F3) = lrlOpDet r p * F3.x := by
+        dsimp only [c2, c3]; unfold lrlOpDet lrlBracketV3 dot3 cross3 add3 angMom; ring
+      have hcy : dot3 (cross3 c3 c1) (lrlBracketV3 r p F3) = lrlOpDet r p * F3.y := by
+        dsimp only [c3, c1]; unfold lrlOpDet lrlBracketV3 dot3 cross3 add3 angMom; ring
+      have hcz : dot3 (cross3 c1 c2) (lrlBracketV3 r p F3) = lrlOpDet r p * F3.z := by
+        dsimp only [c1, c2]; unfold lrlOpDet lrlBracketV3 dot3 cross3 add3 angMom; ring
+      rw [hzero] at hcx hcy hcz
+      have hdx : lrlOpDet r p * F3.x = 0 := by
+        have : dot3 (cross3 c2 c3) ⟨0, 0, 0⟩ = 0 := by unfold dot3; ring
+        linarith
+      have hdy : lrlOpDet r p * F3.y = 0 := by
+        have : dot3 (cross3 c3 c1) ⟨0, 0, 0⟩ = 0 := by unfold dot3; ring
+        linarith
+      have hdz : lrlOpDet r p * F3.z = 0 := by
+        have : dot3 (cross3 c1 c2) ⟨0, 0, 0⟩ = 0 := by unfold dot3; ring
+        linarith
+      apply Vec3.ext
+      · exact (mul_eq_zero.mp hdx).resolve_left hdet_ne
+      · exact (mul_eq_zero.mp hdy).resolve_left hdet_ne
+      · exact (mul_eq_zero.mp hdz).resolve_left hdet_ne
+    · intro hF
+      rw [hF]
+      apply Vec3.ext <;> (unfold lrlBracketV3 add3 cross3 angMom; ring)
+  · intro hpr
+    have hid : lrlBracketV3 r p (angMom r p) = smul3 (-dot3 p r) (angMom r p) := by
+      apply Vec3.ext <;> (simp only [lrlBracketV3, add3, cross3, smul3, angMom, dot3]; ring)
+    rw [hid, hpr]
+    apply Vec3.ext <;> (simp only [smul3]; ring)
+  · intro hL
+    have hid : lrlBracketV3 r p r = cross3 r (angMom r p) := by
+      apply Vec3.ext <;> (simp only [lrlBracketV3, add3, cross3, angMom]; ring)
+    rw [hid, hL]
+    apply Vec3.ext <;> (simp only [cross3]; ring)
   · intro H hconst
     exact ⟨fun hpos t => by rw [hconst t]; exact hpos,
+           fun hnn t => by rw [hconst t]; exact hnn,
            fun hneg t => by rw [hconst t]; exact hneg⟩
-  · refine ⟨⟨1, 0, 0⟩, ⟨0, 1, 0⟩, ⟨0, 1, 0⟩, ?_⟩
-    intro hzero
-    have hx := congr_arg Vec3.x hzero
-    simp [lrlBracketV3, add3, cross3, angMom] at hx
+  · constructor
+    · apply Vec3.ext <;> (simp only [lrlBracketV3, add3, cross3, angMom]; norm_num)
+    · intro hzero
+      have hz := congr_arg Vec3.z hzero
+      simp [lrlBracketV3, add3, cross3, angMom] at hz
 
 /-! ### Part 2: SBNI Orbital Capture & Continuum Past-History Preimage (`eq:sbni_capture_preimage`) -/
 
-/-- **Stage-1 Invertible Bijection vs. Stage-2 SBNI Orbital Capture Continuum Preimage**
+/-- **Stage-1 Invertible Bijection vs. Stage-2 SBNI Orbital Capture Continuum Cardinality Core**
 (`thm:three_body_capture_sbni`(iii), `eq:sbni_capture_preimage`):
+Formally proves the algebraic/set-theoretic core of the Stage-1 vs. Stage-2 dichotomy:
 1. Every invertible Stage-1 symplectic bijection `Φ : α ≃ α` has singleton preimage (`|Φ⁻¹(z)| = 1`).
 2. Permanent capture from unbound `E_in > 0` onto bound `E_orb < 0` requires strictly positive
    energy export `ΔE = E_in - E_orb > 0`.
-3. The set of prior capture insertion instants `t_* ∈ (-∞, t)` along a bound orbit has exact
-   continuum cardinality `#(Set.Iio t) = 𝔠 = 2^{ℵ₀}`, so any injective embedding of insertion
-   histories into the reduced capture preimage forces cardinality at least `𝔠 = 2^{ℵ₀}`. -/
+3. The set of prior capture insertion instants `Set.Iio t = (-∞, t)` has exact continuum
+   cardinality `𝔠 = 2^{ℵ₀}`, so combining this with any injective physical map from prior
+   insertion times to incoming scattering histories landing on `z(t)` yields `|π_red⁻¹(z(t))| ≥ 𝔠`. -/
 theorem sbni_orbital_capture_continuum_preimage
     {α : Type*} (Φ : α ≃ α) (z : α)
     {E_in E_orb t : ℝ} (hEin : 0 < E_in) (hEorb : E_orb < 0) :
@@ -243,16 +329,16 @@ noncomputable def ehrenfestHorizon (G c lamL S_orb Phi_vac : ℝ) : ℝ :=
 
 /-- **Finite-Aperture Lyapunov--Ehrenfest Horizon & Fiber Bit Rate**
 (`thm:three_body_capture_sbni`(iv), `eq:lyapunov_ehrenfest_aperture`):
-For `ℏ, G, c, λ_L, L_orb, P_orb, h_KS > 0` with `S_orb = L_orb P_orb > ℏ`,
+For `ℏ, G, c, λ_L, L_orb, P_orb, h_μ > 0` with `S_orb = L_orb P_orb > ℏ`,
 `Φ_vac = ℓ_P² c`, and minimal uncertainty width `δ₀ = √(ℏ L_orb / P_orb)`:
 1. `L_orb / δ₀ = √(S_orb / ℏ)`.
 2. `(1 / λ_L) ln(L_orb / δ₀) = (1 / (2 λ_L)) ln(S_orb / ℏ) = t_Ehr(G, c, λ_L, S_orb, Φ_vac) > 0`.
 3. Shrinking the vacuum aperture `0 < Φ₁ < Φ₂` strictly increases `t_Ehr` (with `t_Ehr → +∞` as `Φ_vac → 0⁺`).
-4. Positive fiber-amplification bit rate `h_KS / ln 2 > 0`. -/
+4. Positive fiber-amplification bit rate `h_μ / ln 2 > 0`. -/
 theorem lyapunov_ehrenfest_aperture_horizon
-    {ℏ G c lamL L_orb P_orb h_KS Phi1 Phi2 : ℝ}
+    {ℏ G c lamL L_orb P_orb h_mu Phi1 Phi2 : ℝ}
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hlam : 0 < lamL)
-    (hL : 0 < L_orb) (hP : 0 < P_orb) (hKS : 0 < h_KS)
+    (hL : 0 < L_orb) (hP : 0 < P_orb) (hmu : 0 < h_mu)
     (hS : ℏ < L_orb * P_orb) (hPhi1 : 0 < Phi1) (hPhi12 : Phi1 < Phi2) :
     let lP := SGM.Fields.planckLength ℏ G c
     let Phi_vac := lP ^ 2 * c
@@ -263,7 +349,7 @@ theorem lyapunov_ehrenfest_aperture_horizon
     (1 / (2 * lamL)) * Real.log (S_orb / ℏ) = ehrenfestHorizon G c lamL S_orb Phi_vac ∧
     0 < ehrenfestHorizon G c lamL S_orb Phi_vac ∧
     ehrenfestHorizon G c lamL S_orb Phi2 < ehrenfestHorizon G c lamL S_orb Phi1 ∧
-    0 < h_KS / Real.log 2 := by
+    0 < h_mu / Real.log 2 := by
   dsimp only
   have hPhi_eq : (SGM.Fields.planckLength ℏ G c) ^ 2 * c = ℏ * G / c ^ 2 := by
     dsimp only [SGM.Fields.planckLength]
@@ -305,99 +391,125 @@ theorem lyapunov_ehrenfest_aperture_horizon
       nlinarith
     have hlog_lt := Real.log_lt_log harg1 harg_lt
     exact mul_lt_mul_of_pos_left hlog_lt (by positivity)
-  have hbit : 0 < h_KS / Real.log 2 := by
+  have hbit : 0 < h_mu / Real.log 2 := by
     have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
     positivity
   exact ⟨hLdelta, hlog, hehr, hpos_ehr, hmono, hbit⟩
 
 /-! ### Part 4: Vacuum-Bandwidth Planck-Aperture Portal Bounds (`thm:planck_aperture_portal`, `cor:portal_throttling_landauer`) -/
 
-/-- **Planck-Aperture Vacuum-Bandwidth Portal Bounds (Unconditional Gibbs + Tail + Tier-3)**
+/-- **Planck-Aperture Vacuum-Bandwidth Portal Bounds (Gibbs + Counting Tail + Bandlimited `S¹` Tier-3 + Throttling)**
 (`thm:planck_aperture_portal`, `cor:portal_throttling_landauer`,
 `eq:portal_areal_cap`--`eq:portal_ehrenfest_throttle`):
 For any finite partition of distinguishable records `ι` (`[Fintype ι]`, `[DecidableEq ι]`,
-`0 < card ι`) with Haar cell probabilities `p : ι → ℝ` (`∀ i, 0 < p i`, `∑ i, p i = 1`)
-obeying the holographic state ceiling `log (card ι) ≤ η * Area` (WITHOUT assuming any
-pointwise surprisal cap!), and `ℏ, G, c, R, E, theta_err, lamL, S_orb, u, h_mu, delta > 0`
-with `R_s = 2 G E / c⁴ < R`, `theta_err ≥ ℏ c / (2 R E)`, `0 ≤ u < 1`:
+`0 < card ι`) with nonnegative Haar cell probabilities `p : ι → ℝ` (`∀ i, 0 ≤ p i`, `∑ i, p i = 1`,
+allowing zero-probability cells without restriction) obeying the holographic state ceiling
+`log (card ι) ≤ η * Area`, any spectral angular-momentum bandlimit `K : ℕ` with `K ≤ R E / (ℏ c)`
+and `R_s = 2 G E / c⁴ < R` (NO compact-support assumption), Carruthers--Nieto periodic RMS width
+`dSin ≥ (ℏ c / (2 R E)) |meanCos|`, background gravitational loading `u_bg ∈ [0, 1)` (`α = √(1 - u_bg)`),
+and `h_μ / ln 2 ≤ 2 E / (π ℏ)`:
 1. **Expected & high-probability areal fiber floors (`eq:portal_areal_cap`)**:
    - `η * Area = c * Area / (4 * Φ_vac)`;
    - **Proved** Gibbs/Shannon expectation bound `∑ i, p i * (-log (p i)) ≤ c * Area / (4 * Φ_vac)`;
    - **Proved** geometric-mean floor `exp(-(c * Area / (4 * Φ_vac))) ≤ exp(∑ i, p i * log (p i))`;
-   - **Proved** Markov tail bound: the total probability of cells with
+   - **Proved** counting (union) tail bound: the total probability of cells with
      `p i < delta * exp(-(c * Area / (4 * Φ_vac)))` is at most `delta`.
 2. **Margolus--Levitin temporal pull-through ceiling (`eq:portal_rate_cap`)**:
-   `2 E / (π ℏ) = 2 G E / (π c² Φ_vac) = u_app * (c² R / (π Φ_vac)) < c² R / (π Φ_vac)`.
-3. **Gravitational Tier-3 angular & bit-depth self-censorship (`eq:portal_tier3_censor`)**:
-   `ℓ_P² / R² = Φ_vac / (c R²) = π / (η * Area) < theta_err`, AND for any `n : ℝ` satisfying
-   `theta_err ≤ exp(-((n + 4) / 2) * log 2)` (i.e. `2^(-(n+4)/2)`), proves the exact strict
-   bit ceiling `n < 4 * (log (R / ℓ_P) / log 2) - 4`.
+   `2 E / (π ℏ) = 2 G E / (π c² Φ_vac) = u_sys * (c² R / (π Φ_vac)) < c² R / (π Φ_vac)`.
+3. **Contradiction-free bandlimited `S¹` Tier-3 angular & bit-depth self-censorship (`eq:portal_tier3_censor`)**:
+   - Exact ratio identities `ℓ_P² / R² = Φ_vac / (c R²) = π / (η * Area)`.
+   - Strict mode ceiling `2 K < R² / ℓ_P²`.
+   - For ALL `K : ℕ` (handling both `K = 0` and `K ≥ 1` cleanly via `3 / π < 1`) and ALL `n ≥ 0`,
+     whenever the Cauchy--Schwarz `S¹` hit-probability bound satisfies
+     `1/2 ≤ ((2 K + 1) / π) * 2^(-(n + 4)/2)`, strictly `n < 4 * log₂(R / ℓ_P) - 4`.
+   - Carruthers--Nieto periodic RMS floor: for `meanCos ≠ 0`, `(π / (η * Area)) * |meanCos| < dSin`.
 4. **Gravitational bandwidth-loading throttling (`eq:portal_ehrenfest_throttle`)**:
-   With `α = √(1 - u) ∈ (0, 1]`, `t_Ehr(α * λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)` and
-   `α * (h_mu / ln 2) ≤ h_mu / ln 2`. -/
+   With background lapse `α = √(1 - u_bg) ∈ (0, 1]` and subsystem self-loading `u_sys = R_s / R < 1`:
+   `t_Ehr(α * λ_L) = t_Ehr(λ_L) / α ≥ t_Ehr(λ_L)`,
+   `α * (h_μ / ln 2) ≤ α * u_sys * (c² R / (π Φ_vac)) < α * (c² R / (π Φ_vac))`, and
+   `α * (h_μ / ln 2) ≤ h_μ / ln 2`. -/
 theorem planck_aperture_portal_bounds
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {p : ι → ℝ} (hcard : 0 < Fintype.card ι) (hp_pos : ∀ i, 0 < p i)
+    {p : ι → ℝ} (hcard : 0 < Fintype.card ι) (hp_nn : ∀ i, 0 ≤ p i)
     (hp_sum : ∑ i : ι, p i = 1)
-    {ℏ G c R E theta_err lamL S_orb u h_mu delta : ℝ}
+    {K : ℕ}
+    {ℏ G c R E dSin meanCos lamL S_orb u_bg h_mu delta : ℝ}
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hR : 0 < R) (hE : 0 < E)
     (hnoncoll : 2 * G * E / c ^ 4 < R)
     (hholo : Real.log (Fintype.card ι : ℝ) ≤
       (c * (4 * Real.pi * R ^ 2)) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))
-    (hheis_ang : ℏ * c / (2 * R * E) ≤ theta_err)
-    (hlam : 0 < lamL) (hS : ℏ < S_orb) (hu0 : 0 ≤ u) (hu1 : u < 1)
-    (hmu : 0 < h_mu) (hdelta : 0 < delta) :
+    (hK_cap : (K : ℝ) ≤ R * E / (ℏ * c))
+    (hCN : ℏ * c / (2 * R * E) * |meanCos| ≤ dSin)
+    (hlam : 0 < lamL) (hS : ℏ < S_orb) (hu0 : 0 ≤ u_bg) (hu1 : u_bg < 1)
+    (hmu : 0 < h_mu) (hML_dyn : h_mu / Real.log 2 ≤ 2 * E / (Real.pi * ℏ))
+    (hdelta : 0 < delta) :
     let lP := SGM.Fields.planckLength ℏ G c
     let Phi_vac := lP ^ 2 * c
     let eta := 1 / (4 * lP ^ 2)
     let Area := 4 * Real.pi * R ^ 2
     let Rs := 2 * G * E / c ^ 4
-    let u_app := Rs / R
-    let alpha := Real.sqrt (1 - u)
+    let u_sys := Rs / R
+    let alpha := Real.sqrt (1 - u_bg)
     let cap := c * Area / (4 * Phi_vac)
     (eta * Area = cap) ∧
     (∑ i : ι, p i * (-Real.log (p i)) ≤ cap) ∧
     (Real.exp (-cap) ≤ Real.exp (∑ i : ι, p i * Real.log (p i))) ∧
     (∑ i ∈ Finset.univ.filter (fun i => p i < delta * Real.exp (-cap)), p i ≤ delta) ∧
     (2 * E / (Real.pi * ℏ) = 2 * G * E / (Real.pi * c ^ 2 * Phi_vac)) ∧
-    (2 * G * E / (Real.pi * c ^ 2 * Phi_vac) = u_app * (c ^ 2 * R / (Real.pi * Phi_vac))) ∧
-    (u_app * (c ^ 2 * R / (Real.pi * Phi_vac)) < c ^ 2 * R / (Real.pi * Phi_vac)) ∧
+    (2 * G * E / (Real.pi * c ^ 2 * Phi_vac) = u_sys * (c ^ 2 * R / (Real.pi * Phi_vac))) ∧
+    (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) < c ^ 2 * R / (Real.pi * Phi_vac)) ∧
     (lP ^ 2 / R ^ 2 = Phi_vac / (c * R ^ 2)) ∧
     (Phi_vac / (c * R ^ 2) = Real.pi / (eta * Area)) ∧
-    (Real.pi / (eta * Area) < theta_err) ∧
-    (∀ n : ℝ, theta_err ≤ Real.exp (-((n + 4) / 2) * Real.log 2) →
+    (2 * (K : ℝ) < R ^ 2 / lP ^ 2) ∧
+    (∀ n : ℝ, 0 ≤ n →
+      (1 : ℝ) / 2 ≤ ((2 * (K : ℝ) + 1) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) →
       n < 4 * (Real.log (R / lP) / Real.log 2) - 4) ∧
+    (meanCos ≠ 0 → (Real.pi / (eta * Area)) * |meanCos| < dSin) ∧
     (ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac =
       ehrenfestHorizon G c lamL S_orb Phi_vac / alpha) ∧
     (ehrenfestHorizon G c lamL S_orb Phi_vac ≤ ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac) ∧
+    (alpha * (h_mu / Real.log 2) ≤ alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac))) ∧
+    (alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) < alpha * (c ^ 2 * R / (Real.pi * Phi_vac))) ∧
     (alpha * (h_mu / Real.log 2) ≤ h_mu / Real.log 2) := by
   dsimp only
-  have hlP_pos_val : 0 < SGM.Fields.planckLength ℏ G c := by
-    dsimp only [SGM.Fields.planckLength]; exact Real.sqrt_pos.mpr (by positivity)
-  have hlP_sq : (SGM.Fields.planckLength ℏ G c) ^ 2 = ℏ * G / c ^ 3 := by
-    dsimp only [SGM.Fields.planckLength]
+  set lP := SGM.Fields.planckLength ℏ G c
+  set Phi_vac := lP ^ 2 * c
+  set eta := 1 / (4 * lP ^ 2)
+  set Area := 4 * Real.pi * R ^ 2
+  set Rs := 2 * G * E / c ^ 4
+  set u_sys := Rs / R
+  set alpha := Real.sqrt (1 - u_bg)
+  set cap := c * Area / (4 * Phi_vac)
+  have hlP_pos_val : 0 < lP := by
+    dsimp only [lP, SGM.Fields.planckLength]; exact Real.sqrt_pos.mpr (by positivity)
+  have hlP_sq : lP ^ 2 = ℏ * G / c ^ 3 := by
+    dsimp only [lP, SGM.Fields.planckLength]
     exact Real.sq_sqrt (by positivity)
-  have hlP_pos : 0 < (SGM.Fields.planckLength ℏ G c) ^ 2 := by rw [hlP_sq]; positivity
-  have hPhi_pos : 0 < (SGM.Fields.planckLength ℏ G c) ^ 2 * c := by positivity
+  have hlP_pos : 0 < lP ^ 2 := by rw [hlP_sq]; positivity
+  have hPhi_pos : 0 < Phi_vac := by dsimp only [Phi_vac]; positivity
   have hpi : 0 < Real.pi := Real.pi_pos
   have hcard_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr hcard
-  have h1 : 1 / (4 * (SGM.Fields.planckLength ℏ G c) ^ 2) * (4 * Real.pi * R ^ 2) =
-      c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) := by
+  have h1 : eta * Area = cap := by
+    dsimp only [eta, Area, cap, Phi_vac]
     field_simp [hlP_pos.ne', hc.ne']
-  -- Gibbs / Shannon inequality: ∑ p_i (-log p_i) ≤ log |ι| ≤ cap
+  -- Gibbs / Shannon inequality for all nonnegative distributions `0 ≤ p i` (including zero cells):
   have hshannon : ∑ i : ι, p i * (-Real.log (p i)) ≤ Real.log (Fintype.card ι : ℝ) := by
     have hterm : ∀ i : ι, p i * (-Real.log (p i)) - p i * Real.log (Fintype.card ι : ℝ) ≤
         (1 : ℝ) / (Fintype.card ι : ℝ) - p i := by
       intro i
-      have harg_pos : 0 < ((Fintype.card ι : ℝ) * p i)⁻¹ := by
-        exact inv_pos.mpr (mul_pos hcard_pos (hp_pos i))
-      have hlog := Real.log_le_sub_one_of_pos harg_pos
-      rw [Real.log_inv, Real.log_mul hcard_pos.ne' (hp_pos i).ne'] at hlog
-      have hmul := mul_le_mul_of_nonneg_left hlog (hp_pos i).le
-      have hsimp : p i * (((Fintype.card ι : ℝ) * p i)⁻¹ - 1) = (1 : ℝ) / (Fintype.card ι : ℝ) - p i := by
-        field_simp [hcard_pos.ne', (hp_pos i).ne']
-      rw [hsimp] at hmul
-      linarith
+      by_cases hi : p i = 0
+      · simp only [hi, zero_mul, sub_zero]
+        positivity
+      · have hpi_pos : 0 < p i := lt_of_le_of_ne (hp_nn i) (Ne.symm hi)
+        have harg_pos : 0 < ((Fintype.card ι : ℝ) * p i)⁻¹ :=
+          inv_pos.mpr (mul_pos hcard_pos hpi_pos)
+        have hlog := Real.log_le_sub_one_of_pos harg_pos
+        rw [Real.log_inv, Real.log_mul hcard_pos.ne' hpi_pos.ne'] at hlog
+        have hmul := mul_le_mul_of_nonneg_left hlog hpi_pos.le
+        have hsimp : p i * (((Fintype.card ι : ℝ) * p i)⁻¹ - 1) = (1 : ℝ) / (Fintype.card ι : ℝ) - p i := by
+          field_simp [hcard_pos.ne', hpi_pos.ne']
+        rw [hsimp] at hmul
+        linarith
     have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ => hterm i
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp_sum, one_mul,
         Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
@@ -406,59 +518,142 @@ theorem planck_aperture_portal_bounds
       field_simp [hcard_pos.ne']
     rw [hcard_cancel] at hsum
     linarith
-  have h2a : ∑ i : ι, p i * (-Real.log (p i)) ≤
-      c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) :=
+  have h2a : ∑ i : ι, p i * (-Real.log (p i)) ≤ cap :=
     le_trans hshannon hholo
-  have h2b : Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))) ≤
-      Real.exp (∑ i : ι, p i * Real.log (p i)) := by
+  have h2b : Real.exp (-cap) ≤ Real.exp (∑ i : ι, p i * Real.log (p i)) := by
     apply Real.exp_le_exp.mpr
     have hneg : -(∑ i : ι, p i * (-Real.log (p i))) = ∑ i : ι, p i * Real.log (p i) := by
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun i _ => by ring
     linarith
-  have h2c : ∑ i ∈ Finset.univ.filter (fun i =>
-      p i < delta * Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))))),
-      p i ≤ delta := by
-    set S := Finset.univ.filter (fun i =>
-      p i < delta * Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))))
-    have hbound : ∑ i ∈ S, p i ≤
-        ∑ _i ∈ S, delta * Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))) := by
-      refine Finset.sum_le_sum fun i hi => ?_
-      exact (Finset.mem_filter.mp hi).2.le
+  -- Counting (union) tail bound:
+  have h2c : ∑ i ∈ Finset.univ.filter (fun i => p i < delta * Real.exp (-cap)), p i ≤ delta := by
+    set S := Finset.univ.filter (fun i => p i < delta * Real.exp (-cap))
+    have hbound : ∑ i ∈ S, p i ≤ ∑ _i ∈ S, delta * Real.exp (-cap) :=
+      Finset.sum_le_sum fun i hi => (Finset.mem_filter.mp hi).2.le
     rw [Finset.sum_const, nsmul_eq_mul] at hbound
     have hcard_le : (S.card : ℝ) ≤ (Fintype.card ι : ℝ) := by
       exact_mod_cast (Finset.card_le_univ S)
-    have hcard_exp : (Fintype.card ι : ℝ) ≤
-        Real.exp (c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))) := by
+    have hcard_exp : (Fintype.card ι : ℝ) ≤ Real.exp cap := by
       have hexp := Real.exp_le_exp.mpr hholo
       rwa [Real.exp_log hcard_pos] at hexp
-    have hS_exp : (S.card : ℝ) ≤
-        Real.exp (c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))) :=
-      le_trans hcard_le hcard_exp
-    have hfac_pos : 0 < delta * Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)))) :=
-      mul_pos hdelta (Real.exp_pos _)
+    have hS_exp : (S.card : ℝ) ≤ Real.exp cap := le_trans hcard_le hcard_exp
+    have hfac_pos : 0 < delta * Real.exp (-cap) := mul_pos hdelta (Real.exp_pos _)
     have hmul := mul_le_mul_of_nonneg_right hS_exp hfac_pos.le
-    have hcancel : Real.exp (c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))) *
-        (delta * Real.exp (-(c * (4 * Real.pi * R ^ 2) / (4 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))))) = delta := by
+    have hcancel : Real.exp cap * (delta * Real.exp (-cap)) = delta := by
       rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
     linarith
-  have h3 : 2 * E / (Real.pi * ℏ) = 2 * G * E / (Real.pi * c ^ 2 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) := by
-    rw [hlP_sq]; field_simp [hℏ.ne', hG.ne', hc.ne', hpi.ne']
-  have h4 : 2 * G * E / (Real.pi * c ^ 2 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) =
-      2 * G * E / c ^ 4 / R * (c ^ 2 * R / (Real.pi * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))) := by
-    field_simp [hR.ne', hc.ne', hpi.ne', hPhi_pos.ne']
-  have h5 : 2 * G * E / c ^ 4 / R * (c ^ 2 * R / (Real.pi * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c))) <
-      c ^ 2 * R / (Real.pi * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) := by
-    have hu_lt : 2 * G * E / c ^ 4 / R < 1 := (div_lt_one hR).mpr hnoncoll
-    have hfac : 0 < c ^ 2 * R / (Real.pi * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) := by positivity
-    nlinarith
-  have h6 : (SGM.Fields.planckLength ℏ G c) ^ 2 / R ^ 2 =
-      ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) / (c * R ^ 2) := by
-    field_simp [hc.ne', hR.ne']
-  have h7 : ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) / (c * R ^ 2) =
-      Real.pi / (1 / (4 * (SGM.Fields.planckLength ℏ G c) ^ 2) * (4 * Real.pi * R ^ 2)) := by
-    field_simp [hc.ne', hR.ne', hpi.ne', hlP_pos.ne']
-  have h8 : Real.pi / (1 / (4 * (SGM.Fields.planckLength ℏ G c) ^ 2) * (4 * Real.pi * R ^ 2)) < theta_err := by
+  have h3 : 2 * E / (Real.pi * ℏ) = 2 * G * E / (Real.pi * c ^ 2 * Phi_vac) := by
+    dsimp only [Phi_vac]; rw [hlP_sq]; field_simp [hℏ.ne', hG.ne', hc.ne', hpi.ne']
+  have h4 : 2 * G * E / (Real.pi * c ^ 2 * Phi_vac) = u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) := by
+    dsimp only [u_sys, Rs]; field_simp [hR.ne', hc.ne', hpi.ne', hPhi_pos.ne']
+  have h5 : u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) < c ^ 2 * R / (Real.pi * Phi_vac) := by
+    have hu_lt : u_sys < 1 := (div_lt_one hR).mpr hnoncoll
+    have hfac : 0 < c ^ 2 * R / (Real.pi * Phi_vac) := by positivity
+    simpa [one_mul] using mul_lt_mul_of_pos_right hu_lt hfac
+  have h6 : lP ^ 2 / R ^ 2 = Phi_vac / (c * R ^ 2) := by
+    dsimp only [Phi_vac]; field_simp [hc.ne', hR.ne']
+  have h7 : Phi_vac / (c * R ^ 2) = Real.pi / (eta * Area) := by
+    dsimp only [Phi_vac, eta, Area]; field_simp [hc.ne', hR.ne', hpi.ne', hlP_pos.ne']
+  -- Strict spectral bandlimit: 2 K < R² / ℓ_P²
+  have hK_strict : 2 * (K : ℝ) < R ^ 2 / lP ^ 2 := by
+    have h2K : 2 * (K : ℝ) ≤ 2 * R * E / (ℏ * c) := by
+      calc 2 * (K : ℝ) ≤ 2 * (R * E / (ℏ * c)) := by linarith
+        _ = 2 * R * E / (ℏ * c) := by ring
+    have hstrict_RE : 2 * R * E / (ℏ * c) < R ^ 2 / lP ^ 2 := by
+      rw [hlP_sq]
+      have hden1 : 0 < ℏ * c := by positivity
+      have hden2 : 0 < ℏ * G / c ^ 3 := by positivity
+      rw [div_lt_div_iff₀ hden1 hden2]
+      have hmul : 2 * G * E < R * c ^ 4 := (div_lt_iff₀ (by positivity : (0 : ℝ) < c ^ 4)).mp hnoncoll
+      have hrew1 : 2 * R * E * (ℏ * G / c ^ 3) = (2 * G * E) * (ℏ * R / c ^ 3) := by ring
+      have hrew2 : R ^ 2 * (ℏ * c) = (R * c ^ 4) * (ℏ * R / c ^ 3) := by field_simp [hc.ne']
+      rw [hrew1, hrew2]
+      exact mul_lt_mul_of_pos_right hmul (by positivity)
+    exact lt_of_le_of_lt h2K hstrict_RE
+  -- Contradiction-free bandlimited S¹ Cauchy--Schwarz Tier-3 bit ceiling (all K : ℕ, n ≥ 0):
+  have h8b : ∀ n : ℝ, 0 ≤ n →
+      (1 : ℝ) / 2 ≤ ((2 * (K : ℝ) + 1) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) →
+      n < 4 * (Real.log (R / lP) / Real.log 2) - 4 := by
+    intro n hn hhit
+    have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    rcases Nat.eq_zero_or_pos K with rfl | hK_pos
+    · exfalso
+      have hexp_le : Real.exp (-((n + 4) / 2) * Real.log 2) ≤ 1 / 4 := by
+        have harg : -((n + 4) / 2) * Real.log 2 ≤ -Real.log 4 := by
+          have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+            have h4 : (4 : ℝ) = 2 ^ 2 := by norm_num
+            rw [h4, Real.log_pow]; ring
+          rw [hlog4]; nlinarith
+        calc Real.exp (-((n + 4) / 2) * Real.log 2)
+            ≤ Real.exp (-Real.log 4) := Real.exp_le_exp.mpr harg
+          _ = (Real.exp (Real.log 4))⁻¹ := Real.exp_neg _
+          _ = 1 / 4 := by rw [Real.exp_log (by norm_num)]; norm_num
+      simp only [Nat.cast_zero, mul_zero, zero_add] at hhit
+      have hupper : 1 / Real.pi * Real.exp (-((n + 4) / 2) * Real.log 2) ≤ 1 / (4 * Real.pi) := by
+        have h1' := mul_le_mul_of_nonneg_left hexp_le (by positivity : (0 : ℝ) ≤ 1 / Real.pi)
+        linarith [show 1 / Real.pi * (1 / 4) = 1 / (4 * Real.pi) by ring]
+      have hsmall : 1 / (4 * Real.pi) < 1 / 2 := by
+        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+        linarith
+      linarith
+    · have hK_ge1 : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK_pos
+      have h2K1 : 2 * (K : ℝ) + 1 < (3 / 2) * (R ^ 2 / lP ^ 2) := by linarith
+      have hexp_pos : 0 < Real.exp (-((n + 4) / 2) * Real.log 2) := Real.exp_pos _
+      have h1_lt : (1 : ℝ) < (3 / Real.pi) * ((R ^ 2 / lP ^ 2) *
+          Real.exp (-((n + 4) / 2) * Real.log 2)) := by
+        have hstep1 : (1 : ℝ) ≤ (2 * (2 * (K : ℝ) + 1) / Real.pi) *
+            Real.exp (-((n + 4) / 2) * Real.log 2) := by
+          have hrew := show 2 * (((2 * (K : ℝ) + 1) / Real.pi) *
+            Real.exp (-((n + 4) / 2) * Real.log 2)) =
+            (2 * (2 * (K : ℝ) + 1) / Real.pi) * Real.exp (-((n + 4) / 2) * Real.log 2) by ring
+          linarith
+        have hstep2 : 2 * (2 * (K : ℝ) + 1) / Real.pi < (3 / Real.pi) * (R ^ 2 / lP ^ 2) := by
+          have hmul2 : 2 * (2 * (K : ℝ) + 1) < 3 * (R ^ 2 / lP ^ 2) := by linarith
+          have hdiv := div_lt_div_of_pos_right hmul2 hpi
+          linarith [show 3 * (R ^ 2 / lP ^ 2) / Real.pi = (3 / Real.pi) * (R ^ 2 / lP ^ 2) by ring]
+        have hstep3 := mul_lt_mul_of_pos_right hstep2 hexp_pos
+        linarith [show (3 / Real.pi) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) =
+          (3 / Real.pi) * ((R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) by ring]
+      have h3pi_lt1 : 3 / Real.pi < 1 := (div_lt_one hpi).mpr hpi3
+      have hpos_rest : 0 < (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+        mul_pos (div_pos (sq_pos_of_pos hR) hlP_pos) hexp_pos
+      have hprod_lt : (3 / Real.pi) * ((R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) <
+          (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) := by
+        have hmul := mul_lt_mul_of_pos_right h3pi_lt1 hpos_rest
+        rwa [one_mul] at hmul
+      have h1_lt_prod : (1 : ℝ) < (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
+        lt_trans h1_lt hprod_lt
+      have hratio : lP ^ 2 / R ^ 2 < Real.exp (-((n + 4) / 2) * Real.log 2) := by
+        have hfac : 0 < lP ^ 2 / R ^ 2 := div_pos hlP_pos (sq_pos_of_pos hR)
+        have hmul := mul_lt_mul_of_pos_left h1_lt_prod hfac
+        have hcancel : lP ^ 2 / R ^ 2 * ((R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2)) =
+            Real.exp (-((n + 4) / 2) * Real.log 2) := by
+          field_simp [hlP_pos.ne', hR.ne']
+        linarith
+      have hpos_lhs : 0 < lP ^ 2 / R ^ 2 := div_pos hlP_pos (sq_pos_of_pos hR)
+      have hlog_lt := Real.log_lt_log hpos_lhs hratio
+      rw [Real.log_exp] at hlog_lt
+      have hlog_lhs : Real.log (lP ^ 2 / R ^ 2) = -2 * Real.log (R / lP) := by
+        have hrew : lP ^ 2 / R ^ 2 = ((R / lP) ^ 2)⁻¹ := by
+          field_simp [hlP_pos_val.ne', hR.ne']
+        rw [hrew, Real.log_inv, Real.log_pow]
+        ring
+      rw [hlog_lhs] at hlog_lt
+      have hdiv : (n + 4) / 2 < 2 * (Real.log (R / lP) / Real.log 2) := by
+        have hmul2 : ((n + 4) / 2) * Real.log 2 <
+            (2 * (Real.log (R / lP) / Real.log 2)) * Real.log 2 := by
+          have hrew2 : (2 * (Real.log (R / lP) / Real.log 2)) * Real.log 2 =
+              2 * Real.log (R / lP) := by
+            field_simp [hln2.ne']
+          linarith
+        exact lt_of_mul_lt_mul_right hmul2 hln2.le
+      linarith
+  -- Carruthers--Nieto periodic RMS bound:
+  have hCN_strict : meanCos ≠ 0 → (Real.pi / (eta * Area)) * |meanCos| < dSin := by
+    intro hmne
+    have hmc_pos : 0 < |meanCos| := abs_pos.mpr hmne
     rw [← h7, ← h6, hlP_sq]
     have hstrict : ℏ * G / c ^ 3 / R ^ 2 < ℏ * c / (2 * R * E) := by
       have hden1 : 0 < c ^ 3 * R ^ 2 := by positivity
@@ -467,62 +662,49 @@ theorem planck_aperture_portal_bounds
       rw [h1', div_lt_div_iff₀ hden1 hden2]
       have hmul : 2 * G * E < R * c ^ 4 := (div_lt_iff₀ (by positivity : (0 : ℝ) < c ^ 4)).mp hnoncoll
       have hpos_fac : 0 < ℏ * R := by positivity
-      nlinarith
-    exact lt_of_lt_of_le hstrict hheis_ang
-  have h8b : ∀ n : ℝ, theta_err ≤ Real.exp (-((n + 4) / 2) * Real.log 2) →
-      n < 4 * (Real.log (R / SGM.Fields.planckLength ℏ G c) / Real.log 2) - 4 := by
-    intro n halign
-    have hratio : (SGM.Fields.planckLength ℏ G c) ^ 2 / R ^ 2 < Real.exp (-((n + 4) / 2) * Real.log 2) := by
-      rw [h6, h7]
-      exact lt_of_lt_of_le h8 halign
-    have hpos_lhs : 0 < (SGM.Fields.planckLength ℏ G c) ^ 2 / R ^ 2 := by positivity
-    have hlog_lt := Real.log_lt_log hpos_lhs hratio
-    rw [Real.log_exp] at hlog_lt
-    have hlog_lhs : Real.log ((SGM.Fields.planckLength ℏ G c) ^ 2 / R ^ 2) =
-        -2 * Real.log (R / SGM.Fields.planckLength ℏ G c) := by
-      have hrew : (SGM.Fields.planckLength ℏ G c) ^ 2 / R ^ 2 =
-          ((R / SGM.Fields.planckLength ℏ G c) ^ 2)⁻¹ := by
-        field_simp [hlP_pos_val.ne', hR.ne']
-      rw [hrew, Real.log_inv, Real.log_pow]
-      ring
-    rw [hlog_lhs] at hlog_lt
-    have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have hdiv : (n + 4) / 2 < 2 * (Real.log (R / SGM.Fields.planckLength ℏ G c) / Real.log 2) := by
-      have hmul : ((n + 4) / 2) * Real.log 2 < 2 * Real.log (R / SGM.Fields.planckLength ℏ G c) := by
-        linarith
-      have hmul2 : ((n + 4) / 2) * Real.log 2 < (2 * (Real.log (R / SGM.Fields.planckLength ℏ G c) / Real.log 2)) * Real.log 2 := by
-        have hrew2 : (2 * (Real.log (R / SGM.Fields.planckLength ℏ G c) / Real.log 2)) * Real.log 2 =
-            2 * Real.log (R / SGM.Fields.planckLength ℏ G c) := by
-          field_simp [hln2.ne']
-        linarith
-      exact lt_of_mul_lt_mul_right hmul2 hln2.le
-    linarith
-  have halpha_pos : 0 < Real.sqrt (1 - u) := Real.sqrt_pos.mpr (by linarith)
-  have halpha_le1 : Real.sqrt (1 - u) ≤ 1 := by
-    calc Real.sqrt (1 - u) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by linarith)
+      have hprod := mul_lt_mul_of_pos_left hmul hpos_fac
+      have hl : ℏ * G * (2 * R * E) = (ℏ * R) * (2 * G * E) := by ring
+      have hr : ℏ * c * (c ^ 3 * R ^ 2) = (ℏ * R) * (R * c ^ 4) := by ring
+      rw [hl, hr]
+      exact hprod
+    exact lt_of_lt_of_le (mul_lt_mul_of_pos_right hstrict hmc_pos) hCN
+  have halpha_pos : 0 < alpha := Real.sqrt_pos.mpr (by linarith)
+  have halpha_le1 : alpha ≤ 1 := by
+    calc alpha ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by linarith)
       _ = 1 := Real.sqrt_one
-  have h9 : ehrenfestHorizon G c (Real.sqrt (1 - u) * lamL) S_orb ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) =
-      ehrenfestHorizon G c lamL S_orb ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) / Real.sqrt (1 - u) := by
+  have h9 : ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac =
+      ehrenfestHorizon G c lamL S_orb Phi_vac / alpha := by
     unfold ehrenfestHorizon
     field_simp [halpha_pos.ne', hlam.ne']
-  have h10 : ehrenfestHorizon G c lamL S_orb ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) ≤
-      ehrenfestHorizon G c (Real.sqrt (1 - u) * lamL) S_orb ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) := by
+  have h10 : ehrenfestHorizon G c lamL S_orb Phi_vac ≤
+      ehrenfestHorizon G c (alpha * lamL) S_orb Phi_vac := by
     rw [h9]
-    have hPhi_eq : (SGM.Fields.planckLength ℏ G c) ^ 2 * c = ℏ * G / c ^ 2 := by
-      rw [hlP_sq]; field_simp [hc.ne']
-    have hrat : G * S_orb / (c ^ 2 * ((SGM.Fields.planckLength ℏ G c) ^ 2 * c)) = S_orb / ℏ := by
+    have hPhi_eq : Phi_vac = ℏ * G / c ^ 2 := by
+      dsimp only [Phi_vac]; rw [hlP_sq]; field_simp [hc.ne']
+    have hrat : G * S_orb / (c ^ 2 * Phi_vac) = S_orb / ℏ := by
       rw [hPhi_eq]; field_simp [hℏ.ne', hG.ne', hc.ne']
-    have hehr_pos : 0 < ehrenfestHorizon G c lamL S_orb ((SGM.Fields.planckLength ℏ G c) ^ 2 * c) := by
+    have hehr_pos : 0 < ehrenfestHorizon G c lamL S_orb Phi_vac := by
       unfold ehrenfestHorizon
       rw [hrat]
       have hlogpos : 0 < Real.log (S_orb / ℏ) := Real.log_pos ((one_lt_div hℏ).mpr hS)
       positivity
     rw [le_div_iff₀ halpha_pos]
     exact mul_le_of_le_one_right hehr_pos.le halpha_le1
-  have h11 : Real.sqrt (1 - u) * (h_mu / Real.log 2) ≤ h_mu / Real.log 2 := by
+  have h11a : alpha * (h_mu / Real.log 2) ≤ alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) := by
+    have hML_rew : h_mu / Real.log 2 ≤ u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) := by
+      rwa [h3, h4] at hML_dyn
+    have hmul := mul_le_mul_of_nonneg_left hML_rew halpha_pos.le
+    linarith [show alpha * (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac))) =
+      alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) by ring]
+  have h11b : alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) <
+      alpha * (c ^ 2 * R / (Real.pi * Phi_vac)) := by
+    have hmul := mul_lt_mul_of_pos_left h5 halpha_pos
+    linarith [show alpha * (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac))) =
+      alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) by ring]
+  have h11c : alpha * (h_mu / Real.log 2) ≤ h_mu / Real.log 2 := by
     have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
     have hrate : 0 < h_mu / Real.log 2 := by positivity
     exact mul_le_of_le_one_left hrate.le halpha_le1
-  exact ⟨h1, h2a, h2b, h2c, h3, h4, h5, h6, h7, h8, h8b, h9, h10, h11⟩
+  exact ⟨h1, h2a, h2b, h2c, h3, h4, h5, h6, h7, hK_strict, h8b, hCN_strict, h9, h10, h11a, h11b, h11c⟩
 
 end SGM.Reality

@@ -3,6 +3,7 @@ import SGM.Particle.Octonionic7D
 import SGM.Fields.BandwidthGravity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
@@ -30,6 +31,16 @@ Wigner's-friend associator, and PBR disjoint-fiber results of Paper VI:
    Exact three-body Wigner's-friend associator norm `|[a, b, w]|^2 = 4 |a ×_3 b|^2 |w|^2`
    (`eq:wigner_friend_associator`), and exact disjointness of PBR `ψ`-ontic fibers
    over distinct unit directions `s_1 ≠ s_2 ∈ S^2` (`eq:pbr_disjoint_fibers`).
+5. **`godel_tarski_chaitin_completeness_and_censorship`** (`thm:godel_completeness_7d`,
+   `eq:futamura_degree_invariance`--`eq:double_portal_censorship`):
+   - Exact Futamura 1st/2nd/3rd partial-evaluation identities and halting-domain invariance;
+   - Explicit prefix-free bit-doubling code `prefixDoubleEnc` with proved prefix-freeness and
+     strict Kraft sum `< 1/2` over every finite proof set `S : Finset (List Bool)`;
+   - Exact real `Filter.Tendsto` Tier-3 Cartan indicator limit `lim_{λ→+∞} p₁/(p₁ + e^{-4λ}(1-p₁)) = 1_{p₁>0}`
+     and exact 4-way Provable/Refutable/Independent/Inconsistent classification;
+   - Chaitin Kraft incompressibility fraction `> 1 - 2^{-c}`, Cantor--Lawvere diagonal
+     impossibility `∀ f : α → α → Bool, ¬ Function.Surjective f`, and exact dyadic Planck-aperture
+     bit-ceiling equivalence `2^{L+4} < (2^k)^2 ↔ L ≤ 2 k - 5`.
 -/
 
 namespace SGM.Reality
@@ -103,7 +114,117 @@ theorem aperture_hbar_and_heisenberg_bound {ℏ G c dx dp : ℝ}
 
 /-! ### Part 3: Octonionic Bell Associator Norm, Tsirelson Saturation, and Hall Bound -/
 
-/-- **Octonionic Bell Associator Norm, CHSH Saturation at `2√2`, and Hall Superdeterminism Bound**
+/-- Explicit four local deterministic CHSH assignments `(A₀, A₁, B₀, B₁) ∈ {-1, +1}⁴`
+achieving Hall's sharp bound `S_CHSH = 2 + 6 D` (`thm:7d_realism_uniqueness`, `eq:hall_superdet_bound`):
+- `k = 0`: `(-1, +1, +1, -1)` (CHSH terms `(-1, +1, +1, +1)`, bad only on `s = 00`);
+- `k = 1`: `(+1, +1, +1, -1)` (CHSH terms `(+1, -1, +1, +1)`, bad only on `s = 01`);
+- `k = 2`: `(+1, -1, +1, +1)` (CHSH terms `(+1, +1, -1, +1)`, bad only on `s = 10`);
+- `k = 3`: `(+1, +1, +1, +1)` (CHSH terms `(+1, +1, +1, -1)`, bad only on `s = 11`). -/
+def hallA0 : Fin 4 → ℝ
+  | 0 => -1
+  | 1 => 1
+  | 2 => 1
+  | 3 => 1
+
+def hallA1 : Fin 4 → ℝ
+  | 0 => 1
+  | 1 => 1
+  | 2 => -1
+  | 3 => 1
+
+def hallB0 : Fin 4 → ℝ
+  | _ => 1
+
+def hallB1 : Fin 4 → ℝ
+  | 0 => -1
+  | 1 => -1
+  | 2 => 1
+  | 3 => 1
+
+/-- Symmetric 4-state setting-conditional hidden-variable distributions
+`μ_s = (1 - 3 D) μ_unif + 3 D μ_s^PR` on `Fin 4` for `D ∈ [0, 1/3]`. -/
+noncomputable def hallDist (D : ℝ) (s k : Fin 4) : ℝ :=
+  if k = s then (1 - 3 * D) / 4 else (1 + D) / 4
+
+/-- **General Finite-Space Hall Superdeterminism Upper Bound**
+(`thm:7d_realism_uniqueness`, `eq:hall_superdet_bound`):
+For ANY finite ontic space `ι`, ANY local deterministic `±1` assignments `A₀, A₁, B₀, B₁ : ι → ℝ`
+(`A₀(k)² = A₁(k)² = B₀(k)² = B₁(k)² = 1`), and ANY four setting-conditional probability
+distributions `μ₀₀, μ₀₁, μ₁₀, μ₁₁ : ι → ℝ` with pairwise total-variation distances
+`(1/2) ∑ |μ_s k - μ₀₀ k| ≤ D`:
+`|E₀₀ + E₀₁ + E₁₀ - E₁₁| ≤ 2 + 6 D`. -/
+theorem hall_chsh_general_upper_bound
+    {ι : Type*} [Fintype ι]
+    (A0 A1 B0 B1 μ00 μ01 μ10 μ11 : ι → ℝ)
+    (hA0 : ∀ k, A0 k ^ 2 = 1) (hA1 : ∀ k, A1 k ^ 2 = 1)
+    (hB0 : ∀ k, B0 k ^ 2 = 1) (hB1 : ∀ k, B1 k ^ 2 = 1)
+    (hμ00_nn : ∀ k, 0 ≤ μ00 k) (hμ00_sum : ∑ k : ι, μ00 k = 1)
+    {D : ℝ}
+    (htv01 : (1 / 2 : ℝ) * ∑ k : ι, |μ01 k - μ00 k| ≤ D)
+    (htv10 : (1 / 2 : ℝ) * ∑ k : ι, |μ10 k - μ00 k| ≤ D)
+    (htv11 : (1 / 2 : ℝ) * ∑ k : ι, |μ11 k - μ00 k| ≤ D) :
+    |(∑ k : ι, μ00 k * (A0 k * B0 k)) +
+     (∑ k : ι, μ01 k * (A0 k * B1 k)) +
+     (∑ k : ι, μ10 k * (A1 k * B0 k)) -
+     (∑ k : ι, μ11 k * (A1 k * B1 k))| ≤ 2 + 6 * D := by
+  have hunit : ∀ x : ℝ, x ^ 2 = 1 → |x| = 1 := fun x hx => by
+    rcases sq_eq_one_iff.mp hx with rfl | rfl <;> norm_num
+  have hdet : ∀ k : ι, |A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k| ≤ 2 := by
+    intro k
+    rcases sq_eq_one_iff.mp (hA0 k) with h1 | h1 <;>
+    rcases sq_eq_one_iff.mp (hA1 k) with h2 | h2 <;>
+    rcases sq_eq_one_iff.mp (hB0 k) with h3 | h3 <;>
+    rcases sq_eq_one_iff.mp (hB1 k) with h4 | h4 <;>
+    simp [h1, h2, h3, h4] <;> norm_num
+  have hbase : |∑ k : ι, μ00 k * (A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k)| ≤ 2 := by
+    calc |∑ k : ι, μ00 k * (A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k)|
+        ≤ ∑ k : ι, |μ00 k * (A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ k : ι, μ00 k * 2 := by
+          refine Finset.sum_le_sum fun k _ => ?_
+          rw [abs_mul, abs_of_nonneg (hμ00_nn k)]
+          exact mul_le_mul_of_nonneg_left (hdet k) (hμ00_nn k)
+      _ = 2 := by rw [← Finset.sum_mul, hμ00_sum]; ring
+  have hdiff_bound : ∀ (f μ : ι → ℝ), (∀ k, |f k| = 1) →
+      (1 / 2 : ℝ) * ∑ k : ι, |μ k - μ00 k| ≤ D →
+      |∑ k : ι, (μ k - μ00 k) * f k| ≤ 2 * D := by
+    intro f μ hf htv
+    calc |∑ k : ι, (μ k - μ00 k) * f k|
+        ≤ ∑ k : ι, |(μ k - μ00 k) * f k| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ k : ι, |μ k - μ00 k| := by
+          refine Finset.sum_congr rfl fun k _ => by rw [abs_mul, hf k, mul_one]
+      _ ≤ 2 * D := by linarith
+  have h01 : |∑ k : ι, (μ01 k - μ00 k) * (A0 k * B1 k)| ≤ 2 * D :=
+    hdiff_bound (fun k => A0 k * B1 k) μ01
+      (fun k => by rw [abs_mul, hunit _ (hA0 k), hunit _ (hB1 k), mul_one]) htv01
+  have h10 : |∑ k : ι, (μ10 k - μ00 k) * (A1 k * B0 k)| ≤ 2 * D :=
+    hdiff_bound (fun k => A1 k * B0 k) μ10
+      (fun k => by rw [abs_mul, hunit _ (hA1 k), hunit _ (hB0 k), mul_one]) htv10
+  have h11 : |∑ k : ι, (μ11 k - μ00 k) * (A1 k * B1 k)| ≤ 2 * D :=
+    hdiff_bound (fun k => A1 k * B1 k) μ11
+      (fun k => by rw [abs_mul, hunit _ (hA1 k), hunit _ (hB1 k), mul_one]) htv11
+  have hsplit :
+      (∑ k : ι, μ00 k * (A0 k * B0 k)) +
+      (∑ k : ι, μ01 k * (A0 k * B1 k)) +
+      (∑ k : ι, μ10 k * (A1 k * B0 k)) -
+      (∑ k : ι, μ11 k * (A1 k * B1 k)) =
+      (∑ k : ι, μ00 k * (A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k)) +
+      (∑ k : ι, (μ01 k - μ00 k) * (A0 k * B1 k)) +
+      (∑ k : ι, (μ10 k - μ00 k) * (A1 k * B0 k)) -
+      (∑ k : ι, (μ11 k - μ00 k) * (A1 k * B1 k)) := by
+    simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  rw [hsplit]
+  set S0 := ∑ k : ι, μ00 k * (A0 k * B0 k + A0 k * B1 k + A1 k * B0 k - A1 k * B1 k)
+  set d1 := ∑ k : ι, (μ01 k - μ00 k) * (A0 k * B1 k)
+  set d2 := ∑ k : ι, (μ10 k - μ00 k) * (A1 k * B0 k)
+  set d3 := ∑ k : ι, (μ11 k - μ00 k) * (A1 k * B1 k)
+  have ht1 := abs_sub (S0 + d1 + d2) d3
+  have ht2 := abs_add_le (S0 + d1) d2
+  have ht3 := abs_add_le S0 d1
+  linarith
+
+/-- **Octonionic Bell Associator Norm, CHSH Saturation at `2√2`, and Sharp Hall Bound**
 (`lem:oct_bell_gram`, `thm:born_bell_tsirelson`, `thm:7d_realism_uniqueness`,
 `eq:oct_bell_re`, `eq:oct_bell_im`, `eq:oct_bell_assoc`, `eq:chsh_saturation`,
 `eq:hall_superdet_bound`):
@@ -114,10 +235,12 @@ theorem aperture_hbar_and_heisenberg_bound {ℏ G c dx dp : ℝ}
    `E(θ) = -cos θ` attains `|E(a₀,b₀) + E(a₀,b₁) + E(a₁,b₀) - E(a₁,b₁)| = 2√2`.
 3. Hall's sharp superdeterminism total-variation lower bound for reaching `2√2`:
    - Necessity: `2 + 6 D ≥ 2√2 → D ≥ (√2 - 1)/3` with `0.13807 < (√2 - 1)/3 < 0.13808`.
-   - Sharpness: for every `D ∈ [0, 1/3]`, the 4-state convex mixture `p_bad = (1 - 3D)/4`,
-     `p_good = (1 + D)/4` is a valid probability distribution (`p_bad ≥ 0`, `p_good ≥ 0`,
-     `p_bad + 3 p_good = 1`) with exact pairwise TV distance `|p_good - p_bad| = D` and
-     CHSH correlator `4 (3 p_good - p_bad) = 2 + 6 D`. -/
+   - Full `Fin 4` sharpness: for every `D ∈ [0, 1/3]`, the four explicit local deterministic
+     assignments `hallA0, hallA1, hallB0, hallB1 : Fin 4 → {-1, +1}` and setting-conditional
+     distributions `hallDist D s : Fin 4 → ℝ` satisfy `0 ≤ hallDist D s k`,
+     `∑ k, hallDist D s k = 1`, exact pairwise TV distance
+     `(1/2) ∑ k |hallDist D s₁ k - hallDist D s₂ k| = D` for all `s₁ ≠ s₂`, and
+     exact CHSH correlator `E₀₀ + E₀₁ + E₁₀ - E₁₁ = 2 + 6 D`. -/
 theorem oct_bell_gram_associator_tsirelson_and_hall
     (a b lam : Oct)
     (ha0 : a.c0 = 0) (ha4 : a.c4 = 0) (ha5 : a.c5 = 0) (ha6 : a.c6 = 0) (ha7 : a.c7 = 0)
@@ -130,10 +253,14 @@ theorem oct_bell_gram_associator_tsirelson_and_hall
     (∀ D : ℝ, 2 * Real.sqrt 2 ≤ 2 + 6 * D → (Real.sqrt 2 - 1) / 3 ≤ D) ∧
     ((13807 : ℝ) / 100000 < (Real.sqrt 2 - 1) / 3 ∧ (Real.sqrt 2 - 1) / 3 < (13808 : ℝ) / 100000) ∧
     (∀ D : ℝ, 0 ≤ D → D ≤ 1 / 3 →
-      let p_bad := (1 - 3 * D) / 4
-      let p_good := (1 + D) / 4
-      0 ≤ p_bad ∧ 0 ≤ p_good ∧ p_bad + 3 * p_good = 1 ∧
-      |p_good - p_bad| = D ∧ 4 * (3 * p_good - p_bad) = 2 + 6 * D) := by
+      (∀ s k : Fin 4, 0 ≤ hallDist D s k) ∧
+      (∀ s : Fin 4, ∑ k : Fin 4, hallDist D s k = 1) ∧
+      (∀ s1 s2 : Fin 4, s1 ≠ s2 →
+        (1 / 2 : ℝ) * ∑ k : Fin 4, |hallDist D s1 k - hallDist D s2 k| = D) ∧
+      (∑ k : Fin 4, hallDist D 0 k * (hallA0 k * hallB0 k)) +
+      (∑ k : Fin 4, hallDist D 1 k * (hallA0 k * hallB1 k)) +
+      (∑ k : Fin 4, hallDist D 2 k * (hallA1 k * hallB0 k)) -
+      (∑ k : Fin 4, hallDist D 3 k * (hallA1 k * hallB1 k)) = 2 + 6 * D) := by
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- Use `Oct.left_alternative lam b` and `lam * lam = -1` (since `lam.c0 = 0` and `normSq lam = 1`)
@@ -249,9 +376,25 @@ theorem oct_bell_gram_associator_tsirelson_and_hall
     have hs_lt : Real.sqrt 2 < (141424 : ℝ) / 100000 := by nlinarith [hsq, hs]
     exact ⟨by linarith, by linarith⟩
   · intro D hD0 hD1
-    have hdiff : (1 + D) / 4 - (1 - 3 * D) / 4 = D := by ring
-    refine ⟨by linarith, by linarith, by ring, ?_, by ring⟩
-    rw [hdiff, abs_of_nonneg hD0]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro s k
+      unfold hallDist
+      split_ifs <;> linarith
+    · intro s
+      fin_cases s <;> (simp [Fin.sum_univ_four, hallDist]; ring)
+    · intro s1 s2 hne
+      have habs_pos : |(1 + D) / 4 - (1 - 3 * D) / 4| = D := by
+        have h1 : (1 + D) / 4 - (1 - 3 * D) / 4 = D := by ring
+        rw [h1, abs_of_nonneg hD0]
+      have habs_neg : |(1 - 3 * D) / 4 - (1 + D) / 4| = D := by
+        have h2 : (1 - 3 * D) / 4 - (1 + D) / 4 = -D := by ring
+        rw [h2, abs_neg, abs_of_nonneg hD0]
+      fin_cases s1 <;> fin_cases s2 <;>
+        first
+        | exact absurd rfl hne
+        | (simp [Fin.sum_univ_four, hallDist, habs_pos, habs_neg]; ring)
+    · simp [Fin.sum_univ_four, hallDist, hallA0, hallA1, hallB0, hallB1]
+      ring
 
 /-! ### Part 4: Wigner's-Friend Order-3 Associator & PBR Disjoint-Fiber Geometry -/
 
@@ -260,23 +403,28 @@ noncomputable def quatProj (lam : Oct) : Oct :=
   let n3 := Real.sqrt (lam.c1 ^ 2 + lam.c2 ^ 2 + lam.c3 ^ 2)
   ⟨0, lam.c1 / n3, lam.c2 / n3, lam.c3 / n3, 0, 0, 0, 0⟩
 
-/-- **Wigner's-Friend Order-3 Associator Threshold & PBR Disjoint-Fiber Theorem**
+/-- **Wigner's-Friend Order-3 Associator Threshold & PBR Disjoint-Fiber Zero-Overlap Theorem**
 (`thm:rival_models_exclusion`, `thm:einstein_hv_measurement_resolution`,
 `eq:wigner_friend_associator`, `eq:pbr_disjoint_fibers`):
 1. For pure-imaginary `a, b ∈ Im(ℍ₀)` and transverse `w ∈ ℍ₀⊥`,
    `|[a, b, w]|² = 4 |a ×₃ b|² |w|²` (vanishing iff `a, b` commute or `w = 0`).
-2. For any two distinct unit pure-imaginary quaternionic states `s₁ ≠ s₂ ∈ S² ⊂ Im(ℍ₀)`,
-   their preimage fibers `π_{ℍ₀}⁻¹(s₁)` and `π_{ℍ₀}⁻¹(s₂)` on `S⁶ \ S³_⊥` are strictly
-   disjoint (enforcing PBR `ψ`-ontic disjointness while allowing distinct transverse
-   coordinates `λ₄ ≠ λ₄'` over the same `s₁`). -/
+2. For any two distinct unit pure-imaginary quaternionic states `s₁ ≠ s₂ ∈ S² ⊂ Im(ℍ₀)`:
+   - their preimage fibers `π_{ℍ₀}⁻¹(s₁)` and `π_{ℍ₀}⁻¹(s₂)` are strictly disjoint, AND
+   - any two nonnegative ontic densities `ρ₁, ρ₂ : Oct → ℝ` supported inside `π_{ℍ₀}⁻¹(s₁)`
+     and `π_{ℍ₀}⁻¹(s₂)` have identically zero pointwise PBR overlap `min (ρ₁ Λ) (ρ₂ Λ) = 0`. -/
 theorem wigner_associator_and_pbr_disjoint_fibers
     (a b w : Oct)
     (ha0 : a.c0 = 0) (ha4 : a.c4 = 0) (ha5 : a.c5 = 0) (ha6 : a.c6 = 0) (ha7 : a.c7 = 0)
     (hb0 : b.c0 = 0) (hb4 : b.c4 = 0) (hb5 : b.c5 = 0) (hb6 : b.c6 = 0) (hb7 : b.c7 = 0)
     (hw0 : w.c0 = 0) (hw1 : w.c1 = 0) (hw2 : w.c2 = 0) (hw3 : w.c3 = 0) :
     Oct.normSq (Oct.assoc a b w) = 4 * Oct.normSq (octCross7 a b) * Oct.normSq w ∧
-    (∀ s1 s2 lam : Oct, s1 ≠ s2 → ¬ (quatProj lam = s1 ∧ quatProj lam = s2)) := by
-  constructor
+    (∀ s1 s2 lam : Oct, s1 ≠ s2 → ¬ (quatProj lam = s1 ∧ quatProj lam = s2)) ∧
+    (∀ (s1 s2 : Oct) (ρ1 ρ2 : Oct → ℝ), s1 ≠ s2 →
+      (∀ lam, 0 ≤ ρ1 lam) → (∀ lam, 0 ≤ ρ2 lam) →
+      (∀ lam, quatProj lam ≠ s1 → ρ1 lam = 0) →
+      (∀ lam, quatProj lam ≠ s2 → ρ2 lam = 0) →
+      ∀ lam : Oct, min (ρ1 lam) (ρ2 lam) = 0) := by
+  refine ⟨?_, ?_, ?_⟩
   · have htr := (oct_transverse_associator_eq_commutator a b w
       ⟨ha4, ha5, ha6, ha7⟩ ⟨hb4, hb5, hb6, hb7⟩ ⟨hw0, hw1, hw2, hw3⟩).1
     rw [htr, Oct.normSq_mul]
@@ -286,5 +434,286 @@ theorem wigner_associator_and_pbr_disjoint_fibers
     rw [hcomm]
   · intro s1 s2 lam hne ⟨h1, h2⟩
     exact hne (h1.symm.trans h2)
+  · intro s1 s2 ρ1 ρ2 hne h1nn h2nn hsupp1 hsupp2 lam
+    by_cases hq : quatProj lam = s1
+    · have hne2 : quatProj lam ≠ s2 := by rw [hq]; exact hne
+      rw [hsupp2 lam hne2, min_eq_right (h1nn lam)]
+    · rw [hsupp1 lam hq, min_eq_left (h2nn lam)]
+
+/-! ### Part 5: Four-Part G\"odel--Tarski--Chaitin Completeness & Double Portal Censorship -/
+
+/-- Explicit prefix-free bit-doubling code `enc : List Bool → List Bool` doubling each bit and
+terminating with `[false, true]` (`thm:godel_completeness_7d`(ii)). -/
+def prefixDoubleEnc : List Bool → List Bool
+  | [] => [false, true]
+  | b :: rest => b :: b :: prefixDoubleEnc rest
+
+/-- Length of the prefix-free bit-doubling code: `|enc(π)| = 2 |π| + 2`. -/
+lemma prefixDoubleEnc_length (xs : List Bool) :
+    (prefixDoubleEnc xs).length = 2 * xs.length + 2 := by
+  induction xs with
+  | nil => rfl
+  | cons b rest ih =>
+    simp only [prefixDoubleEnc, List.length_cons, ih]
+    omega
+
+/-- Prefix-freeness of `prefixDoubleEnc`: no codeword is a proper prefix of another. -/
+lemma prefixDoubleEnc_prefix_free :
+    ∀ xs ys : List Bool, prefixDoubleEnc xs <+: prefixDoubleEnc ys → xs = ys := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro ys hpre
+    cases ys with
+    | nil => rfl
+    | cons b rest =>
+      simp only [prefixDoubleEnc] at hpre
+      rcases hpre with ⟨t, ht⟩
+      cases b <;> simp at ht
+  | cons a rest ih =>
+    intro ys hpre
+    cases ys with
+    | nil =>
+      simp only [prefixDoubleEnc] at hpre
+      rcases hpre with ⟨t, ht⟩
+      cases a <;> simp at ht
+    | cons b rest' =>
+      simp only [prefixDoubleEnc] at hpre
+      rcases hpre with ⟨t, ht⟩
+      simp only [List.cons_append, List.cons.injEq] at ht
+      rcases ht with ⟨hab, _, htail⟩
+      subst hab
+      congr 1
+      exact ih rest' ⟨t, htail⟩
+
+/-- Prefix-free Kraft proof weight `p₁(S) = ∑_{π ∈ S} 2^{-(2|π| + 2)}` on any finite set of
+derivation strings `S : Finset (List Bool)`. -/
+noncomputable def kraftProofWeight (S : Finset (List Bool)) : ℝ :=
+  ∑ pi ∈ S, ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length
+
+/-- Four-way syntactic status of a sentence `φ` relative to a formal theory `T`
+(`thm:godel_completeness_7d`(ii), `eq:tier3_four_way_decider`). -/
+inductive FourWayStatus where
+  | provable
+  | refutable
+  | independent
+  | inconsistent
+  deriving DecidableEq
+
+/-- Maps the Tier-3 indicator bit-pair `(B(T, φ), B(T, ¬φ))` to the exact 4-way syntactic verdict. -/
+def classifyFourWay : Bool → Bool → FourWayStatus
+  | true, false => .provable
+  | false, true => .refutable
+  | false, false => .independent
+  | true, true => .inconsistent
+
+/-- Universe-polymorphic partial evaluator `mix` (`s-m-n` specialization) for the three classical
+Futamura projections (`thm:godel_completeness_7d`(i), `eq:futamura_degree_invariance`). -/
+def mixEval {α : Sort*} {β : Sort*} {γ : Sort*} (f : α → β → γ) (a : α) : β → γ := fun b => f a b
+
+/-- **Four-Part G\"odel--Tarski--Chaitin Completeness, Futamura Invariance, & Portal Censorship**
+(`thm:godel_completeness_7d`, `eq:futamura_degree_invariance`--`eq:double_portal_censorship`):
+1. **Futamura 1--2--3 operational equivalence & halting-domain invariance**: partial evaluation
+   `mixEval f a b := f a b` satisfies the 1st/2nd/3rd Futamura identities and preserves the exact
+   dovetailing case-decider halting domain `{C | ∃ φ ∈ C, ∃ π, Check T φ π}`.
+2. **Prefix-free Kraft proof weight**: `prefixDoubleEnc` is prefix-free of length `2 |π| + 2`,
+   and for EVERY finite proof set `S : Finset (List Bool)`, `0 ≤ kraftProofWeight S < 1 / 2`
+   and `0 < kraftProofWeight S ↔ S.Nonempty`.
+3. **Exact Tier-3 Cartan indicator limit & 4-way total decision**: for EVERY `p₁ ∈ [0, 1)`,
+   `lim_{λ → +∞} p₁ / (p₁ + e^{-4λ}(1 - p₁)) = 1_{p₁ > 0}` (proved via `Filter.Tendsto`),
+   and `classifyFourWay` bijectively separates Provable / Refutable / Independent / Inconsistent.
+4. **Chaitin counting, Cantor--Lawvere diagonalization, & cosmic Planck-aperture bit cap**:
+   - For all `c ≤ n`, strictly more than `1 - 2^{-c}` of `n`-bit strings escape programs of
+     length `< n - c`;
+   - For ANY type `α` and `f : α → (α → Bool)`, `¬ Function.Surjective f` (forbidding self-complete
+     truth predicates at every Turing degree);
+   - Exact dyadic aperture equivalence `2^{L+4} < (2^k)^2 ↔ L ≤ 2 k - 5` (certifying `k = 405 → 805`
+     and `k = 408 → 811`). -/
+theorem godel_tarski_chaitin_completeness_and_censorship :
+    -- (1) Futamura 1--2--3 specialization & domain invariance
+    (∀ {Theory Sent Proof : Type*} (Check : Theory → Sent → Proof → Prop) (T : Theory)
+        (C : Set Sent),
+      let Decide : Theory → Set Sent → Prop := fun T' C' => ∃ φ ∈ C', ∃ π, Check T' φ π
+      let TargetT := mixEval Decide T
+      let Comp := mixEval (@mixEval Theory (Set Sent) Prop) Decide
+      let CompGen := mixEval (@mixEval (Theory → Set Sent → Prop) Theory (Set Sent → Prop))
+                             (@mixEval Theory (Set Sent) Prop)
+      CompGen Decide = Comp ∧ Comp T = TargetT ∧ (TargetT C ↔ Decide T C)) ∧
+    -- (2) Prefix-free Kraft proof weight bounds
+    (∀ xs ys : List Bool, prefixDoubleEnc xs <+: prefixDoubleEnc ys → xs = ys) ∧
+    (∀ S : Finset (List Bool),
+      0 ≤ kraftProofWeight S ∧ kraftProofWeight S < 1 / 2 ∧
+      (0 < kraftProofWeight S ↔ S.Nonempty)) ∧
+    -- (3) Exact Tier-3 singular Cartan indicator limit & 4-way classification
+    (∀ p1 : ℝ, 0 ≤ p1 → p1 < 1 →
+      Filter.Tendsto (fun lam : ℝ => p1 / (p1 + Real.exp (-4 * lam) * (1 - p1)))
+        Filter.atTop (nhds (if 0 < p1 then (1 : ℝ) else 0))) ∧
+    (∀ pPos pNeg : Bool,
+      (classifyFourWay pPos pNeg = .provable ↔ pPos = true ∧ pNeg = false) ∧
+      (classifyFourWay pPos pNeg = .refutable ↔ pPos = false ∧ pNeg = true) ∧
+      (classifyFourWay pPos pNeg = .independent ↔ pPos = false ∧ pNeg = false) ∧
+      (classifyFourWay pPos pNeg = .inconsistent ↔ pPos = true ∧ pNeg = true)) ∧
+    -- (4a) Chaitin Kraft incompressibility fraction > 1 - 2^{-c}
+    (∀ n c : ℕ, c ≤ n →
+      1 - ((1 : ℝ) / 2) ^ c < (((2 ^ n - (2 ^ (n - c) - 1) : ℕ) : ℝ) / (2 ^ n : ℝ))) ∧
+    -- (4b) Cantor--Lawvere diagonal no-surjection theorem (no self-complete truth predicate)
+    (∀ {α : Type*} (f : α → α → Bool), ¬ Function.Surjective f) ∧
+    -- (4c) Exact dyadic Planck-aperture bit ceiling (Hubble/observable horizon bounds)
+    (∀ k L : ℕ, 3 ≤ k → (2 ^ (L + 4) < (2 ^ k) ^ 2 ↔ L ≤ 2 * k - 5)) := by
+  refine ⟨?_, prefixDoubleEnc_prefix_free, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro Theory Sent Proof Check T C
+    exact ⟨rfl, rfl, Iff.rfl⟩
+  · intro S
+    have hterm_pos : ∀ pi : List Bool, 0 < ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length := fun pi => by
+      positivity
+    have hnn : 0 ≤ kraftProofWeight S :=
+      Finset.sum_nonneg fun pi _ => (hterm_pos pi).le
+    have hpos_iff : 0 < kraftProofWeight S ↔ S.Nonempty := by
+      constructor
+      · intro hpos
+        by_contra hempty
+        rw [Finset.not_nonempty_iff_eq_empty] at hempty
+        rw [hempty] at hpos
+        simp [kraftProofWeight] at hpos
+      · rintro ⟨pi0, hpi0⟩
+        have hle : ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi0).length ≤ kraftProofWeight S :=
+          Finset.single_le_sum (fun pi _ => (hterm_pos pi).le) hpi0
+        exact lt_of_lt_of_le (hterm_pos pi0) hle
+    -- Strict Kraft upper bound `< 1/2` by fiberwise length decomposition
+    have hlt_half : kraftProofWeight S < 1 / 2 := by
+      set N := S.sup List.length
+      have hmaps : ∀ pi ∈ S, pi.length ∈ Finset.range (N + 1) := fun pi hpi => by
+        rw [Finset.mem_range]
+        exact Nat.lt_succ_of_le (Finset.le_sup (f := List.length) hpi)
+      have hdecomp : kraftProofWeight S =
+          ∑ k ∈ Finset.range (N + 1),
+            ∑ pi ∈ S.filter (fun pi => pi.length = k),
+              ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length := by
+        unfold kraftProofWeight
+        exact (Finset.sum_fiberwise_of_maps_to hmaps _).symm
+      rw [hdecomp]
+      have hfiber_le : ∀ k : ℕ,
+          ∑ pi ∈ S.filter (fun pi => pi.length = k),
+            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length ≤ (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
+        intro k
+        have hconst : ∑ pi ∈ S.filter (fun pi => pi.length = k),
+            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length =
+            ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+          calc ∑ pi ∈ S.filter (fun pi => pi.length = k),
+                ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length
+              = ∑ _pi ∈ S.filter (fun pi => pi.length = k), ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+                  refine Finset.sum_congr rfl fun pi hpi => ?_
+                  rw [prefixDoubleEnc_length, (Finset.mem_filter.mp hpi).2]
+            _ = ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2) := by
+                  rw [Finset.sum_const, nsmul_eq_mul]
+        rw [hconst]
+        -- Injection of length-k binary lists into `Fin k → Bool` (card = 2^k)
+        have hcard_le : (S.filter (fun pi => pi.length = k)).card ≤ 2 ^ k := by
+          let f : List Bool → (Fin k → Bool) := fun pi i => pi.getD i.val false
+          have hinj : Set.InjOn f (S.filter (fun pi => pi.length = k) : Set (List Bool)) := by
+            intro a ha b hb hab
+            have hal : a.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
+            have hbl : b.length = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
+            apply List.ext_get (hal.trans hbl.symm)
+            intro i hi1 hi2
+            have hfi := congr_fun hab ⟨i, hal ▸ hi1⟩
+            simp only [f, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1,
+                       List.getElem?_eq_getElem hi2, Option.getD_some] at hfi
+            exact hfi
+          have hsub := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
+          simpa [Fintype.card_pi, Fintype.card_bool] using hsub
+        have hcard_real : ((S.filter (fun pi => pi.length = k)).card : ℝ) ≤ (2 : ℝ) ^ k := by
+          exact_mod_cast hcard_le
+        have hpow_nn : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (2 * k + 2) := by positivity
+        calc ((S.filter (fun pi => pi.length = k)).card : ℝ) * ((1 : ℝ) / 2) ^ (2 * k + 2)
+            ≤ (2 : ℝ) ^ k * ((1 : ℝ) / 2) ^ (2 * k + 2) :=
+              mul_le_mul_of_nonneg_right hcard_real hpow_nn
+          _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by
+              rw [pow_add, pow_mul]
+              have hhalf : ((1 : ℝ) / 2) ^ 2 = (1 / 4 : ℝ) := by norm_num
+              have hmul : (2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k = ((1 : ℝ) / 2) ^ k := by
+                rw [← mul_pow]
+                have h2 : (2 : ℝ) * ((1 : ℝ) / 2) ^ 2 = (1 : ℝ) / 2 := by norm_num
+                rw [h2]
+              calc (2 : ℝ) ^ k * ((((1 : ℝ) / 2) ^ 2) ^ k * ((1 : ℝ) / 2) ^ 2)
+                  = ((2 : ℝ) ^ k * (((1 : ℝ) / 2) ^ 2) ^ k) * ((1 : ℝ) / 2) ^ 2 := by ring
+                _ = ((1 : ℝ) / 2) ^ k * (1 / 4 : ℝ) := by rw [hmul, hhalf]
+                _ = (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k := by ring
+      have hsum_le : ∑ k ∈ Finset.range (N + 1),
+          ∑ pi ∈ S.filter (fun pi => pi.length = k),
+            ((1 : ℝ) / 2) ^ (prefixDoubleEnc pi).length ≤
+          ∑ k ∈ Finset.range (N + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k :=
+        Finset.sum_le_sum fun k _ => hfiber_le k
+      have hgeom : ∀ m : ℕ, ∑ k ∈ Finset.range (m + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k =
+          1 / 2 - (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ m ih =>
+          rw [Finset.sum_range_succ, ih]
+          ring
+      have hstrict : ∑ k ∈ Finset.range (N + 1), (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ k < 1 / 2 := by
+        rw [hgeom N]
+        have hpos : (0 : ℝ) < (1 / 4 : ℝ) * ((1 : ℝ) / 2) ^ N := by positivity
+        linarith
+      exact lt_of_le_of_lt hsum_le hstrict
+    exact ⟨hnn, hlt_half, hpos_iff⟩
+  · intro p1 hp0 _hp1
+    by_cases hp : 0 < p1
+    · simp only [hp, ↓reduceIte]
+      have hneg4 : Filter.Tendsto (fun lam : ℝ => -4 * lam) Filter.atTop Filter.atBot :=
+        Filter.Tendsto.const_mul_atTop_of_neg (by norm_num : (-4 : ℝ) < 0) Filter.tendsto_id
+      have hexp : Filter.Tendsto (fun lam : ℝ => Real.exp (-4 * lam)) Filter.atTop (nhds 0) :=
+        Real.tendsto_exp_atBot.comp hneg4
+      have hden : Filter.Tendsto (fun lam : ℝ => p1 + Real.exp (-4 * lam) * (1 - p1))
+          Filter.atTop (nhds (p1 + 0 * (1 - p1))) :=
+        tendsto_const_nhds.add (hexp.mul tendsto_const_nhds)
+      have hdiv : Filter.Tendsto (fun lam : ℝ => p1 / (p1 + Real.exp (-4 * lam) * (1 - p1)))
+          Filter.atTop (nhds (p1 / (p1 + 0 * (1 - p1)))) :=
+        (tendsto_const_nhds (x := p1)).div hden (by linarith : p1 + 0 * (1 - p1) ≠ 0)
+      simpa [div_self hp.ne'] using hdiv
+    · have hp_eq : p1 = 0 := le_antisymm (not_lt.mp hp) hp0
+      have hite : (if 0 < p1 then (1 : ℝ) else 0) = 0 := by simp [hp]
+      rw [hite]
+      simp only [hp_eq, zero_div]
+      exact tendsto_const_nhds
+  · intro pPos pNeg
+    cases pPos <;> cases pNeg <;> simp [classifyFourWay]
+  · intro n c hcn
+    have h2n_pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+    have h2nc_pos : 1 ≤ 2 ^ (n - c) := Nat.one_le_two_pow
+    have hle : 2 ^ (n - c) - 1 ≤ 2 ^ n :=
+      le_trans (Nat.sub_le _ _) (Nat.pow_le_pow_right (by norm_num) (Nat.sub_le n c))
+    have hcast : ((2 ^ n - (2 ^ (n - c) - 1) : ℕ) : ℝ) =
+        (2 : ℝ) ^ n - (2 : ℝ) ^ (n - c) + 1 := by
+      have hsub1 : ((2 ^ n - (2 ^ (n - c) - 1) : ℕ) : ℝ) =
+          ((2 ^ n : ℕ) : ℝ) - ((2 ^ (n - c) - 1 : ℕ) : ℝ) := Nat.cast_sub hle
+      have hsub2 : ((2 ^ (n - c) - 1 : ℕ) : ℝ) = ((2 ^ (n - c) : ℕ) : ℝ) - 1 :=
+        Nat.cast_sub h2nc_pos
+      rw [hsub1, hsub2]
+      push_cast
+      ring
+    rw [hcast]
+    have hsplit : ((2 : ℝ) ^ n - (2 : ℝ) ^ (n - c) + 1) / (2 : ℝ) ^ n =
+        1 - ((1 : ℝ) / 2) ^ c + 1 / (2 : ℝ) ^ n := by
+      have hpow : (2 : ℝ) ^ (n - c) * (2 : ℝ) ^ c = (2 : ℝ) ^ n := by
+        rw [← pow_add, Nat.sub_add_cancel hcn]
+      have hdivc : (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n = ((1 : ℝ) / 2) ^ c := by
+        rw [one_div, inv_pow, div_eq_iff h2n_pos.ne', ← hpow]
+        field_simp [(show (2 : ℝ) ^ c ≠ 0 by positivity)]
+      calc ((2 : ℝ) ^ n - (2 : ℝ) ^ (n - c) + 1) / (2 : ℝ) ^ n
+          = (2 : ℝ) ^ n / (2 : ℝ) ^ n - (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n := by ring
+        _ = 1 - ((1 : ℝ) / 2) ^ c + 1 / (2 : ℝ) ^ n := by rw [div_self h2n_pos.ne', hdivc]
+    rw [hsplit]
+    have hpos : (0 : ℝ) < 1 / (2 : ℝ) ^ n := by positivity
+    linarith
+  · intro α f hsurj
+    rcases hsurj (fun x => !(f x x)) with ⟨d, hd⟩
+    have hdd := congr_fun hd d
+    cases h : f d d <;> simp [h] at hdd
+  · intro k L hk
+    have hsq : (2 ^ k) ^ 2 = 2 ^ (2 * k) := by rw [← pow_mul]; ring_nf
+    rw [hsq, Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)]
+    omega
 
 end SGM.Reality

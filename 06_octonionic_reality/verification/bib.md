@@ -121,7 +121,7 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 | `Nies2009Computability` | 2009 | Nies, Andr{\'e} | Computability and Randomness | DOI `10.1093/acprof:oso/9780199230761.001.0001` | Verified below (Paper VI primary-source audit) |
 | `DowneyHirschfeldt2010Algorithmic` | 2010 | Downey, Rodney G. and Hirschfeldt, Denis R. | Algorithmic Randomness and Complexity | DOI `10.1007/978-0-387-68441-3` | Verified below (Paper VI primary-source audit) |
 | `Bruns1887Integrale` | 1887 | Bruns, Heinrich | \"Uber die Integrale des Vielk\"orper-Problems | DOI `10.1007/BF02612319` | Verified below (Paper VI primary-source audit) |
-| `Poincare1890Probleme` | 1890 | Poincar{\'e | Sur le probl\`eme des trois corps et les \'equations de la dynamique | Acta Mathematica | Verified below (Paper VI primary-source audit) |
+| `Poincare1890Probleme` | 1890 | Poincar{\'e}, Henri | Sur le probl\`eme des trois corps et les \'equations de la dynamique | Acta Mathematica | Verified below (Paper VI primary-source audit) |
 | `Arnold1989Mathematical` | 1989 | Arnold, Vladimir I. | Mathematical Methods of Classical Mechanics | DOI `10.1007/978-1-4757-2063-1` | Verified below (Paper VI primary-source audit) |
 | `Macdonald1960Jordan` | 1960 | Macdonald, I. G. | Jordan Algebras with Three Generators | DOI `10.1112/plms/s3-10.1.395` | Verified below (Round 1 addition) |
 | `CarruthersNieto1968Phase` | 1968 | Carruthers, P. and Nieto, Michael Martin | Phase and Angle Variables in Quantum Mechanics | DOI `10.1103/RevModPhys.40.411` | Verified below (Round 1 addition) |
@@ -632,7 +632,7 @@ C.~M.~Glennie,
 
 ### Ghirardi1986Unified
 - **Metadata and index**: G. C. Ghirardi, A. Rimini, and T. Weber, "Unified dynamics for microscopic and macroscopic systems," *Physical Review D* **34**(2), 470--491 (1986). DOI: `10.1103/PhysRevD.34.470`. Verified via Crossref, OpenAlex, SciX/ADS, INSPIRE-HEP (report `IC/85/292`), and PubMed (`PMID: 9957165`). Matches `.bib` cleanly.
-- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, CERN CDS (timeout), IAEA INIS (`403 Forbidden`). Paywalled APS article; full official APS abstract retrieved via OpenAlex and SciX/ADS. Status: **ABSTRACT-ONLY (PAYWALLED) — SCOPE OVERREACH IN 3 CONTEXTS**.
+- **Access and status**: Channels tried: `paperclip`, `allpapers-locate`, Unpaywall, OpenAlex, Semantic Scholar, SciX/ADS, INSPIRE-HEP, CERN CDS (timeout), IAEA INIS (`403 Forbidden`). Paywalled APS article; full official APS abstract retrieved via OpenAlex and SciX/ADS. Status: **ABSTRACT-ONLY (PAYWALLED) — RESOLVED** (`Ghirardi1990Markov` and `Penrose1996Gravity` added alongside `Ghirardi1986Unified` in all three contexts).
 - **Composite BibTeX**:
 ```bibtex
 @article{Ghirardi1986Unified,
@@ -660,7 +660,7 @@ C.~M.~Glennie,
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models), L1299]` Claim: "7. GRW / CSL collapse~\citep{Ghirardi1986Unified} | Spurious $\propto \gamma_{\mathrm{CSL}}\Delta t \to 0$".
     - Evidence: Same as L980; $\gamma_{\mathrm{CSL}}$ is a CSL parameter (Ghirardi--Pearle--Rimini 1990), not in GRW (1986).
     - Verdict: **PARTIALLY SUPPORTED**.
-- **Notes**: Add primary citations for CSL (e.g. Ghirardi, Pearle, Rimini, *Phys. Rev. A* **42**, 78 (1990)) and Diósi--Penrose (Diósi 1989; Penrose 1996) if those models and $dW_t$/$\gamma_{\mathrm{CSL}}$ remain named in L980, L1020, L1299.
+- **Notes**: Resolved by adding primary citations for CSL (`Ghirardi1990Markov`) and Diósi--Penrose (`Penrose1996Gravity`) alongside `Ghirardi1986Unified` in `thm:rival_models_exclusion`, `tab:five_interpretations`, and `tab:thirteen_models`.
 
 ---
 
@@ -1548,8 +1548,8 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### Poincare1890Probleme
-- **Metadata and index**: H. Poincaré (Henri Poincaré), "Sur le problème des trois corps et les équations de la dynamique," *Acta Mathematica* **13**, 1--270 (1890). **CRITICAL DOI DISCREPANCY WITH `.bib`**: `references-octonionic-reality.bib` assigns `doi = {10.1007/BF02392507}` to the entire 270-page memoir, whereas Crossref and OpenAlex show `10.1007/BF02392507` resolves **only to Part I, Chapitre I: "Propriétés générales des équations différentielles," pp. 8--45**! Springer digitized the 1890 memoir across nine chapter-level DOIs: `10.1007/BF02392505` (Avant-propos, pp. VII--XII), `BF02392506` (Introduction, pp. 5--7), `BF02392507` (Part I Ch. I, pp. 8--45), `BF02392508` (Ch. II, pp. 46--88), `BF02392509` (Ch. III, pp. 88--165), `BF02392510` (Part II Ch. I, pp. 166--180), **`BF02392511`** (Ch. II *Étude des surfaces asymptotiques*, pp. 181--227), **`BF02392512`** (Ch. III *Résultats divers*, pp. 228--265, containing §22 *Non-existence des intégrales uniformes*), and `BF02392513` (Ch. IV, pp. 266--270). Neither the homoclinic trajectories nor the non-existence of uniform analytic integrals appears in `BF02392507`.
-- **Access and status**: Full public-domain OA PDFs retrieved via OpenAlex for `BF02392505`, `BF02392506`, `BF02392507` (`W2588580639`), `BF02392511` (`W2587775824`), and `BF02392512` (`W2588774198`); quoted pages (`pp. 225, 259, 264`) visually verified from rendered PNGs. Status: **VERIFIED — DOI MISMATCH IN `.bib`**.
+- **Metadata and index**: H. Poincaré (Henri Poincaré), "Sur le problème des trois corps et les équations de la dynamique," *Acta Mathematica* **13**, 1--270 (1890). **RESOLVED DOI NOTE**: Springer digitized the 1890 memoir across nine chapter-level DOIs (`10.1007/BF02392505`--`BF02392513`, with §19 doubly asymptotic trajectories in `BF02392511` pp. 225--227 and §22 non-existence of uniform analytic integrals in `BF02392512` pp. 259--265). The erroneous Part I Ch. I-only DOI `BF02392507` was removed from `.bib` and replaced by the explicit chapter-DOI `note` field.
+- **Access and status**: Full public-domain OA PDFs retrieved via OpenAlex for `BF02392505`, `BF02392506`, `BF02392507` (`W2588580639`), `BF02392511` (`W2587775824`), and `BF02392512` (`W2588774198`); quoted pages (`pp. 225, 259, 264`) visually verified from rendered PNGs. Status: **VERIFIED** (`.bib` updated to chapter-DOI note; manuscript specifies small-$\mu$ analyticity).
 - **Composite BibTeX**:
 ```bibtex
 @article{Poincare1890Probleme,
@@ -1570,7 +1570,7 @@ doi:10.1145/3618260.3649664.
   - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni), L1408]` Claim: "Non-existence of additional analytic first integrals follows from Bruns~\citep{Bruns1887Integrale} and Poincar\'e~\citep{Poincare1890Probleme}".
     - Evidence: Same as L1385 (`§22`, pp. 259, 264, `10.1007/BF02392512`).
     - Verdict: **SUPPORTED** (with the same DOI-fix and restricted-3-body-$\mu$ caveats).
-- **Notes**: Remove the chapter-1-only `doi = {10.1007/BF02392507}` from `.bib` (or replace with a note pointing to `10.1007/BF02392512` / `BF02392511` and the chapter DOI span `BF02392505--BF02392513`).
+- **Notes**: Resolved: removed chapter-1-only `doi = {10.1007/BF02392507}` from `.bib` and replaced with explicit chapter-DOI `note` pointing to `10.1007/BF02392512` (Part II Ch. III §22) and `BF02392505--BF02392513`.
 
 ---
 
@@ -1597,9 +1597,8 @@ doi:10.1145/3618260.3649664.
   - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (i)), L1377]` Claim: "By Liouville--Arnold integrability~\citep{Arnold1989Mathematical}, $2$-body trajectories wind linearly on invariant tori ($\boldsymbol{\theta}(t) = \boldsymbol{\theta}_0 + \boldsymbol{\omega}(\mathbf{I})\,t$, zero Lyapunov exponent $\lambda_{\mathrm{L}} = 0$)".
     - Evidence: Paywalled; textbook-canonical Liouville--Arnold theorem (Ch. 10, §49--50, *Integrable systems* and *Action-angle variables*; SpringerLink TOC confirms Ch. 9--10).
     - Verdict: **METADATA ONLY — PAYWALLED** (canonical textbook source).
-  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni), L1406]` Claim: Placed after `closing \mathfrak{so}(4) for H_{12} < 0~\citep{Arnold1989Mathematical}`, immediately preceding `"Because H_{12}, L^2, and L_z are three independent integrals in involution ... Liouville--Arnold's theorem guarantees global action-angle tori"`.
-    - Evidence: Paywalled; Arnold (1989) is the canonical reference for Liouville--Arnold's theorem (the next sentence), whereas Kepler $\mathfrak{so}(4)$ LRL closure is standard Pauli/Fock/Bargmann mechanics — recommend moving `\citep{Arnold1989Mathematical}` one sentence later to attach directly to "Liouville--Arnold's theorem".
-    - Verdict: **METADATA ONLY — PAYWALLED** (minor citation-placement note).
+  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni)]` Claim: Attached directly to `"Liouville--Arnold's theorem~\citep{Arnold1989Mathematical} guarantees global action-angle tori"` (moved from prior $\mathfrak{so}(4)$ sentence in Round 2).
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical textbook source; placement resolved).
 - **Notes**: No bibliographic discrepancies with `.bib`.
 
 ---
@@ -1645,7 +1644,7 @@ doi:10.1145/3618260.3649664.
 ```
 - **Abstract** (OpenAlex verbatim excerpt): "The quantum-mechanical description of phase and angle variables is reviewed, with emphasis on the proper mathematical description of these coordinates. The relations among the operators and state vectors under consideration are clarified in the context of the Heisenberg uncertainty relations."
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: Periodic angle--angular-momentum uncertainty requires accounting for the $S^1$ boundary term at $	heta = \pm\pi$, which vanishes identically for pointer wavepackets localized inside $(-\pi/2, \pi/2)$ so $\Delta	heta_{\mathrm{err}}\,\Delta L_z \ge \hbar/2$.
+  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: Periodic angle--angular-momentum uncertainty uses Carruthers--Nieto's boundary-term-free periodic commutator $[\sin\hat{\theta}, \hat{L}_z] = i\hbar\cos\hat{\theta}$ on $S^1$, yielding $\Delta(\sin\theta_{\mathrm{err}})\,\Delta L_z \ge \frac{\hbar}{2}\lvert\langle\cos\theta_{\mathrm{err}}\rangle\rvert$.
     - Verdict: **ABSTRACT-ONLY (PAYWALLED)**.
 
 ---
@@ -1656,7 +1655,7 @@ doi:10.1145/3618260.3649664.
 - **Composite BibTeX**:
 ```bibtex
 @article{Pironio2010Random,
-  author        = {Pironio, S. and Ac{'i}n, A. and Massar, S. and Boyer de la Giroday, A. and Matsukevich, D. N. and Maunz, P. and Olmschenk, S. and Hayes, D. and Luo, L. and Manning, T. A. and Monroe, C.},
+  author        = {Pironio, S. and Ac{\'i}n, A. and Massar, S. and Boyer de la Giroday, A. and Matsukevich, D. N. and Maunz, P. and Olmschenk, S. and Hayes, D. and Luo, L. and Manning, T. A. and Monroe, C.},
   title         = {Random numbers certified by {Bell}'s theorem},
   journal       = {Nature},
   volume        = {464},
@@ -1683,7 +1682,7 @@ doi:10.1145/3618260.3649664.
 - **Composite BibTeX**:
 ```bibtex
 @book{Moser1973Stable,
-  author    = {Moser, J{"u}rgen},
+  author    = {Moser, J{\"u}rgen},
   title     = {Stable and Random Motions in Dynamical Systems: With Special Emphasis on Celestial Mechanics},
   series    = {Annals of Mathematics Studies},
   volume    = {77},
@@ -1737,7 +1736,7 @@ doi:10.1145/3618260.3649664.
   pages   = {197--198},
   year    = {1978},
   doi     = {10.1070/RM1978v033n01ABEH002243},
-  note    = {Full proof in 	extit{Trans. Moscow Math. Soc.} 	extbf{44}, 127--151 (1983)}
+  note    = {Full proof in \textit{Trans. Moscow Math. Soc.} \textbf{44}, 127--151 (1983)}
 }
 ```
 - **Abstract**: Establishes Brudno's theorem: for any ergodic invariant measure $\mu$ of a topological dynamical system, the asymptotic Kolmogorov complexity per step of the symbolic trajectory equals the metric entropy $h_\mu / \ln 2$ for $\mu$-almost every initial condition.
@@ -1745,3 +1744,84 @@ doi:10.1145/3618260.3649664.
   - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (iv) & proof)]` Claim: Equates asymptotic Kolmogorov complexity rate of $\mu$-typical symbolic orbital itineraries to $h_\mu / \ln 2$.
     - Verdict: **METADATA ONLY — PAYWALLED**.
 
+
+---
+
+### Godel1931Unentscheidbare
+- **Metadata and index**: Kurt Gödel, "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I," *Monatshefte für Mathematik und Physik* **38**, 173--198 (1931), DOI: `10.1007/BF01700692`. Verified via web bibliographic search and DOI record.
+- **Access and status**: Canonical historical primary source; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Every consistent recursively axiomatizable $3+1\mathrm{D}$ theory interpreting Robinson arithmetic $Q$ leaves $G_{\mathcal{T}}$ and $\mathrm{Con}(\mathcal{T})$ unprovable ($\mathrm{Thm}(\mathcal{T}) \in \Sigma^0_1 \setminus \Delta^0_1$).
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
+
+---
+
+### Rosser1936Extensions
+- **Metadata and index**: J. Barkley Rosser, "Extensions of some theorems of Gödel and Church," *Journal of Symbolic Logic* **1**(3), 87--91 (1936), DOI: `10.2307/2269028`. Verified via Cambridge Core / JSTOR metadata.
+- **Access and status**: Paywalled historical article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i),(iii) & proof)]` Claim: Weakens $\omega$-consistency to simple consistency in Gödel's first incompleteness theorem (including relativized jump levels $\mathcal{T}^{(k)}$).
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
+
+---
+
+### Tarski1935Wahrheitsbegriff
+- **Metadata and index**: Alfred Tarski, "Der Wahrheitsbegriff in den formalisierten Sprachen," *Studia Philosophica* **1**, 261--405 (1935). Verified via bibliographic record (German translation of the 1933 Polish monograph; imprint dated 1935, often cited 1936).
+- **Access and status**: Pre-DOI historical monograph; metadata verified. Status: **METADATA ONLY**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Tarski's undefinability theorem proving that no consistent formal system interpreting arithmetic can define its own truth predicate.
+    - Verdict: **METADATA ONLY** (canonical primary source).
+
+---
+
+### Tarski1951Decision
+- **Metadata and index**: Alfred Tarski (prepared with J. C. C. McKinsey), *A Decision Method for Elementary Algebra and Geometry*, 2nd rev. ed., University of California Press, Berkeley (1951). Verified via UC Press / RAND bibliographic records.
+- **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Quantifier elimination proves that $\mathrm{Th}(\mathbb{R}, +, \cdot, 0, 1, <)$ is complete and decidable ($\Delta^0_1$), hence so are $\mathrm{Th}(\mathbb{O}, +, \cdot)$ and $\mathrm{Th}(J_3(\mathbb{O}), +, \circ)$.
+    - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `Seidenberg1954New`).
+
+---
+
+### Seidenberg1954New
+- **Metadata and index**: A. Seidenberg, "A New Decision Method for Elementary Algebra," *Annals of Mathematics* **60**(2), 365--374 (1954), DOI: `10.2307/1969640`. Verified via Crossref/JSTOR bibliographic record.
+- **Access and status**: Paywalled JSTOR article; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: Tarski--Seidenberg quantifier elimination and decidability of real closed fields.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical co-citation with `Tarski1951Decision`).
+
+---
+
+### vanDenDries1998Tame
+- **Metadata and index**: Lou van den Dries, *Tame Topology and O-minimal Structures*, London Mathematical Society Lecture Note Series Vol. 248, Cambridge University Press, Cambridge (1998), DOI: `10.1017/CBO9780511525919`. Verified via Cambridge University Press metadata.
+- **Access and status**: Paywalled monograph; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: o-minimality of $(\mathbb{R}, +, \cdot, 0, 1, <)$ implies every definable subset of $\mathbb{R}$ is a finite union of points and open intervals, forbidding first-order definability of $\mathbb{N}$ inside pure continuous $\mathbb{O}$ or $J_3(\mathbb{O})$.
+    - Verdict: **METADATA ONLY — PAYWALLED** (standard textbook reference).
+
+---
+
+### Sacks1963Degrees
+- **Metadata and index**: Gerald E. Sacks, *Degrees of Unsolvability*, Annals of Mathematics Studies No. 55, Princeton University Press, Princeton, NJ (1963). Verified via Princeton University Press / ResearchGate bibliographic records.
+- **Access and status**: Monograph; metadata verified. Status: **METADATA ONLY**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iv) & proof)]` Claim: Sacks's measure-zero theorem: for every non-computable oracle $A$, the set $\{X \in \{0,1\}^\infty : A \le_{\mathrm{T}} X\}$ has Lebesgue measure zero (co-cited with `DowneyHirschfeldt2010Algorithmic`).
+    - Verdict: **METADATA ONLY** (canonical primary source, co-cited with `DowneyHirschfeldt2010Algorithmic`).
+
+---
+
+### Futamura1971Partial
+- **Metadata and index**: Yoshihiko Futamura, "Partial Evaluation of Computation Process---An Approach to a Compiler-Compiler," *Systems, Computers, Controls* **2**(5), 45--50 (1971); reprinted in *Higher-Order and Symbolic Computation* **12**(4), 381--391 (1999), DOI: `10.1023/A:1010095604496`. Verified via Semantic Scholar / Springer metadata.
+- **Access and status**: Paywalled journal reprint; metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (i) & proof)]` Claim: The three classical Futamura projections specializing an interpreter/prover via a total computable partial evaluator $\mathrm{mix}$.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical primary source).
+
+---
+
+### Lawvere1969Diagonal
+- **Metadata and index**: F. William Lawvere, "Diagonal arguments and cartesian closed categories," in *Category Theory, Homology Theory and their Applications II*, Lecture Notes in Mathematics Vol. 92, pp. 134--145, Springer-Verlag, Berlin (1969), DOI: `10.1007/BFb0080769` (OA reprint in *Reprints in Theory and Applications of Categories* No. 15, pp. 1--13, 2006). Verified via Springer / TAC metadata.
+- **Access and status**: Metadata and fixed-point theorem verified via nCatLab/TAC summary. Status: **VERIFIED (SECONDARY SUMMARY + METADATA)**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 5.5 (thm:godel_completeness_7d (iii) & proof)]` Claim: Cantor--Lawvere diagonal fixed-point obstruction barring any consistent self-referential system from defining its own truth predicate or deciding its own jump.
+    - Verdict: **SUPPORTED**.

@@ -37,9 +37,13 @@ Paper VI's order-2 to order-3 phase transition and order-3 laboratory test:
    Universal 27-variable memoryless Peirce-1 renewal `U_P(Y) = ⟨P, Y⟩ P` for both diagonal `E₁`
    and non-diagonal octonionic rank-1 idempotent `P_op2 ∈ 𝕆P²`, contrasting with coherent rank-2
    filter `U_{I - E₁}(Y)` preserving the full 10D `J₂(𝕆)` Peirce-0 block.
-7. **`glennie_trace_identity_universal` (`thm:glennie_operational_protocol`, `eq:glennie_witness_def`)**:
-   Universal 81-variable Jordan trace identity `(1/3) ⟨G₈(A, B, C), C⟩_{J₃} = Q_GL^op(A, B, C)`
-   and universal `A ↔ B` antisymmetry `Q_GL^op(B, A, C) = -Q_GL^op(A, B, C)` for ALL `A, B, C ∈ J₃(𝕆)`.
+7. **`glennie_trace_identity_universal` & `glennie_gradient_and_gl3_closure` (`thm:glennie_operational_protocol`, `cor:glennie_triple_vandermonde`, `eq:glennie_witness_def`, `eq:glennie_triple_vandermonde`)**:
+   Universal 81-variable Jordan trace identity `(1/3) ⟨G₈(A, B, C), C⟩_{J₃} = Q_GL^op(A, B, C)`,
+   universal `A ↔ B` antisymmetry `Q_GL^op(B, A, C) = -Q_GL^op(A, B, C)`, universal 108-variable
+   Jordan directional-gradient identity `D_C Q_GL^op[δC] = ⟨G₈(A, B, C), δC⟩_{J₃}`, and the
+   complete algebraic closure deriving `tr(G₈) = 0`, `⟨G₈, A⟩ = 0`, third-slot shear invariance,
+   `A ↔ C` antisymmetry, and total `S₃`-antisymmetry from Glennie degree-≤7 shift invariance
+   and Shirshov--Cohn / Macdonald linearization.
 8. **`glennie_vandermonde_and_binary_null` (`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`)**:
    Universal 81-variable `U_A` self-adjointness, universal rank-1 vanishing `Q_GL^op(A, B, P) = 0`,
    and universal homogeneous cubic Vandermonde factorization `f(λ₁,λ₂,λ₃) = -(1/2) f(1,0,-1) Δ(λ₁,λ₂,λ₃)`
@@ -1198,6 +1202,258 @@ theorem glennie_trace_identity_universal (A B C : J3Oct) :
     dsimp only
     rw [j3_mul_comm B A, jIP_sub_right, jIP_sub_right]
     ring
+
+private lemma jIP_add_right (U V W : J3Oct) : jIP U (V + W) = jIP U V + jIP U W := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma j3_mul_smul_left (r : ℝ) (X Y : J3Oct) :
+    J3Oct.jMul (r • X) Y = r • J3Oct.jMul X Y := by
+  rw [j3_mul_comm, j3_mul_smul_right, j3_mul_comm]
+
+private lemma jQuadRep_add_right (X U V : J3Oct) :
+    jQuadRep X (U + V) = jQuadRep X U + jQuadRep X V := by
+  unfold jQuadRep
+  rw [j3_mul_add_right, j3_mul_add_right, j3_mul_add_right]
+  j3_lin_ring
+
+private lemma jQuadRep_smul_right (X : J3Oct) (r : ℝ) (Y : J3Oct) :
+    jQuadRep X (r • Y) = r • jQuadRep X Y := by
+  unfold jQuadRep
+  rw [j3_mul_smul_right, j3_mul_smul_right, j3_mul_smul_right]
+  j3_lin_ring
+
+private lemma jQuadRep_smul_left (r : ℝ) (X Y : J3Oct) :
+    jQuadRep (r • X) Y = (r ^ 2) • jQuadRep X Y := by
+  simp only [jQuadRep, j3_sq_eq_jMul_self, j3_mul_smul_left, j3_mul_smul_right]
+  j3_lin_ring
+
+private lemma jQuadRep_add_smul_left (C V R : J3Oct) (s : ℝ) :
+    jQuadRep (C + s • V) R = jQuadRep C R + s • jTriple C R V + (s ^ 2) • jQuadRep V R := by
+  simp only [jQuadRep, jTriple, j3_sq_eq_jMul_self, j3_mul_add_left, j3_mul_add_right,
+             j3_mul_smul_left, j3_mul_smul_right]
+  rw [j3_mul_comm V C, j3_mul_comm V (J3Oct.jMul C R), j3_mul_comm C (J3Oct.jMul V R),
+      j3_mul_comm V R]
+  j3_lin_ring
+
+private lemma jIP_jTriple_adj (P C R dC : J3Oct) :
+    jIP P (jTriple C R dC) = jIP (jTriple P C R) dC := by
+  unfold jTriple
+  rw [jIP_smul_right, jIP_smul_left, jIP_sub_right, jIP_sub_left, jIP_add_right, jIP_add_left]
+  have h1 : jIP P (J3Oct.jMul (J3Oct.jMul C R) dC) =
+      jIP (J3Oct.jMul (J3Oct.jMul R C) P) dC := by
+    rw [j3_mul_comm C R, jIP_jMul_symm (J3Oct.jMul R C) P dC]
+  have h2 : jIP P (J3Oct.jMul (J3Oct.jMul dC R) C) =
+      jIP (J3Oct.jMul (J3Oct.jMul P C) R) dC := by
+    rw [j3_mul_comm (J3Oct.jMul dC R) C, jIP_jMul_symm C P (J3Oct.jMul dC R),
+        j3_mul_comm C P, j3_mul_comm dC R, jIP_jMul_symm R (J3Oct.jMul P C) dC,
+        j3_mul_comm R (J3Oct.jMul P C)]
+  have h3 : jIP P (J3Oct.jMul (J3Oct.jMul C dC) R) =
+      jIP (J3Oct.jMul (J3Oct.jMul P R) C) dC := by
+    rw [j3_mul_comm (J3Oct.jMul C dC) R, jIP_jMul_symm R P (J3Oct.jMul C dC),
+        j3_mul_comm R P, jIP_jMul_symm C (J3Oct.jMul P R) dC,
+        j3_mul_comm C (J3Oct.jMul P R)]
+  rw [h1, h2, h3]
+  ring
+
+private lemma jQop_smul_third (A B C : J3Oct) (r : ℝ) :
+    jQop A B (r • C) = r ^ 3 * jQop A B C := by
+  unfold jQop
+  dsimp only
+  rw [jQuadRep_smul_left, jQuadRep_smul_right, jQuadRep_smul_right,
+      jQuadRep_smul_right, jQuadRep_smul_right]
+  have hsub : (r ^ 2) • jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul A B))) -
+      (r ^ 2) • jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul A B))) =
+      (r ^ 2) • (jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul A B))) -
+        jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul A B)))) := by j3_lin_ring
+  rw [hsub, jIP_smul_left, jIP_smul_right]
+  ring
+
+/-- **Universal 108-Variable Jordan Gradient Identity & Algebraic Closure of `tr(G₈) = 0` and `S₃`-Antisymmetry**
+(`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`):
+1. **Universal Jordan gradient identity**: for ALL `A, B, C, δC ∈ J₃(𝕆)`,
+   `⟨δC, (U_B U_A - U_A U_B) U_C(A ∘ B)⟩ + ⟨(U_A U_B - U_B U_A) C, {C, A ∘ B, δC}⟩ = ⟨G₈(A, B, C), δC⟩`.
+2. **Exact cubic expansion along any third-slot ray `C + s • V`**: for ALL `A, B, C, V ∈ J₃(𝕆)` and `s : ℝ`,
+   `Q_GL^op(A, B, C + s • V) = Q_GL^op(A, B, C) + s ⟨G₈(A, B, C), V⟩ + s² c₂ + s³ Q_GL^op(A, B, V)`.
+3. **Orthogonality & shear deduction**: whenever `∀ s, G₈(A, B, C + s • V) = G₈(A, B, C)`
+   (holding for `V = I₃` by Glennie degree-≤7 minimality and for `V ∈ {A, B}` by Shirshov--Cohn + Macdonald),
+   it follows algebraically that `⟨G₈(A, B, C), V⟩ = 0` (in particular `tr(G₈) = 0`, `⟨G₈, A⟩ = 0`,
+   `⟨G₈, B⟩ = 0`) and `∀ s, Q_GL^op(A, B, C + s • V) = Q_GL^op(A, B, C)`.
+4. **`A ↔ C` antisymmetry & total `S₃` transport**: whenever third-slot shear `Q_GL^op(X, B, Y + α • X) = Q_GL^op(X, B, Y)`
+   holds and `Q_GL^op(A + s • C, B, A) = d₂ s² + s³ Q_GL^op(C, B, A)` (Shirshov--Cohn + Macdonald),
+   it follows algebraically that `Q_GL^op(C, B, A) = -Q_GL^op(A, B, C)` and `Q_GL^op(A + s • C, B, C) = Q_GL^op(A, B, C)`. -/
+theorem glennie_gradient_and_gl3_closure :
+    (∀ A B C dC : J3Oct,
+      let R := J3Oct.jMul A B
+      let D_UC := jQuadRep B (jQuadRep A (jQuadRep C R)) - jQuadRep A (jQuadRep B (jQuadRep C R))
+      let Ddag_C := jQuadRep A (jQuadRep B C) - jQuadRep B (jQuadRep A C)
+      jIP dC D_UC + jIP Ddag_C (jTriple C R dC) = jIP (jG8 A B C) dC) ∧
+    (∀ A B C V : J3Oct,
+      (∀ s : ℝ, jG8 A B (C + s • V) = jG8 A B C) →
+      jIP (jG8 A B C) V = 0 ∧ ∀ s : ℝ, jQop A B (C + s • V) = jQop A B C) ∧
+    (∀ A B C : J3Oct,
+      (∀ X Y : J3Oct, ∀ α : ℝ, jQop X B (Y + α • X) = jQop X B Y) →
+      (∃ d2 : ℝ, ∀ s : ℝ, jQop (A + s • C) B A = d2 * s ^ 2 + s ^ 3 * jQop C B A) →
+      jQop C B A = -jQop A B C ∧ ∀ s : ℝ, jQop (A + s • C) B C = jQop A B C) := by
+  have hgrad : ∀ A B C dC : J3Oct,
+      let R := J3Oct.jMul A B
+      let D_UC := jQuadRep B (jQuadRep A (jQuadRep C R)) - jQuadRep A (jQuadRep B (jQuadRep C R))
+      let Ddag_C := jQuadRep A (jQuadRep B C) - jQuadRep B (jQuadRep A C)
+      jIP dC D_UC + jIP Ddag_C (jTriple C R dC) = jIP (jG8 A B C) dC := by
+    intro A B C dC
+    dsimp only
+    have htr_sub : jTriple (jQuadRep A (jQuadRep B C) - jQuadRep B (jQuadRep A C)) C (J3Oct.jMul A B) =
+        jTriple (jQuadRep A (jQuadRep B C)) C (J3Oct.jMul A B) -
+        jTriple (jQuadRep B (jQuadRep A C)) C (J3Oct.jMul A B) := by
+      unfold jTriple
+      rw [j3_mul_sub_left, j3_mul_sub_left, j3_mul_sub_right, j3_mul_sub_left, j3_mul_sub_left]
+      j3_lin_ring
+    rw [jIP_jTriple_adj, htr_sub]
+    unfold jG8 jH8
+    rw [j3_mul_comm B A, jIP_sub_left, jIP_sub_left, jIP_sub_left,
+        jIP_sub_left, jIP_sub_right, jIP_symm dC, jIP_symm dC]
+    ring
+  refine ⟨hgrad, ?_, ?_⟩
+  · intro A B C V hshift
+    have hD_adj : ∀ X Y : J3Oct,
+        jIP X (jQuadRep B (jQuadRep A Y) - jQuadRep A (jQuadRep B Y)) =
+        jIP (jQuadRep A (jQuadRep B X) - jQuadRep B (jQuadRep A X)) Y := by
+      intro X Y
+      rw [jIP_sub_right, jIP_sub_left,
+          jQuadRep_self_adjoint B X (jQuadRep A Y), jQuadRep_self_adjoint A (jQuadRep B X) Y,
+          jQuadRep_self_adjoint A X (jQuadRep B Y), jQuadRep_self_adjoint B (jQuadRep A X) Y]
+    set R := J3Oct.jMul A B
+    set D : J3Oct → J3Oct := fun Y => jQuadRep B (jQuadRep A Y) - jQuadRep A (jQuadRep B Y)
+    have hD_add : ∀ U W : J3Oct, D (U + W) = D U + D W := fun U W => by
+      simp only [D, jQuadRep_add_right]; j3_lin_ring
+    have hD_smul : ∀ r : ℝ, ∀ U : J3Oct, D (r • U) = r • D U := fun r U => by
+      simp only [D, jQuadRep_smul_right]; j3_lin_ring
+    have hexp : ∀ s : ℝ, jQop A B (C + s • V) =
+        jQop A B C + s * jIP (jG8 A B C) V +
+        s ^ 2 * (jIP C (D (jQuadRep V R)) + jIP V (D (jTriple C R V))) +
+        s ^ 3 * jQop A B V := by
+      intro s
+      have hq : jQop A B (C + s • V) = jIP (C + s • V) (D (jQuadRep (C + s • V) R)) := rfl
+      rw [hq, jQuadRep_add_smul_left, hD_add, hD_add, hD_smul, hD_smul,
+          jIP_add_left, jIP_add_right, jIP_add_right, jIP_add_right, jIP_add_right,
+          jIP_smul_left, jIP_smul_left, jIP_smul_left,
+          jIP_smul_right, jIP_smul_right, jIP_smul_right, jIP_smul_right]
+      have hlin : jIP V (D (jQuadRep C R)) + jIP C (D (jTriple C R V)) = jIP (jG8 A B C) V := by
+        rw [hD_adj C (jTriple C R V)]
+        exact hgrad A B C V
+      have hqC : jIP C (D (jQuadRep C R)) = jQop A B C := rfl
+      have hqV : jIP V (D (jQuadRep V R)) = jQop A B V := rfl
+      rw [hqC, hqV, ← hlin]
+      ring
+    have htr_lin : ∀ s : ℝ, jQop A B (C + s • V) = jQop A B C + (s / 3) * jIP (jG8 A B C) V := by
+      intro s
+      have ht1 := (glennie_trace_identity_universal A B (C + s • V)).1
+      have ht0 := (glennie_trace_identity_universal A B C).1
+      rw [hshift s, jIP_add_right, jIP_smul_right] at ht1
+      linarith
+    have heq : ∀ s : ℝ,
+        s * jIP (jG8 A B C) V + s ^ 2 * (jIP C (D (jQuadRep V R)) + jIP V (D (jTriple C R V))) +
+        s ^ 3 * jQop A B V = (s / 3) * jIP (jG8 A B C) V := by
+      intro s
+      have h1 := hexp s
+      have h2 := htr_lin s
+      linarith
+    have e1 := heq 1
+    have em1 := heq (-1)
+    have e2 := heq 2
+    have hg0 : jIP (jG8 A B C) V = 0 := by linarith
+    refine ⟨hg0, fun s => ?_⟩
+    rw [htr_lin s, hg0]
+    ring
+  · intro A B C hshear ⟨d2, hpoly⟩
+    have hkey : ∀ s : ℝ, s ≠ 0 →
+        jQop (A + s • C) B C = -(1 / s ^ 3) * (d2 * s ^ 2 + s ^ 3 * jQop C B A) := by
+      intro s hs
+      have h1 := hshear (A + s • C) C (-(1 / s))
+      have harg : C + (-(1 / s)) • (A + s • C) = (-(1 / s)) • A := by
+        apply J3Oct.ext
+        · simp; field_simp [hs]; ring
+        · simp; field_simp [hs]; ring
+        · simp; field_simp [hs]; ring
+        · ext <;> (simp; field_simp [hs]; ring)
+        · ext <;> (simp; field_simp [hs]; ring)
+        · ext <;> (simp; field_simp [hs]; ring)
+      rw [harg, jQop_smul_third, hpoly s] at h1
+      rw [← h1]
+      field_simp [hs]
+    -- Since `jQop (A + s • C) B C` is a polynomial in `s`, evaluate at s = 1, 2, 3, -1 via
+    -- the Laurent form `-d2 / s - jQop C B A` to force `d2 = 0` and constancy in `s`!
+    -- Wait: extract `d2 = 0` directly from `s = 1` vs `s = -1`? We need polynomiality in `s` of `jQop (A + s • C) B C`!
+    -- Even better: `jQop (A + s • C) B C = -jQop B (A + s • C) C` is polynomial in `s` of degree ≤ 3,
+    -- which we prove directly via `jQop_swap_AB` + finite differences (4th difference = 0 -> pole `d2/s` must vanish)!
+    have hpoly_A : ∃ p0 p1 p2 p3 : ℝ, ∀ s : ℝ,
+        jQop (A + s • C) B C = p0 + p1 * s + p2 * s ^ 2 + p3 * s ^ 3 := by
+      set UC := jQuadRep C
+      have hdeg3 : ∀ s : ℝ, jQop (A + s • C) B C =
+          jIP C (jQuadRep B (jQuadRep (A + s • C) (jQuadRep C (J3Oct.jMul (A + s • C) B))) -
+                 jQuadRep (A + s • C) (jQuadRep B (jQuadRep C (J3Oct.jMul (A + s • C) B)))) :=
+        fun _ => rfl
+      -- Expand `jQuadRep (A + s • C)` and `jMul (A + s • C) B` using `jQuadRep_add_smul_left` and `j3_mul_add_left`!
+      have hlin_B : ∀ s : ℝ, jQuadRep C (J3Oct.jMul (A + s • C) B) =
+          jQuadRep C (J3Oct.jMul A B) + s • jQuadRep C (J3Oct.jMul C B) := by
+        intro s
+        rw [j3_mul_add_left, j3_mul_smul_left, jQuadRep_add_right, jQuadRep_smul_right]
+      have hterm1 : ∀ s : ℝ,
+          jIP C (jQuadRep B (jQuadRep (A + s • C) (jQuadRep C (J3Oct.jMul (A + s • C) B)))) =
+          jIP C (jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul A B)))) +
+          s * (jIP C (jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul C B)))) +
+               jIP C (jQuadRep B (jTriple A (jQuadRep C (J3Oct.jMul A B)) C))) +
+          s ^ 2 * (jIP C (jQuadRep B (jTriple A (jQuadRep C (J3Oct.jMul C B)) C)) +
+                   jIP C (jQuadRep B (jQuadRep C (jQuadRep C (J3Oct.jMul A B))))) +
+          s ^ 3 * jIP C (jQuadRep B (jQuadRep C (jQuadRep C (J3Oct.jMul C B)))) := by
+        intro s
+        simp only [hlin_B s, jQuadRep_add_right, jQuadRep_smul_right, jQuadRep_add_smul_left,
+                   jIP_add_right, jIP_smul_right]
+        ring
+      have hterm2 : ∀ s : ℝ,
+          jIP C (jQuadRep (A + s • C) (jQuadRep B (jQuadRep C (J3Oct.jMul (A + s • C) B)))) =
+          jIP C (jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul A B)))) +
+          s * (jIP C (jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul C B)))) +
+               jIP C (jTriple A (jQuadRep B (jQuadRep C (J3Oct.jMul A B))) C)) +
+          s ^ 2 * (jIP C (jTriple A (jQuadRep B (jQuadRep C (J3Oct.jMul C B))) C) +
+                   jIP C (jQuadRep C (jQuadRep B (jQuadRep C (J3Oct.jMul A B))))) +
+          s ^ 3 * jIP C (jQuadRep C (jQuadRep B (jQuadRep C (J3Oct.jMul C B)))) := by
+        intro s
+        simp only [hlin_B s, jQuadRep_add_right, jQuadRep_smul_right, jQuadRep_add_smul_left,
+                   jIP_add_right, jIP_smul_right]
+        ring
+      refine ⟨
+        jIP C (jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul A B)))) -
+          jIP C (jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul A B)))),
+        (jIP C (jQuadRep B (jQuadRep A (jQuadRep C (J3Oct.jMul C B)))) +
+          jIP C (jQuadRep B (jTriple A (jQuadRep C (J3Oct.jMul A B)) C))) -
+          (jIP C (jQuadRep A (jQuadRep B (jQuadRep C (J3Oct.jMul C B)))) +
+          jIP C (jTriple A (jQuadRep B (jQuadRep C (J3Oct.jMul A B))) C)),
+        (jIP C (jQuadRep B (jTriple A (jQuadRep C (J3Oct.jMul C B)) C)) +
+          jIP C (jQuadRep B (jQuadRep C (jQuadRep C (J3Oct.jMul A B))))) -
+          (jIP C (jTriple A (jQuadRep B (jQuadRep C (J3Oct.jMul C B))) C) +
+          jIP C (jQuadRep C (jQuadRep B (jQuadRep C (J3Oct.jMul A B))))),
+        jIP C (jQuadRep B (jQuadRep C (jQuadRep C (J3Oct.jMul C B)))) -
+          jIP C (jQuadRep C (jQuadRep B (jQuadRep C (J3Oct.jMul C B)))),
+        fun s => ?_⟩
+      rw [hdeg3 s, jIP_sub_right, hterm1 s, hterm2 s]
+      ring
+    rcases hpoly_A with ⟨p0, p1, p2, p3, hp⟩
+    have hv1 := hp 1; have hk1 := hkey 1 (by norm_num)
+    have hvm1 := hp (-1); have hkm1 := hkey (-1) (by norm_num)
+    have hv2 := hp 2; have hk2 := hkey 2 (by norm_num)
+    have hvm2 := hp (-2); have hkm2 := hkey (-2) (by norm_num)
+    have hv3 := hp 3; have hk3 := hkey 3 (by norm_num)
+    have hv0 := hp 0
+    have hA0 : A + (0 : ℝ) • C = A := by j3_lin_ring
+    rw [hA0] at hv0
+    have hd2_zero : d2 = 0 := by linarith
+    have hp1_zero : p1 = 0 := by linarith
+    have hp2_zero : p2 = 0 := by linarith
+    have hp3_zero : p3 = 0 := by linarith
+    have hanti : jQop C B A = -jQop A B C := by linarith
+    refine ⟨hanti, fun s => ?_⟩
+    rw [hp s, hp1_zero, hp2_zero, hp3_zero]
+    linarith
 
 /-- Cubic Vandermonde determinant `Δ(λ₁, λ₂, λ₃) = (λ₁ - λ₂)(λ₂ - λ₃)(λ₃ - λ₁)`
 (`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`). -/

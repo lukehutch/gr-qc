@@ -40,7 +40,9 @@ Formalizes all coupled parts of Theorems `thm:three_body_capture_sbni` and `thm:
 4. **`planck_aperture_portal_bounds` (`thm:planck_aperture_portal`, `cor:portal_throttling_landauer`)**:
    - Unconditional Gibbs/Shannon expectation bound, geometric-mean floor, and counting (union)
      tail bound on ANY finite record partition with `0 ≤ p_i` (allowing zero-probability cells).
-   - Margolus--Levitin temporal pull-through ceiling `2 E / (π ℏ) = u_sys (c² R / (π Φ_vac)) < c² R / (π Φ_vac)`.
+   - Binary-serial (`d_ptr = 2`, `log₂ 2 = 1`) Margolus--Levitin temporal pull-through ceiling
+     `2 E / (π ℏ) = u_sys (c² R / (π Φ_vac)) < c² R / (π Φ_vac)` (generalized to any `d_ptr ≥ 2`
+     pointer alphabet in `planck_aperture_portal_general_alphabet`).
     - Contradiction-free bandlimited `S¹` Cauchy--Schwarz Tier-3 bit ceiling: from `K ≤ R E / (ℏ c)`
       and `2 G E / c⁴ < R` alone (no compact support), proves `2 K < R² / ℓ_P²` and for ALL `K : ℕ`
       and `n ≥ 0`, `1/2 ≤ ((2 K + 1) / π) 2^{-(n+4)/2} → n < 4 log₂(R / ℓ_P) - 4`, paired with the
@@ -412,7 +414,7 @@ allowing zero-probability cells without restriction) obeying the holographic sta
 `log (card ι) ≤ η * Area`, any spectral angular-momentum bandlimit `K : ℕ` with `K ≤ R E / (ℏ c)`
 and `R_s = 2 G E / c⁴ < R` (NO compact-support assumption), Carruthers--Nieto periodic RMS width
 `dSin ≥ (ℏ c / (2 R E)) |meanCos|`, background gravitational loading `u_bg ∈ [0, 1)` (`α = √(1 - u_bg)`),
-and `h_μ / ln 2 ≤ 2 E / (π ℏ)`:
+and binary-serial (`d_ptr = 2`) `h_μ / ln 2 ≤ 2 E / (π ℏ)` (see `planck_aperture_portal_general_alphabet` for arbitrary `d_ptr ≥ 2`):
 1. **Expected & high-probability areal fiber floors (`eq:portal_areal_cap`)**:
    - `η * Area = c * Area / (4 * Φ_vac)`;
    - **Proved** Gibbs/Shannon expectation bound `∑ i, p i * (-log (p i)) ≤ c * Area / (4 * Φ_vac)`;
@@ -916,5 +918,73 @@ theorem planck_aperture_parallel_and_multishot_censorship
             _ < (1 / 2 : ℝ) * (R ^ 2 / lP ^ 2) * Real.exp (-((n + 4) / 2) * Real.log 2) :=
                 mul_lt_mul_of_pos_right hcoeff_lt hexp_pos
     exact ⟨hpshot, fun haim => hpart2 N _ hN1 hpshot haim⟩
+
+/-- **General `d_ptr`-ary Pointer-Alphabet Margolus--Levitin Portal Ceiling and Throttling**
+(`thm:planck_aperture_portal`(ii), `thm:three_body_capture_sbni`(iv), `cor:portal_throttling_landauer`(i)):
+For any pointer alphabet size `d_ptr ≥ 2` (`log₂ d_ptr > 0`, specializing to `log₂ 2 = 1` in
+`planck_aperture_portal_bounds`), non-collapsed self-gravity `u_sys = 2 G E / (c⁴ R) < 1`, and
+background vacuum-bandwidth loading `u_bg ∈ [0, 1)` (`α = √(1 - u_bg)`), any chaotic fiber
+pull-through rate obeying `h_μ / ln 2 ≤ (2 E / (π ℏ)) log₂ d_ptr` satisfies both the proper and
+coordinate-throttled general-alphabet Planck-aperture ceilings. -/
+theorem planck_aperture_portal_general_alphabet
+    {ℏ G c R E u_bg h_mu d_ptr : ℝ}
+    (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hR : 0 < R) (hE : 0 < E)
+    (hnoncoll : 2 * G * E / c ^ 4 < R)
+    (hu0 : 0 ≤ u_bg) (hu1 : u_bg < 1)
+    (hmu : 0 < h_mu) (hd : 2 ≤ d_ptr)
+    (hML_dyn : h_mu / Real.log 2 ≤ (2 * E / (Real.pi * ℏ)) * (Real.log d_ptr / Real.log 2)) :
+    let lP := SGM.Fields.planckLength ℏ G c
+    let Phi_vac := lP ^ 2 * c
+    let u_sys := (2 * G * E / c ^ 4) / R
+    let alpha := Real.sqrt (1 - u_bg)
+    let log2d := Real.log d_ptr / Real.log 2
+    (h_mu / Real.log 2 ≤ u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) ∧
+    (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d < (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) ∧
+    (alpha * (h_mu / Real.log 2) ≤ alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) ∧
+    (alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d <
+      alpha * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) ∧
+    (alpha * (h_mu / Real.log 2) ≤ h_mu / Real.log 2) := by
+  dsimp only
+  set lP := SGM.Fields.planckLength ℏ G c
+  set Phi_vac := lP ^ 2 * c
+  set u_sys := (2 * G * E / c ^ 4) / R
+  set alpha := Real.sqrt (1 - u_bg)
+  set log2d := Real.log d_ptr / Real.log 2
+  have hlP_sq : lP ^ 2 = ℏ * G / c ^ 3 := by
+    dsimp only [lP, SGM.Fields.planckLength]; exact Real.sq_sqrt (by positivity)
+  have hPhi_pos : 0 < Phi_vac := by dsimp only [Phi_vac]; rw [hlP_sq]; positivity
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlogd : 0 < Real.log d_ptr := Real.log_pos (by linarith)
+  have hlog2d : 0 < log2d := div_pos hlogd hln2
+  have halpha_pos : 0 < alpha := Real.sqrt_pos.mpr (by linarith)
+  have halpha_le1 : alpha ≤ 1 := by
+    calc alpha ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by linarith)
+      _ = 1 := Real.sqrt_one
+  have hML_eq : 2 * E / (Real.pi * ℏ) = u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) := by
+    dsimp only [u_sys, Phi_vac]; rw [hlP_sq]; field_simp [hℏ.ne', hG.ne', hc.ne', hR.ne', hpi.ne']
+  have h1 : h_mu / Real.log 2 ≤ u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d := by
+    rwa [hML_eq] at hML_dyn
+  have h2 : u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d <
+      (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d := by
+    have hu_lt : u_sys < 1 := (div_lt_one hR).mpr hnoncoll
+    have hfac : 0 < (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d := by positivity
+    have hmul := mul_lt_mul_of_pos_right hu_lt hfac
+    linarith [show u_sys * ((c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) =
+      u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d by ring]
+  have h3 : alpha * (h_mu / Real.log 2) ≤ alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d := by
+    have hmul := mul_le_mul_of_nonneg_left h1 halpha_pos.le
+    linarith [show alpha * (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) =
+      alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d by ring]
+  have h4 : alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d <
+      alpha * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d := by
+    have hmul := mul_lt_mul_of_pos_left h2 halpha_pos
+    linarith [show alpha * (u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) =
+      alpha * u_sys * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d by ring,
+      show alpha * ((c ^ 2 * R / (Real.pi * Phi_vac)) * log2d) =
+      alpha * (c ^ 2 * R / (Real.pi * Phi_vac)) * log2d by ring]
+  have h5 : alpha * (h_mu / Real.log 2) ≤ h_mu / Real.log 2 :=
+    mul_le_of_le_one_left (div_pos hmu hln2).le halpha_le1
+  exact ⟨h1, h2, h3, h4, h5⟩
 
 end SGM.Reality

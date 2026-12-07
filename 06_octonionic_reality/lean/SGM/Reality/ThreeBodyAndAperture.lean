@@ -987,4 +987,60 @@ theorem planck_aperture_portal_general_alphabet
     mul_le_of_le_one_left (div_pos hmu hln2).le halpha_le1
   exact ⟨h1, h2, h3, h4, h5⟩
 
+/-- **First-Passage Ehrenfest Bracket & Coordinate Lapse Scaling**
+(`thm:three_body_capture_sbni`(iv), `cor:portal_throttling_landauer`(i), `eq:lyapunov_ehrenfest_aperture`):
+Given any two-sided finite-time stretch bracket `C_- * δ₀ * exp(λ_L * t_hit) ≤ L_orb ≤ C_+ * δ₀ * exp(λ_L * t_hit)`
+with `0 < C_- ≤ C_+`, `0 < λ_L`, `0 < δ₀`, `0 < L_orb`, and constant background lapse `α ∈ (0, 1]`,
+proves that the actual first-passage time `t_hit` lies in the exact additive-offset interval around
+`t_ref = (1 / λ_L) * ln(L_orb / δ₀)` and that coordinate lapse `1 / α` scales both bracket endpoints identically. -/
+theorem ehrenfest_first_passage_bracket
+    {lamL delta0 L_orb C_minus C_plus t_hit alpha : ℝ}
+    (hlam : 0 < lamL) (hd0 : 0 < delta0) (hL : 0 < L_orb)
+    (hCm : 0 < C_minus) (hC_le : C_minus ≤ C_plus)
+    (hlo : C_minus * delta0 * Real.exp (lamL * t_hit) ≤ L_orb)
+    (hhi : L_orb ≤ C_plus * delta0 * Real.exp (lamL * t_hit))
+    (halpha : 0 < alpha) :
+    let t_ref := (1 / lamL) * Real.log (L_orb / delta0)
+    (t_ref - (1 / lamL) * Real.log C_plus ≤ t_hit) ∧
+    (t_hit ≤ t_ref - (1 / lamL) * Real.log C_minus) ∧
+    ((t_ref - (1 / lamL) * Real.log C_plus) / alpha ≤ t_hit / alpha) ∧
+    (t_hit / alpha ≤ (t_ref - (1 / lamL) * Real.log C_minus) / alpha) := by
+  dsimp only
+  have hCp : 0 < C_plus := lt_of_lt_of_le hCm hC_le
+  have hexp_pos : 0 < Real.exp (lamL * t_hit) := Real.exp_pos _
+  have hdiv_hi : L_orb / (C_plus * delta0) ≤ Real.exp (lamL * t_hit) := by
+    rw [div_le_iff₀ (mul_pos hCp hd0)]
+    linarith [show Real.exp (lamL * t_hit) * (C_plus * delta0) =
+      C_plus * delta0 * Real.exp (lamL * t_hit) by ring]
+  have hdiv_lo : Real.exp (lamL * t_hit) ≤ L_orb / (C_minus * delta0) := by
+    rw [le_div_iff₀ (mul_pos hCm hd0)]
+    linarith [show Real.exp (lamL * t_hit) * (C_minus * delta0) =
+      C_minus * delta0 * Real.exp (lamL * t_hit) by ring]
+  have hlog_hi : Real.log (L_orb / (C_plus * delta0)) ≤ lamL * t_hit := by
+    have h := Real.log_le_log (div_pos hL (mul_pos hCp hd0)) hdiv_hi
+    rwa [Real.log_exp] at h
+  have hlog_lo : lamL * t_hit ≤ Real.log (L_orb / (C_minus * delta0)) := by
+    have h := Real.log_le_log hexp_pos hdiv_lo
+    rwa [Real.log_exp] at h
+  have hlog_split_p : Real.log (L_orb / (C_plus * delta0)) = Real.log (L_orb / delta0) - Real.log C_plus := by
+    have hrew : L_orb / (C_plus * delta0) = (L_orb / delta0) / C_plus := by field_simp [hCp.ne', hd0.ne']
+    rw [hrew, Real.log_div (div_pos hL hd0).ne' hCp.ne']
+  have hlog_split_m : Real.log (L_orb / (C_minus * delta0)) = Real.log (L_orb / delta0) - Real.log C_minus := by
+    have hrew : L_orb / (C_minus * delta0) = (L_orb / delta0) / C_minus := by field_simp [hCm.ne', hd0.ne']
+    rw [hrew, Real.log_div (div_pos hL hd0).ne' hCm.ne']
+  rw [hlog_split_p] at hlog_hi
+  rw [hlog_split_m] at hlog_lo
+  have hinv_pos : 0 < 1 / lamL := one_div_pos.mpr hlam
+  have h1 : (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_plus ≤ t_hit := by
+    have hm := mul_le_mul_of_nonneg_left hlog_hi hinv_pos.le
+    have hcancel : (1 / lamL) * (lamL * t_hit) = t_hit := by field_simp [hlam.ne']
+    linarith [hcancel, show (1 / lamL) * (Real.log (L_orb / delta0) - Real.log C_plus) =
+      (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_plus by ring]
+  have h2 : t_hit ≤ (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_minus := by
+    have hm := mul_le_mul_of_nonneg_left hlog_lo hinv_pos.le
+    have hcancel : (1 / lamL) * (lamL * t_hit) = t_hit := by field_simp [hlam.ne']
+    linarith [hcancel, show (1 / lamL) * (Real.log (L_orb / delta0) - Real.log C_minus) =
+      (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_minus by ring]
+  exact ⟨h1, h2, div_le_div_of_nonneg_right h1 halpha.le, div_le_div_of_nonneg_right h2 halpha.le⟩
+
 end SGM.Reality

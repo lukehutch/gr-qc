@@ -14254,7 +14254,40 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 
 ---
 
+### Stone1932
+- **Metadata and index**: Marshall H. Stone, "On One-Parameter Unitary Groups in Hilbert Space," *Annals of Mathematics* **33**(3), 643--648 (1932). DOI: `10.2307/1968538`.
+- **Access and status**: Full-text visually verified via open Internet Archive microfilm (`sim_annals-of-mathematics_1932_33`, leaves `n654`--`n659`, pp. 643--648). Status: **VERIFIED**.
+- **Primary-source evidence (pp. 643--644):**
+  - `"If H is a self-adjoint transformation in abstract Hilbert space \mathfrak{H}, then U(\tau) \equiv e^{i\tau H}, -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) [...] and the continuity property (\beta)"` (Theorem A, p. 643).
+  - `"If U(\tau), -\infty < \tau < +\infty, is a family of unitary transformations with the group property (\alpha) and the continuity property (\beta), then there exists a unique self-adjoint transformation H such that U(\tau) \equiv e^{i\tau H}."` (Theorem B, p. 644).
+- **Verdict**: **SUPPORTED** (bijection between strongly continuous one-parameter unitary groups and unique self-adjoint generators on complex Hilbert space).
+
+---
+
+### Einstein1935Can
+- **Metadata and index**: A. Einstein, B. Podolsky, and N. Rosen, "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?," *Physical Review* **47**(10), 777--780 (1935). DOI: `10.1103/PhysRev.47.777`.
+- **Access and status**: Full-text visually verified via OpenAlex cached PDF (`W1986407511`, pp. 777--780). Status: **VERIFIED**.
+- **Primary-source evidence (pp. 777, 779, 780):**
+  - `"every element of the physical reality must have a counterpart in the physical theory."` (p. 777).
+  - `"since at the time of measurement the two systems no longer interact, no real change can take place in the second system in consequence of anything that may be done to the first system."` (p. 779).
+  - `"We are thus forced to conclude that the quantum-mechanical description of physical reality given by wave functions is not complete."` (p. 780).
+- **Verdict**: **SUPPORTED** (EPR incompleteness argument under non-disturbance of separated systems).
+
+---
+
+### Bohm1952SuggestedB
+- **Metadata and index**: David Bohm, "A Suggested Interpretation of the Quantum Theory in Terms of 'Hidden' Variables. II," *Physical Review* **85**(2), 180--193 (1952). DOI: `10.1103/PhysRev.85.180`.
+- **Access and status**: Full-text visually verified via open Internet Archive microfilm (`sim_physical-review_1952-01-15_85_2`, pp. 180--193). Status: **VERIFIED**.
+- **Primary-source evidence (pp. 180, 186--188):**
+  - `"(3) We have a statistical ensemble of particle positions, with a probability density, P=|\psi(\mathbf{x})|^2."` (p. 180).
+  - `"Thus, the ``quantum-mechanical'' forces may be said to transmit uncontrollable disturbances instantaneously from one particle to another through the medium of the \psi-field."` (p. 186).
+  - `"Secondly, it is possible that the application of the usual criteria of Lorentz covariance may not be appropriate when the usual interpretation of quantum theory breaks down."` (p. 187).
+  - `"leads us to regard a quantum-mechanical system as a synthesis of a precisely definable particle and a precisely definable \psi-field which exerts a force on this particle."` (p. 188).
+- **Verdict**: **SUPPORTED** (Bohmian pilot-wave Part II measurement, nonlocal quantum-potential transmission, dual ontology, and Lorentz-covariance tension).
+
+---
+
 ## Paper VI (Octonionic Reality) Canonical Citation Record
 
-All 123 Paper VI (`06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`) citation verification records (84 primary Paper VI keys and 39 keys inherited from Papers I--V above), together with exact live `.tex` line locators, primary-source metadata, and `<= 40`-word verbatim quotes, are maintained canonically in [`06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md). The superseded Round 0 duplicate copy formerly appended here has been replaced by this canonical pointer so no duplicate locators or legacy theorem labels can drift.
+All 124 Paper VI (`06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`) citation verification records (85 primary Paper VI keys and 39 keys inherited from Papers I--V above), together with exact live `.tex` line locators, primary-source metadata, and `<= 40`-word verbatim quotes, are maintained canonically in [`06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md). The superseded Round 0 duplicate copy formerly appended here has been replaced by this canonical pointer so no duplicate locators or legacy theorem labels can drift.
 

@@ -1,16 +1,16 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **123**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **123**
+- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **124**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **124**
 - Missing keys: **[]**
 - Unused keys: **[]**
 - Ledger breakdown (`STANDARDS.md` §7 schema, zero `METADATA ONLY` entries):
-  - **`39` inherited `VERIFIED`** from `common/verification/bib.md` (all `39/39` full-text verified in `common/verification/bib.md` — including `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
-  - **`84` Paper VI primary-source entries documented below:** **`60` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF and `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**, 251--257 PDF), **`19` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` with verified co-citations).
+  - **`39` inherited `VERIFIED`** from `common/verification/bib.md` (all `39/39` full-text verified with dedicated `###` entries in `common/verification/bib.md` — including `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
+  - **`85` Paper VI primary-source entries documented below:** **`61` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, and `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14), **`19` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` with verified co-citations).
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
-All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--8 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
+All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--10 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
 1. **`Artin1927Hyperkomplexe` (retired & replaced; full-text visually verified in Round 6):** Replaced with `Zorn1931Alternativen` (`10.1007/BF02940993`, full text verified in Round 5, p. 123) co-cited with `Baez2002Octonions`. Round 6 full-text visual inspection of all 10 pages (pp. 251--260) confirmed exclusively associative rings (Artin--Wedderburn), documented with verbatim Sec. 1 definition quote (29 words) under **Examined and rejected**.
 2. **`Lindblad1976Generators` (retired & replaced):** Replaced with `Lindblad1975Completely` (`10.1007/BF01609396`, full text verified in Round 5, p. 149) for quantum relative-entropy monotonicity under CPTP maps; full retired BibTeX preserved under **Retired entries**.
 3. **`BezboruahShepherdson1976Second` & `Feferman1960Arithmetization` (Round 5 attribution repair):** Full-text verification showed Bezboruah & Shepherdson (1976, Theorem 1 & Corollary p. 505) prove *unprovability* of $\mathrm{Con}_Q$ in $Q$ under a natural coding while crediting provable nonstandard consistency formulae to Feferman (1960). Added OA-verified `Feferman1960Arithmetization` (`10.4064/fm-49-1-35-92`, Theorem 5.9 p. 68, Corollary 5.10 p. 69) and re-scoped `BezboruahShepherdson1976Second` accurately.
@@ -21,7 +21,7 @@ All citation discrepancies identified across the initial primary-source audit an
 8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
 9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
-## Complete 123-Key Citation Ledger
+## Complete 124-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -148,10 +148,11 @@ All citation discrepancies identified across the initial primary-source audit an
 | `Feferman1960Arithmetization` | 1960 | Feferman, Solomon | Arithmetization of metamathematics in a general setting | DOI `10.4064/fm-49-1-35-92` | `VERIFIED` (documented below) |
 | `Watson1944Bessel` | 1944 | Watson, G. N. | A Treatise on the Theory of Bessel Functions | Cambridge University Press | `VERIFIED` (documented below) |
 | `DawsonNielsen2006Solovay` | 2006 | Dawson, Christopher M. and Nielsen, Michael A. | The Solovay--Kitaev algorithm | DOI `10.26421/QIC6.1-6`, `arXiv:quant-ph/0505030` | `VERIFIED` (`FULL-TEXT`, `submit-qic-v2.tex`) |
+| `MoralesRuizSimon2009Meromorphic` | 2009 | Morales-Ruiz, Juan J. and Simon, Sergi | On the meromorphic non-integrability of some $N$-body problems | DOI `10.3934/dcds.2009.24.1225` | `VERIFIED` (documented below) |
 
 ---
 
-## Paper VI Primary-Source Verification Entries (84 Entries)
+## Paper VI Primary-Source Verification Entries (85 Entries)
 
 ### Baez2002Octonions
 - **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
@@ -177,13 +178,13 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Verified title**: The finite group velocity of quantum spin systems
 - **Journal**: Communications in Mathematical Physics 28(3), 251--257 (1972)
 - **DOI**: 10.1007/BF01645779
-- **Verification channel**: FULL-TEXT via published *Commun. Math. Phys.* **28**, 251--257 (1972) PDF (visually verified p. 251 title, authors, abstract, and Theorem 1 bound).
-- **Claims supported**: Bounded-range local lattice Hamiltonians propagate information at finite group velocity $v_{\mathrm{LR}} = O(E_{\mathrm{loc}} a / \hbar)$ (`def:ctd_classes` L280).
+- **Verification channel**: FULL-TEXT via published *Commun. Math. Phys.* **28**(3), 251--257 (1972) PDF (visually verified p. 251 title/authors/abstract, p. 252 translation-invariance condition 2, and unnumbered Theorem on p. 253).
+- **Claims supported**: Original translation-invariant finite-range quantum spin group-velocity theorem (`def:ctd_classes` L280), explicitly extended inline in the manuscript to inhomogeneous bounded-degree local lattice Hamiltonians $H = \sum_x h_x$ via iterated-commutator path expansion $\sum_{n \ge d/r}(2 D E_{\mathrm{loc}}\lvert t\rvert/\hbar)^n / n! \le \exp(-d/r + 2 e D E_{\mathrm{loc}}\lvert t\rvert/\hbar)$.
 - **Primary-source evidence (published PDF p. 251, closing sentence of abstract, 20 words):**
   - Verbatim quote (p. 251, 20 words): `"The physical content of the statement is that information can propagate in the system only with a finite group velocity."`
-- **Access and status**: Published Springer *Commun. Math. Phys.* PDF (pp. 251--257) retrieved and visually verified on rendered page scan (`p. 251`). Status: **VERIFIED**.
+- **Access and status**: Published Springer *Commun. Math. Phys.* PDF (pp. 251--257) retrieved and visually verified on rendered page scans (`pp. 251--253`). Status: **VERIFIED**.
 - **Contexts**:
-  - `[octonionic_reality_full.tex: def:ctd_classes L280]` Claim: Finite Lieb--Robinson propagation velocity for bounded-range local lattice Hamiltonians.
+  - `[octonionic_reality_full.tex: def:ctd_classes L280]` Claim: Original translation-invariant finite-range Lieb--Robinson velocity bound (unnumbered Theorem, p. 253, under translation covariance Condition 2, p. 252), paired with the manuscript's inline inhomogeneous bounded-degree extension for $\mathbf{Unitary}_{3+1}$.
     - Verdict: **SUPPORTED**.
 
 ---
@@ -1222,7 +1223,10 @@ M.~J.~Grabowecky, C.~A.~J.~Pollack, A.~R.~Cameron, R.~W.~Spekkens, and K.~J.~Res
 doi:10.1103/PhysRevA.105.032204.
 ```
 - 25. **`Grabowecky2022`**: M.~J.~Grabowecky, C.~A.~J.~Pollack, A.~R.~Cameron, R.~W.~Spekkens, and K.~J.~Resch, ``Experimentally bounding deviations from quantum theory for a photonic three-level system using theory-agnostic tomography,'' \textit{Physical Review A} 105(3), 032204 (2022). doi:10.1103/PhysRevA.105.032204.
-- *Verbatim quote (`arXiv:2108.05864` L138, L173, L177):* ``the model with the most predictive power for our data has rank $k = 9$ ... mean and standard deviation of the difference between $D_{ij}^{\mathrm{realized}}$ and $D_{ij}^{\mathrm{qutrit}}$ of $-0.006$ and $0.03$ ... $\max_l\|s_l^{\mathrm{realized}}\| = 1.11$ and $\min_l\|s_l^{\mathrm{consistent}}\| = 1.13$ ... average ratio of linear dimensions of $\mathcal{S}^{\mathrm{realized}}$ and of $\mathcal{S}^{\mathrm{consistent}}$ to be $0.80$.''
+- *Verbatim quote (`arXiv:2108.05864` L138, L173, 29 words):* `"the model with the most predictive power for our data has rank $k = 9$ ... mean and standard deviation of the difference between $D_{ij}^{\mathrm{realized}}$ and $D_{ij}^{\mathrm{qutrit}}$ of $-0.006$ and $0.03$"` (and L177 reports $\max_l\lVert s_l^{\mathrm{realized}}\rVert = 1.11$, $\min_l\lVert s_l^{\mathrm{consistent}}\rVert = 1.13$, and average linear-dimension ratio $0.80$ between $\mathcal{S}^{\mathrm{realized}}$ and $\mathcal{S}^{\mathrm{consistent}}$).
+- **Contexts**:
+  - `[octonionic_reality_full.tex: tab:six_witness_handbook L1531]` Claim: Theory-agnostic experimental tomography of a photonic three-level system bounding deviations from the $J_3(\mathbb{C})$ qutrit state space (best-fit GPT rank $k = 9$, consistent with standard complex qutrit tomography).
+    - Verdict: **SUPPORTED**.
 - **Status**: **VERIFIED**
 
 ---
@@ -1648,10 +1652,10 @@ doi:10.1145/3618260.3649664.
 ```
 - **Abstract** (Introduction, `BF02392506`, pp. 5--6): Revised prize memoir on the three-body problem establishing periodic, asymptotic, and doubly asymptotic (homoclinic) solutions, recurrence, divergence of Lindstedt series, and the non-existence of additional uniform analytic first integrals in the restricted three-body problem.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii))]` Claim: "By the theorems of Bruns~\citep{Bruns1887Integrale} and Poincar\'e~\citep{Poincare1890Probleme}, the gravitational $3$-body problem admits no additional independent global algebraic or single-valued analytic first integrals beyond the $10$ classical Galilean and energy--momentum invariants." (Followed immediately by discussion of transverse homoclinic intersections.)
+  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii))]` Claim: "in the restricted $3$-body specialization, Poincar\'e's theorem~\citep{Poincare1890Probleme} rules out additional single-valued perturbative real-analytic first integrals analytic in the phase variables and small mass ratio $\mu$ near the integrable limit."
     - Evidence: `"Cette intégrale F est une fonction analytique et uniforme [...] périodique de période 2\pi [...] Je me propose de démontrer qu'il n'existe pas d'autre intégrale jouissant des mêmes propriétés."` (`§22`, *Non-existence des intégrales uniformes*, p. 259, `10.1007/BF02392512`); `"Nos équations ne comportent donc pas d'autre intégrale analytique et uniforme que F = const."` (p. 264, `10.1007/BF02392512`); `"Je me propose d'établir qu'il existe une infinité de trajectoires doublement asymptotiques."` (`§19`, p. 225, `10.1007/BF02392511`). All three quotes verified character-by-character against rendered PNGs. [Translation: "This integral $F$ is an analytic and single-valued function [...] I propose to prove that there exists no other integral enjoying the same properties. [...] Our equations therefore admit no other analytic and single-valued integral than $F = \text{const.}$"]
-    - Verdict: **SUPPORTED** (for the full 1890 memoir *Acta Math.* **13**, 1--270; Poincaré's 1890 proof treats the 2-DOF restricted three-body problem analytic in small $\mu$, with full general 3-body treatment in *Les méthodes nouvelles de la mécanique céleste* Vol. 1, 1892).
-  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni)]` Claim: "Non-existence of additional analytic first integrals follows from Bruns~\citep{Bruns1887Integrale} and Poincar\'e~\citep{Poincare1890Probleme}".
+    - Verdict: **SUPPORTED** (specifically scoped in Round 10 to the restricted small-$\mu$ three-body specialization, while general positive-mass meromorphic non-integrability is supported by `MoralesRuizSimon2009Meromorphic` Theorem 3.1).
+  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni)]` Claim: "non-existence of additional single-valued perturbative real-analytic first integrals in the restricted small-$\mu$ specialization follows from Poincar\'e~\citep{Poincare1890Probleme}".
     - Evidence: Same primary evidence as first context above (`§22`, pp. 259, 264, `10.1007/BF02392512`).
     - Verdict: **SUPPORTED** (noting the restricted-3-body small-$\mu$ setting of the 1890 memoir).
 - **Notes**: Resolved: removed chapter-1-only `doi = {10.1007/BF02392507}` from `.bib` and replaced with explicit chapter-DOI `note` pointing to `10.1007/BF02392512` (Part II Ch. III §22) and `BF02392505--BF02392513`.
@@ -1960,6 +1964,17 @@ doi:10.1145/3618260.3649664.
 - **Contexts**:
   - `[octonionic_reality_full.tex: thm:ctd_isomorphism L303, L321]` Claim: Deterministic polylogarithmic $O(\log^c(1/\varepsilon))$ ($c \approx 3.97$) operator-norm compilation of arbitrary $U \in \mathrm{SU}(2)$ (specifically $R_z(2\phi) = \mathrm{diag}(e^{-i\phi}, e^{i\phi})$) over any finite inverse-closed generating set dense in $\mathrm{SU}(2)$ (here $\{a_1, a_2, a_1^\dagger, a_2^\dagger\} \subset \langle H, T \rangle \cap \mathrm{SU}(2)$), giving full phase-sensitive coherent isometry simulation over unaugmented Clifford+$T$ with $1$ additional clean phase ancilla.
     - Evidence: `"Let \mathcal{G} be an instruction set for SU(d) [...] There is a constant c such that for any U \in SU(d) there exists a finite sequence S of gates from \mathcal{G} of length O(\log^c(1/\epsilon)) and such that d(U,S) < \epsilon."` (`submit-qic-v2.tex#L267-L273`, Theorem 1, 39 words).
+    - Verdict: **SUPPORTED**.
+
+---
+
+### MoralesRuizSimon2009Meromorphic
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `eq:kepler_lrl_three_body_break` L1559, `eq:lyapunov_ehrenfest_aperture` L1583
+- **Metadata and index**: Juan J. Morales-Ruiz and Sergi Simon, "On the meromorphic non-integrability of some $N$-body problems," *Discrete and Continuous Dynamical Systems* **24**(4), 1225--1273 (2009), DOI `10.3934/dcds.2009.24.1225`. Verified via Crossref (`10.3934/dcds.2009.24.1225`) and full open-access author PDF (`pure.port.ac.uk`, 47 pp.).
+- **Access and status**: Full open-access PDF visually verified on rendered page scan (`p. 14`, Section 3, Theorem 3.1) + Crossref metadata verified in-session. Status: **VERIFIED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex: thm:three_body_capture_sbni L1559, proof L1583]` Claim: For the general positive-mass gravitational $3$-body problem $H_{123}$ in any spatial dimension $d \ge 2$, there exists no additional independent meromorphic first integral on the complexified phase space beyond the classical invariants.
+    - Evidence: `"For every d \ge 2, there is no additional meromorphic first integral for X_{\mathcal{H}_{3,d}} with arbitrary positive masses which is independent with the classical first integrals."` (Section 3, Theorem 3.1, PDF p. 14; 26 words).
     - Verdict: **SUPPORTED**.
 
 ---

@@ -14110,8 +14110,8 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 ```
 - **Abstract**: Covariance-weighted community consensus Local Distance Network across parallaxes, DEBs, masers, Cepheids, TRGB, Miras, JAGB, SNe Ia, SBF, SNe II, FP, and TF yielding baseline $H_0 = 73.50 \pm 0.81\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (1.1% precision; $7.1\sigma$ from flat-$\Lambda$CDM Planck+SPT+ACT $67.24 \pm 0.35$ and $5.0\sigma$ from DESI DR2 BBN+BAO $68.51 \pm 0.58$), with removing SNe Ia (`V13`) giving $73.43 \pm 1.79\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($\chi^2_\nu = 0.4851$).
 - **Contexts**:
-  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Baseline Local Distance Network gives $H_0 = 73.50 \pm 0.81\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($-5.9\sigma$ Gaussian / $\Delta\chi^2 \approx 37$ log-$H_0$ tension against $H_0^* = 68.7505$), while removing SNe Ia (`V13`) gives $73.43 \pm 1.79\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($\chi^2_\nu = 0.485$, orthogonal non-SN path `O2` $= 73.45 \pm 1.78$), doubling the error without shifting the central value.
-    - Evidence: `\newcommand{\Hvaluebase}{73.50}`, `\newcommand{\Herrorbase}{0.81}`, `\newcommand{\chisqbase}{117.560}`, `\newcommand{\ndofbase}{119}` (`vardef.tex#L5-L9`); `\newcommand{\Hvaluenosnia}{73.43}`, `\newcommand{\Herrornosnia}{1.79}`, `\newcommand{\redchisqnosnia}{0.4851}` (`vardef.tex#L166-L171`); `"V13  73.434 1.795 11.1578 23 0.48512 Baseline without SNe Ia"` and `"O2 73.451 1.777 11.1628 23 0.4853 Orthogonal path 2 N4258+TRGB+SBF+MM"` (`content.lines#L192`); `"Replacing SNe Ia with galaxy-based indicators changes H_0 by less than 0.1 km s^-1 Mpc^-1, while doubling its uncertainty"` (`content.lines#L41`).
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Fig. 1, Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Baseline Local Distance Network (`V00`) gives $H_0 = 73.50 \pm 0.81\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (profiled $\log_{10} H_0$ $\Delta\chi^2 = 37.24$, $6.10\sigma$; linear $-5.87\sigma$ against $H_0^* = 68.7505$), removing Cepheids (`V08`) gives $72.51 \pm 1.30$ ($\Delta\chi^2 = 9.03$, $3.01\sigma$), removing SNe Ia (`V13`) gives $73.43 \pm 1.79$ ($\Delta\chi^2 = 7.45$, $2.73\sigma$, $\chi^2_\nu = 0.485$), orthogonal non-SN path `O2` (`N4258+TRGB+SBF+MM`) gives $73.45 \pm 1.78$ ($\chi^2_\nu = 0.485$), and extended `O2+SNII+EPM` (`O2_V99a`) gives $74.08 \pm 1.25$ in Table 4 ($74.06 \pm 1.25$ in prose; $\Delta\chi^2 = 19.7\text{--}20.0$, $4.4\text{--}4.5\sigma$).
+    - Evidence: `\newcommand{\Hvaluebase}{73.50}`, `\newcommand{\Herrorbase}{0.81}`, `\newcommand{\chisqbase}{117.560}`, `\newcommand{\ndofbase}{119}` (`vardef.tex#L5-L9`); `\newcommand{\Hvaluenoceph}{72.51}`, `\newcommand{\Herrornoceph}{1.30}`, `\newcommand{\redchisqnoceph}{0.9544}` (`vardef.tex#L86-L91`); `\newcommand{\Hvaluenosnia}{73.43}`, `\newcommand{\Herrornosnia}{1.79}`, `\newcommand{\redchisqnosnia}{0.4851}` (`vardef.tex#L166-L171`); `"V08 72.509 1.296 65.8536 69 0.95440 Baseline without Cepheids"`, `"V13  73.434 1.795 11.1578 23 0.48512 Baseline without SNe Ia"`, `"O2 73.451 1.777 11.1628 23 0.4853 Orthogonal path 2 N4258+TRGB+SBF+MM"`, `"O2_V99a 74.083 1.249 33.6889 27 0.6016 Orthogonal path 2 O2+SNI+EPM"` (`content.lines#L192`); `"O2_V99a:(O2+SNII+EPM)... We find H_0 = 74.06 \pm 1.25"` (`content.lines#L213`); `"Replacing SNe Ia with galaxy-based indicators changes H_0 by less than 0.1 km s^-1 Mpc^-1, while doubling its uncertainty"` (`content.lines#L41`).
     - Verdict: **SUPPORTED**.
 
 ### Abac2026GWTC5
@@ -14119,7 +14119,7 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 - **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2605.27227`, 21 `.tex` files) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
 ```bibtex
-@article{Abac2026GWTC5,
+@misc{Abac2026GWTC5,
   author        = {Abac, A. G. and others},
   collaboration = {LIGO Scientific, Virgo, and KAGRA Collaborations},
   title         = {{GWTC-5.0}: Constraints on the Cosmic Expansion Rate and Modified Gravitational-wave Propagation},
@@ -14142,7 +14142,7 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 - **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2612.05932`, 13 `.tex` files) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
 - **Composite BibTeX**:
 ```bibtex
-@article{Dhawan2026Blinded,
+@misc{Dhawan2026Blinded,
   author        = {Dhawan, Suhail and M{\"u}ller-Bravo, Tom{\'a}s and Galbany, Lluis and Goobar, Ariel and Freedman, Wendy L. and Jang, In Sung and Townsend, Alice and Johansson, Joel and Madore, Barry F. and Popovic, Brodie and Rigault, Mickael and Grayling, Matthew},
   title         = {How Uncertain is {$H_0$}?: A blinded estimate from the {Type Ia} supernova distance ladder and consistency with the standard cosmological model},
   year          = {2026},
@@ -14156,4 +14156,95 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 - **Contexts**:
   - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Blinded TRGB-calibrated SN Ia inference yields $H_0 = 68.65 \pm 0.98\,\text{(stat)} \pm 1.21\,\text{(sys, SN)} \pm 1.2\,\text{(sys, TRGB)} = 68.65 \pm 1.97\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($-0.05\sigma$ from $H_0^*$), while restricting to the 16 SH0ES-overlap calibrators shifts $H_0$ by $+1.72\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($70.37 \pm 2.00$, or $+2.21$ to $70.86 \pm 2.10$ matching both rungs) compared to $+0.59$ from swapping TRGB to Cepheid distances on those same hosts (with the 25 SH0ES-only calibrators sitting at $74.33 \pm 1.23$).
     - Evidence: `"$H_0 = 68.65 \pm 0.98$ (stat) $\pm 1.21$ (sys, SN) $\pm 1.2$ (sys, TRGB)"` (`sample701.tex#L296`); `"This significantly reduces the sample to 16 calibrators and $H_0 = 70.37 \pm 2.0$ \kmsmpc. When also matching the Hubble flow, we have  57 SNe and results in $H_0 = 70.86 \pm 2.1$ \kmsmpc, a shift of 2.21 \kmsmpc relative to our fiducial result."` (`sample701.tex#L1099`); `"For the SH0ES objects not in our sample (25 calibrators, 181 Hubble-flow SNe) we obtain $H_0= 74.33 \pm 1.23$ \kmsmpc"` (`sample701.tex#L1100`); `"Fiducial TRGB, local SALT2 (27/153) | 68.65 ± 1.97 ... SH0ES calibrators only (16/153) | 70.37 ± 2.00 ... Same, Cepheid distance centres (16/57) | 71.45 ± 1.67"` (`content.lines#L355-L358`).
+    - Verdict: **SUPPORTED**.
+
+### Camphuis2026SPT3G
+- **Metadata and index**: E. Camphuis et al. (SPT-3G Collaboration), "SPT-3G D1: CMB temperature and polarization power spectra and cosmology from 2019 and 2020 observations of the SPT-3G Main field," *Physical Review D* **113**(8), 083504 (Apr 2026), DOI: `10.1103/7wt3-9v2y`, arXiv: `2506.20707`, report `FERMILAB-PUB-25-0144-PPD`. Cross-checked against Crossref, INSPIRE-HEP (`SPT-3G:2025bzu`), arXiv API, arXiv LaTeX source (`main.tex#L49, L220`, `cosmology.tex#L235`, `authors.tex#L36, L242`), and NASA LAMBDA's official 2026-04-01 bug-fix notice (`https://lambda.gsfc.nasa.gov/product/spt/spt3g_d1_bandp_liklyhood_info.html`). Proofread against title page: braced `{SPT-3G}`, `{D1}`, `{CMB}`, `{Main}` matching `main.tex#L49`.
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2506.20707`), paperclip `content.lines`, and NASA LAMBDA release notice retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Camphuis2026SPT3G,
+  author        = {Camphuis, E. and others},
+  collaboration = {SPT-3G Collaboration},
+  title         = {{SPT-3G} {D1}: {CMB} temperature and polarization power spectra and cosmology from 2019 and 2020 observations of the {SPT-3G} {Main} field},
+  journal       = {Physical Review D},
+  volume        = {113},
+  number        = {8},
+  pages         = {083504},
+  year          = {2026},
+  doi           = {10.1103/7wt3-9v2y},
+  eprint        = {2506.20707},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO},
+  reportnumber  = {FERMILAB-PUB-25-0144-PPD}
+}
+```
+- **Abstract**: Reports 2019–2020 SPT-3G Main-field TT/TE/EE power spectra and combined Planck+ACT+SPT (`CMB-SPA`) flat-$\Lambda$CDM cosmology, yielding $H_0 = 67.19 \pm 0.38\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (revised from the preprint's $67.24 \pm 0.35$ after correcting multi-counted high-$\ell$ Planck+ACT Gaussian nuisance priors, per NASA LAMBDA's 2026-04-01 notice and published PRD text).
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Fig. 1, Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Combined flat-$\Lambda$CDM Planck+SPT+ACT CMB (`CMB-SPA`) yields $H_0 = 67.19 \pm 0.38\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($+4.10\text{--}4.11\sigma$ below $H_0^* = 68.7505$; revised from $67.24 \pm 0.35$ after NASA LAMBDA's 2026-04-01 nuisance-prior fix; SPT-3G D1 alone gives $66.66 \pm 0.60$).
+    - Evidence: `"We report the strongest CMB constraints to date by combining SPT, ACT, and \planck{} together into \cmball, resulting in a constraint of $\Hubble{} = \replace{67.24 \pm 0.35}{67.19 \pm 0.38}\,\kmsmpc$"` (`latex/main.tex#L220`); `"\Hubble{} &= 66.66 \pm 0.60 \, \kmsmpc \ \text{for} \ \sptlr, \\ \Hubble{} &= 66.59\pm 0.46 \, \kmsmpc \ \text{for} \ \ground, \\ \Hubble{} &= \replace{67.24 \pm 0.35}{67.19 \pm 0.38} \, \kmsmpc \ \text{for} \ \cmball."` (`latex/cosmology.tex#L233-L235`); NASA LAMBDA 2026-04-01 notice: `"Update 04/01/26: BUG FIX: While reviewing the above mentioned works, we discovered a minor bug in the CMB-SPA and CMB-SPA + DESI runs ... which resulted in multi-counting the (gaussian) priors on some of Planck's nuisance parameters."`
+    - Verdict: **SUPPORTED**.
+
+### TDCOSMO2026Lensing
+- **Metadata and index**: Simon Birrer et al. (TDCOSMO Collaboration), "TDCOSMO 2026: A 3% measurement of the Hubble constant from strong lensing and stellar kinematics," arXiv: `2610.14781` (v2, Oct 2026), DOI: `10.48550/arXiv.2610.14781`. Cross-checked against INSPIRE-HEP (`TDCOSMO:2026dxn`), DataCite, arXiv API, and arXiv LaTeX source (`latex/article.tex#L70-L74, L110-L216`, `latex/cosmo_results_tab.tex`). Proofread against title page: braced `{TDCOSMO 2026}` and `{Hubble}`, `collaboration = {TDCOSMO Collaboration}`.
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2610.14781`) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@misc{TDCOSMO2026Lensing,
+  author        = {Birrer, Simon and others},
+  collaboration = {TDCOSMO Collaboration},
+  title         = {{TDCOSMO 2026}: A 3\% measurement of the {Hubble} constant from strong lensing and stellar kinematics},
+  year          = {2026},
+  doi           = {10.48550/arXiv.2610.14781},
+  eprint        = {2610.14781},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO}
+}
+```
+- **Abstract**: Blinded strong-lensing time-delay cosmography across 11 lensed quasars (9 with spatially resolved kinematics including 6 JWST-NIRSpec, axisymmetric dynamical modeling, Euclid Flagship line-of-sight convergence), yielding flat-$\Lambda$CDM $H_0 = 70.6^{+3.9}_{-3.1}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ from TDCOSMO-2026 lenses alone (`U\Lambda CDM1`), $H_0 = 71.1^{+2.4}_{-2.3}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (3.3% precision) with a DES-Dovekie $\Omega_m$ prior (baseline `\Lambda CDM1a`), and $71.3^{+2.2}_{-2.1}$ adding SLACS+SL2S (`\Lambda CDM4a`).
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Fig. 1, Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Blinded 11-lens strong-lensing time-delay cosmography yields $H_0 = 70.6^{+3.9}_{-3.1}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (lenses alone, $-0.60\sigma$ from $H_0^*$) and $71.1^{+2.4}_{-2.3}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ with a DES-Dovekie $\Omega_m$ prior ($-1.02\sigma$ from $H_0^*$; expanding and overlapping with the 8-lens TDCOSMO-2025 release).
+    - Evidence: `\newcommand{\hnotfiducial}{71.1^{+2.4}_{-2.3}}`, `\newcommand{\hnotULCDMone}{70.6^{+3.9}_{-3.1}}` (`latex/article.tex#L70-L74`); `"We present cosmological constraints from 11 strongly lensed quasars with measured time delays (hereafter, the TDCOSMO-2026 sample). In addition to expanding the sample, we improve many aspects of our blind analysis with respect to our 2025 analysis."` (`latex/article.tex#L211`); `"U\Lambda CDM1 & TDCOSMO & TDCOSMO-2026 & $70.6^{+3.9}_{-3.1}$"` and `"\Lambda CDM1a & TDCOSMO + DES-Dovekie & TDCOSMO-2026 & $71.1^{+2.4}_{-2.3}$"` (`latex/cosmo_results_tab.tex`).
+    - Verdict: **SUPPORTED**.
+
+### Stiskalek2026Megamaser
+- **Metadata and index**: Richard Stiskalek and Harry Desmond, "A reanalysis of the megamaser Hubble constant: from spot catalogues to peculiar velocities," arXiv: `2609.17684` (v1, Sep 2026), DOI: `10.48550/arXiv.2609.17684`. Cross-checked against INSPIRE-HEP (`Stiskalek:2026yyq`), DataCite, arXiv API, and arXiv LaTeX source (`latex/main.tex#L93-L115`). Proofread against title page: exact authors `Stiskalek, Richard and Desmond, Harry`, braced `{Hubble}`.
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2609.17684`) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@misc{Stiskalek2026Megamaser,
+  author        = {Stiskalek, Richard and Desmond, Harry},
+  title         = {A reanalysis of the megamaser {Hubble} constant: from spot catalogues to peculiar velocities},
+  year          = {2026},
+  doi           = {10.48550/arXiv.2609.17684},
+  eprint        = {2609.17684},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.CO}
+}
+```
+- **Abstract**: Joint Bayesian forward modeling of 5 Megamaser Cosmology Project (MCP) accretion disks from VLBI spot catalogues with physical distance prior, selection modeling, and nonlinear `Manticore-Local` peculiar-velocity reconstruction, inferring $H_0 = 71.6 \pm 3.7\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (statistical), $1.6\text{--}2.1\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ lower than ignoring peculiar velocities (and $-1.9\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ below H0DN's linear-PV maser sub-network), while independently recovering NGC 4258 at $7.558 \pm 0.073\,\mathrm{(stat.)}\,\mathrm{Mpc}$ ($0.13\sigma$ from Reid et al. 2019).
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Fig. 1, Sec. 7.2 (prop:horizons_tests (v)), Table VI; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Nonlinear peculiar-velocity (`Manticore-Local`) Bayesian forward-model reanalysis of 5 MCP megamaser disks yields $H_0 = 71.6 \pm 3.7\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (stat.; $-0.77\sigma$ from $H_0^*$), illustrating $\sim 1.9\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ peculiar-velocity model sensitivity relative to linear-PV maser determinations.
+    - Evidence: `"Accounting for peculiar velocities with the non-linear \Manticore\ reconstruction, we infer $H_0 = 71.6 \pm 3.7~\kmsecMpc$, where the uncertainty is statistical. Relative to ignoring peculiar velocities, the linear and non-linear reconstructions lower $H_0$ by $0.8$--$1.4$ and $1.6$--$2.1~\kmsecMpc$, respectively"` (`latex/main.tex#L107-L109`); `"We analyse the sixth galaxy, NGC~4258, separately. Modelling its disc as eccentric and quadratically warped, we infer an angular-diameter distance of $7.558 \pm 0.073\,\mathrm{(stat.)}~\Mpc$, within $0.13\,\sigma$ of the published maser distance."` (`latex/main.tex#L110`).
+    - Verdict: **SUPPORTED**.
+
+### Jang2026TRGB
+- **Metadata and index**: In Sung Jang, Taylor J. Hoyt, Wendy L. Freedman, Barry F. Madore, Suhail Dhawan, Kayla A. Owens, Ariel Goobar, Myung Gyoon Lee, Richard Smith, Tomás Müller-Bravo, and Joel Johansson, "A Blinded, Homogeneous Analysis of the TRGB in HST/ACS Imaging of SN Host Galaxies," arXiv: `2612.05933` (v1, Dec 2026), DOI: `10.48550/arXiv.2612.05933`. Cross-checked against DataCite, arXiv API, and arXiv LaTeX source (`latex/main_arXiv_Sub1.tex#L61-L149, L1146-L1150`). Proofread against title page: exact 11-author order matching `main_arXiv_Sub1.tex#L63-L112`, LaTeX accents `M{\"u}ller-Bravo, Tom{\'a}s` matching `.bib` style, braced `{TRGB}`, `{HST/ACS}`, `{SN}`.
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/src/2612.05933`) and paperclip `content.lines` retrieved and verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@misc{Jang2026TRGB,
+  author        = {Jang, In Sung and Hoyt, Taylor J. and Freedman, Wendy L. and Madore, Barry F. and Dhawan, Suhail and Owens, Kayla A. and Goobar, Ariel and Lee, Myung Gyoon and Smith, Richard and M{\"u}ller-Bravo, Tom{\'a}s and Johansson, Joel},
+  title         = {A Blinded, Homogeneous Analysis of the {TRGB} in {HST/ACS} Imaging of {SN} Host Galaxies},
+  year          = {2026},
+  doi           = {10.48550/arXiv.2612.05933},
+  eprint        = {2612.05933},
+  archiveprefix = {arXiv},
+  primaryclass  = {astro-ph.GA}
+}
+```
+- **Abstract**: Companion TRGB calibration paper to `Dhawan2026Blinded`, presenting a blinded, homogeneous HST/ACS F814W DOLPHOT TRGB analysis of 26 nearby SN Ia host galaxies measured independently by three researchers (mean pairwise offsets $< 0.01\,\mathrm{mag}$), agreeing with CCHP TRGB and SH0ES Cepheids to within $0.03\text{--}0.04\,\mathrm{mag}$ on average and JWST TRGB to $<0.01\,\mathrm{mag}$, while identifying $>0.05\,\mathrm{mag}$ mean and $>0.2\,\mathrm{mag}$ single-galaxy discrepancies relative to some other TRGB studies.
+- **Contexts**:
+  - `[sgm_horizons_full.tex Sec. 4.3 (prop:conditional_em_bridge (iii)(b)), Fig. 1, Sec. 7.2 (prop:horizons_tests (v)); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Companion blinded HST/ACS TRGB calibration of 26 SN Ia hosts (mean pairwise measurer offsets $< 0.01\,\mathrm{mag}$; NGC 3982 at $31.764 \pm 0.067$, NGC 4414 at $31.450 \pm 0.061$, NGC 4457 at $31.177 \pm 0.062$) underpinning `Dhawan2026Blinded` and documenting $>0.2\,\mathrm{mag}$ individual-galaxy TRGB discrepancies against unblinded analyses.
+    - Evidence: `"We present a blinded, homogeneous analysis of the tip of the red giant branch (TRGB) in 26 nearby Type Ia supernova host galaxies using new and archival \textit{Hubble Space Telescope} imaging."` (`latex/main_arXiv_Sub1.tex#L114-L116`); `"Three researchers independently measured the TRGB using photometry with galaxy-specific random magnitude offsets, obtaining mean pairwise differences below 0.01~mag."` (`latex/main_arXiv_Sub1.tex#L120-L122`); `"However, comparisons with some other TRGB studies reveal larger mean offsets ($>0.05$~mag) and substantial differences for individual galaxies ($>0.2$~mag)"` (`latex/main_arXiv_Sub1.tex#L135-L139`); `"N3982 ... 31.764 & 0.067"`, `"N4414 ... 31.450 & 0.061"`, `"N4457 ... 31.177 & 0.062"` (`latex/main_arXiv_Sub1.tex#L1146-L1150`).
     - Verdict: **SUPPORTED**.

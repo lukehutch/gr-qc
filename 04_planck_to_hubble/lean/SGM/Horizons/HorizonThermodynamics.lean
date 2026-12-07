@@ -798,8 +798,9 @@ theorem finset_sum_sq_le_sq_sum {ι : Type*} (s : Finset ι) (M : ι → ℝ)
 
 /-- **Conditional Electromagnetic Holographic-Bridge Algebraic Closure
 (`prop:conditional_em_bridge`, `eq:conditional_H0_Lambda`, `eq:N_hierarchy`)**:
-Under Hypothesis H1 (`r_e = α_fs ℏ / (m_e c)`, `re_holo = k_holo r_e`, `R_H = c / H₀`,
-`Λ_dS = 3 H₀² / c²`, `N_holo = re_holo² / ℓ_P²`):
+Certifies the algebraic consequences *conditional on* Hypothesis H1a (not that nature obeys
+saturation): under `r_e = α_fs ℏ / (m_e c)`, `re_holo = k_holo r_e`, `R_H = c / H₀`,
+`Λ_dS = 3 H₀² / c²`, `N_holo = re_holo² / ℓ_P²`:
 1. `re_holo³ = ℓ_P² R_H ↔ ℏ G = H₀ c² re_holo³`.
 2. When `re_holo³ = ℓ_P² R_H` and `k_holo³ = π / 2`, we have
    `Λ_dS = (12 / π²) ℓ_P⁴ / r_e⁶ = (12 / π²) G² m_e⁶ / (α_fs⁶ ℏ⁴)`, `R_H / re_holo = N_holo`,

@@ -5,7 +5,7 @@
 \usepackage{relsize}
 \usepackage{enumitem}
 \usepackage{booktabs}
-\usepackage{graphicx,lmodern,microtype,xcolor}
+\usepackage{graphicx,lmodern,microtype,xcolor,tikz}
 \usepackage[T1]{fontenc}
 \definecolor{linkblue}{RGB}{22,64,128}
 % revtex4-2 redefines \label, so nameref warns while loading and restores the
@@ -557,7 +557,7 @@ Related vacuum-bandwidth field research~\citep{HutchisonFields2026} proved that 
 
 \begin{hypothesis}[Present-epoch electromagnetic holographic-bridge saturation (H1)]
 \label{hyp:em_bridge}
-Logically independent of the local Axioms~B1--B3 of related research~\citep{HutchisonFields2026}, assume: (H1a) on the embedded present-epoch Hubble ball of radius $R_H^*$, the real-space electromagnetic mode count of $n_\text{pol}=2$ transverse photon polarizations in same-shape spherical cells of Thomson cutoff radius $r_e=\alpha_\text{fs}\hbar/(m_e c)$, namely $N_\text{EM}=n_\text{pol}\tfrac{(4\pi/3)(R_H^*)^3}{(4\pi/3)r_e^3}\allowbreak=2(R_H^*/r_e)^3$, saturates the Bekenstein--Hawking horizon entropy $S_\text{BH}(R_H^*)/k_B=\pi(R_H^*/\ell_P)^2$ at one nat per mode (excluding graviton double-counting of gravitational boundary entropy~\citep{York1972Role,Gibbons1977Action,Wald1993Black,SusskindUglum1994,Kabat1995Black}); and (H1b) for converting $H_0^*$ into a cosmological constant, evaluate at the idealized vacuum-dominated ($\Omega_\Lambda=1$, $\dot{H}=0$, $w_\text{eos}=-1$) de~Sitter fixed point $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2$.
+Logically independent of the local Axioms~B1--B3 of related research~\citep{HutchisonFields2026}, assume: (H1a) on the embedded present-epoch Hubble ball of radius $R_H^*$, the real-space electromagnetic mode count given by the same-shape volume ratio of the Hubble ball to a Thomson cutoff ball of radius $r_e=\alpha_\text{fs}\hbar/(m_e c)$ for $n_\text{pol}=2$ transverse photon polarizations, namely $N_\text{EM}=n_\text{pol}\tfrac{(4\pi/3)(R_H^*)^3}{(4\pi/3)r_e^3}\allowbreak=2(R_H^*/r_e)^3$ (a volume ratio rather than geometric Euclidean sphere packing), saturates the Bekenstein--Hawking horizon entropy $S_\text{BH}(R_H^*)/k_B=\pi(R_H^*/\ell_P)^2$ at one nat per mode (excluding graviton double-counting of gravitational boundary entropy~\citep{York1972Role,Gibbons1977Action,Wald1993Black,SusskindUglum1994,Kabat1995Black}); and (H1b) for converting $H_0^*$ into a cosmological constant, evaluate at the idealized vacuum-dominated ($\Omega_\Lambda=1$, $\dot{H}=0$, $w_\text{eos}=-1$) de~Sitter fixed point $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2$.
 \end{hypothesis}
 
 \begin{proposition}[Conditional global closure of $H_0^*$, $\Lambda_\text{dS}^*$, and the gravity-electromagnetism hierarchy]
@@ -583,9 +583,9 @@ where the relative uncertainty $u_r(H_0^*)=(\mathbf{b}^\mathsf{T}\Sigma_{\log}\m
 where the two factors $R_H^*/\ell_P$ (volume-to-area holographic overcount) and $(\mathring{r}_e/\ell_P)^3$ (Planck-to-bridge cutoff overcount) are equal to $N_\text{holo}^{3/2}$ identically. Under vacuum domination, constant $H_0^*$ bypasses Hsu's evolving-$H$ dust-like ($w_\text{eos}=0$) CKN objection~\citep{Hsu2004Entropy} at the fixed point itself.
 \item \emph{Mandatory convention-sensitivity and $z>0$ observational scope boundaries.} Three sharp caveats restrict Hypothesis~\ref{hyp:em_bridge} and keep it logically separated from Axioms~B1--B3:
 \begin{enumerate}[label=(\alph*)]
-\item \emph{Counting-convention sensitivity:} Same-shape ball-in-ball real-space counting cancels $4\pi/3$ and yields $k^3=\pi/2$ ($H_0^*=68.75\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), whereas plausible alternative discretizations, $1$-bit normalization ($47.65\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), or momentum-space measures span a total factor of $248$ in $H_0$ (Table~\ref{tab:bridge_conventions}: from $4.86$ to $1206.29\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, with individual alternatives offset from $H_0^*$ by factors of $1.44\text{--}18\times$).
-\item \emph{Present-epoch $H_0$ comparison:} $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ matches blinded TRGB-calibrated SNe~Ia ($68.65\pm 1.97$, $+0.05\sigma$, with $+1.72\text{--}2.21$ SH$_0$ES-overlap sample shifts vs.\ $+0.59$ TRGB-to-Cepheid swap~\citep{Dhawan2026Blinded}), CCHP HST+JWST TRGB ($70.39\pm 1.94$, $-0.85\sigma$; JWST-only $68.81\pm 2.22$, $-0.03\sigma$~\citep{Freedman2025Status}), and GWTC-5.0 sirens ($71.7^{+9.4}_{-7.5}$; dark sirens $68.8^{+14.2}_{-13.2}$~\citep{Abac2026GWTC5}), while facing two-sided tension against flat-$\Lambda$CDM Planck~2018 ($67.36\pm 0.54$, $+2.6\sigma$~\citep{Planck2020Cosmology}), Planck+SPT+ACT ($67.24\pm 0.35$, $+4.3\sigma$), DESI~DR2+CMB ($68.17\pm 0.28$, $+2.1\sigma$~\citep{DESI2025DR2}), SH$_0$ES ($73.04\pm 1.04$, $-4.1\sigma$~\citep{Riess2022Comprehensiv}), and H0DN baseline ($73.50\pm 0.81$, $-5.9\sigma$/$\Delta\chi^2\approx 37$; no-SN V13 $73.43\pm 1.79$, $\Delta\chi^2\approx 7.3$, $\chi^2_\nu=0.485$; O2+SN~II+EPM $74.06\pm 1.25$, $-4.2\sigma$~\citep{H0DN2026Network}; resolving the $7.1\sigma$ tension onto either $67.24$ or $73.50$ falsifies H1a).
-\item \emph{Exclusion of eternal pure de~Sitter at $z>0$ \& saturation scaling:} Under $\Lambda$CDM ($\Omega_\Lambda\approx 0.6847$), $\Lambda_\text{dS}^*/\Lambda_{\Lambda\text{CDM}}^\text{P18}=1.521$ and $H_0^*$ matches the \emph{present-epoch} rate $H_0$ rather than the future asymptote $H_\infty=\sqrt{\Omega_\Lambda}H_0\approx 55.74\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$; at fixed constants $N_\text{EM}(z)/(S_\text{BH}(z)/k_B)=H_0^*/H(z)$ is undersaturated at $z\gg 0$ and overshoots to $1.233$ asymptotically (pinning $H_\infty=H_0^*$ forces $H_0=83.09$, excluded $>9\sigma$, while varying $G m_e^3/\alpha_\text{fs}^3\propto H(z)$ is excluded by quasar/BBN/clock bounds). Extending $\dot{H}=0$ backward to $z>0$ is excluded by cosmic chronometers ($H(1.43)=177\pm 18$, diagonal $\chi^2\approx 123\text{--}201$~\citep{Moresco2022Unveiling}), DESI~DR2 $D_M/D_H$ ($6\text{--}23\sigma$~\citep{DESI2025DR2}), CMB, and BBN; reconciling past $H(z)$ remains open.
+\item \emph{Counting-convention sensitivity:} Same-shape ball-in-ball real-space volume-ratio counting cancels $4\pi/3$ and yields $k^3=\pi/2$ ($H_0^*=68.75\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$); geometric Kepler sphere packing ($\eta_\text{cp}=\pi/(3\sqrt{2})\approx 0.7405$) lowers $H_0$ to $50.91$, and while converting nats to bits on \emph{both} sides leaves $H_0^*$ invariant, assigning $1\,\text{bit}=\ln 2\,\text{nat}$ per mode at fixed $S_\text{BH}/k_B$ gives $47.65\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$. Plausible discretizations or momentum-space measures span $248\times$ in $H_0$ (Table~\ref{tab:bridge_conventions}: $4.86\text{--}1206.29$, individual offsets $1.44\text{--}18\times$; illustrative log-prior union benchmark $kp\approx 0.19$, not a calibrated random-ensemble look-elsewhere $p$-value).
+\item \emph{Present-epoch $H_0$ comparison and non-independence audit (Fig.~\ref{fig:h0_comparison}):} $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ matches blinded TRGB-calibrated SNe~Ia ($68.65\pm 1.97$, $+0.05\sigma$, with $+1.72\text{--}2.21$ SH$_0$ES-overlap sample shifts vs.\ $+0.59$ TRGB-to-Cepheid swap and $>0.2\,\mathrm{mag}$ single-host TRGB discrepancies against unblinded analyses~\citep{Dhawan2026Blinded,Jang2026TRGB}), CCHP HST+JWST TRGB ($70.39\pm 1.94$, $-0.85\sigma$; JWST-only subset $68.81\pm 2.22$, $-0.03\sigma$~\citep{Freedman2025Status}), DESI~DR2 BBN+BAO ($68.51\pm 0.58$, $+0.41\sigma$~\citep{DESI2025DR2}), and ladder-free local probes: GWTC-5.0 sirens ($71.7^{+9.4}_{-7.5}$; dark sirens $68.8^{+14.2}_{-13.2}$~\citep{Abac2026GWTC5}), blinded $11$-lens TDCOSMO~2026 ($70.6^{+3.9}_{-3.1}$ lenses alone; $71.1^{+2.4}_{-2.3}$ + DES-Dovekie~\citep{TDCOSMO2026Lensing}), and nonlinear-PV $5$-disk megamasers ($71.6\pm 3.7$ stat., $-0.77\sigma$, $1.9\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ below H0DN's linear-PV masers~\citep{Stiskalek2026Megamaser}). Conversely, $H_0^*$ faces strong two-sided tension against flat-$\Lambda$CDM Planck~2018 ($67.36\pm 0.54$, $+2.58\sigma$~\citep{Planck2020Cosmology}), corrected CMB-SPA Planck+SPT+ACT ($67.19\pm 0.38$, $+4.11\sigma$, fixing duplicated high-$\ell$ nuisance priors from $67.24\pm 0.35$; SPT-3G~D1 alone $66.66\pm 0.60$~\citep{Camphuis2026SPT3G}), DESI~DR2+CMB ($68.17\pm 0.28$, $+2.07\sigma$~\citep{DESI2025DR2}), SH$_0$ES ($73.04\pm 1.04$, $-4.13\sigma$~\citep{Riess2022Comprehensiv}), and H0DN baseline V00 ($73.50\pm 0.81$, exact profiled $\log_{10} H_0$ $\Delta\chi^2=37.24$ / $-6.10\sigma$, linear $-5.87\sigma$; correlated non-additive variants: no-Cepheid V08 $72.51\pm 1.30$, $\Delta\chi^2=9.03$ / $-3.01\sigma$; no-SN V13 $73.43\pm 1.79$, $\Delta\chi^2=7.45$ / $-2.73\sigma$, $\chi^2_\nu=0.485$ compatible with conservative errors rather than proof of overestimation; O2+SN~II+EPM $74.08\pm 1.25$ Table~4 [$74.06\pm 1.25$ prose], $\Delta\chi^2=19.7\text{--}20.0$ / $-4.4\text{--}4.5\sigma$~\citep{H0DN2026Network}). Overlapping entries in Fig.~\ref{fig:h0_comparison} share Planck data, anchors, or hosts and cannot be multiplied as independent votes; resolving the $7.1\sigma$ tension onto either $67.19$ or $73.50$ falsifies H1a.
+\item \emph{Exclusion of eternal pure de~Sitter at $z>0$ \& saturation scaling:} Under $\Lambda$CDM ($\Omega_\Lambda\approx 0.6847$), $\Lambda_\text{dS}^*/\Lambda_{\Lambda\text{CDM}}^\text{P18}=1.521$ and $H_0^*$ matches the \emph{present-epoch} rate $H_0$ rather than the future asymptote ($H_\infty^\text{P18}=55.74$ Planck-normalized, overshoot $1.2335$ [$+23.35\%$]; or $H_\infty^*=56.89$ $H_0^*$-normalized, $1/\sqrt{\Omega_\Lambda}=1.2085$ [$+20.85\%$]); at fixed constants $N_\text{EM}(z)/(S_\text{BH}(z)/k_B)=H_0^*/H(z)$ is undersaturated at $z\gg 0$ and overshoots asymptotically (pinning $H_\infty=H_0^*$ forces $H_0=83.09$, excluded $>9\sigma$, while varying $G m_e^3/\alpha_\text{fs}^3\propto H(z)$ is excluded by quasar/BBN/clock bounds). Extending $\dot{H}=0$ backward to $z>0$ is excluded by cosmic chronometers ($H(1.43)=177\pm 18$, diagonal $\chi^2\approx 123\text{--}201$~\citep{Moresco2022Unveiling}), DESI~DR2 $D_M/D_H$ ($6\text{--}23\sigma$~\citep{DESI2025DR2}), CMB, and BBN; reconciling past $H(z)$ remains open.
 \end{enumerate}
 \item \emph{Extracted holographic bridge across $3$-, $2$-, and $1$-dimensional measures.} Extracting the coefficient-free geometric core from Eq.~\eqref{eq:conditional_H0_Lambda} isolates the \emph{holographic bridge},
 \begin{equation}
@@ -597,7 +597,7 @@ where $\mathring{r}_e, R_H^*$ (Eq.~\eqref{eq:conditional_H0_Lambda}) and $\ell_P
 \end{proposition}
 
 \begin{proof}
-For~(i), dividing $2(R_H^*/r_e)^3=\pi(R_H^*/\ell_P)^2$ by $2(R_H^*)^2$ gives $R_H^*=\tfrac{\pi}{2}r_e^3/\ell_P^2=\mathring{r}_e^3/\ell_P^2$. Setting $H_0^*=c/R_H^*$ and substituting $\ell_P^2=\hbar G/c^3$ and $r_e=\alpha_\text{fs}\hbar/(m_e c)$ yields $H_0^*=\ell_P^2 c/\mathring{r}_e^3=\Phi_\text{vac}/\mathring{r}_e^3=\tfrac{2\hbar G}{\pi c^2 r_e^3}=\tfrac{2 G m_e^3 c}{\pi\alpha_\text{fs}^3\hbar^2}$, and squaring into $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2=3\ell_P^4/\mathring{r}_e^6=\tfrac{12}{\pi^2}\ell_P^4/r_e^6=\tfrac{12}{\pi^2}G^2 m_e^6/(\alpha_\text{fs}^6\hbar^4)$ proves Eq.~\eqref{eq:conditional_H0_Lambda}. Propagating CODATA~2022 relative uncertainties and $r(m_e,\alpha_\text{fs})=-0.99999$ gives $u_r(H_0^*)=2.25\times 10^{-5}$. For~(ii), $\alpha_G(m_e)=\ell_P^2/\lambdabar_{C,e}^2=(\ell_P^2/\mathring{r}_e^2)(\mathring{r}_e/\lambdabar_{C,e})^2=(k_\text{holo}\alpha_\text{fs})^2/N_\text{holo}$, while $\epsilon_H=\lambdabar_{C,e}/R_H^*=\lambdabar_{C,e}/(N_\text{holo}\mathring{r}_e)=1/(k_\text{holo}\alpha_\text{fs}N_\text{holo})$, giving $\alpha_G=(k_\text{holo}\alpha_\text{fs})^3\epsilon_H$; substituting $R_H^*/\ell_P=N_\text{holo}^{3/2}=(\mathring{r}_e/\ell_P)^3$ into Eq.~\eqref{eq:uP_rho_c_cells} proves Eq.~\eqref{eq:N_hierarchy}. Part~(iii) evaluates the seven alternative counting conventions in Table~\ref{tab:bridge_conventions} ($H_0=(\pi/(2k^3))H_0^*$) and compares directly against the cited measurements~\citep{Freedman2025Status,Planck2020Cosmology,DESI2025DR2,Riess2022Comprehensiv,Moresco2022Unveiling}. Part~(iv) multiplies the first equality of Eq.~\eqref{eq:conditional_H0_Lambda} by $\ell_P^2$ and divides by $\mathring{r}_e\ell_P^2$.
+For~(i), dividing $2(R_H^*/r_e)^3=\pi(R_H^*/\ell_P)^2$ by $2(R_H^*)^2$ gives $R_H^*=\tfrac{\pi}{2}r_e^3/\ell_P^2=\mathring{r}_e^3/\ell_P^2$. Setting $H_0^*=c/R_H^*$ and substituting $\ell_P^2=\hbar G/c^3$ and $r_e=\alpha_\text{fs}\hbar/(m_e c)$ yields $H_0^*=\ell_P^2 c/\mathring{r}_e^3=\Phi_\text{vac}/\mathring{r}_e^3=\tfrac{2\hbar G}{\pi c^2 r_e^3}=\tfrac{2 G m_e^3 c}{\pi\alpha_\text{fs}^3\hbar^2}$, and squaring into $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2=3\ell_P^4/\mathring{r}_e^6=\tfrac{12}{\pi^2}\ell_P^4/r_e^6=\tfrac{12}{\pi^2}G^2 m_e^6/(\alpha_\text{fs}^6\hbar^4)$ proves Eq.~\eqref{eq:conditional_H0_Lambda}. Propagating CODATA~2022 relative uncertainties and $r(m_e,\alpha_\text{fs})=-0.99999$ gives $u_r(H_0^*)=2.25\times 10^{-5}$. For~(ii), $\alpha_G(m_e)=\ell_P^2/\lambdabar_{C,e}^2=(\ell_P^2/\mathring{r}_e^2)(\mathring{r}_e/\lambdabar_{C,e})^2=(k_\text{holo}\alpha_\text{fs})^2/N_\text{holo}$, while $\epsilon_H=\lambdabar_{C,e}/R_H^*=\lambdabar_{C,e}/(N_\text{holo}\mathring{r}_e)=1/(k_\text{holo}\alpha_\text{fs}N_\text{holo})$, giving $\alpha_G=(k_\text{holo}\alpha_\text{fs})^3\epsilon_H$; substituting $R_H^*/\ell_P=N_\text{holo}^{3/2}=(\mathring{r}_e/\ell_P)^3$ into Eq.~\eqref{eq:uP_rho_c_cells} proves Eq.~\eqref{eq:N_hierarchy}. Part~(iii) evaluates the seven alternative counting conventions in Table~\ref{tab:bridge_conventions} ($H_0=(\pi/(2k^3))H_0^*$) and compares directly against the cited measurements~\citep{Freedman2025Status,Planck2020Cosmology,Camphuis2026SPT3G,DESI2025DR2,Riess2022Comprehensiv,H0DN2026Network,Dhawan2026Blinded,Jang2026TRGB,Abac2026GWTC5,TDCOSMO2026Lensing,Stiskalek2026Megamaser,Moresco2022Unveiling} (Fig.~\ref{fig:h0_comparison}). Part~(iv) multiplies the first equality of Eq.~\eqref{eq:conditional_H0_Lambda} by $\ell_P^2$ and divides by $\mathring{r}_e\ell_P^2$.
 \end{proof}
 
 \begin{table}[htbp]
@@ -610,8 +610,8 @@ For~(i), dividing $2(R_H^*/r_e)^3=\pi(R_H^*/\ell_P)^2$ by $2(R_H^*)^2$ gives $R_
 \toprule
 \textbf{Bulk-to-boundary counting convention} & $k^3$ & \textbf{$H_0$ [$\mathrm{km\,s^{-1}\,Mpc^{-1}}$]} & \textbf{Status} \\
 \midrule
-Ball region, ball cell ($n_\text{pol}=2$, $1$ nat, Hyp.~\ref{hyp:em_bridge}) & $\pi/2\approx 1.5708$ & $68.75$ & $-0.85\sigma$ comb.\ / $-0.03\sigma$ JWST \\
-Ball region, ball cell ($n_\text{pol}=2$, $1$ bit $=\ln 2$ nat) & $\pi/(2\ln 2)\approx 2.2662$ & $47.65$ & Excluded \\
+Ball region, ball cell ($n_\text{pol}=2$, $1$ nat, Hyp.~\ref{hyp:em_bridge}) & $\pi/2\approx 1.5708$ & $68.75$ & $+0.05\sigma$ blind TRGB ($+4.1\sigma$/$-6.1\sigma$) \\
+Ball region, ball cell ($n_\text{pol}=2$, $1$ bit $=\ln 2$ nat at fixed $S_\text{BH}/k_B$) & $\pi/(2\ln 2)\approx 2.2662$ & $47.65$ & Excluded \\
 Ball region, cubic cell of side $r_e$ & $3/8 = 0.3750$ & $287.98$ & Excluded ($>100\sigma$) \\
 Cubic region of side $L=R_H$, ball cell $r_e$ (spherical $S_\text{BH}$ of radius $L$) & $2\pi^2/3\approx 6.5797$ & $16.41$ & Excluded \\
 Cubic region of side $L=R_H$, cubic cell of side $r_e$, $6$-face area $6L^2/(4\ell_P^2)$ & $3/4 = 0.7500$ & $143.99$ & Excluded \\
@@ -621,6 +621,238 @@ Momentum-space $\int d^3k/(2\pi)^3$, $\Lambda_\text{UV}=2\pi/r_e$ & $9/(32\pi)\a
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, >=stealth]
+  \definecolor{h0cmb}{RGB}{24,78,119}
+  \definecolor{h0free}{RGB}{15,118,110}
+  \definecolor{h0trgb}{RGB}{176,102,12}
+  \definecolor{h0ldn}{RGB}{162,36,44}
+  \definecolor{h0star}{RGB}{76,29,149}
+  \definecolor{h0grid}{RGB}{224,228,234}
+  \fill[h0cmb!11] (7.6498,0) rectangle (8.0028,9.6080);
+  \fill[h0ldn!9] (10.3812,0) rectangle (11.1337,9.6080);
+  \draw[h0grid, line width=0.35pt] (6.3445,0) -- (6.3445,9.6080);
+  \draw[h0grid, line width=0.35pt] (7.2735,0) -- (7.2735,9.6080);
+  \draw[h0grid, line width=0.35pt] (8.2026,0) -- (8.2026,9.6080);
+  \draw[h0grid, line width=0.35pt] (9.1316,0) -- (9.1316,9.6080);
+  \draw[h0grid, line width=0.35pt] (10.0606,0) -- (10.0606,9.6080);
+  \draw[h0grid, line width=0.35pt] (10.9897,0) -- (10.9897,9.6080);
+  \draw[h0grid, line width=0.35pt] (11.9187,0) -- (11.9187,9.6080);
+  \draw[h0grid, line width=0.35pt] (12.8477,0) -- (12.8477,9.6080);
+  \draw[h0cmb!55, densely dotted, line width=0.6pt] (7.8263,0) -- (7.8263,9.6080);
+  \draw[h0ldn!55, densely dotted, line width=0.6pt] (10.7574,0) -- (10.7574,9.6080);
+  \fill[h0cmb!5] (0.0,8.2180) rectangle (16.3400,8.5540);
+  \draw[black!18, line width=0.4pt] (0.0,7.1060) -- (16.3400,7.1060);
+  \draw[black!18, line width=0.4pt] (0.0,4.8890) -- (16.3400,4.8890);
+  \fill[h0trgb!5] (0.0,4.1340) rectangle (16.3400,4.4700);
+  \draw[black!18, line width=0.4pt] (0.0,3.0220) -- (16.3400,3.0220);
+  \fill[h0ldn!5] (0.0,0.8670) rectangle (16.3400,1.2030);
+  \draw[h0star, line width=1.25pt] (8.5512,0) -- (8.5512,9.6080);
+  \draw[black!75, line width=0.6pt] (5.8800,0) rectangle (13.0800,9.6080);
+  \node[anchor=south west, font=\fontsize{6.6}{7.4}\selectfont\bfseries, inner sep=0pt] at (0.02,9.7680) {Dataset / Method};
+  \node[anchor=south west, font=\fontsize{6.6}{7.4}\selectfont\bfseries, inner sep=0pt] at (13.2400,9.7680) {$H_0$ ($1\sigma$)};
+  \node[anchor=south east, font=\fontsize{6.6}{7.4}\selectfont\bfseries, inner sep=0pt] at (16.3400,9.7680) {vs.\ $H_0^*$};
+  \draw[h0cmb!85, line width=0.55pt, <->] (7.8263,9.8280) -- (8.5112,9.8280);
+  \node[anchor=south, font=\fontsize{5.8}{6.5}\selectfont, text=h0cmb, inner sep=1pt] at (8.1888,9.8480) {$-1.56$};
+  \draw[h0ldn!85, line width=0.55pt, <->] (8.5912,9.8280) -- (10.7574,9.8280);
+  \node[anchor=south, font=\fontsize{5.8}{6.5}\selectfont, text=h0ldn, inner sep=1pt] at (9.6543,9.8480) {$+4.75$ ($3.0\times$ wider)};
+  \draw[h0star, line width=0.8pt] (8.5512,9.6080) -- (8.5512,10.1680);
+  \node[draw=h0star, fill=h0star!7, rounded corners=1.5pt, inner xsep=3.8pt, inner ysep=1.9pt, font=\fontsize{6.6}{7.4}\selectfont\bfseries, text=h0star] at (8.5512,10.3280) {Hyp.\ H1a: $H_0^* = 68.7505 \pm 0.0015$};
+  \node[anchor=north, fill=white, fill opacity=0.8, text opacity=1, font=\fontsize{5.4}{6.0}\selectfont\bfseries, text=h0cmb, inner sep=1.2pt] at (7.6463,9.5580) {CMB-SPA};
+  \node[anchor=north, fill=white, fill opacity=0.8, text opacity=1, font=\fontsize{5.4}{6.0}\selectfont\bfseries, text=h0ldn, inner sep=1.2pt] at (10.7574,9.5580) {H0DN V00};
+  \draw[black!75, line width=0.55pt] (6.3445,0) -- (6.3445,-0.11);
+  \draw[black!75, line width=0.45pt] (6.3445,9.6080) -- (6.3445,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (6.3445,-0.13) {64};
+  \draw[black!55, line width=0.4pt] (6.8090,0) -- (6.8090,-0.06);
+  \draw[black!75, line width=0.55pt] (7.2735,0) -- (7.2735,-0.11);
+  \draw[black!75, line width=0.45pt] (7.2735,9.6080) -- (7.2735,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (7.2735,-0.13) {66};
+  \draw[black!55, line width=0.4pt] (7.7381,0) -- (7.7381,-0.06);
+  \draw[black!75, line width=0.55pt] (8.2026,0) -- (8.2026,-0.11);
+  \draw[black!75, line width=0.45pt] (8.2026,9.6080) -- (8.2026,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (8.2026,-0.13) {68};
+  \draw[black!55, line width=0.4pt] (8.6671,0) -- (8.6671,-0.06);
+  \draw[black!75, line width=0.55pt] (9.1316,0) -- (9.1316,-0.11);
+  \draw[black!75, line width=0.45pt] (9.1316,9.6080) -- (9.1316,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (9.1316,-0.13) {70};
+  \draw[black!55, line width=0.4pt] (9.5961,0) -- (9.5961,-0.06);
+  \draw[black!75, line width=0.55pt] (10.0606,0) -- (10.0606,-0.11);
+  \draw[black!75, line width=0.45pt] (10.0606,9.6080) -- (10.0606,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (10.0606,-0.13) {72};
+  \draw[black!55, line width=0.4pt] (10.5252,0) -- (10.5252,-0.06);
+  \draw[black!75, line width=0.55pt] (10.9897,0) -- (10.9897,-0.11);
+  \draw[black!75, line width=0.45pt] (10.9897,9.6080) -- (10.9897,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (10.9897,-0.13) {74};
+  \draw[black!55, line width=0.4pt] (11.4542,0) -- (11.4542,-0.06);
+  \draw[black!75, line width=0.55pt] (11.9187,0) -- (11.9187,-0.11);
+  \draw[black!75, line width=0.45pt] (11.9187,9.6080) -- (11.9187,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (11.9187,-0.13) {76};
+  \draw[black!55, line width=0.4pt] (12.3832,0) -- (12.3832,-0.06);
+  \draw[black!75, line width=0.55pt] (12.8477,0) -- (12.8477,-0.11);
+  \draw[black!75, line width=0.45pt] (12.8477,9.6080) -- (12.8477,9.5280);
+  \node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (12.8477,-0.13) {78};
+  \node[anchor=north, font=\footnotesize, inner sep=1pt] at (9.4800,-0.48) {Hubble constant $H_0\;[\mathrm{km\,s^{-1}\,Mpc^{-1}}]$};
+  \draw[black!18, line width=0.4pt] (0.0,-0.9400) -- (16.3400,-0.9400);
+  \fill[black!75] (0.12,-1.1600) circle (1.65pt);
+  \node[anchor=west, font=\fontsize{6.0}{6.8}\selectfont, inner sep=0pt] at (0.28,-1.1600) {Filled marker: headline / primary release (overlapping datasets are not independent)};
+  \fill[white] (0.12,-1.5400) circle (1.65pt); \draw[black!75, line width=0.65pt] (0.12,-1.5400) circle (1.65pt);
+  \node[anchor=west, font=\fontsize{6.0}{6.8}\selectfont, inner sep=0pt] at (0.28,-1.5400) {Open marker: subset, removal variant, or shared-data diagnostic split};
+  \node[anchor=east, font=\fontsize{5.9}{6.7}\selectfont, text=black!80, inner sep=0pt] at (16.3400,-1.1600) {$^\dagger$Exact profiled $\log_{10} H_0$ $\sqrt{\Delta\chi^2}$ (H0DN GLS)};
+  \node[anchor=east, font=\fontsize{5.9}{6.7}\selectfont, text=black!80, inner sep=0pt] at (16.3400,-1.5400) {Arrows: $1\sigma$ interval extends beyond axis range};
+  \node[anchor=west, font=\fontsize{6.4}{7.1}\selectfont\bfseries, text=h0cmb, inner sep=0pt] at (0.02,9.0510) {Early-Universe Probes (flat $\Lambda$CDM)};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,8.7360) {SPT-3G D1 alone~\citep{Camphuis2026SPT3G}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,8.7360) {$66.66 \pm 0.60$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0cmb, inner sep=0pt] at (16.3400,8.7360) {$+3.5\sigma$};
+  \draw[h0cmb, line width=0.80pt] (7.3014,8.7360) -- (7.8588,8.7360);
+  \draw[h0cmb, line width=0.80pt] (7.3014,8.6710) -- (7.3014,8.8010);
+  \draw[h0cmb, line width=0.80pt] (7.8588,8.6710) -- (7.8588,8.8010);
+  \fill[white] (7.5801,8.7360) circle (1.75pt); \draw[h0cmb, line width=0.75pt] (7.5801,8.7360) circle (1.75pt);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (5.7400,8.3860) {CMB-SPA (Planck+SPT+ACT, corr.)~\citep{Camphuis2026SPT3G}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (13.2400,8.3860) {$67.19 \pm 0.38$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, text=h0cmb, inner sep=0pt] at (16.3400,8.3860) {$+4.1\sigma$};
+  \draw[h0cmb, line width=1.05pt] (7.6498,8.3860) -- (8.0028,8.3860);
+  \draw[h0cmb, line width=1.05pt] (7.6498,8.3210) -- (7.6498,8.4510);
+  \draw[h0cmb, line width=1.05pt] (8.0028,8.3210) -- (8.0028,8.4510);
+  \fill[h0cmb] (7.8263,8.3860) circle (2.05pt); \draw[h0cmb, line width=0.75pt] (7.8263,8.3860) circle (2.05pt);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,8.0360) {Planck 2018 (TT,TE,EE+lensing)~\citep{Planck2020Cosmology}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,8.0360) {$67.36 \pm 0.54$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0cmb, inner sep=0pt] at (16.3400,8.0360) {$+2.6\sigma$};
+  \draw[h0cmb, line width=0.80pt] (7.6545,8.0360) -- (8.1561,8.0360);
+  \draw[h0cmb, line width=0.80pt] (7.6545,7.9710) -- (7.6545,8.1010);
+  \draw[h0cmb, line width=0.80pt] (8.1561,7.9710) -- (8.1561,8.1010);
+  \fill[h0cmb] (7.9053,8.0360) circle (1.75pt); \draw[h0cmb, line width=0.75pt] (7.9053,8.0360) circle (1.75pt);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,7.6860) {DESI DR2 + CMB~\citep{DESI2025DR2}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,7.6860) {$68.17 \pm 0.28$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0cmb, inner sep=0pt] at (16.3400,7.6860) {$+2.1\sigma$};
+  \draw[h0cmb, line width=0.80pt] (8.1515,7.6860) -- (8.4116,7.6860);
+  \draw[h0cmb, line width=0.80pt] (8.1515,7.6210) -- (8.1515,7.7510);
+  \draw[h0cmb, line width=0.80pt] (8.4116,7.6210) -- (8.4116,7.7510);
+  \fill[white] (8.2815,7.6860) circle (1.75pt); \draw[h0cmb, line width=0.75pt] (8.2815,7.6860) circle (1.75pt);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,7.3360) {DESI DR2 BBN + BAO~\citep{DESI2025DR2}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,7.3360) {$68.51 \pm 0.58$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0cmb, inner sep=0pt] at (16.3400,7.3360) {$+0.4\sigma$};
+  \draw[h0cmb, line width=0.80pt] (8.1701,7.3360) -- (8.7089,7.3360);
+  \draw[h0cmb, line width=0.80pt] (8.1701,7.2710) -- (8.1701,7.4010);
+  \draw[h0cmb, line width=0.80pt] (8.7089,7.2710) -- (8.7089,7.4010);
+  \fill[h0cmb] (8.4395,7.3360) circle (1.75pt); \draw[h0cmb, line width=0.75pt] (8.4395,7.3360) circle (1.75pt);
+  \node[anchor=west, font=\fontsize{6.4}{7.1}\selectfont\bfseries, text=h0free, inner sep=0pt] at (0.02,6.8340) {Distance-Ladder-Free Local Probes};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,6.5190) {GWTC-5.0 dark sirens (235 events)~\citep{Abac2026GWTC5}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,6.5190) {$68.8^{+14.2}_{-13.2}$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0free, inner sep=0pt] at (16.3400,6.5190) {$0.0\sigma$};
+  \draw[<->, h0free, line width=0.80pt] (5.9079,6.5190) -- (13.0521,6.5190);
+  \filldraw[fill=white, draw=h0free, line width=0.75pt] (8.5742,6.5960) -- (8.6512,6.5190) -- (8.5742,6.4420) -- (8.4972,6.5190) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,6.1690) {GWTC-5.0 combined (236 events)~\citep{Abac2026GWTC5}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,6.1690) {$71.7^{+9.4}_{-7.5}$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0free, inner sep=0pt] at (16.3400,6.1690) {$-0.4\sigma$};
+  \draw[->, h0free, line width=0.80pt] (6.4374,6.1690) -- (13.0521,6.1690);
+  \draw[h0free, line width=0.80pt] (6.4374,6.1040) -- (6.4374,6.2340);
+  \filldraw[fill=h0free, draw=h0free, line width=0.75pt] (9.9213,6.2460) -- (9.9983,6.1690) -- (9.9213,6.0920) -- (9.8443,6.1690) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,5.8190) {TDCOSMO 2026 (11 lenses alone)~\citep{TDCOSMO2026Lensing}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,5.8190) {$70.6^{+3.9}_{-3.1}$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0free, inner sep=0pt] at (16.3400,5.8190) {$-0.6\sigma$};
+  \draw[h0free, line width=0.80pt] (7.9703,5.8190) -- (11.2219,5.8190);
+  \draw[h0free, line width=0.80pt] (7.9703,5.7540) -- (7.9703,5.8840);
+  \draw[h0free, line width=0.80pt] (11.2219,5.7540) -- (11.2219,5.8840);
+  \filldraw[fill=white, draw=h0free, line width=0.75pt] (9.4103,5.8960) -- (9.4873,5.8190) -- (9.4103,5.7420) -- (9.3333,5.8190) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,5.4690) {TDCOSMO 2026 (+ DES-Dovekie)~\citep{TDCOSMO2026Lensing}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,5.4690) {$71.1^{+2.4}_{-2.3}$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0free, inner sep=0pt] at (16.3400,5.4690) {$-1.0\sigma$};
+  \draw[h0free, line width=0.80pt] (8.5742,5.4690) -- (10.7574,5.4690);
+  \draw[h0free, line width=0.80pt] (8.5742,5.4040) -- (8.5742,5.5340);
+  \draw[h0free, line width=0.80pt] (10.7574,5.4040) -- (10.7574,5.5340);
+  \filldraw[fill=h0free, draw=h0free, line width=0.75pt] (9.6426,5.5460) -- (9.7196,5.4690) -- (9.6426,5.3920) -- (9.5656,5.4690) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,5.1190) {Megamasers (nonlinear PV, 5 disks)~\citep{Stiskalek2026Megamaser}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,5.1190) {$71.6 \pm 3.7$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0free, inner sep=0pt] at (16.3400,5.1190) {$-0.8\sigma$};
+  \draw[h0free, line width=0.80pt] (8.1561,5.1190) -- (11.5935,5.1190);
+  \draw[h0free, line width=0.80pt] (8.1561,5.0540) -- (8.1561,5.1840);
+  \draw[h0free, line width=0.80pt] (11.5935,5.0540) -- (11.5935,5.1840);
+  \filldraw[fill=h0free, draw=h0free, line width=0.75pt] (9.8748,5.1960) -- (9.9518,5.1190) -- (9.8748,5.0420) -- (9.7978,5.1190) -- cycle;
+  \node[anchor=west, font=\fontsize{6.4}{7.1}\selectfont\bfseries, text=h0trgb, inner sep=0pt] at (0.02,4.6170) {Blinded \& TRGB Local Ladders};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (5.7400,4.3020) {Blinded HST TRGB + SNe Ia~\citep{Dhawan2026Blinded,Jang2026TRGB}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (13.2400,4.3020) {$68.65 \pm 1.97$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, text=h0trgb, inner sep=0pt] at (16.3400,4.3020) {$+0.05\sigma$};
+  \draw[h0trgb, line width=1.05pt] (7.5894,4.3020) -- (9.4196,4.3020);
+  \draw[h0trgb, line width=1.05pt] (7.5894,4.2370) -- (7.5894,4.3670);
+  \draw[h0trgb, line width=1.05pt] (9.4196,4.2370) -- (9.4196,4.3670);
+  \filldraw[fill=h0trgb, draw=h0trgb, line width=0.75pt] (8.4328,4.2303) rectangle (8.5763,4.3738);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,3.9520) {CCHP JWST-only TRGB (10 hosts)~\citep{Freedman2025Status}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,3.9520) {$68.81 \pm 2.22$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0trgb, inner sep=0pt] at (16.3400,3.9520) {$-0.03\sigma$};
+  \draw[h0trgb, line width=0.80pt] (7.5476,3.9520) -- (9.6101,3.9520);
+  \draw[h0trgb, line width=0.80pt] (7.5476,3.8870) -- (7.5476,4.0170);
+  \draw[h0trgb, line width=0.80pt] (9.6101,3.8870) -- (9.6101,4.0170);
+  \filldraw[fill=white, draw=h0trgb, line width=0.75pt] (8.5176,3.8908) rectangle (8.6401,4.0133);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,3.6020) {CCHP combined HST+JWST TRGB~\citep{Freedman2025Status}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,3.6020) {$70.39 \pm 1.94$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0trgb, inner sep=0pt] at (16.3400,3.6020) {$-0.85\sigma$};
+  \draw[h0trgb, line width=0.80pt] (8.4116,3.6020) -- (10.2139,3.6020);
+  \draw[h0trgb, line width=0.80pt] (8.4116,3.5370) -- (8.4116,3.6670);
+  \draw[h0trgb, line width=0.80pt] (10.2139,3.5370) -- (10.2139,3.6670);
+  \filldraw[fill=h0trgb, draw=h0trgb, line width=0.75pt] (9.2515,3.5408) rectangle (9.3740,3.6633);
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,3.2520) {Blinded TRGB (16 SH$_0$ES-overlap)~\citep{Dhawan2026Blinded}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,3.2520) {$70.37 \pm 2.00$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0trgb, inner sep=0pt] at (16.3400,3.2520) {$-0.81\sigma$};
+  \draw[h0trgb, line width=0.80pt] (8.3745,3.2520) -- (10.2325,3.2520);
+  \draw[h0trgb, line width=0.80pt] (8.3745,3.1870) -- (8.3745,3.3170);
+  \draw[h0trgb, line width=0.80pt] (10.2325,3.1870) -- (10.2325,3.3170);
+  \filldraw[fill=white, draw=h0trgb, line width=0.75pt] (9.2422,3.1908) rectangle (9.3647,3.3133);
+  \node[anchor=west, font=\fontsize{6.4}{7.1}\selectfont\bfseries, text=h0ldn, inner sep=0pt] at (0.02,2.7500) {Cepheid + SN Ia \& H0DN Network};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,2.4350) {H0DN V08 (no Cepheids)~\citep{H0DN2026Network}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,2.4350) {$72.51 \pm 1.30$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,2.4350) {$-3.0\sigma^\dagger$};
+  \draw[h0ldn, line width=0.80pt] (9.6937,2.4350) -- (10.9014,2.4350);
+  \draw[h0ldn, line width=0.80pt] (9.6937,2.3700) -- (9.6937,2.5000);
+  \draw[h0ldn, line width=0.80pt] (10.9014,2.3700) -- (10.9014,2.5000);
+  \filldraw[fill=white, draw=h0ldn, line width=0.75pt] (10.2975,2.5155) -- (10.3716,2.3746) -- (10.2235,2.3746) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,2.0850) {SH$_0$ES 2022 (Cepheids + SNe Ia)~\citep{Riess2022Comprehensiv}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,2.0850) {$73.04 \pm 1.04$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,2.0850) {$-4.1\sigma$};
+  \draw[h0ldn, line width=0.80pt] (10.0606,2.0850) -- (11.0268,2.0850);
+  \draw[h0ldn, line width=0.80pt] (10.0606,2.0200) -- (10.0606,2.1500);
+  \draw[h0ldn, line width=0.80pt] (11.0268,2.0200) -- (11.0268,2.1500);
+  \filldraw[fill=h0ldn, draw=h0ldn, line width=0.75pt] (10.5437,2.1655) -- (10.6178,2.0246) -- (10.4697,2.0246) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,1.7350) {H0DN V13 (no SNe Ia, $\chi^2_\nu\!=\!0.49$)~\citep{H0DN2026Network}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,1.7350) {$73.43 \pm 1.79$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,1.7350) {$-2.7\sigma^\dagger$};
+  \draw[h0ldn, line width=0.80pt] (9.8934,1.7350) -- (11.5564,1.7350);
+  \draw[h0ldn, line width=0.80pt] (9.8934,1.6700) -- (9.8934,1.8000);
+  \draw[h0ldn, line width=0.80pt] (11.5564,1.6700) -- (11.5564,1.8000);
+  \filldraw[fill=white, draw=h0ldn, line width=0.75pt] (10.7249,1.8155) -- (10.7990,1.6746) -- (10.6508,1.6746) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,1.3850) {H0DN O2 (N4258+TRGB+SBF+MM)~\citep{H0DN2026Network}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,1.3850) {$73.45 \pm 1.78$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,1.3850) {$-2.8\sigma^\dagger$};
+  \draw[h0ldn, line width=0.80pt] (9.9074,1.3850) -- (11.5610,1.3850);
+  \draw[h0ldn, line width=0.80pt] (9.9074,1.3200) -- (9.9074,1.4500);
+  \draw[h0ldn, line width=0.80pt] (11.5610,1.3200) -- (11.5610,1.4500);
+  \filldraw[fill=white, draw=h0ldn, line width=0.75pt] (10.7342,1.4655) -- (10.8083,1.3246) -- (10.6601,1.3246) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (5.7400,1.0350) {H0DN V00 baseline consensus~\citep{H0DN2026Network}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont\bfseries, inner sep=0pt] at (13.2400,1.0350) {$73.50 \pm 0.81$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont\bfseries, text=h0ldn, inner sep=0pt] at (16.3400,1.0350) {$-6.1\sigma^\dagger$};
+  \draw[h0ldn, line width=1.05pt] (10.3812,1.0350) -- (11.1337,1.0350);
+  \draw[h0ldn, line width=1.05pt] (10.3812,0.9700) -- (10.3812,1.1000);
+  \draw[h0ldn, line width=1.05pt] (11.1337,0.9700) -- (11.1337,1.1000);
+  \filldraw[fill=h0ldn, draw=h0ldn, line width=0.75pt] (10.7574,1.1293) -- (10.8442,0.9643) -- (10.6707,0.9643) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,0.6850) {H0DN O2+SN II+EPM (Table 4)~\citep{H0DN2026Network}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,0.6850) {$74.08 \pm 1.25$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,0.6850) {$-4.5\sigma^\dagger$};
+  \draw[h0ldn, line width=0.80pt] (10.4462,0.6850) -- (11.6075,0.6850);
+  \draw[h0ldn, line width=0.80pt] (10.4462,0.6200) -- (10.4462,0.7500);
+  \draw[h0ldn, line width=0.80pt] (11.6075,0.6200) -- (11.6075,0.7500);
+  \filldraw[fill=white, draw=h0ldn, line width=0.75pt] (11.0268,0.7655) -- (11.1009,0.6246) -- (10.9528,0.6246) -- cycle;
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (5.7400,0.3350) {SH$_0$ES-only 25 cal.\ (no blinded TRGB)~\citep{Dhawan2026Blinded}};
+  \node[anchor=west, font=\fontsize{6.2}{6.9}\selectfont, inner sep=0pt] at (13.2400,0.3350) {$74.33 \pm 1.23$};
+  \node[anchor=east, font=\fontsize{6.2}{6.9}\selectfont, text=h0ldn, inner sep=0pt] at (16.3400,0.3350) {$-4.5\sigma$};
+  \draw[h0ldn, line width=0.80pt] (10.5716,0.3350) -- (11.7143,0.3350);
+  \draw[h0ldn, line width=0.80pt] (10.5716,0.2700) -- (10.5716,0.4000);
+  \draw[h0ldn, line width=0.80pt] (11.7143,0.2700) -- (11.7143,0.4000);
+  \filldraw[fill=white, draw=h0ldn, line width=0.75pt] (11.1430,0.4155) -- (11.2170,0.2746) -- (11.0689,0.2746) -- cycle;
+\end{tikzpicture}
+\caption{Present-epoch $H_0$ compilation versus conditional Hypothesis~\ref{hyp:em_bridge}(H1a) ($H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, indigo line; CODATA error $\sim 300\times$ narrower than the line). Shaded bands mark the $1\sigma$ corridors of corrected flat-$\Lambda$CDM CMB-SPA ($67.19\pm 0.38$) and H0DN~V00 ($73.50\pm 0.81$), illustrating the $3.0\times$ wider high-side gap ($+4.75$ vs.\ $-1.56$; $3.4\times$ vs.\ Planck~2018) motivating the asymmetric falsifier in Table~\ref{tab:horizons_tests}. Signed pulls are $(H_0^*-H_{0,\mathrm{obs}})/\sigma$ ($\dagger$: exact profiled $\log_{10} H_0$ $\sqrt{\Delta\chi^2}$ under H0DN GLS). Overlapping entries share Planck data, anchors, or hosts and are not independent votes.}
+\label{fig:h0_comparison}
+\end{figure}
 
 \begin{proposition}[Quantum-cosmological identity and closed-form geometric reformulation of $\alpha_\text{fs}$]
 \label{prop:qci_alpha_bridge}
@@ -699,7 +931,7 @@ From $N_\text{holo}=\mathring{r}_e^2/\ell_P^2=R_H^*/\mathring{r}_e$, $\mathring{
 
 \begin{remark}[Non-circularity, literature $10^{118}$--$10^{123}$ conventions, and $R_{H,\text{obs}}$ versus $R_\Lambda^\text{obs}$]
 \label{rem:vac_catastrophe_conventions}
-Inverting $u_\text{QFT}/(\rho_\Lambda^\text{obs}c^2)$ cannot independently fix $R_H^*$ since $\rho_\Lambda^\text{obs}c^2=\Omega_\Lambda\tfrac{3c^4}{8\pi G R_{H,\text{obs}}^2}=5.245\times 10^{-10}\,\mathrm{J\,m^{-3}}$ ($2.515\times 10^{-47}\,\mathrm{GeV}^4$ for $\hbar=c=1$, Planck~2018~\citep{Planck2020Cosmology}) uses $(H_0,\Omega_\Lambda)$. QFT prefactors span $16\pi^2\approx 158$ to $1024\pi^4\approx 10^5$: raw $u_P$ gives $6.048\times 10^{122}$ vs.\ $\rho_c^\text{obs}$ and $8.834\times 10^{122}$ ($\approx 10^{123}$) vs.\ $\rho_\Lambda^\text{obs}$, $1$-mode ZPE ($u_P/(16\pi^2)$) gives $5.594\times 10^{120}$, reduced Planck mass $u_P/(8\pi)^2$ gives $1.399\times 10^{120}$ (the rounded textbook $10^{120}$ benchmark), and combining both yields $8.86\times 10^{117}\approx 10^{118}$ (Weinberg's Eq.~(3.5) ``$118$ decimal places''~\citep{Weinberg1989Cosmological}), leaving $10\text{--}30\times$ ambiguity on rounded quotes. Even with exact prefactors, $R_H^*=1.3455\times 10^{26}\,\mathrm{m}$ matches present $R_{H,\text{obs}}$ within $0.1\text{--}2.3\%$ ($0.999$ JWST TRGB, $0.977$ comb.\ TRGB, $1.021$ Planck), whereas asymptotic $R_\Lambda^\text{obs}\equiv\sqrt{3/\Lambda_\text{obs}}=1.660\times 10^{26}\,\mathrm{m}$ ($H_\infty=55.74\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) is $1.233\,R_H^*$ ($\Lambda_\text{dS}^*/\Lambda_\text{obs}=1.521$), reflecting the open $\Omega_m\neq 0$ / $H(z)$ boundary (Table~\ref{tab:open_problems_audit}).
+Inverting $u_\text{QFT}/(\rho_\Lambda^\text{obs}c^2)$ cannot independently fix $R_H^*$ since $\rho_\Lambda^\text{obs}c^2=\Omega_\Lambda\tfrac{3c^4}{8\pi G R_{H,\text{obs}}^2}=5.245\times 10^{-10}\,\mathrm{J\,m^{-3}}$ ($2.515\times 10^{-47}\,\mathrm{GeV}^4$ for $\hbar=c=1$, Planck~2018~\citep{Planck2020Cosmology}) uses $(H_0,\Omega_\Lambda)$. QFT prefactors span $16\pi^2\approx 158$ to $1024\pi^4\approx 10^5$: raw $u_P$ gives $6.048\times 10^{122}$ vs.\ $\rho_c^\text{obs}$ and $8.834\times 10^{122}$ ($\approx 10^{123}$) vs.\ $\rho_\Lambda^\text{obs}$, $1$-mode ZPE ($u_P/(16\pi^2)$) gives $5.594\times 10^{120}$, reduced Planck mass $u_P/(8\pi)^2$ gives $1.399\times 10^{120}$ (the rounded textbook $10^{120}$ benchmark), and combining both yields $8.86\times 10^{117}\approx 10^{118}$ (Weinberg's Eq.~(3.5) ``$118$ decimal places''~\citep{Weinberg1989Cosmological}), leaving $10\text{--}30\times$ ambiguity on rounded quotes. Even with exact prefactors, $R_H^*=1.3455\times 10^{26}\,\mathrm{m}$ matches present $R_{H,\text{obs}}$ within $0.1\text{--}2.3\%$ ($0.999$ JWST TRGB, $0.977$ comb.\ TRGB, $1.021$ Planck), whereas asymptotic $R_\Lambda^\text{obs}\equiv\sqrt{3/\Lambda_\text{obs}}=1.660\times 10^{26}\,\mathrm{m}$ ($H_\infty^\text{P18}=55.74\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) is $1.2335\,R_H^*$ ($+23.35\%$ Planck-normalized, $\Lambda_\text{dS}^*/\Lambda_\text{obs}=1.521$; vs.\ $1/\sqrt{\Omega_\Lambda}=1.2085$, $+20.85\%$ $H_0^*$-normalized), reflecting the open $\Omega_m\neq 0$ / $H(z)$ boundary (Table~\ref{tab:open_problems_audit}).
 \end{remark}
 
 %===============================================================================
@@ -1002,7 +1234,7 @@ Table~\ref{tab:open_problems_audit} classifies the gravitational, cosmological, 
 2. Gauss's law vs.\ holography \& graviton double-counting & Unconditional & Prop.~\ref{prop:gauss_holo_scope} \& Prop.~\ref{prop:graviton_mode_exclusion}: 3-tier split (Birkhoff $\neq$ ADM boundary completeness $\neq$ UV area count $S_\text{Bek}\to S_\text{BH}$ without quantized gravitons); separates static $S_\text{BH}$ graviton exclusion from radiative $g_*$ flux & Nonperturbative UV microstate counting of $e^{A/(4\ell_P^2)}$ remains open \\
 3. Shear-free loophole \& finite-patch error in thermodynamic gravity & Unconditional (conformal MVEH) & Thm.~\ref{thm:finite_patch_clausius} ($O(\lambda_0^4 L_\text{curv}^{-4} A_\mathcal{P})$ checked against $\sin^2(b\lambda_0)$) \& Thm.~\ref{thm:mveh_causal_diamond} ($\delta A|_V=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$ canceling $k_B,\hbar,\ell^4,4\pi/15$) & Non-conformal massive matter uses Jacobson's conjectured $\delta X(x,\ell)$ shift~\citep{CasiniGalanteMyers2016,Speranza2016Entanglement}; nonlinear $f(R)$ not fixed by small balls alone \\
 4. Planck-to-Hubble bridge, bit-energy split, CKN vs.\ LHC, \& Sciama & Unconditional & Sec.~\ref{sec:hubble_identities} ($T_\text{GH}S_{\min}=\hbar H$, $P_H=L_P/2$, $\chi_\text{cosmo}=3/4$, avg./marginal $dE_H/dN_\text{BH}=\tfrac{1}{2}k_B T_\text{GH}\ln 2$, autonomous $t_\text{ML}=(\pi^2/\ln 2)H^{-1}$) \& Thm.~\ref{thm:dual_uv_ir_holder} (H\"older $1.55\times 10^9\,\mathrm{GeV}\gg 14\,\mathrm{TeV}$) & Fixes no numerical $H_0$ or $\Lambda$ without an extra global closure condition \\
-5. Numerical $H_0$, $\Lambda$, $\alpha_\text{fs}$ geometry, $10^{40}$/$10^{80}$ ladder, \& $10^{122}$ gap & Conditional (Hyp.~\ref{hyp:em_bridge}; $u_P/(\rho_c c^2)=\tfrac{8}{3}S_\text{BH}/k_B$ uncond.) & Props.~\ref{prop:conditional_em_bridge}--\ref{prop:large_numbers_vacuum_catastrophe}, Rem.~\ref{rem:alpha_feynman_interpretation}: $\mathring{r}_e^3=\ell_P^2 R_H^*$, 4 QCI partitions of $\hbar G=H_0^* c^2\mathring{r}_e^3$, $\omega_Z/H_0^*=2k_\text{holo}\alpha_\text{fs}N_\text{holo}$, $H_0^*=68.7505$, $\alpha_\text{fs}$, $N_\text{holo}^k$ ($R_K\approx 664\,\mathrm{km}$, $10^{40}/10^{80}/10^{122}$) & Convention-sensitive ($248\times$); two-sided H1a tension ($+4.3\sigma$ CMB, $-5.9\sigma$ H0DN; $+0.05\sigma$ blinded TRGB); H1b excluded at $z>0$; pre-committed $\ge 5\sigma$ H1a falsifier \\
+5. Numerical $H_0$, $\Lambda$, $\alpha_\text{fs}$ geometry, $10^{40}$/$10^{80}$ ladder, \& $10^{122}$ gap & Conditional (Hyp.~\ref{hyp:em_bridge}; $u_P/(\rho_c c^2)=\tfrac{8}{3}S_\text{BH}/k_B$ uncond.) & Props.~\ref{prop:conditional_em_bridge}--\ref{prop:large_numbers_vacuum_catastrophe}, Rem.~\ref{rem:alpha_feynman_interpretation}: $\mathring{r}_e^3=\ell_P^2 R_H^*$, 4 QCI partitions of $\hbar G=H_0^* c^2\mathring{r}_e^3$, $\omega_Z/H_0^*=2k_\text{holo}\alpha_\text{fs}N_\text{holo}$, $H_0^*=68.7505$, $\alpha_\text{fs}$, $N_\text{holo}^k$ ($R_K\approx 664\,\mathrm{km}$, $10^{40}/10^{80}/10^{122}$) & Convention-sensitive ($248\times$); two-sided H1a tension ($+4.1\sigma$ corr.\ CMB-SPA, $-6.1\sigma$ profiled H0DN; $+0.05\sigma$ blinded TRGB; Fig.~\ref{fig:h0_comparison}); H1b excluded at $z>0$; asymmetric pre-committed H1a falsifier \\
 6. Temporal accel.\ ($I_T$) vs.\ expansion ($I_S$), $k=0$, \& Big Bang & Unconditional (kinematics, ledger, \& $I_S$/$I_T$ boundary) & Thm.~\ref{thm:weyl_flat_cosmology}, Prop.~\ref{prop:temporal_accel_flatness_ledger}, Rem.~\ref{rem:is_it_differentiation}: $d\tilde{s}^2=\tau'^2(-c_0^2 dt^2+d\mathbf{x}^2)$ forces $k=0$ on comoving slices (full GR admits $k=\pm 1$), maps $a\to 0$ to $\tau'\to 0$ and $\Lambda\mapsto\tfrac{1}{3}\Lambda c_0^2(\tau')^4$, proves $S_\text{BH}T_\text{GH}=M_H c^2$, audits FIRAS, and bounds $I_S$/$I_T$ tests ($\Omega_k\neq 0$, $|\dot{G}/G|=2H$, $\ell_{P,\text{coord}}/\ell_\text{UV}\propto 1+z$) & Coordinate-frame dynamical law for $\tau'(t)$ open; no GR+SM test separates $I_S$/$I_T$ on $k=0$; DE fifth-force refutes constant-$\Lambda$ sector \\
 7. Global unitarity vs.\ Second Law, cooling, \& GR back-pressure & Unconditional & Thm.~\ref{thm:unitarity_sbni_redshift} \& Prop.~\ref{prop:coproduct_content_independence} (merged-bijection SBNI, uniform-input optimal $Q(x)\to k_B T\ln m_y$, free-streaming $\dot{S}_\gamma=0$); Thm.~\ref{thm:radiative_export_bottleneck} (hemispherical: $\limsup\bar{\eta}_\text{er}=O(g_*^{1/4}\tilde{R}^{-1/2})$) \& Prop.~\ref{prop:grav_backpressure_hawking} (Israel $\tfrac{1}{2}$, photon-sphere $\tfrac{2}{3\sqrt{3}}$, Schwarzschild-interior $I_\alpha\le 1$, quasistatic $g_*=2$ blackbody $N_\text{ops}^\text{ML,Haw}=480(R/\ell_P)^4$) & Direct in-band Compton-$y$ CMB thermalization of bulk erasure excluded by COBE/FIRAS ($|y|<1.5\times 10^{-5}$); horizon coupling channel open \\
 8. Weak-gravity accessibility \& local-field vs.\ BMV entanglement boundary & Unconditional & Thm.~\ref{thm:holo_gauss_unification}(iii) ($\alpha_\text{int}\ge\alpha_G$ extremal, $2\alpha_G$ Schw.) \& Thm.~\ref{thm:retarded_and_lifting_dichotomy} (outgoing monopole $4\pi r^2|\Psi|^2=\text{const}$ on $u=t-r/c$; $\bigoplus\mathcal{V}_1\implies |S_\text{CHSH}|\le 2$, $\mathsf{P}$ vs.\ shared-phase BMV $\le 2\sqrt{2}$) & Matches related research: $H_\text{grav,pair}$~\citep{HutchisonSGM2026}, Branch~I/II~\citep{HutchisonFields2026}, and Axiom~P4 with $N_1$ + $a_\text{PQ}$ dark-matter candidates~\citep{HutchisonParticle2026} \\
@@ -1020,7 +1252,7 @@ Table~\ref{tab:open_problems_audit} is consistent with related research~\citep{H
 \label{sec:falsifiable_tests}
 %-------------------------------------------------------------------------------
 
-Table~\ref{tab:horizons_tests} collects six falsifiable tests~\citep{Will2014Confrontation,Kramer2021DoublePulsar,Uzan2011Varying,Brewer2019Clock,Bothwell2022Resolving,Etherington1933,Abbott2017Multimessenger,Abac2026GWTC5,Fixsen1996Spectrum,Bose2017Spin,Marletto2017Gravitationally}: Tests~1--3 (including GWTC-5.0's $\Xi_0=1.0^{+0.3}_{-0.2}$), Test~4 isentropy, and Test~6 are unconditional (Test~4's FIRAS bound assumes a Compton-$y$ spectrum), while Test~5 pre-commits a two-sided $\ge 5\sigma$ falsifier ($\sigma_\text{tot}\le 0.8\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) for conditional Hypothesis~\ref{hyp:em_bridge} via ladder-free GW sirens/TDCOSMO or an end-to-end blinded multi-indicator network ($N_\text{cal}\ge 40$, SN sys $\le 0.4$~\citep{Dhawan2026Blinded,H0DN2026Network}), plus DESI/Euclid $w(z)$ probing $N_\text{EM}/(S_\text{BH}/k_B)=H_0^*/H(z)$.
+Table~\ref{tab:horizons_tests} collects six falsifiable tests~\citep{Will2014Confrontation,Kramer2021DoublePulsar,Uzan2011Varying,Brewer2019Clock,Bothwell2022Resolving,Etherington1933,Abbott2017Multimessenger,Abac2026GWTC5,Fixsen1996Spectrum,Bose2017Spin,Marletto2017Gravitationally}: Tests~1--3 (including GWTC-5.0's $\Xi_0=1.0^{+0.3}_{-0.2}$), Test~4 isentropy, and Test~6 are unconditional (Test~4's FIRAS bound assumes a Compton-$y$ spectrum), while Test~5 pre-commits an asymmetric two-sided falsifier (Fig.~\ref{fig:h0_comparison}) for conditional Hypothesis~\ref{hyp:em_bridge}---high side $\ge 5\sigma$ at $\sigma_\text{tot}\le 0.80\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($\le 0.76$ for $90\%$ power) via ladder-free GW sirens/TDCOSMO/masers~\citep{Abac2026GWTC5,TDCOSMO2026Lensing,Stiskalek2026Megamaser} or an end-to-end blinded multi-indicator network ($N_\text{cal}\ge 40$, SN sys $\le 0.4$~\citep{Dhawan2026Blinded,Jang2026TRGB,H0DN2026Network}); low side $\ge 5\sigma$ at $\sigma_\text{tot}\le 0.28\text{--}0.31$ or practical $\ge 3\sigma$ at $\sigma_\text{tot}\le 0.45\text{--}0.50$ converging to corrected CMB-SPA ($67.19\pm 0.38$~\citep{Camphuis2026SPT3G})---plus DESI/Euclid $w(z)$ probing $N_\text{EM}/(S_\text{BH}/k_B)=H_0^*/H(z)$.
 
 \begin{table}[htbp]
 \centering
@@ -1037,7 +1269,7 @@ Table~\ref{tab:horizons_tests} collects six falsifiable tests~\citep{Will2014Con
 2. Secular clock universality & $\dot{\alpha}_\text{fs}/\alpha_\text{fs}=0$, $\partial_t(m_e/m_p)=0$ & Secular $^{229\text{m}}\text{Th}$/$^{87}\text{Sr}$~\citep{Zhang2024Frequency} or $^{27}\text{Al}^+$ drift & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}) \\
 3. Duality, $\Xi_0=1$, \& $I_S$/$I_T$ & $D_L=(1+z)^2 D_A$; $\Xi_0=1$ (GWTC-5.0 $1.0^{+0.3}_{-0.2}$); hom.\ $I_T\implies\Omega_k\equiv 0$ & Duality/speed/$\Xi_0\neq 1$; $\Omega_k\neq 0$ falsifies hom.\ $I_T$ ($I_S$ survives); $\ell_{P,\text{coord}}/\ell_\text{UV}\propto 1+z$ or $\tau'_{\min}>0$ & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}, Prop.~\ref{prop:temporal_accel_flatness_ledger}, Rem.~\ref{rem:is_it_differentiation}) \\
 4. CMB spectral distortions & $\dot{S}_{\gamma,\text{redshift}}\equiv 0$; in-band $4|y|<6\times 10^{-5}$ & Post-recombination in-band $y>1.5\times 10^{-5}$ from bulk erasure & Isentropy unconditional; FIRAS bound assumes a Compton-$y$ spectrum \\
-5. $H_0$ (H1a) \& $z>0$ saturation & H1a: $H_0^*=68.7505(15)$; $N_\text{EM}/(S_\text{BH}/k_B)=H_0^*/H(z)$ (H1b excluded $z>0$) & Two-sided $\ge 5\sigma$ ($\sigma_\text{tot}\le 0.8$): ladder-free sirens/TDCOSMO (or two $\ge 3.5\sigma$) or blinded network ($N_\text{cal}\ge 40$, SN sys $\le 0.4$, $\chi^2_\nu\approx 1$ non-SN); DESI/Euclid $w(z),\dot{z}(z)$ & Conditional (Hyp.~\ref{hyp:em_bridge} only) \\
+5. $H_0$ (H1a) \& $z>0$ saturation & H1a: $H_0^*=68.7505(15)$; $N_\text{EM}/(S_\text{BH}/k_B)=H_0^*/H(z)$ (H1b excluded $z>0$) & Asymmetric falsifier (Fig.~\ref{fig:h0_comparison}): high $\ge 5\sigma$ ($\sigma_\text{tot}\le 0.80$) sirens/TDCOSMO/masers or blinded network ($N_\text{cal}\ge 40$, SN sys $\le 0.4$); low $\ge 5\sigma$ ($\sigma_\text{tot}\le 0.28\text{--}0.31$) or $\ge 3\sigma$ ($\le 0.45\text{--}0.50$) to corr.\ CMB-SPA ($67.19\pm 0.38$); DESI/Euclid $w(z),\dot{z}(z)$ & Conditional (Hyp.~\ref{hyp:em_bridge} only) \\
 6. Screened BMV entanglement & Shared-phase lift: $S_\text{CHSH}\le 2\sqrt{2}$, balanced-input purity drop & Coherent null at resolvable entanglement refutes $H_\text{grav,pair}$; $S>2$ excludes free-setting Bell-local $\bigoplus\mathcal{V}_1$ & Unconditional (Thm.~\ref{thm:retarded_and_lifting_dichotomy}) \\
 \bottomrule
 \end{tabular}
@@ -1054,7 +1286,7 @@ Between related field~\citep{HutchisonFields2026} and particle~\citep{HutchisonP
 \section*{Data availability}
 %===============================================================================
 
-The manuscript source (including the full 69-equation reference paper and notation appendix), equation-by-equation SymPy/NumPy suite (\path{verification/sgm_horizons_check.py}, $612$ checks with negative controls across all $69$ equations), backward-DAG linter (\path{verification/dag_check.py}), and $61$ sorry-free, standard-axiom Lean~4 theorems (\path{lean/SGM/Horizons/}) are archived at \ifanonymous [archived upon acceptance]\else\url{https://github.com/lukehutch/gr-qc}\fi. No new datasets were generated.
+The manuscript source (including the full 69-equation reference paper and notation appendix), equation-by-equation SymPy/NumPy suite (\path{verification/sgm_horizons_check.py}, $638$ checks with negative controls across all $69$ equations), backward-DAG linter (\path{verification/dag_check.py}), and $61$ sorry-free, standard-axiom Lean~4 theorems (\path{lean/SGM/Horizons/}; for Hypothesis~\ref{hyp:em_bridge}, certifying the algebraic and scaling consequences \emph{conditional on} H1a) are archived at \ifanonymous [archived upon acceptance]\else\url{https://github.com/lukehutch/gr-qc}\fi. No new datasets were generated.
 
 \bibliographystyle{apsrev4-2}
 \bibliography{references-sgm,references-sgm-fields,references-sgm-horizons}

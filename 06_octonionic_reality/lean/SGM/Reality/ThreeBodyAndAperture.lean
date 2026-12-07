@@ -1045,14 +1045,16 @@ theorem ehrenfest_first_passage_bracket
       (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_minus by ring]
   exact ⟨h1, h2, div_le_div_of_nonneg_right h1 halpha.le, div_le_div_of_nonneg_right h2 halpha.le⟩
 
-/-- **First-Passage Existence (IVT) and Ehrenfest Bracket**
+/-- **Least First-Passage Existence (IVT + Compactness) and Ehrenfest Bracket**
 (`thm:three_body_capture_sbni`(iv), `cor:portal_throttling_landauer`(i), `eq:lyapunov_ehrenfest_aperture`):
 Under the explicit starting condition `0 < δ₀ < L_orb` (`κ < √(S_orb / ℏ)`), distortion constants
 `0 < C_- ≤ 1 ≤ C_+`, continuity of `δ` on `[0, T]` with `T = (1 / λ_L) * ln(L_orb / (C_- * δ₀))`,
 initial width `δ(0) = δ₀`, and the two-sided stretch bracket on `[0, T]`, proves via the
-Intermediate Value Theorem that `0 < T` and there exists a strictly positive hitting time
-`t_hit ∈ (0, T]` with `δ(t_hit) = L_orb` obeying both the logarithmic bracket around `t_ref`
-and its `1 / α` coordinate lapse scaling. -/
+Intermediate Value Theorem and compactness of `[0, T] ∩ δ⁻¹({L_orb})` that `0 < T` and there exists
+a strictly positive **least** hitting time `t_hit ∈ (0, T]` with `δ(t_hit) = L_orb`, minimal among
+all hits in `[0, T]` (`∀ s ∈ [0, T], δ(s) = L_orb → t_hit ≤ s`) and strictly sub-threshold prior to
+`t_hit` (`∀ s ∈ [0, t_hit), δ(s) < L_orb`), obeying both the logarithmic bracket around `t_ref` and
+its `1 / α` coordinate lapse scaling. -/
 theorem ehrenfest_first_passage_exists_and_bracket
     {lamL delta0 L_orb C_minus C_plus alpha : ℝ}
     {delta : ℝ → ℝ}
@@ -1070,6 +1072,8 @@ theorem ehrenfest_first_passage_exists_and_bracket
     ∃ t_hit ∈ Set.Icc 0 T,
       0 < t_hit ∧
       delta t_hit = L_orb ∧
+      (∀ s ∈ Set.Icc 0 T, delta s = L_orb → t_hit ≤ s) ∧
+      (∀ s ∈ Set.Ico 0 t_hit, delta s < L_orb) ∧
       (t_ref - (1 / lamL) * Real.log C_plus ≤ t_hit) ∧
       (t_hit ≤ t_ref - (1 / lamL) * Real.log C_minus) ∧
       ((t_ref - (1 / lamL) * Real.log C_plus) / alpha ≤ t_hit / alpha) ∧
@@ -1100,17 +1104,41 @@ theorem ehrenfest_first_passage_exists_and_bracket
   have hmem_Icc : L_orb ∈ Set.Icc (delta 0) (delta T) := by
     rw [hinit]
     exact ⟨hstart.le, hdeltaT_ge⟩
-  obtain ⟨t_hit, ht_mem, hhit_eq⟩ := intermediate_value_Icc hT_pos.le hcont hmem_Icc
+  obtain ⟨t_iv, ht_iv_mem, hhit_iv⟩ := intermediate_value_Icc hT_pos.le hcont hmem_Icc
+  let S : Set ℝ := Set.Icc 0 T ∩ delta ⁻¹' {L_orb}
+  have hS_nonempty : S.Nonempty := ⟨t_iv, ht_iv_mem, hhit_iv⟩
+  have hS_closed : IsClosed S :=
+    hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
+  have hS_compact : IsCompact S :=
+    isCompact_Icc.of_isClosed_subset hS_closed Set.inter_subset_left
+  obtain ⟨t_hit, ht_S, ht_least⟩ := hS_compact.exists_isLeast hS_nonempty
+  have ht_mem : t_hit ∈ Set.Icc 0 T := ht_S.1
+  have hhit_eq : delta t_hit = L_orb := ht_S.2
+  have ht_min : ∀ s ∈ Set.Icc 0 T, delta s = L_orb → t_hit ≤ s :=
+    fun s hs_mem hs_eq => ht_least ⟨hs_mem, hs_eq⟩
   have ht_pos : 0 < t_hit := by
     rcases eq_or_lt_of_le ht_mem.1 with h0 | hpos
     · exfalso
       rw [← h0, hinit] at hhit_eq
       linarith
     · exact hpos
+  have ht_sub : ∀ s ∈ Set.Ico 0 t_hit, delta s < L_orb := by
+    intro s hs
+    by_contra hnotlt
+    have hge : L_orb ≤ delta s := not_lt.mp hnotlt
+    have hs_le_T : s ≤ T := le_trans hs.2.le ht_mem.2
+    have hsub_Icc : Set.Icc 0 s ⊆ Set.Icc 0 T := Set.Icc_subset_Icc_right hs_le_T
+    have hmem_s : L_orb ∈ Set.Icc (delta 0) (delta s) := by
+      rw [hinit]
+      exact ⟨hstart.le, hge⟩
+    obtain ⟨u, hu_mem, hu_eq⟩ := intermediate_value_Icc hs.1 (hcont.mono hsub_Icc) hmem_s
+    have hle : t_hit ≤ u := ht_min u (hsub_Icc hu_mem) hu_eq
+    linarith [hu_mem.2, hs.2]
   have hb := hbrack t_hit ht_mem
   rw [hhit_eq] at hb
   have hC_le : C_minus ≤ C_plus := le_trans hCm_le1 h1_leCp
   have hres := ehrenfest_first_passage_bracket hlam hd0 hL hCm hC_le hb.1 hb.2 halpha
-  exact ⟨hT_pos, t_hit, ht_mem, ht_pos, hhit_eq, hres.1, hres.2.1, hres.2.2.1, hres.2.2.2⟩
+  exact ⟨hT_pos, t_hit, ht_mem, ht_pos, hhit_eq, ht_min, ht_sub,
+    hres.1, hres.2.1, hres.2.2.1, hres.2.2.2⟩
 
 end SGM.Reality

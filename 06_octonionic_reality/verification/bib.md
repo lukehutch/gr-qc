@@ -10,7 +10,7 @@
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
-All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--11 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
+All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--12 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
 1. **`Artin1927Hyperkomplexe` (retired & replaced; full-text visually verified in Round 6):** Replaced with `Zorn1931Alternativen` (`10.1007/BF02940993`, full text verified in Round 5, p. 123) co-cited with `Baez2002Octonions`. Round 6 full-text visual inspection of all 10 pages (pp. 251--260) confirmed exclusively associative rings (Artin--Wedderburn), documented with verbatim Sec. 1 definition quote (29 words) under **Examined and rejected**.
 2. **`Lindblad1976Generators` (retired & replaced):** Replaced with `Lindblad1975Completely` (`10.1007/BF01609396`, full text verified in Round 5, p. 149) for quantum relative-entropy monotonicity under CPTP maps; full retired BibTeX preserved under **Retired entries**.
 3. **`BezboruahShepherdson1976Second` & `Feferman1960Arithmetization` (Round 5 attribution repair):** Full-text verification showed Bezboruah & Shepherdson (1976, Theorem 1 & Corollary p. 505) prove *unprovability* of $\mathrm{Con}_Q$ in $Q$ under a natural coding while crediting provable nonstandard consistency formulae to Feferman (1960). Added OA-verified `Feferman1960Arithmetization` (`10.4064/fm-49-1-35-92`, Theorem 5.9 p. 68, Corollary 5.10 p. 69) and re-scoped `BezboruahShepherdson1976Second` accurately.
@@ -179,7 +179,7 @@ All citation discrepancies identified across the initial primary-source audit an
 - **Journal**: Communications in Mathematical Physics 28(3), 251--257 (1972)
 - **DOI**: 10.1007/BF01645779
 - **Verification channel**: FULL-TEXT via published *Commun. Math. Phys.* **28**(3), 251--257 (1972) PDF (visually verified p. 251 title/authors/abstract, p. 252 translation-invariance condition 2, and unnumbered Theorem on p. 253).
-- **Claims supported**: Original translation-invariant finite-range quantum spin group-velocity theorem (`def:ctd_classes` L280), explicitly extended inline in the manuscript to inhomogeneous bounded-degree local lattice Hamiltonians $H = \sum_x h_x$ via iterated-commutator path expansion $\sum_{n \ge d/r}(2 D E_{\mathrm{loc}}\lvert t\rvert/\hbar)^n / n! \le \exp(-d/r + 2 e D E_{\mathrm{loc}}\lvert t\rvert/\hbar)$.
+- **Claims supported**: Original translation-invariant finite-range quantum spin group-velocity theorem (`def:ctd_classes` L280), explicitly extended inline in the manuscript to inhomogeneous bounded-degree local lattice Hamiltonians $H = \sum_x h_x$ via the Hastings--Koma / Nachtergaele--Sims Duhamel recursion $\lVert [A(t), B] \rVert \le \lVert [A, B] \rVert + \frac{2\lVert A \rVert}{\hbar}\sum_{Z \cap X \neq \emptyset}\int_0^{\lvert t \rvert}\lVert [h_Z(\sgn(t)\,s), B] \rVert\,ds$, iterating to $\frac{2\lVert A \rVert\lVert B \rVert N_X}{D}\sum_{n \ge d/r}(2 D E_{\mathrm{loc}}\lvert t\rvert/\hbar)^n / n! \le \frac{2\lVert A \rVert\lVert B \rVert N_X}{D}\exp(-d/r + 2 e D E_{\mathrm{loc}}\lvert t\rvert/\hbar)$.
 - **Primary-source evidence (published PDF p. 251, closing sentence of abstract, 20 words):**
   - Verbatim quote (p. 251, 20 words): `"The physical content of the statement is that information can propagate in the system only with a finite group velocity."`
 - **Access and status**: Published Springer *Commun. Math. Phys.* PDF (pp. 251--257) retrieved and visually verified on rendered page scans (`pp. 251--253`). Status: **VERIFIED**.
@@ -1052,17 +1052,17 @@ doi:10.1103/PhysRevLett.126.190401.
 ```
 - **Abstract** (OpenAlex/APS verbatim): "A hyperfine transition in the ground state of $^9\mathrm{Be}^+$ was used to test a nonlinear generalization of quantum mechanics [...] set a limit of $4 \times 10^{-27}$ on the fraction of binding energy per nucleon of the $^9\mathrm{Be}^+$ nucleus"
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, triggering Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$, excluded deductively by exact no-signaling~\textup{(P4)}) while precision spectroscopy tightly constrains tested nonlinear coupling parameters (fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$~\citep{Bollinger1989Test} and $^{40}\mathrm{Ca}^+$ Ramsey limit~\citep{Broz2023Test})".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: Deductive exclusion of signaling Weinberg-type dynamics under exact no-signaling (P4) alongside precision spectroscopic limits on tested nonlinear couplings (fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$~\citep{Bollinger1989Test}).
     - Evidence: `"We are able to set a limit of 4×10^{-27} on the fraction of binding energy per nucleon of the ^9Be+ nucleus that could be due to nonlinear corrections to quantum mechanics."` (Abstract, via OpenAlex/APS; full text paywalled).
-    - Verdict: **SUPPORTED** (manuscript specifies both the deductive no-signaling exclusion and the tested $^9\mathrm{Be}^+$ binding-energy fraction upper bound $< 4 \times 10^{-27}$).
-  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "precision spectroscopic upper bounds on tested nonlinear qubit couplings~\citep{Bollinger1989Test,Broz2023Test} (with arbitrary signaling Weinberg-type dynamics excluded deductively by exact no-signaling~\textup{(P4)})."
+    - Verdict: **SUPPORTED** (manuscript distinguishes the deductive no-signaling exclusion from the tested $^9\mathrm{Be}^+$ binding-energy fraction upper bound $< 4 \times 10^{-27}$).
+  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: Precision spectroscopic upper bounds on tested nonlinear qubit couplings~\citep{Bollinger1989Test,Broz2023Test}, paired with deductive no-signaling exclusion of signaling Weinberg-type dynamics under (P4).
     - Evidence: Official abstract confirms empirical bound on Weinberg's nonlinear QM in a two-level hyperfine superposition of $^9\mathrm{Be}^+$ (full text paywalled).
     - Verdict: **SUPPORTED** (abstract directly supports the claim).
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "Weinberg $^9\mathrm{Be}^+$ binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "tested $^9\mathrm{Be}^+$ binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
     - Evidence: Matches APS abstract verbatim.
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "Weinberg $^9\mathrm{Be}^+$ fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
-    - Evidence: Pre-Round-1 `< 10^{-27}` typo repaired to `< 4\times 10^{-27}` with explicit binding-energy fraction.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "tested $^9\mathrm{Be}^+$ binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
+    - Evidence: Pre-Round-1 `< 10^{-27}` typo repaired to `< 4\times 10^{-27}` with explicit tested binding-energy fraction.
     - Verdict: **SUPPORTED**.
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "$^9\mathrm{Be}^+$ Weinberg binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
     - Evidence: Official abstract confirms $^9\mathrm{Be}^+$ rf spectroscopy bound of `4 × 10^{-27}` on the fraction of binding energy per nucleon due to Weinberg nonlinearity (full text paywalled).
@@ -1124,6 +1124,9 @@ doi:10.1103/PhysRevLett.130.200201.
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "$\mathbb{R}$-QM fails independent-source network tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: Same primary evidence as first context above (note Renou et al. 2021 is the theoretical network test proposal; the experimental tests are `Li2022Real` and `Chen2022Real`, co-cited here).
     - Verdict: **SUPPORTED** (jointly with co-cited `Li2022Real` and `Chen2022Real`).
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:observation_tree, O1)]` Claim: "Row~6a $\R$-QM needs separate independent-source network test~\citep{Renou2021Quantum,Chen2022Real}, as real Pauli $X,Z$ obey $G_8=0$, $S_{\mathrm{CHSH}}=2\sqrt{2}$".
+    - Evidence: Same primary network-test evidence as first context above (`arx_2101.10873/content.lines#L9`, `#L38`).
+    - Verdict: **SUPPORTED** (jointly with `Chen2022Real`).
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED** (jointly with `Li2022Real`, `Chen2022Real`).
@@ -1164,6 +1167,12 @@ doi:10.1103/PhysRevLett.130.200201.
   - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM falsified in independent-source real tensor-product networks".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "$\mathbb{R}$-QM fails independent-source network tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+    - Evidence: Same primary evidence as first context above.
+    - Verdict: **SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:observation_tree, O1)]` Claim: "Row~6a $\R$-QM needs separate independent-source network test~\citep{Renou2021Quantum,Chen2022Real}".
+    - Evidence: Same primary evidence as first context above (`arx_2103.08123/content.lines#L34`, `#L40`).
+    - Verdict: **SUPPORTED**.
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
@@ -1203,6 +1212,12 @@ doi:10.1103/PhysRevLett.130.200201.
     - Verdict: **SUPPORTED**.
   - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM falsified in independent-source real tensor-product networks".
     - Evidence: Same primary evidence as first context above.
+    - Verdict: **SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "$\mathbb{R}$-QM fails independent-source network tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+    - Evidence: Same primary evidence as first context above.
+    - Verdict: **SUPPORTED**.
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:observation_tree, O1)]` Claim: "Row~6a $\R$-QM needs separate independent-source network test~\citep{Renou2021Quantum,Chen2022Real}".
+    - Evidence: Same primary evidence as first context above (`arx_2103.08123/content.lines#L34`, `#L40`).
     - Verdict: **SUPPORTED**.
   - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified".
     - Evidence: Same primary evidence as first context above.
@@ -1622,12 +1637,12 @@ doi:10.1145/3618260.3649664.
 ```
 - **Abstract** (Section I.1 opening summary, p. 25): Investigates whether the $n$-body gravitational problem admits any algebraic first integrals not explicitly containing time beyond the classical center-of-mass, angular-momentum (area), and energy (*vis viva*) integrals, proving a negative result: all remaining integrals are transcendental.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii))]` Claim: "By the theorems of Bruns~\citep{Bruns1887Integrale} and Poincar\'e~\citep{Poincare1890Probleme}, the gravitational $3$-body problem admits no additional independent global algebraic or single-valued analytic first integrals beyond the $10$ classical Galilean and energy--momentum invariants."
+  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii))]` Claim: "By Bruns's theorem~\citep{Bruns1887Integrale}, the general positive-mass gravitational $3$-body problem $H_{123}$ admits no additional independent global algebraic first integrals beyond the $10$ classical unreduced spatial Galilean and energy--momentum invariants".
     - Evidence: `"Die bis jetzt bekannten Integrale des Vielkörper-Problems, nämlich die Schwerpunkts- und Flächen-Sätze und der Satz von der lebendigen Kraft, besitzen die gemeinsame Eigenschaft, dass sie die Coordinaten und die Geschwindigkeits-Componenten nur in algebraischen Verbindungen enthalten."` and `"Das Ergebniss ist, wie hier gleich bemerkt werden soll, negativer Art, d. h. die noch fehlenden Integrale sind sämmtlich transcendent."` (Sec. I.1, p. 25; verified character-by-character on rendered PNG). [Translation: "The known integrals of the many-body problem [...] contain the coordinates and velocity components only in algebraic combinations. [...] The result is [...] of a negative kind, i.e., the remaining missing integrals are all transcendental."]
-    - Verdict: **SUPPORTED** (jointly with `Poincare1890Probleme`, Bruns proving the algebraic-integral case).
-  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni)]` Claim: "Non-existence of additional analytic first integrals follows from Bruns~\citep{Bruns1887Integrale} and Poincar\'e~\citep{Poincare1890Probleme}".
-    - Evidence: Same primary evidence as first context above (p. 25). Bruns (1887) rules out additional *algebraic* first integrals, co-cited with Poincaré (1890) for single-valued *analytic* first integrals.
-    - Verdict: **SUPPORTED** (jointly with `Poincare1890Probleme`).
+    - Verdict: **SUPPORTED** (Bruns proves the algebraic-integral case directly; meromorphic and restricted perturbative real-analytic non-integrability are cited separately to `MoralesRuizSimon2009Meromorphic` and `Poincare1890Probleme`).
+  - `[octonionic_reality_full.tex Sec. 8.3 (proof of thm:three_body_capture_sbni)]` Claim: "Non-existence of additional global algebraic first integrals beyond the $10$ classical unreduced invariants for general positive-mass $H_{123}$ follows from Bruns~\citep{Bruns1887Integrale}".
+    - Evidence: Same primary evidence as first context above (p. 25), proving transcendence of every additional integral beyond the $10$ classical algebraic integrals.
+    - Verdict: **SUPPORTED**.
 - **Notes**: Resolved pre-Round-1: `.bib` title normalized to `{{\"o}}`.
 
 ---

@@ -112,7 +112,7 @@ lemma oct_conj_sub (a b : Oct) : octConj (a - b) = octConj a - octConj b := by
   ext <;> simp [octConj] <;> ring
 
 lemma oct_conj_smul (r : ℝ) (a : Oct) : octConj (r • a) = r • octConj a := by
-  ext <;> simp [octConj] <;> ring
+  ext <;> simp [octConj]
 
 lemma j3_mul_add_right (X Y Z : J3Oct) :
     J3Oct.jMul X (Y + Z) = J3Oct.jMul X Y + J3Oct.jMul X Z := by
@@ -137,13 +137,13 @@ lemma j3_mul_sub_right (X Y Z : J3Oct) :
   · simp [J3Oct.jMul, octDot]; ring
   · simp [J3Oct.jMul, octDot]; ring
   · simp only [J3Oct.jMul, j3_sub_d1, j3_sub_d2, j3_sub_d3, j3_sub_x1, j3_sub_x2, j3_sub_x3,
-      oct_conj_sub, oct_mul_sub_left, oct_mul_sub_right]
+      oct_mul_sub_right]
     ext <;> simp <;> ring
   · simp only [J3Oct.jMul, j3_sub_d1, j3_sub_d2, j3_sub_d3, j3_sub_x1, j3_sub_x2, j3_sub_x3,
-      oct_conj_sub, oct_mul_sub_left, oct_mul_sub_right]
+      oct_mul_sub_right]
     ext <;> simp <;> ring
   · simp only [J3Oct.jMul, j3_sub_d1, j3_sub_d2, j3_sub_d3, j3_sub_x1, j3_sub_x2, j3_sub_x3,
-      oct_conj_sub, oct_mul_sub_left, oct_mul_sub_right]
+      oct_mul_sub_right]
     ext <;> simp <;> ring
 
 lemma j3_mul_smul_right (r : ℝ) (X Y : J3Oct) :
@@ -375,7 +375,7 @@ noncomputable def betaPDF (t : ℝ) : ℝ :=
   (15 / 4 : ℝ) * t * Real.sqrt (1 - t)
 
 /-- **Exact `SO(7)`-Haar `Beta(2, 3/2)` CDF Properties**
-(`prop:s6_haar_join`, `eq:haar_product_measure`, `eq:beta_cdf`):
+(`prop:projection_geometry`, `eq:haar_product_measure`, `eq:beta_cdf`):
 1. `G_Beta(0) = 0` and `G_Beta(1) = 1`.
 2. For every `t ∈ (0, 1)`, `HasDerivAt G_Beta ((15/4) t sqrt(1 - t)) t`, proving exact
    normalization `∫_0^1 f_Beta(t) dt = G_Beta(1) - G_Beta(0) = 1` and strict monotonicity.

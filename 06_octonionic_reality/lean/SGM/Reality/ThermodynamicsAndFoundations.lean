@@ -23,7 +23,9 @@ Wigner's-friend associator, and PBR disjoint-fiber results of Paper VI:
    Full symbolic octonionic Bell product `J_𝕆(a, b, Λ) = (a Λ)(Λ b)` on `S^6`:
    - Exact associator norm `|[a, Λ, Λ b]|^2 = 4 |λ_4|^2 |a ×_7 b|^2` (`eq:oct_bell_assoc`);
    - Exact CHSH Tsirelson saturation `S_CHSH = 2√2` at optimal planar angles;
-   - Hall's sharp superdeterminism bound `D_TV ≥ 1 - 1/√2 = (2 - √2)/2 > 0.2928` (`eq:hall_superdet_bound`).
+   - Hall's sharp superdeterminism bound `D_TV ≥ (√2 - 1)/3 ≈ 0.138071` (`eq:hall_superdet_bound`),
+     including both necessity (`2 + 6 D ≥ 2√2 → D ≥ (√2 - 1)/3`) and explicit 4-state sharpness
+     (`S_CHSH = 2 + 6 D` at pairwise TV distance `D` for all `D ∈ [0, 1/3]`).
 4. **`wigner_associator_and_pbr_disjoint_fibers`**:
    Exact three-body Wigner's-friend associator norm `|[a, b, w]|^2 = 4 |a ×_3 b|^2 |w|^2`
    (`eq:wigner_friend_associator`), and exact disjointness of PBR `ψ`-ontic fibers
@@ -110,8 +112,12 @@ theorem aperture_hbar_and_heisenberg_bound {ℏ G c dx dp : ℝ}
    satisfies `|[a, Λ, Λ b]|² = 4 |λ₄|² |a ×₇ b|²` (vanishing iff `λ₄ = 0` or `a ∥ b`).
 2. At optimal planar CHSH angles `(0, π/2; π/4, -π/4)`, the singlet correlator
    `E(θ) = -cos θ` attains `|E(a₀,b₀) + E(a₀,b₁) + E(a₁,b₀) - E(a₁,b₁)| = 2√2`.
-3. Hall's superdeterminism total-variation lower bound for reaching `2√2`:
-   `1 - 1 / √2 = (2 - √2) / 2` and `0.2928 < 1 - 1 / √2`. -/
+3. Hall's sharp superdeterminism total-variation lower bound for reaching `2√2`:
+   - Necessity: `2 + 6 D ≥ 2√2 → D ≥ (√2 - 1)/3` with `0.13807 < (√2 - 1)/3 < 0.13808`.
+   - Sharpness: for every `D ∈ [0, 1/3]`, the 4-state convex mixture `p_bad = (1 - 3D)/4`,
+     `p_good = (1 + D)/4` is a valid probability distribution (`p_bad ≥ 0`, `p_good ≥ 0`,
+     `p_bad + 3 p_good = 1`) with exact pairwise TV distance `|p_good - p_bad| = D` and
+     CHSH correlator `4 (3 p_good - p_bad) = 2 + 6 D`. -/
 theorem oct_bell_gram_associator_tsirelson_and_hall
     (a b lam : Oct)
     (ha0 : a.c0 = 0) (ha4 : a.c4 = 0) (ha5 : a.c5 = 0) (ha6 : a.c6 = 0) (ha7 : a.c7 = 0)
@@ -121,10 +127,15 @@ theorem oct_bell_gram_associator_tsirelson_and_hall
     Oct.normSq (Oct.assoc a lam (lam * b)) = 4 * lam4Sq * Oct.normSq (octCross7 a b) ∧
     |(-Real.cos (Real.pi / 4)) + (-Real.cos (-Real.pi / 4)) +
      (-Real.cos (Real.pi / 4)) - (-Real.cos (3 * Real.pi / 4))| = 2 * Real.sqrt 2 ∧
-    (1 - 1 / Real.sqrt 2 = (2 - Real.sqrt 2) / 2) ∧
-    ((2928 : ℝ) / 10000 < 1 - 1 / Real.sqrt 2) := by
+    (∀ D : ℝ, 2 * Real.sqrt 2 ≤ 2 + 6 * D → (Real.sqrt 2 - 1) / 3 ≤ D) ∧
+    ((13807 : ℝ) / 100000 < (Real.sqrt 2 - 1) / 3 ∧ (Real.sqrt 2 - 1) / 3 < (13808 : ℝ) / 100000) ∧
+    (∀ D : ℝ, 0 ≤ D → D ≤ 1 / 3 →
+      let p_bad := (1 - 3 * D) / 4
+      let p_good := (1 + D) / 4
+      0 ≤ p_bad ∧ 0 ≤ p_good ∧ p_bad + 3 * p_good = 1 ∧
+      |p_good - p_bad| = D ∧ 4 * (3 * p_good - p_bad) = 2 + 6 * D) := by
   dsimp only
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- Use `Oct.left_alternative lam b` and `lam * lam = -1` (since `lam.c0 = 0` and `normSq lam = 1`)
     have hlam_self : lam * lam = -(1 : Oct) := by
       have hns : lam.c1 ^ 2 + lam.c2 ^ 2 + lam.c3 ^ 2 +
@@ -230,18 +241,17 @@ theorem oct_bell_gram_associator_tsirelson_and_hall
     have hval : -(Real.sqrt 2 / 2) + -(Real.sqrt 2 / 2) + -(Real.sqrt 2 / 2) - -(-(Real.sqrt 2 / 2)) =
         -(2 * Real.sqrt 2) := by ring
     rw [hval, abs_neg, abs_of_pos (by positivity)]
-  · have hs : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-    have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-    field_simp [hs]
-    nlinarith [hsq]
+  · intro D hD
+    linarith
   · have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     have hs : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-    have hs_gt : (14142 : ℝ) / 10000 < Real.sqrt 2 := by
-      nlinarith [hsq, hs]
-    have hinv : 1 / Real.sqrt 2 < (10000 : ℝ) / 14142 := by
-      rw [div_lt_div_iff₀ hs (by norm_num)]
-      linarith
-    linarith
+    have hs_gt : (141421 : ℝ) / 100000 < Real.sqrt 2 := by nlinarith [hsq, hs]
+    have hs_lt : Real.sqrt 2 < (141424 : ℝ) / 100000 := by nlinarith [hsq, hs]
+    exact ⟨by linarith, by linarith⟩
+  · intro D hD0 hD1
+    have hdiff : (1 + D) / 4 - (1 - 3 * D) / 4 = D := by ring
+    refine ⟨by linarith, by linarith, by ring, ?_, by ring⟩
+    rw [hdiff, abs_of_nonneg hD0]
 
 /-! ### Part 4: Wigner's-Friend Order-3 Associator & PBR Disjoint-Fiber Geometry -/
 

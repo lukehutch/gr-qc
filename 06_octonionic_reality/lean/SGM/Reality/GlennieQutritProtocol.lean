@@ -37,10 +37,13 @@ Paper VI's order-2 to order-3 phase transition and order-3 laboratory test:
    Universal 27-variable memoryless Peirce-1 renewal `U_P(Y) = ⟨P, Y⟩ P` for both diagonal `E₁`
    and non-diagonal octonionic rank-1 idempotent `P_op2 ∈ 𝕆P²`, contrasting with coherent rank-2
    filter `U_{I - E₁}(Y)` preserving the full 10D `J₂(𝕆)` Peirce-0 block.
-7. **`glennie_vandermonde_and_binary_null` (`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`)**:
+7. **`glennie_trace_identity_universal` (`thm:glennie_operational_protocol`, `eq:glennie_witness_def`)**:
+   Universal 81-variable Jordan trace identity `(1/3) ⟨G₈(A, B, C), C⟩_{J₃} = Q_GL^op(A, B, C)`
+   and universal `A ↔ B` antisymmetry `Q_GL^op(B, A, C) = -Q_GL^op(A, B, C)` for ALL `A, B, C ∈ J₃(𝕆)`.
+8. **`glennie_vandermonde_and_binary_null` (`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`)**:
    Universal 81-variable `U_A` self-adjointness, universal rank-1 vanishing `Q_GL^op(A, B, P) = 0`,
-   universal homogeneous cubic Vandermonde factorization `P(x₁,x₂,x₃) = -(1/2) P(1,0,-1) Δ(x₁,x₂,x₃)`,
-   and exact `S₃`-antisymmetry + shift invariance + binary-spectrum vanishing on the witness.
+   and universal homogeneous cubic Vandermonde factorization `f(λ₁,λ₂,λ₃) = -(1/2) f(1,0,-1) Δ(λ₁,λ₂,λ₃)`
+   (binary-spectrum vanishing).
 -/
 
 namespace SGM.Reality
@@ -1096,6 +1099,105 @@ lemma jQuadRep_self_adjoint (A X Y : J3Oct) :
   rw [hsub, hsubL, hsmul, hsmulL]
   rw [jIP_jMul_symm A X (J3Oct.jMul A Y), jIP_jMul_symm A (J3Oct.jMul A X) Y,
       jIP_jMul_symm (J3Oct.jSq A) X Y]
+
+/-- Jordan triple product `{P, Q, R} = 2 ((P ∘ Q) ∘ R + (R ∘ Q) ∘ P - (P ∘ R) ∘ Q)` on `J₃(𝕆)`
+(`thm:glennie_operational_protocol`, `eq:glennie_witness_def`). -/
+noncomputable def jTriple (P Q R : J3Oct) : J3Oct :=
+  (2 : ℝ) • (J3Oct.jMul (J3Oct.jMul P Q) R +
+             J3Oct.jMul (J3Oct.jMul R Q) P -
+             J3Oct.jMul (J3Oct.jMul P R) Q)
+
+/-- Glennie's degree-8 half-polynomial `H₈(X, Y, Z) = {U_X U_Y(Z), Z, X ∘ Y} - U_X U_Y U_Z(X ∘ Y)`. -/
+noncomputable def jH8 (X Y Z : J3Oct) : J3Oct :=
+  jTriple (jQuadRep X (jQuadRep Y Z)) Z (J3Oct.jMul X Y) -
+  jQuadRep X (jQuadRep Y (jQuadRep Z (J3Oct.jMul X Y)))
+
+/-- Glennie's degree-8 s-identity `G₈(X, Y, Z) = H₈(X, Y, Z) - H₈(Y, X, Z)`. -/
+noncomputable def jG8 (X Y Z : J3Oct) : J3Oct :=
+  jH8 X Y Z - jH8 Y X Z
+
+private lemma j3_sq_eq_jMul_self (C : J3Oct) : J3Oct.jSq C = J3Oct.jMul C C := by
+  apply J3Oct.ext
+  · simp only [J3Oct.jSq, J3Oct.jMul, Oct.normSq, octDot]; ring
+  · simp only [J3Oct.jSq, J3Oct.jMul, Oct.normSq, octDot]; ring
+  · simp only [J3Oct.jSq, J3Oct.jMul, Oct.normSq, octDot]; ring
+  · ext <;> (simp only [J3Oct.jSq, J3Oct.jMul, octConj,
+      Oct.add_c0, Oct.add_c1, Oct.add_c2, Oct.add_c3, Oct.add_c4, Oct.add_c5, Oct.add_c6, Oct.add_c7,
+      Oct.smul_c0, Oct.smul_c1, Oct.smul_c2, Oct.smul_c3, Oct.smul_c4, Oct.smul_c5, Oct.smul_c6, Oct.smul_c7,
+      Oct.mul_c0, Oct.mul_c1, Oct.mul_c2, Oct.mul_c3, Oct.mul_c4, Oct.mul_c5, Oct.mul_c6, Oct.mul_c7]; ring)
+  · ext <;> (simp only [J3Oct.jSq, J3Oct.jMul, octConj,
+      Oct.add_c0, Oct.add_c1, Oct.add_c2, Oct.add_c3, Oct.add_c4, Oct.add_c5, Oct.add_c6, Oct.add_c7,
+      Oct.smul_c0, Oct.smul_c1, Oct.smul_c2, Oct.smul_c3, Oct.smul_c4, Oct.smul_c5, Oct.smul_c6, Oct.smul_c7,
+      Oct.mul_c0, Oct.mul_c1, Oct.mul_c2, Oct.mul_c3, Oct.mul_c4, Oct.mul_c5, Oct.mul_c6, Oct.mul_c7]; ring)
+  · ext <;> (simp only [J3Oct.jSq, J3Oct.jMul, octConj,
+      Oct.add_c0, Oct.add_c1, Oct.add_c2, Oct.add_c3, Oct.add_c4, Oct.add_c5, Oct.add_c6, Oct.add_c7,
+      Oct.smul_c0, Oct.smul_c1, Oct.smul_c2, Oct.smul_c3, Oct.smul_c4, Oct.smul_c5, Oct.smul_c6, Oct.smul_c7,
+      Oct.mul_c0, Oct.mul_c1, Oct.mul_c2, Oct.mul_c3, Oct.mul_c4, Oct.mul_c5, Oct.mul_c6, Oct.mul_c7]; ring)
+
+private lemma jIP_add_left (U V W : J3Oct) : jIP (U + V) W = jIP U W + jIP V W := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma jIP_sub_left (U V W : J3Oct) : jIP (U - V) W = jIP U W - jIP V W := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma jIP_sub_right (U V W : J3Oct) : jIP U (V - W) = jIP U V - jIP U W := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma jIP_smul_left (r : ℝ) (U V : J3Oct) : jIP (r • U) V = r * jIP U V := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma jIP_smul_right (r : ℝ) (U V : J3Oct) : jIP U (r • V) = r * jIP U V := by
+  unfold jIP; simp [J3Oct.tr, J3Oct.jMul, octDot]; ring
+
+private lemma jIP_symm (U V : J3Oct) : jIP U V = jIP V U := by
+  unfold jIP; rw [j3_mul_comm]
+
+private lemma jIP_jTriple_self (P C R : J3Oct) :
+    jIP (jTriple P C R) C = (2 : ℝ) * jIP P (jQuadRep C R) := by
+  unfold jTriple jQuadRep
+  rw [jIP_smul_left, jIP_sub_left, jIP_add_left, jIP_sub_right, jIP_smul_right]
+  have h1 : jIP (J3Oct.jMul (J3Oct.jMul P C) R) C =
+      jIP P (J3Oct.jMul C (J3Oct.jMul C R)) := by
+    rw [j3_mul_comm (J3Oct.jMul P C) R, ← jIP_jMul_symm R (J3Oct.jMul P C) C,
+        j3_mul_comm P C, j3_mul_comm R C, ← jIP_jMul_symm C P (J3Oct.jMul C R)]
+  have h2 : jIP (J3Oct.jMul (J3Oct.jMul R C) P) C =
+      jIP P (J3Oct.jMul C (J3Oct.jMul C R)) := by
+    rw [← jIP_jMul_symm (J3Oct.jMul R C) P C, j3_mul_comm (J3Oct.jMul R C) C, j3_mul_comm R C]
+  have h3 : jIP (J3Oct.jMul (J3Oct.jMul P R) C) C =
+      jIP P (J3Oct.jMul (J3Oct.jSq C) R) := by
+    rw [j3_mul_comm (J3Oct.jMul P R) C, ← jIP_jMul_symm C (J3Oct.jMul P R) C,
+        ← j3_sq_eq_jMul_self C, j3_mul_comm P R, ← jIP_jMul_symm R P (J3Oct.jSq C),
+        j3_mul_comm R (J3Oct.jSq C)]
+  rw [h1, h2, h3]
+  ring
+
+/-- **Universal 81-Variable Glennie Trace Identity & `A ↔ B` Antisymmetry**
+(`thm:glennie_operational_protocol`, `eq:glennie_witness_def`):
+For ALL `A, B, C ∈ J₃(𝕆)`:
+1. `(1/3) ⟨G₈(A, B, C), C⟩_{J₃} = ⟨C, (U_B U_A - U_A U_B) U_C(A ∘ B)⟩_{J₃} = Q_GL^op(A, B, C)`.
+2. `Q_GL^op(B, A, C) = -Q_GL^op(A, B, C)`. -/
+theorem glennie_trace_identity_universal (A B C : J3Oct) :
+    (1 / 3 : ℝ) * jIP (jG8 A B C) C = jQop A B C ∧
+    jQop B A C = -jQop A B C := by
+  have hH : ∀ X Y : J3Oct,
+      jIP (jH8 X Y C) C =
+        (2 : ℝ) * jIP C (jQuadRep Y (jQuadRep X (jQuadRep C (J3Oct.jMul X Y)))) -
+        jIP C (jQuadRep X (jQuadRep Y (jQuadRep C (J3Oct.jMul X Y)))) := by
+    intro X Y
+    unfold jH8
+    rw [jIP_sub_left, jIP_jTriple_self,
+        ← jQuadRep_self_adjoint X (jQuadRep Y C),
+        ← jQuadRep_self_adjoint Y C,
+        jIP_symm (jQuadRep X (jQuadRep Y (jQuadRep C (J3Oct.jMul X Y)))) C]
+  constructor
+  · unfold jG8 jQop
+    dsimp only
+    rw [jIP_sub_left, hH A B, hH B A, j3_mul_comm B A, jIP_sub_right]
+    ring
+  · unfold jQop
+    dsimp only
+    rw [j3_mul_comm B A, jIP_sub_right, jIP_sub_right]
+    ring
 
 /-- Cubic Vandermonde determinant `Δ(λ₁, λ₂, λ₃) = (λ₁ - λ₂)(λ₂ - λ₃)(λ₃ - λ₁)`
 (`cor:glennie_triple_vandermonde`, `eq:glennie_triple_vandermonde`). -/

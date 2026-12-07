@@ -1,10 +1,10 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **101**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **101**
+- Total `.bib` entries (`bib/references-octonionic-reality.bib`): **107**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **107**
 - Missing keys: **[]**
 - Unused keys: **[]**
-- Verification coverage: **40** in `common/verification/bib.md` + **32** in Paper VI primary-source audit + **5** replacement/companion entries + **24** imported from `OCTONIONIC/verification/bib.md` = **101/101 (100%)**.
+- Verification coverage: **40** in `common/verification/bib.md` + **32** in Paper VI primary-source audit + **11** replacement/companion entries + **24** imported from `OCTONIONIC/verification/bib.md` = **107/107 (100%)**.
 
 ## Post-Audit Resolution Summary (2026-12-07)
 
@@ -18,7 +18,7 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 7. **`Maudlin1995Three`, `Einstein1948Quanten`, `Uhlmann1976Transition`, `Bruns1887Integrale`:** Aligned prose strictly with primary sources ("Maudlin's three measurement problems", spatial independence in Einstein 1948, Bennett 1973 + Uhlmann 1976 for coherent uncomputation/fidelity, "algebraic or single-valued analytic" for Bruns + Poincaré).
 8. **`.bib` metadata fixes:** Replaced `Poincare1890Probleme`'s chapter-1-only DOI (`10.1007/BF02392507`) with the full chapter-DOI span note (`BF02392505--BF02392513`, §22 `BF02392512`), added all missing `number` and `series` fields, cleaned `Malinowski2018Probing` `pages = {050102}`, and braced German nouns in `Schnorr1971Zufalligkeit`.
 
-## Complete 101-Key Citation Ledger
+## Complete 107-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -123,6 +123,12 @@ All discrepancies identified during the Paper VI primary-source audit were resol
 | `Bruns1887Integrale` | 1887 | Bruns, Heinrich | \"Uber die Integrale des Vielk\"orper-Problems | DOI `10.1007/BF02612319` | Verified below (Paper VI primary-source audit) |
 | `Poincare1890Probleme` | 1890 | Poincar{\'e | Sur le probl\`eme des trois corps et les \'equations de la dynamique | Acta Mathematica | Verified below (Paper VI primary-source audit) |
 | `Arnold1989Mathematical` | 1989 | Arnold, Vladimir I. | Mathematical Methods of Classical Mechanics | DOI `10.1007/978-1-4757-2063-1` | Verified below (Paper VI primary-source audit) |
+| `Macdonald1960Jordan` | 1960 | Macdonald, I. G. | Jordan Algebras with Three Generators | DOI `10.1112/plms/s3-10.1.395` | Verified below (Round 1 addition) |
+| `CarruthersNieto1968Phase` | 1968 | Carruthers, P. and Nieto, Michael Martin | Phase and Angle Variables in Quantum Mechanics | DOI `10.1103/RevModPhys.40.411` | Verified below (Round 1 addition) |
+| `Pironio2010Random` | 2010 | Pironio, S. and Ac{\'i}n, A. and Massar, S.... | Random numbers certified by Bell's theorem | DOI `10.1038/nature09008` | Verified below (Round 1 addition) |
+| `Moser1973Stable` | 1973 | Moser, J{\"u}rgen | Stable and Random Motions in Dynamical Systems | DOI `10.1515/9781400882694` | Verified below (Round 1 addition) |
+| `Pesin1977Characteristic` | 1977 | Pesin, Ya. B. | Characteristic Lyapunov exponents and smooth ergodic theory | DOI `10.1070/RM1977v032n04ABEH001639` | Verified below (Round 1 addition) |
+| `Brudno1978Complexity` | 1978 | Brudno, A. A. | The complexity of the trajectories of a dynamical system | DOI `10.1070/RM1978v033n01ABEH002243` | Verified below (Round 1 addition) |
 
 ---
 
@@ -707,7 +713,7 @@ C.~M.~Glennie,
 ---
 
 ### Klyachko2008Simple
-- **Metadata and index**: Alexander A. Klyachko, M. Ali Can, Sinem Binicioğlu, and Alexander S. Shumovsky, "Simple Test for Hidden Variables in Spin-1 Systems," *Physical Review Letters* **101**(2), 020403 (2008). DOI: `10.1103/PhysRevLett.101.020403`, arXiv: `0706.0126` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_0706.0126/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {0706.0126}`, `archiveprefix = {arXiv}`; note arXiv title had singular "Spin-1 System" vs. published plural "Spin-1 Systems").
+- **Metadata and index**: Alexander A. Klyachko, M. Ali Can, Sinem Binicioğlu, and Alexander S. Shumovsky, "Simple Test for Hidden Variables in Spin-1 Systems," *Physical Review Letters* **107**(2), 020403 (2008). DOI: `10.1103/PhysRevLett.101.020403`, arXiv: `0706.0126` [`quant-ph`]. Verified via Crossref, OpenAlex, and `paperclip` (`/papers/arx_0706.0126/content.lines`). Matches `.bib` cleanly (optional: add `eprint = {0706.0126}`, `archiveprefix = {arXiv}`; note arXiv title had singular "Spin-1 System" vs. published plural "Spin-1 Systems").
 - **Access and status**: Full text retrieved via `paperclip` (`/papers/arx_0706.0126/content.lines`, 68 lines; arXiv source `https://arxiv.org/src/0706.0126` also located). Status: **VERIFIED**.
 - **Composite BibTeX**:
 ```bibtex
@@ -1595,3 +1601,147 @@ doi:10.1145/3618260.3649664.
     - Evidence: Paywalled; Arnold (1989) is the canonical reference for Liouville--Arnold's theorem (the next sentence), whereas Kepler $\mathfrak{so}(4)$ LRL closure is standard Pauli/Fock/Bargmann mechanics — recommend moving `\citep{Arnold1989Mathematical}` one sentence later to attach directly to "Liouville--Arnold's theorem".
     - Verdict: **METADATA ONLY — PAYWALLED** (minor citation-placement note).
 - **Notes**: No bibliographic discrepancies with `.bib`.
+
+---
+
+### Macdonald1960Jordan
+- **Metadata and index**: I. G. Macdonald, "Jordan Algebras with Three Generators," *Proceedings of the London Mathematical Society* **s3-10**(1), 395--408 (1960). DOI: `10.1112/plms/s3-10.1.395`. Verified via Crossref API.
+- **Access and status**: Paywalled London Mathematical Society journal; Crossref metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Macdonald1960Jordan,
+  author  = {Macdonald, I. G.},
+  title   = {{Jordan} Algebras with Three Generators},
+  journal = {Proceedings of the London Mathematical Society},
+  volume  = {s3-10},
+  number  = {1},
+  pages   = {395--408},
+  year    = {1960},
+  doi     = {10.1112/plms/s3-10.1.395}
+}
+```
+- **Abstract**: Canonical theorem proving that any Jordan polynomial identity in three generators that is linear (degree at most 1) in one of the generators and holds in all special Jordan algebras holds in all Jordan algebras.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 8.2 (proof of cor:glennie_triple_vandermonde)]` Claim: Co-cited with `Glennie1966Identities`, `Cohn1954Homomorphic`, and `Jacobson1968Jordan` for vanishing of degree-$\le 7$ special Jordan identities (and linear-in-one-variable 3-generator special identities) on $J_3(\mathbb{O})$, establishing shift invariance of $G_8$.
+    - Verdict: **METADATA ONLY — PAYWALLED** (canonical theorem).
+
+---
+
+### CarruthersNieto1968Phase
+- **Metadata and index**: P. Carruthers and Michael Martin Nieto, "Phase and Angle Variables in Quantum Mechanics," *Reviews of Modern Physics* **40**(2), 411--440 (1968). DOI: `10.1103/RevModPhys.40.411`. Verified via Crossref API and OpenAlex (including official APS abstract).
+- **Access and status**: Paywalled APS review; Crossref metadata and OpenAlex abstract retrieved and verified. Status: **ABSTRACT-ONLY (PAYWALLED)**.
+- **Composite BibTeX**:
+```bibtex
+@article{CarruthersNieto1968Phase,
+  author  = {Carruthers, P. and Nieto, Michael Martin},
+  title   = {Phase and Angle Variables in Quantum Mechanics},
+  journal = {Reviews of Modern Physics},
+  volume  = {40},
+  number  = {2},
+  pages   = {411--440},
+  year    = {1968},
+  doi     = {10.1103/RevModPhys.40.411}
+}
+```
+- **Abstract** (OpenAlex verbatim excerpt): "The quantum-mechanical description of phase and angle variables is reviewed, with emphasis on the proper mathematical description of these coordinates. The relations among the operators and state vectors under consideration are clarified in the context of the Heisenberg uncertainty relations."
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 6.1 (thm:planck_aperture_portal (iii) & proof)]` Claim: Periodic angle--angular-momentum uncertainty requires accounting for the $S^1$ boundary term at $	heta = \pm\pi$, which vanishes identically for pointer wavepackets localized inside $(-\pi/2, \pi/2)$ so $\Delta	heta_{\mathrm{err}}\,\Delta L_z \ge \hbar/2$.
+    - Verdict: **ABSTRACT-ONLY (PAYWALLED)**.
+
+---
+
+### Pironio2010Random
+- **Metadata and index**: S. Pironio, A. Acín, S. Massar, A. Boyer de la Giroday, D. N. Matsukevich, P. Maunz, S. Olmschenk, D. Hayes, L. Luo, T. A. Manning, and C. Monroe, "Random numbers certified by Bell's theorem," *Nature* **464**(7291), 1021--1024 (2010). DOI: `10.1038/nature09008`, arXiv: `0911.3427` [`quant-ph`]. Verified via Crossref API and full arXiv LaTeX source (`randomness_arxiv.tex`).
+- **Access and status**: Full arXiv LaTeX source (`https://arxiv.org/e-print/0911.3427`, `randomness_arxiv.tex`, 73,348 chars) retrieved and verbatim-verified. Status: **VERIFIED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Pironio2010Random,
+  author        = {Pironio, S. and Ac{'i}n, A. and Massar, S. and Boyer de la Giroday, A. and Matsukevich, D. N. and Maunz, P. and Olmschenk, S. and Hayes, D. and Luo, L. and Manning, T. A. and Monroe, C.},
+  title         = {Random numbers certified by {Bell}'s theorem},
+  journal       = {Nature},
+  volume        = {464},
+  number        = {7291},
+  pages         = {1021--1024},
+  year          = {2010},
+  doi           = {10.1038/nature09008},
+  eprint        = {0911.3427},
+  archiveprefix = {arXiv},
+  primaryclass  = {quant-ph}
+}
+```
+- **Abstract** (`randomness_arxiv.tex`): Quantifies device-independent output randomness via min-entropy $H_\infty(R|S) = -\log_2[\max_r P(r|s)]$ certified by Bell inequality violation, demonstrating 42 certified new random bits at 99% confidence in a trapped-ion Bell experiment.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 7 (thm:7d_realism_uniqueness (E2a))]` Claim: Bell violations empirically certify device-independent min-entropy of single measurement outcomes (distinct from asymptotic infinite-sequence Martin-Löf incompressibility in (E2b)).
+    - Evidence: `"The randomness of the output string $r$ can be quantified by the min-entropy $H_\infty(R|S)= -\log_2[\max_rP(r|s)]$"`; `"guarantee that the measurement outputs contain at the 99\% confidence level 42 new random bits, independently of any hypothesis on how the experiment was realised"` (`randomness_arxiv.tex`).
+    - Verdict: **SUPPORTED**.
+
+---
+
+### Moser1973Stable
+- **Metadata and index**: Jürgen Moser, *Stable and Random Motions in Dynamical Systems: With Special Emphasis on Celestial Mechanics*, *Annals of Mathematics Studies*, Vol. 77, Princeton University Press, Princeton, NJ (1973; reissued 2001). DOI: `10.1515/9781400882694`. Verified via Crossref API and OpenAlex.
+- **Access and status**: Paywalled Princeton University Press monograph; Crossref metadata and OpenAlex publisher description verified. Status: **ABSTRACT-ONLY (PAYWALLED)**.
+- **Composite BibTeX**:
+```bibtex
+@book{Moser1973Stable,
+  author    = {Moser, J{"u}rgen},
+  title     = {Stable and Random Motions in Dynamical Systems: With Special Emphasis on Celestial Mechanics},
+  series    = {Annals of Mathematics Studies},
+  volume    = {77},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  year      = {1973},
+  doi       = {10.1515/9781400882694}
+}
+```
+- **Abstract** (OpenAlex verbatim excerpt): "For centuries, astronomers have been interested in the motions of the planets and in methods to calculate their orbits. Since Newton, mathematicians have been fascinated by the related N-body problem." Canonical monograph establishing Smale--Birkhoff symbolic dynamics (Bernoulli shift embedding, $h_{\mathrm{top}} > 0$) for transverse homoclinic intersections in the restricted three-body (Sitnikov) problem.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii) & proof)]` Claim: Transverse homoclinic intersections in three-body dynamics generate Smale--Birkhoff horseshoes with rigorously positive topological entropy $h_{\mathrm{top}} > 0$.
+    - Verdict: **ABSTRACT-ONLY (PAYWALLED)**.
+
+---
+
+### Pesin1977Characteristic
+- **Metadata and index**: Ya. B. Pesin, "Characteristic Lyapunov exponents and smooth ergodic theory," *Russian Mathematical Surveys* **32**(4), 55--114 (1977). DOI: `10.1070/RM1977v032n04ABEH001639`. Verified via Crossref API and OpenAlex (including section TOC).
+- **Access and status**: Paywalled Turpion/IOP translation; Crossref metadata and OpenAlex TOC verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Pesin1977Characteristic,
+  author  = {Pesin, Ya. B.},
+  title   = {Characteristic {Lyapunov} exponents and smooth ergodic theory},
+  journal = {Russian Mathematical Surveys},
+  volume  = {32},
+  number  = {4},
+  pages   = {55--114},
+  year    = {1977},
+  doi     = {10.1070/RM1977v032n04ABEH001639}
+}
+```
+- **Abstract** (OpenAlex TOC excerpt): Part I: Prerequisites from ergodic theory, basic properties of characteristic exponents, local stable manifolds; Part II: The entropy of smooth dynamical systems ($h_\mu = \int \sum_{\lambda_i > 0} \lambda_i\,d\mu$).
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (ii),(iv) & proof)]` Claim: Pesin entropy formula $h_\mu = \sum_{\lambda_i > 0} \lambda_i$ for smooth invariant measures with positive Lyapunov exponents.
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+
+---
+
+### Brudno1978Complexity
+- **Metadata and index**: A. A. Brudno, "The complexity of the trajectories of a dynamical system," *Russian Mathematical Surveys* **33**(1), 197--198 (1978), DOI: `10.1070/RM1978v033n01ABEH002243` (full proof in *Trans. Moscow Math. Soc.* **44**, 127--151, 1983). Verified via Crossref API and OpenAlex.
+- **Access and status**: Paywalled Turpion/IOP journal; Crossref/OpenAlex metadata verified. Status: **METADATA ONLY — PAYWALLED**.
+- **Composite BibTeX**:
+```bibtex
+@article{Brudno1978Complexity,
+  author  = {Brudno, A. A.},
+  title   = {The complexity of the trajectories of a dynamical system},
+  journal = {Russian Mathematical Surveys},
+  volume  = {33},
+  number  = {1},
+  pages   = {197--198},
+  year    = {1978},
+  doi     = {10.1070/RM1978v033n01ABEH002243},
+  note    = {Full proof in 	extit{Trans. Moscow Math. Soc.} 	extbf{44}, 127--151 (1983)}
+}
+```
+- **Abstract**: Establishes Brudno's theorem: for any ergodic invariant measure $\mu$ of a topological dynamical system, the asymptotic Kolmogorov complexity per step of the symbolic trajectory equals the metric entropy $h_\mu / \ln 2$ for $\mu$-almost every initial condition.
+- **Contexts**:
+  - `[octonionic_reality_full.tex Sec. 8.3 (thm:three_body_capture_sbni (iv) & proof)]` Claim: Equates asymptotic Kolmogorov complexity rate of $\mu$-typical symbolic orbital itineraries to $h_\mu / \ln 2$.
+    - Verdict: **METADATA ONLY — PAYWALLED**.
+

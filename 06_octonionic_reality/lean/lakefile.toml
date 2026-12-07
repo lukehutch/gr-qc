@@ -1,0 +1,27 @@
+name = "SGMReality"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMReality"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[require]]
+name = "SGMFields"
+path = "../../03_dynamical_fields/lean"
+
+[[require]]
+name = "SGMParticle"
+path = "../../05_particle_theory/lean"
+
+[[lean_lib]]
+name = "SGMReality"
+roots = [
+  "SGM.Reality",
+  "SGM.Reality.AlgebrasAndTime",
+  "SGM.Reality.ThermodynamicsAndFoundations",
+  "SGM.Reality.GlennieQutritProtocol",
+  "SGM.Reality.ThreeBodyAndAperture",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]

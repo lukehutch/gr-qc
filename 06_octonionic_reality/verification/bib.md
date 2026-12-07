@@ -10,7 +10,7 @@
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
-All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--10 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
+All citation discrepancies identified across the initial primary-source audit and Cross-Review Rounds 1--11 have been resolved in `06_octonionic_reality/octonionic_reality_full.tex`, `bib/references-octonionic-reality.bib`, `common/verification/bib.md`, and this record:
 1. **`Artin1927Hyperkomplexe` (retired & replaced; full-text visually verified in Round 6):** Replaced with `Zorn1931Alternativen` (`10.1007/BF02940993`, full text verified in Round 5, p. 123) co-cited with `Baez2002Octonions`. Round 6 full-text visual inspection of all 10 pages (pp. 251--260) confirmed exclusively associative rings (Artin--Wedderburn), documented with verbatim Sec. 1 definition quote (29 words) under **Examined and rejected**.
 2. **`Lindblad1976Generators` (retired & replaced):** Replaced with `Lindblad1975Completely` (`10.1007/BF01609396`, full text verified in Round 5, p. 149) for quantum relative-entropy monotonicity under CPTP maps; full retired BibTeX preserved under **Retired entries**.
 3. **`BezboruahShepherdson1976Second` & `Feferman1960Arithmetization` (Round 5 attribution repair):** Full-text verification showed Bezboruah & Shepherdson (1976, Theorem 1 & Corollary p. 505) prove *unprovability* of $\mathrm{Con}_Q$ in $Q$ under a natural coding while crediting provable nonstandard consistency formulae to Feferman (1960). Added OA-verified `Feferman1960Arithmetization` (`10.4064/fm-49-1-35-92`, Theorem 5.9 p. 68, Corollary 5.10 p. 69) and re-scoped `BezboruahShepherdson1976Second` accurately.
@@ -1052,10 +1052,10 @@ doi:10.1103/PhysRevLett.126.190401.
 ```
 - **Abstract** (OpenAlex/APS verbatim): "A hyperfine transition in the ground state of $^9\mathrm{Be}^+$ was used to test a nonlinear generalization of quantum mechanics [...] set a limit of $4 \times 10^{-27}$ on the fraction of binding energy per nucleon of the $^9\mathrm{Be}^+$ nucleus"
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, inducing Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$) and contradicting precision spectroscopy limits (fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$~\citep{Bollinger1989Test} and $^{40}\mathrm{Ca}^+$ Ramsey limit~\citep{Broz2023Test})".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "Weinberg-type nonlinearity breaks qubit linearity already at $d = 2$, triggering Gisin superluminal signaling ($\Delta P_{\mathrm{Gisin}} > 0$, excluded deductively by exact no-signaling~\textup{(P4)}) while precision spectroscopy tightly constrains tested nonlinear coupling parameters (fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$~\citep{Bollinger1989Test} and $^{40}\mathrm{Ca}^+$ Ramsey limit~\citep{Broz2023Test})".
     - Evidence: `"We are able to set a limit of 4×10^{-27} on the fraction of binding energy per nucleon of the ^9Be+ nucleus that could be due to nonlinear corrections to quantum mechanics."` (Abstract, via OpenAlex/APS; full text paywalled).
-    - Verdict: **SUPPORTED** (manuscript now explicitly specifies "fractional $^9\mathrm{Be}^+$ nuclear binding-energy limit $< 4 \times 10^{-27}$").
-  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "cited empirical exclusions of ... qubit nonlinearity~\citep{Bollinger1989Test,Broz2023Test}."
+    - Verdict: **SUPPORTED** (manuscript specifies both the deductive no-signaling exclusion and the tested $^9\mathrm{Be}^+$ binding-energy fraction upper bound $< 4 \times 10^{-27}$).
+  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "precision spectroscopic upper bounds on tested nonlinear qubit couplings~\citep{Bollinger1989Test,Broz2023Test} (with arbitrary signaling Weinberg-type dynamics excluded deductively by exact no-signaling~\textup{(P4)})."
     - Evidence: Official abstract confirms empirical bound on Weinberg's nonlinear QM in a two-level hyperfine superposition of $^9\mathrm{Be}^+$ (full text paywalled).
     - Verdict: **SUPPORTED** (abstract directly supports the claim).
   - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "Weinberg $^9\mathrm{Be}^+$ binding-energy fraction $< 4\times 10^{-27}$~\citep{Bollinger1989Test}".
@@ -1112,19 +1112,19 @@ doi:10.1103/PhysRevLett.130.200201.
 ```
 - **Abstract** (`Renou2021_Nature.pdf` p. 625 / `arx_2101.10873/content.lines#L9`): Proves that real and complex quantum theories make distinct predictions in a network entanglement-swapping scenario with two independent sources and three observers, yielding a Bell-type inequality ($T \lesssim 7.66$ real vs. $6\sqrt{2} \approx 8.49$ complex) whose experimental violation disproves real quantum theory.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is already empirically falsified in network entanglement-swapping tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is empirically falsified within independent-source real tensor-product networks (excluding shared entangled real phase-flag ancillas)~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: `"proving that real and complex quantum theory make different predictions in network scenarios comprising independent states and measurements. This allows us to devise a Bell-like experiment whose successful realization would disprove real quantum theory"` (`arx_2101.10873/content.lines#L9`; `"proposes the network corresponding to a standard entanglement-swapping scenario"`, `#L38`; real bound `T \lesssim 7.66` vs. `6\sqrt{2}` in `Renou2021_Nature.pdf`).
     - Verdict: **SUPPORTED** (jointly with experimental realizations `Li2022Real` and `Chen2022Real`).
-  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "empirical exclusions of $\mathbb{R}$-QM~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: "independent-source real-network falsifications of $\mathbb{R}$-QM~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED** (jointly with `Li2022Real`, `Chen2022Real`).
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM empirically falsified~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM falsified in independent-source real tensor-product networks~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED** (jointly with `Li2022Real`, `Chen2022Real`).
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "$\mathbb{R}$-QM fails network tests~\citep{Renou2021Quantum}".
-    - Evidence: Same primary evidence as first context above (note Renou et al. 2021 is the theoretical network test proposal; the experimental tests are `Li2022Real` and `Chen2022Real`, which should ideally be co-cited here too).
-    - Verdict: **SUPPORTED** (jointly with co-cited `Li2022Real` and `Chen2022Real`, now also co-cited in `tab:thirteen_models`).
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "$\mathbb{R}$-QM falsified~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:thirteen_models)]` Claim: "$\mathbb{R}$-QM fails independent-source network tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+    - Evidence: Same primary evidence as first context above (note Renou et al. 2021 is the theoretical network test proposal; the experimental tests are `Li2022Real` and `Chen2022Real`, co-cited here).
+    - Verdict: **SUPPORTED** (jointly with co-cited `Li2022Real` and `Chen2022Real`).
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED** (jointly with `Li2022Real`, `Chen2022Real`).
 - **Notes**: Resolved pre-Round-1: `number = {7890}` added to `.bib` and `Li2022Real,Chen2022Real` co-cited in `tab:thirteen_models`.
@@ -1155,16 +1155,16 @@ doi:10.1103/PhysRevLett.130.200201.
 ```
 - **Abstract** (`arx_2111.15128/content.lines#L12`): Tailors the entanglement-swapping test of real quantum theory to photonic systems with partial Bell state measurements and two independent EPR sources, experimentally violating the real-quantum-theory bound by over 4.5 standard deviations ($4.70\sigma$).
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is already empirically falsified in network entanglement-swapping tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is empirically falsified within independent-source real tensor-product networks~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: `"We experimentally demonstrate quantum correlations in a network of three parties and two independent EPR sources that violate the constraints of real quantum theory by over 4.5 standard deviations, hence disproving real quantum theory as a universal physical theory."` (`arx_2111.15128/content.lines#L12`); `"we then obtain W_{\text{EXP}} = 0.8508 \pm 0.0218, which exceeds the upper bound W_{\text{RQT}} \approx 0.7486 set by real quantum theory by 4.70 standard deviations"` (`#L36`).
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: Empirical exclusion of $\mathbb{R}$-QM.
+  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: Independent-source real-network falsification of $\mathbb{R}$-QM.
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM empirically falsified".
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM falsified in independent-source real tensor-product networks".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "$\mathbb{R}$-QM falsified".
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
 - **Notes**: No bibliographic discrepancies with `.bib`.
@@ -1195,16 +1195,16 @@ doi:10.1103/PhysRevLett.130.200201.
 ```
 - **Abstract** (`arx_2103.08123/content.lines#L7, #L34`): Implements the entanglement-swapping quantum game of Renou et al. (2021) on a 4-qubit superconducting quantum processor, obtaining a score of `8.09(1)` that violates the real-valued quantum theory upper bound (`7.66`) by 43 standard deviations.
 - **Contexts**:
-  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is already empirically falsified in network entanglement-swapping tests~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
+  - `[octonionic_reality_full.tex Sec. 7 (thm:rival_models_exclusion)]` Claim: "real $\mathbb{R}$-QM is empirically falsified within independent-source real tensor-product networks~\citep{Renou2021Quantum,Li2022Real,Chen2022Real}".
     - Evidence: `"our quantum experiment gives a score of 8.09(1). [...] the result violates the upper bound set by real-number quantum theory by 43 standard deviations, which provides strong evidence to disprove the real-valued standard formalism of quantum theory."` (`arx_2103.08123/content.lines#L34`; real bound `7.66` at `#L40`).
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: Empirical exclusion of $\mathbb{R}$-QM.
+  - `[octonionic_reality_full.tex Sec. 7 (proof of thm:rival_models_exclusion)]` Claim: Independent-source real-network falsification of $\mathbb{R}$-QM.
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM empirically falsified".
+  - `[octonionic_reality_full.tex Sec. 7 (tab:five_interpretations)]` Claim: "$\mathbb{R}$-QM falsified in independent-source real tensor-product networks".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
-  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "$\mathbb{R}$-QM falsified".
+  - `[octonionic_reality_full.tex Sec. 8.2 (tab:six_witness_handbook, Row 5)]` Claim: "independent-source $\mathbb{R}$-QM falsified".
     - Evidence: Same primary evidence as first context above.
     - Verdict: **SUPPORTED**.
 - **Notes**: No substantive bibliographic discrepancies with `.bib`.
@@ -1223,7 +1223,7 @@ M.~J.~Grabowecky, C.~A.~J.~Pollack, A.~R.~Cameron, R.~W.~Spekkens, and K.~J.~Res
 doi:10.1103/PhysRevA.105.032204.
 ```
 - 25. **`Grabowecky2022`**: M.~J.~Grabowecky, C.~A.~J.~Pollack, A.~R.~Cameron, R.~W.~Spekkens, and K.~J.~Resch, ``Experimentally bounding deviations from quantum theory for a photonic three-level system using theory-agnostic tomography,'' \textit{Physical Review A} 105(3), 032204 (2022). doi:10.1103/PhysRevA.105.032204.
-- *Verbatim quote (`arXiv:2108.05864` L138, L173, 29 words):* `"the model with the most predictive power for our data has rank $k = 9$ ... mean and standard deviation of the difference between $D_{ij}^{\mathrm{realized}}$ and $D_{ij}^{\mathrm{qutrit}}$ of $-0.006$ and $0.03$"` (and L177 reports $\max_l\lVert s_l^{\mathrm{realized}}\rVert = 1.11$, $\min_l\lVert s_l^{\mathrm{consistent}}\rVert = 1.13$, and average linear-dimension ratio $0.80$ between $\mathcal{S}^{\mathrm{realized}}$ and $\mathcal{S}^{\mathrm{consistent}}$).
+- *Verbatim quote (`arXiv:2108.05864` L138, L173, 29 words / 31 raw whitespace tokens):* `"the model with the most predictive power for our data has rank $k = 9$ ... mean and standard deviation of the difference between $D_{ij}^{\mathrm{realized}}$ and $D_{ij}^{\mathrm{qutrit}}$ of $-0.006$ and $0.03$"` (and L177 reports $\max_l\lVert s_l^{\mathrm{realized}}\rVert = 1.11$, $\min_l\lVert s_l^{\mathrm{consistent}}\rVert = 1.13$, and average linear-dimension ratio $0.80$ between $\mathcal{S}^{\mathrm{realized}}$ and $\mathcal{S}^{\mathrm{consistent}}$).
 - **Contexts**:
   - `[octonionic_reality_full.tex: tab:six_witness_handbook L1531]` Claim: Theory-agnostic experimental tomography of a photonic three-level system bounding deviations from the $J_3(\mathbb{C})$ qutrit state space (best-fit GPT rank $k = 9$, consistent with standard complex qutrit tomography).
     - Verdict: **SUPPORTED**.

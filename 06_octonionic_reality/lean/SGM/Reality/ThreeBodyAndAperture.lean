@@ -329,18 +329,20 @@ theorem sbni_orbital_capture_continuum_preimage
 
 /-! ### Part 3: Finite-Aperture Lyapunov--Ehrenfest Horizon (`eq:lyapunov_ehrenfest_aperture`) -/
 
-/-- Finite-aperture Lyapunov--Ehrenfest horizon `t_Ehr = (1 / (2 λ_L)) ln(G S_orb / (c² Φ_vac))`
-(`eq:lyapunov_ehrenfest_aperture`). -/
+/-- Unit-shape **reference** finite-aperture Lyapunov--Ehrenfest horizon
+`t_Ehr^ref = (1 / (2 λ_L)) ln(G S_orb / (c² Φ_vac))` (`κ = 1, C_± = 1`; `eq:lyapunov_ehrenfest_aperture`).
+Actual finite-time first passage `t_hit` obeys the distortion bracket proved in
+`ehrenfest_first_passage_bracket` and `ehrenfest_first_passage_exists_and_bracket`. -/
 noncomputable def ehrenfestHorizon (G c lamL S_orb Phi_vac : ℝ) : ℝ :=
   (1 / (2 * lamL)) * Real.log (G * S_orb / (c ^ 2 * Phi_vac))
 
-/-- **Finite-Aperture Lyapunov--Ehrenfest Horizon & Fiber Bit Rate**
+/-- **Reference Finite-Aperture Lyapunov--Ehrenfest Horizon & Fiber Bit Rate**
 (`thm:three_body_capture_sbni`(iv), `eq:lyapunov_ehrenfest_aperture`):
 For `ℏ, G, c, λ_L, L_orb, P_orb, h_μ > 0` with `S_orb = L_orb P_orb > ℏ`,
-`Φ_vac = ℓ_P² c`, and minimal uncertainty width `δ₀ = √(ℏ L_orb / P_orb)`:
+`Φ_vac = ℓ_P² c`, and unit-shape minimal uncertainty width `δ₀ = √(ℏ L_orb / P_orb)` (`κ = 1`):
 1. `L_orb / δ₀ = √(S_orb / ℏ)`.
-2. `(1 / λ_L) ln(L_orb / δ₀) = (1 / (2 λ_L)) ln(S_orb / ℏ) = t_Ehr(G, c, λ_L, S_orb, Φ_vac) > 0`.
-3. Shrinking the vacuum aperture `0 < Φ₁ < Φ₂` strictly increases `t_Ehr` (with `t_Ehr → +∞` as `Φ_vac → 0⁺`).
+2. Reference horizon `(1 / λ_L) ln(L_orb / δ₀) = (1 / (2 λ_L)) ln(S_orb / ℏ) = ehrenfestHorizon G c lamL S_orb Phi_vac > 0`.
+3. Shrinking the vacuum aperture `0 < Φ₁ < Φ₂` strictly increases the reference horizon (with `t_Ehr^ref → +∞` as `Φ_vac → 0⁺`).
 4. Positive fiber-amplification bit rate `h_μ / ln 2 > 0`. -/
 theorem lyapunov_ehrenfest_aperture_horizon
     {ℏ G c lamL L_orb P_orb h_mu Phi1 Phi2 : ℝ}
@@ -1042,5 +1044,73 @@ theorem ehrenfest_first_passage_bracket
     linarith [hcancel, show (1 / lamL) * (Real.log (L_orb / delta0) - Real.log C_minus) =
       (1 / lamL) * Real.log (L_orb / delta0) - (1 / lamL) * Real.log C_minus by ring]
   exact ⟨h1, h2, div_le_div_of_nonneg_right h1 halpha.le, div_le_div_of_nonneg_right h2 halpha.le⟩
+
+/-- **First-Passage Existence (IVT) and Ehrenfest Bracket**
+(`thm:three_body_capture_sbni`(iv), `cor:portal_throttling_landauer`(i), `eq:lyapunov_ehrenfest_aperture`):
+Under the explicit starting condition `0 < δ₀ < L_orb` (`κ < √(S_orb / ℏ)`), distortion constants
+`0 < C_- ≤ 1 ≤ C_+`, continuity of `δ` on `[0, T]` with `T = (1 / λ_L) * ln(L_orb / (C_- * δ₀))`,
+initial width `δ(0) = δ₀`, and the two-sided stretch bracket on `[0, T]`, proves via the
+Intermediate Value Theorem that `0 < T` and there exists a strictly positive hitting time
+`t_hit ∈ (0, T]` with `δ(t_hit) = L_orb` obeying both the logarithmic bracket around `t_ref`
+and its `1 / α` coordinate lapse scaling. -/
+theorem ehrenfest_first_passage_exists_and_bracket
+    {lamL delta0 L_orb C_minus C_plus alpha : ℝ}
+    {delta : ℝ → ℝ}
+    (hlam : 0 < lamL) (hd0 : 0 < delta0) (hstart : delta0 < L_orb)
+    (hCm : 0 < C_minus) (hCm_le1 : C_minus ≤ 1) (h1_leCp : 1 ≤ C_plus)
+    (halpha : 0 < alpha)
+    (hcont : ContinuousOn delta (Set.Icc 0 ((1 / lamL) * Real.log (L_orb / (C_minus * delta0)))))
+    (hinit : delta 0 = delta0)
+    (hbrack : ∀ t ∈ Set.Icc 0 ((1 / lamL) * Real.log (L_orb / (C_minus * delta0))),
+      C_minus * delta0 * Real.exp (lamL * t) ≤ delta t ∧
+      delta t ≤ C_plus * delta0 * Real.exp (lamL * t)) :
+    let T := (1 / lamL) * Real.log (L_orb / (C_minus * delta0))
+    let t_ref := (1 / lamL) * Real.log (L_orb / delta0)
+    0 < T ∧
+    ∃ t_hit ∈ Set.Icc 0 T,
+      0 < t_hit ∧
+      delta t_hit = L_orb ∧
+      (t_ref - (1 / lamL) * Real.log C_plus ≤ t_hit) ∧
+      (t_hit ≤ t_ref - (1 / lamL) * Real.log C_minus) ∧
+      ((t_ref - (1 / lamL) * Real.log C_plus) / alpha ≤ t_hit / alpha) ∧
+      (t_hit / alpha ≤ (t_ref - (1 / lamL) * Real.log C_minus) / alpha) := by
+  dsimp only
+  set T := (1 / lamL) * Real.log (L_orb / (C_minus * delta0)) with hT_def
+  have hL : 0 < L_orb := lt_trans hd0 hstart
+  have hCmd0_pos : 0 < C_minus * delta0 := mul_pos hCm hd0
+  have hCmd0_lt : C_minus * delta0 < L_orb := by
+    calc C_minus * delta0 ≤ 1 * delta0 := mul_le_mul_of_nonneg_right hCm_le1 hd0.le
+      _ = delta0 := one_mul _
+      _ < L_orb := hstart
+  have hratio_gt1 : 1 < L_orb / (C_minus * delta0) := (one_lt_div hCmd0_pos).mpr hCmd0_lt
+  have hlog_pos : 0 < Real.log (L_orb / (C_minus * delta0)) := Real.log_pos hratio_gt1
+  have hT_pos : 0 < T := mul_pos (one_div_pos.mpr hlam) hlog_pos
+  have hT_mem : T ∈ Set.Icc 0 T := ⟨hT_pos.le, le_rfl⟩
+  have hdeltaT_ge : L_orb ≤ delta T := by
+    have hloT := (hbrack T hT_mem).1
+    have hlamT : lamL * T = Real.log (L_orb / (C_minus * delta0)) := by
+      rw [hT_def]
+      field_simp [hlam.ne']
+    have hexpT : Real.exp (lamL * T) = L_orb / (C_minus * delta0) := by
+      rw [hlamT, Real.exp_log (div_pos hL hCmd0_pos)]
+    rw [hexpT] at hloT
+    have hcancel : C_minus * delta0 * (L_orb / (C_minus * delta0)) = L_orb := by
+      field_simp [hCmd0_pos.ne']
+    linarith
+  have hmem_Icc : L_orb ∈ Set.Icc (delta 0) (delta T) := by
+    rw [hinit]
+    exact ⟨hstart.le, hdeltaT_ge⟩
+  obtain ⟨t_hit, ht_mem, hhit_eq⟩ := intermediate_value_Icc hT_pos.le hcont hmem_Icc
+  have ht_pos : 0 < t_hit := by
+    rcases eq_or_lt_of_le ht_mem.1 with h0 | hpos
+    · exfalso
+      rw [← h0, hinit] at hhit_eq
+      linarith
+    · exact hpos
+  have hb := hbrack t_hit ht_mem
+  rw [hhit_eq] at hb
+  have hC_le : C_minus ≤ C_plus := le_trans hCm_le1 h1_leCp
+  have hres := ehrenfest_first_passage_bracket hlam hd0 hL hCm hC_le hb.1 hb.2 halpha
+  exact ⟨hT_pos, t_hit, ht_mem, ht_pos, hhit_eq, hres.1, hres.2.1, hres.2.2.1, hres.2.2.2⟩
 
 end SGM.Reality

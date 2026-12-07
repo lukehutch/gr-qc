@@ -649,14 +649,76 @@ boolcheck("Duhamel precision budget b = ceil(log2(4 M E_loc t/(hbar eps))) == 26
           _b_duh == 26 and _duh_err <= _eps_duh / 4.0)
 mutant("fixed 10-bit coefficient rounding collapses both H_pm = +/- Z/2^20 to 0 with unitary error ~0.959 >> eps=0.1",
        _c_plus_naive == 0.0 and _c_minus_naive == 0.0 and abs(_u_exact_p - _u_naive_p) > 0.9)
-# Exact 3-term CTD(ii) error budget (I10.10 / Claude M1): phase eps/4 + qubitization eps/2 + rounding eps/4 == eps vs stale eps/2 mutant (5 eps/4)
-check("CTD (ii) 3-term error budget eps/4 + eps/2 + eps/4 == eps",
-      Fraction(1, 4) + Fraction(1, 2) + Fraction(1, 4), Fraction(1))
+# Exact 3-term CTD(ii) operator-norm composition & Duhamel Lieb-Robinson check (I10.10, I11.16, I11.17):
+# Compose actual Duhamel rounding error (<= eps/4), qubitization block error (<= eps/2), and Clifford+T phase error (<= eps/4) on target U = exp(-i c_nondyad n Z)
+_th_duh_ex = -_c_nondyad * _n_duh
+_th_duh_q = -_c_nondyad_q * _n_duh
+_d_qbit = 0.5 * _eps_duh  # explicit qubitization phase residual <= eps/2
+_d_ph_anc = 0.25 * _eps_duh  # explicit Clifford+T phase-ancilla residual <= eps/4
+_u_tgt_2x2 = (complex(math.cos(_th_duh_ex), math.sin(_th_duh_ex)), complex(math.cos(-_th_duh_ex), math.sin(-_th_duh_ex)))
+_u_tot_2x2 = (
+    complex(math.cos(_th_duh_q + _d_qbit + _d_ph_anc), math.sin(_th_duh_q + _d_qbit + _d_ph_anc)),
+    complex(math.cos(-_th_duh_q - _d_qbit - _d_ph_anc), math.sin(-_th_duh_q - _d_qbit - _d_ph_anc)),
+)
+_op_norm_3term = max(abs(a - b) for a, b in zip(_u_tot_2x2, _u_tgt_2x2))
+boolcheck("CTD (ii) 3-stage operator-norm error ||W_tot J_anc - J_anc U||_op <= eps (actual Duhamel + eps/2 + eps/4)",
+          _op_norm_3term <= _eps_duh)
 _worst_phase_err = lambda ds, eps_v: 2.0 * math.sin(sum(2.0 * math.asin(d * eps_v / 2.0) for d in ds) / 2.0) / eps_v
 boolcheck("CTD (ii) worst-case coherent phase composition stays <= eps across eps in {0.5, 0.1, 0.01}",
           all(_worst_phase_err((0.25, 0.5, 0.25), _ev) <= 1.0 for _ev in (0.5, 0.1, 0.01)))
 mutant("stale phase tolerance eps/2 breaks total budget (worst-case 1.2493 eps > eps at eps=0.1)",
        _worst_phase_err((0.5, 0.5, 0.25), 0.1) > 1.2)
+# Inhomogeneous 5-site Duhamel Lieb-Robinson recursion vs bare BCH counterexample (I11.16 / Gemini M11.2):
+# Exact 1D bare-BCH DP T(n+1, m) = (m-1)*T(n, m) + 2*T(n, m-1) has EGF exp(2(e^z - 1)) with T_10 == 4,412,798 >> (2D)^10 / 10! growth
+_bch_dp = {1: 1}  # support size m=1 initially (single site X)
+for _ in range(10):
+    _nxt_dp = {}
+    for _m_sz, _cnt in _bch_dp.items():
+        _nxt_dp[_m_sz] = _nxt_dp.get(_m_sz, 0) + (_m_sz - 1) * _cnt
+        _nxt_dp[_m_sz + 1] = _nxt_dp.get(_m_sz + 1, 0) + 2 * _cnt
+    _bch_dp = _nxt_dp
+_T10_bch = sum(_bch_dp.values())
+check("1D bare-BCH iterated-commutator count T_10 == 4412798 (matching EGF exp(2(e^z - 1)))", _T10_bch, 4412798)
+# Inhomogeneous 5-qubit chain H = sum_{j=0}^3 J_j (X_j X_{j+1} + Z_j Z_{j+1})/2 with J = (0.9, 0.6, 1.0, 0.7) (E_loc = 1, r = 1, D = 2, N_X = 1, d = 3)
+_J_lr = [0.9, 0.6, 1.0, 0.7]
+_dim_lr = 32
+_H_lr = [[0.0] * _dim_lr for _ in range(_dim_lr)]
+for _j_lr, _Jv in enumerate(_J_lr):
+    _m_j = 1 << _j_lr
+    _m_jp1 = 1 << (_j_lr + 1)
+    for _st in range(_dim_lr):
+        _s1 = 1.0 if (_st & _m_j) else -1.0
+        _s2 = 1.0 if (_st & _m_jp1) else -1.0
+        _H_lr[_st][_st] += 0.5 * _Jv * _s1 * _s2
+        _H_lr[_st ^ _m_j ^ _m_jp1][_st] += 0.5 * _Jv
+def _lr_apply(M, v):
+    return [sum(M[r][c] * v[c] for c in range(_dim_lr)) for r in range(_dim_lr)]
+def _lr_expm_vec(dt, v_in, order=18):
+    acc = [complex(x) for x in v_in]
+    term = [complex(x) for x in v_in]
+    for _ko in range(1, order + 1):
+        term = [x * (-1j * dt / _ko) for x in _lr_apply(_H_lr, term)]
+        for _r in range(_dim_lr):
+            acc[_r] += term[_r]
+    return acc
+# Evaluate ||[Z_0(t), X_4]||_op at t = 0.5 (exact graph distance d = |4 - 0| = 4 -> n >= 4 bonds; nonzero at O(t^4))
+_t_lr = 0.5
+def _apply_X4_lr(v): return [v[i ^ 16] for i in range(_dim_lr)]
+def _apply_Z0_lr(v): return [(1.0 if (i & 1) else -1.0) * v[i] for i in range(_dim_lr)]
+_comm_max_lr = 0.0
+for _b_lr in (0, 1, 16, 17, 5, 21):
+    _eb = [1.0 if i == _b_lr else 0.0 for i in range(_dim_lr)]
+    _t1 = _lr_expm_vec(_t_lr, _apply_Z0_lr(_lr_expm_vec(-_t_lr, _apply_X4_lr(_eb))))
+    _t2 = _apply_X4_lr(_lr_expm_vec(_t_lr, _apply_Z0_lr(_lr_expm_vec(-_t_lr, _eb))))
+    _nv = math.sqrt(sum(abs(_t1[i] - _t2[i]) ** 2 for i in range(_dim_lr)))
+    if _nv > _comm_max_lr:
+        _comm_max_lr = _nv
+_lr_duhamel_tail = (2.0 * 1.0 * 1.0 * 1.0 / 2.0) * sum((4.0 * _t_lr) ** _n / math.factorial(_n) for _n in range(4, 28))
+_lr_duhamel_exp = (2.0 * 1.0 / 2.0) * math.exp(-4.0 + 4.0 * math.e * _t_lr)
+boolcheck("inhomogeneous 5-qubit chain satisfies Duhamel Lieb-Robinson bound at d=4 (||[Z_0(0.5), X_4]|| ~ 1.93e-3 < tail < exp(-4 + 2e D E_loc t))",
+          1e-3 < _comm_max_lr < _lr_duhamel_tail < _lr_duhamel_exp)
+mutant("bare-BCH 1D term T_10 * 2^10 / 10! exceeds Duhamel chain term (2D)^10 / 10! by > 4000x (proving Duhamel recursion is required)",
+       (_T10_bch * (2 ** 10)) > 4000 * (4 ** 10))
 # Margolus-Levitin energy-above-ground check (I10.10 / M6): H = (pi/4) Z, t = 2, hbar = 1 orthogonalizes |+> with <H>=0 yet E_tot = <H> - inf sigma(H) = pi/4 -> N_perp <= 1
 _E_mean_z, _E_gnd_z = 0.0, -0.25 * math.pi
 _E_tot_z = _E_mean_z - _E_gnd_z
@@ -760,6 +822,35 @@ def commutant_dim(mats):
 
 check("dim End_{O_L}(O) == 1", commutant_dim(L_oct), 1)
 mutant("dim End_{H_L}(H) == 4 != 1", commutant_dim(L_h4) == 4)
+# G_2 one-parameter automorphism g_t(a + b e_4) = a + (q b) e_4 at q = (3 + 4 e_1)/5 preserves all 64 O-products & obeys covariance g L_u g^{-1} = L_{g u} (I11.8 / Codex M3)
+_q_g2 = oadd(oscale(Fraction(3, 5), e8(0)), oscale(Fraction(4, 5), e8(1)))
+def _g2_aut_m3(x):
+    _a_p = x[:4] + [Fraction(0)] * 4
+    _x_perp = [Fraction(0)] * 4 + x[4:]
+    _b_p = oscale(Fraction(-1), omul(_x_perp, e8(4)))
+    return oadd(_a_p, omul(omul(_q_g2, _b_p), e8(4)))
+_g2_64_ok = all(_g2_aut_m3(omul(e8(i), e8(j))) == omul(_g2_aut_m3(e8(i)), _g2_aut_m3(e8(j))) for i in range(8) for j in range(8))
+_g2_fix_h0 = all(_g2_aut_m3(e8(i)) == e8(i) for i in range(4))
+_g2_moves_e4 = _g2_aut_m3(e8(4)) == oadd(oscale(Fraction(3, 5), e8(4)), oscale(Fraction(4, 5), e8(5)))
+# Check covariance g(e_4 * e_2) == g(e_4) * g(e_2) while g does NOT commute with L_{e_4}: g(e_4 * e_1) != e_4 * g(e_1)
+_g2_noncomm_L = _g2_aut_m3(omul(e8(4), e8(1))) != omul(e8(4), _g2_aut_m3(e8(1)))
+boolcheck("G_2 automorphism g(a+be_4)=a+(qb)e_4 satisfies all 64/64 O-product identities, fixes H_0, moves e_4, and obeys covariance without commuting with L_{e_4}",
+          _g2_64_ok and _g2_fix_h0 and _g2_moves_e4 and _g2_noncomm_L)
+# SU(3) = Stab_{G_2}(e_1) fixes zero nonzero tangent vectors in T_{e_1} S^6 = span{e_2..e_7}:
+# Pair h1(a,b)=(a, qb) with second genuine G_2 automorphism h2(a,b)=(q a conj(q), b conj(q)) (both fixing e_1) and prove nullity([H1-I; H2-I]) == 0 over Q!
+def _g2_aut2_m3(x):
+    _a_p = x[:4] + [Fraction(0)] * 4
+    _x_perp = [Fraction(0)] * 4 + x[4:]
+    _b_p = oscale(Fraction(-1), omul(_x_perp, e8(4)))
+    return oadd(omul(omul(_q_g2, _a_p), oconj(_q_g2)), omul(omul(_b_p, oconj(_q_g2)), e8(4)))
+_g2_aut2_64_ok = all(_g2_aut2_m3(omul(e8(i), e8(j))) == omul(_g2_aut2_m3(e8(i)), _g2_aut2_m3(e8(j))) for i in range(8) for j in range(8))
+_stab_rows_m3 = []
+for _aut_fn in (_g2_aut_m3, _g2_aut2_m3):
+    _cols = [_aut_fn(e8(k))[2:8] for k in range(2, 8)]
+    for _r in range(6):
+        _stab_rows_m3.append([_cols[_c][_r] - (Fraction(1) if _r == _c else Fraction(0)) for _c in range(6)])
+boolcheck("Stab_{G_2}(e_1) pair (h1, h2) are both 64/64 O-automorphisms fixing e_1 with exact Q-nullity 0 on T_{e_1} S^6 (no G_2-equivariant S^6 flow)",
+          _g2_aut2_64_ok and _g2_aut2_m3(e8(1)) == e8(1) and nullity_Q(_stab_rows_m3, 6) == 0)
 
 # eq:d7_elliptic (octonionic_reality_full.tex L357)
 # States: Intrinsic 7D Dirac operator satisfies D_7^2 = -Delta_7 I_8; symbol sigma(k)^2 = -|k|^2 I_8.
@@ -844,6 +935,17 @@ boolcheck("adjoint Bloch curve s(t) = q(t) e_3 conj(q(t)) stays pure imaginary u
           _s_pi2[0] == 0 and onorm2(_s_pi2) == 1 and _s_gen[0] == 0 and onorm2(_s_gen) == 1)
 mutant("raw spinor q(pi/2) = -1 leaves S^6 (zero imaginary part, outside domain of pi_{H_0})",
        _q_pi2[0] == -1 and all(_q_pi2[k] == 0 for k in range(1, 8)))
+# Off-slice Bloch history controls (I11.4 / Codex C4 + Claude F2):
+# On H_Gamma = span(1, e3, e4, e7) with q(pi/4) = (1 + e7)/sqrt(2), q e3 conj(q) = e4 in S^3_perp (zero Im H_0 projection)!
+# On H_Gamma = span(1, e1, e4, e5) with q(pi/4) = (1 + e4)/sqrt(2), q e3 conj(q) = -e7 in S^3_perp, whereas slice-covariant n_Gamma = e5 stays in Im H_Gamma!
+_s_off_c4 = oscale(Fraction(1, 2), omul(omul(oadd(e8(0), e8(7)), e8(3)), osub(e8(0), e8(7))))
+_s_off_f2 = oscale(Fraction(1, 2), omul(omul(oadd(e8(0), e8(4)), e8(3)), osub(e8(0), e8(4))))
+_s_cov_f2 = oscale(Fraction(1, 2), omul(omul(oadd(e8(0), e8(4)), e8(5)), osub(e8(0), e8(4))))
+boolcheck("slice-covariant adjoint Bloch history q(t) n_Gamma conj(q(t)) stays unit in Im H_Gamma (span{e1,e4,e5})",
+          _s_cov_f2[0] == 0 and onorm2(_s_cov_f2) == 1 and all(_s_cov_f2[k] == 0 for k in (2, 3, 6, 7)))
+mutant("fixed e_3 on off-slice subalgebras hits S^3_perp singular locus of pi_{H_0} (e_4 and -e_7 have zero Im H_0 projection)",
+       _s_off_c4 == e8(4) and _s_off_f2 == oscale(Fraction(-1), e8(7))
+       and all(_s_off_c4[k] == 0 for k in range(4)) and all(_s_off_f2[k] == 0 for k in range(4)))
 
 # eq:haar_product_measure (octonionic_reality_full.tex L415)
 # States: SO(7)-Haar measure factorizes with radial density (15/4) t sqrt(1-t) (Beta(2, 3/2)).
@@ -942,6 +1044,32 @@ p_o2_given_o1 = _joint_num / _marg_num
 check("marginal P(O1=+1) == 1/2 by direct S^2 quadrature", _marg_num, 0.5, rel_tol=1e-12)
 check("P(O2=+1 | O1=+1, phi=pi/3) == 2/3 by direct S^2 quadrature", p_o2_given_o1, 2.0 / 3.0, rel_tol=1e-7)
 mutant("unconditioned 1/2 disagrees with forward shift 2/3", abs(p_o2_given_o1 - 0.5) > 0.1)
+# Lebesgue differentiation point vs null-fiber modification counterexample (I11.9 / Codex M4):
+# F_0 = (S^6 \ C) U (C cap H) on C = pi_{H_0}^{-1}(e_1), H = {<Lambda, e_4> > 0}:
+# Direct midpoint quadrature of indicator in_F0(theta_s2, u4_1) over S^3 fiber at theta=0 vs eps-tube (0 < theta < 0.05)!
+def _in_F0_m4(th_s2, u4_first):
+    return (u4_first > 0.0) if th_s2 == 0.0 else True
+_N_u4 = 200
+_fib_num_m4 = _fib_den_m4 = _tube_num_m4 = _tube_den_m4 = 0.0
+for _iu in range(_N_u4):
+    _psi_u = (_iu + 0.5) * math.pi / _N_u4
+    _u4_1 = math.cos(_psi_u)
+    _w_u4 = (math.sin(_psi_u) ** 2) * (math.pi / _N_u4)  # S^3 polar weight sin^2(psi) dpsi
+    if _in_F0_m4(0.0, _u4_1):
+        _fib_den_m4 += _w_u4
+        if _u4_1 > 0.0:
+            _fib_num_m4 += _w_u4
+    for _it in range(20):
+        _th_t = (_it + 0.5) * (0.05 / 20.0)  # strictly > 0 on tube away from measure-zero pole
+        _w_t = math.sin(_th_t) * (0.05 / 20.0) * _w_u4
+        if _in_F0_m4(_th_t, _u4_1):
+            _tube_den_m4 += _w_t
+            if _u4_1 > 0.0:
+                _tube_num_m4 += _w_t
+_p_fiber_m4 = _fib_num_m4 / _fib_den_m4
+_p_tube_m4 = _tube_num_m4 / _tube_den_m4
+mutant("modifying F_0 on measure-zero fiber C separates exact fiber prob (1.0) from eps-tube limit (0.5) off Lebesgue points",
+       abs(_p_fiber_m4 - 1.0) < 1e-14 and abs(_p_tube_m4 - 0.5) < 1e-14 and abs(_p_fiber_m4 - _p_tube_m4) > 0.49)
 
 # eq:no_backward_influence (octonionic_reality_full.tex L477)
 # States: Later measurement setting m_2 leaves earlier marginal P(O1 | F0, m1, m2) = P(O1 | F0, m1) unchanged.
@@ -1120,8 +1248,9 @@ check("3-cycle mixed auxiliary with Delta s_R restores exact conditional exponen
 mutant("3-cycle strictly restored mixed auxiliary (p=3/5) without Delta s_R gives 6/5 > 1 and violates naive floor ln 2 + ln(3/5)",
        _sum_3c_no_dsR == Fraction(6, 5) and _avg_q_3c < math.log(2.0) + math.log(0.6) - 0.1)
 # Per-fiber rank criterion m_y * r <= d (I8.2 / M2): fibers (3, 1), d=2, r=1 passes total 4 <= 4 yet fails per-fiber 3 > 2
+_fib_szs, _d_bath, _r_supp = (3, 1), 2, 1
 boolcheck("per-fiber rank criterion m_y*r <= d catches (3,1) fiber obstruction on d=2, r=1 despite total rank 4 <= 4",
-          (3 + 1) * 1 <= 2 * 2 and max(3, 1) * 1 > 2)
+          sum(_fib_szs) * _r_supp <= len(_fib_szs) * _d_bath and max(_fib_szs) * _r_supp > _d_bath)
 # Read-once AND=0 posterior correlation check (I8.2 / M2): fair inputs conditioned on AND=0 give P(x1=1|0)=P(x2=1|0)=1/3 yet P(1,1|0)=0 != 1/9
 _and0_pairs = [(a, b) for a in (0, 1) for b in (0, 1) if (a & b) == 0]
 _p_x1_and0 = Fraction(sum(1 for a, _ in _and0_pairs if a == 1), len(_and0_pairs))
@@ -1238,6 +1367,16 @@ _p_hit_4lbl = Fraction(1, 4)
 _p_succ_4lbl = _p_hit_4lbl + Fraction(3, 4) * Fraction(1, 16)
 check("4-label direct-sum hit-flag posterior == 16/19 with success probability 19/64",
       _p_hit_4lbl / _p_succ_4lbl, Fraction(16, 19))
+# Finite Cartan filter preserves Jordan rank vs singular limit (I11.5 / Codex C5):
+# On X = I_3/3 at e^{2 lambda} = 4, Phi_lambda(X) = diag(4/3, 1/12, 1/3), normalized diag(16/21, 1/21, 4/21), det = 64/9261 > 0
+_k2_c5 = Fraction(4)  # e^{2 lambda} = 4
+_phi_c5_raw = [Fraction(1, 3) * _k2_c5, Fraction(1, 3) / _k2_c5, Fraction(1, 3)]
+_phi_c5_tr = sum(_phi_c5_raw)
+_phi_c5_norm = [v / _phi_c5_tr for v in _phi_c5_raw]
+_det_c5 = _phi_c5_norm[0] * _phi_c5_norm[1] * _phi_c5_norm[2]
+boolcheck("finite Cartan filter on I_3/3 at e^{2 lam}=4 yields diag(16,1,4)/21 with det == 64/9261 > 0 (rank preserved)",
+          _phi_c5_norm == [Fraction(16, 21), Fraction(1, 21), Fraction(4, 21)] and _det_c5 == Fraction(64, 9261))
+mutant("finite-rapidity Cartan filter never collapses full-rank interior state to rank-1 boundary (det > 0 != 0)", _det_c5 > 0)
 
 # eq:tier3_step_decider (octonionic_reality_full.tex L580)
 # States: Singular lambda -> +inf Cartan boost limit gives exact indicator 1_{p_1 > 0}, deciding halting and K_TM(x | y) relative to the static 0' boundary (equivalently via Omega_m threshold >= Omega_m).
@@ -1262,7 +1401,7 @@ boolcheck("Omega_2 = 3/4 threshold forces every length-<=2 halting program to be
           and (Fraction(1, 2) + Fraction(1, 8)) < omega_2)
 mutant("weakened threshold (> Omega_2 - 2^{-2} = 1/2) prematurely stops at {\"0\",\"110\"} (sum 5/8 > 1/2), missing length-2 \"10\"",
        (Fraction(1, 2) + Fraction(1, 8)) > (omega_2 - Fraction(1, 4)) and (Fraction(1, 2) + Fraction(1, 8)) < omega_2)
-mutant("zero-weight non-halting program stays 0 != 1", (Fraction(0) / (Fraction(0) + Fraction(1, 2 ** 60))) != Fraction(1))
+mutant("zero-weight non-halting program stays 0 != 1", val_zero != Fraction(1))
 
 # eq:alignment_bound (octonionic_reality_full.tex L587)
 # States: Tier-3 basis-alignment bound tan^2(theta_err) <= (varepsilon_err/(1-varepsilon_err)) 2^{-(n+2)} giving |theta_err| <= arctan(2^{-(n+4)/2}) at varepsilon_err=1/5.
@@ -1477,6 +1616,43 @@ mutant("dropping factor 4 fails hbar identity", abs((c_SI ** 3) / (G_SI * eta_va
 eq("eq:heisenberg_aperture_bound", 708, "Heisenberg aperture inequality Delta x Delta p >= (c^2/(2G)) Phi_vac")
 check("Heisenberg RHS == hbar/2", (c_SI ** 2 / (2.0 * G_SI)) * Phi_vac, 0.5 * hbar_SI, rel_tol=1e-14)
 mutant("missing 1/2 factor violates Robertson-Heisenberg RHS", abs((c_SI ** 2 / G_SI) * Phi_vac - 0.5 * hbar_SI) / (0.5 * hbar_SI) > 0.5)
+# Weak CCR finite-variance chirp psi(x) = exp(i x^2)/(1 + x^2) via x = tan(theta) quadrature & lattice representation counterexample (I11.13 / Codex M9 + Gemini m11.2):
+_N_ch = 2000
+_dth_ch = math.pi / _N_ch
+_ch_norm2 = _ch_x2 = _ch_p2 = _ch_imxp = 0.0
+for _k_ch in range(_N_ch):
+    _th = -0.5 * math.pi + (_k_ch + 0.5) * _dth_ch
+    _c_th, _s_th = math.cos(_th), math.sin(_th)
+    _x_ch = _s_th / _c_th
+    _sec2 = 1.0 / (_c_th * _c_th)
+    _den = 1.0 + _x_ch * _x_ch  # == _sec2
+    _ph_ch = complex(math.cos(_x_ch * _x_ch), math.sin(_x_ch * _x_ch))
+    _psi_ch = _ph_ch / _den
+    _dpsi_ch = (2j * _x_ch / _den - 2.0 * _x_ch / (_den * _den)) * _ph_ch
+    _p_psi = -1j * _dpsi_ch
+    _x_psi = _x_ch * _psi_ch
+    _ch_norm2 += (abs(_psi_ch) ** 2) * _sec2 * _dth_ch
+    _ch_x2 += (abs(_x_psi) ** 2) * _sec2 * _dth_ch
+    _ch_p2 += (abs(_p_psi) ** 2) * _sec2 * _dth_ch
+    _ch_imxp += (_x_psi.conjugate() * _p_psi).imag * _sec2 * _dth_ch
+_ch_dx_dp = math.sqrt((_ch_x2 / _ch_norm2) * (_ch_p2 / _ch_norm2))
+check("weak-CCR chirp psi(x)=e^{ix^2}/(1+x^2) obeys 2 Im<x psi, p psi>/||psi||^2 == 1 (exact hbar=1)",
+      2.0 * _ch_imxp / _ch_norm2, 1.0, rel_tol=1e-12)
+_x_far_ch = 1000.0
+_x_dpsi_far_sq = abs(_x_far_ch * (2j * _x_far_ch / (1.0 + _x_far_ch ** 2) - 2.0 * _x_far_ch / (1.0 + _x_far_ch ** 2) ** 2)) ** 2
+boolcheck("chirp has finite ||psi||^2 == ||x psi||^2 == pi/2, ||p psi||^2 == 9pi/4, Delta x Delta p == 3/sqrt(2) >= 1/2, while |x psi'(1000)|^2 -> 4 (x psi' not in L^2)",
+          abs(_ch_norm2 - 0.5 * math.pi) < 1e-12 and abs(_ch_x2 - 0.5 * math.pi) < 1e-12
+          and abs(_ch_p2 - 2.25 * math.pi) < 1e-12 and abs(_ch_dx_dp - 3.0 / math.sqrt(2.0)) < 1e-12
+          and abs(_x_dpsi_far_sq - 4.0) < 1e-4)
+# Discrete lattice counterexample (Codex M9): X|j> = a j|j>, P = hbar(S - S*)/(2 i a) on |0> gives Delta X == 0, Delta P == hbar/(sqrt(2) a)
+_a_lat_m9 = 1.0
+_lat_psi0 = {0: 1.0}
+_lat_X_mean = sum((_a_lat_m9 * j) * (v ** 2) for j, v in _lat_psi0.items())
+_lat_dX = math.sqrt(sum(((_a_lat_m9 * j - _lat_X_mean) ** 2) * (v ** 2) for j, v in _lat_psi0.items()))
+_lat_P_psi0 = {1: 1.0 / (2j * _a_lat_m9), -1: -1.0 / (2j * _a_lat_m9)}  # hbar = 1
+_lat_dP = math.sqrt(sum(abs(v) ** 2 for v in _lat_P_psi0.values()))
+mutant("discrete lattice X, P on |0> gives Delta X * Delta P == 0 < hbar/2 (proving continuum translation representation is an explicit premise)",
+       _lat_dX == 0.0 and abs(_lat_dP - 1.0 / math.sqrt(2.0)) < 1e-14 and _lat_dX * _lat_dP < 0.5)
 
 # eq:portal_areal_cap (octonionic_reality_full.tex L732)
 # States: Holographic areal expectation ceiling E[I_fib] = H(O_k) <= ln|O_k| <= c A/(4 Phi_vac), geometric-mean floor exp(-c A/(4 Phi_vac)), and counting (union) (1-delta)-confidence tail floor P[mu(F_k)/mu(F_0) >= delta exp(-c A/(4 Phi_vac))] >= 1 - delta.
@@ -1512,17 +1688,22 @@ N_pix_e = (lC_e / ell_P) ** 2
 u_self_e = 2.0 * (m_e_SI / m_P_SI) ** 2
 check("Compton pixel dilution N_pix(m_e) == 2 / u_self(m_e)", N_pix_e, 2.0 / u_self_e, rel_tol=1e-12)
 mutant("dropping factor 4 in c A / (4 Phi_vac) overestimates kugelblitz nats by 4x", abs(c_SI * A_kug / Phi_vac - 2.0 * math.pi) / (2.0 * math.pi) > 2.5)
-# Skewed d=600 partition demonstrating why positive slack s > 0 is required in P[I_fib > eta A + s] <= e^{-s} (I10.12 / M8)
+# Skewed d=600 partition demonstrating positive slack s > 0 on BOTH sides of jump threshold s_* = ln(599/594) (I10.12, I11.17 / Codex Minor 2)
 _d600 = 600
 _p600_hi, _p600_lo = 0.01, 0.99 / (_d600 - 1)
 _H600 = -(_p600_hi * math.log(_p600_hi) + (_d600 - 1) * _p600_lo * math.log(_p600_lo))
 _cap600 = math.log(_d600)
-_exc_mass_0 = (_d600 - 1) * _p600_lo if (-math.log(_p600_lo) > _cap600) else 0.0
-_slack_ok = all(((_p600_hi if -math.log(_p600_hi) > _cap600 + _sv else 0.0)
-                 + ((_d600 - 1) * _p600_lo if -math.log(_p600_lo) > _cap600 + _sv else 0.0)) <= math.exp(-_sv)
-                for _sv in (0.05, 0.5, 2.0))
-boolcheck("d=600 skewed partition obeys H < ln(600) and slack tail P[I_fib > ln(600) + s] <= e^{-s} for all s > 0",
-          _H600 < _cap600 and _slack_ok)
+_s_star600 = math.log(599.0 / 594.0)  # exact jump threshold ~ 0.0083822787528
+def _tail600(sv):
+    return ((_p600_hi if -math.log(_p600_hi) > _cap600 + sv else 0.0)
+            + ((_d600 - 1) * _p600_lo if -math.log(_p600_lo) > _cap600 + sv else 0.0))
+_exc_mass_0 = _tail600(0.0)
+_exc_below = _tail600(0.004)  # 0 < 0.004 < s_* -> nonzero tail 0.99 <= 594/599 < e^{-0.004}
+_exc_at_star = _tail600(_s_star600)
+_slack_ok = all(_tail600(_sv) <= math.exp(-_sv) for _sv in (0.001, 0.004, _s_star600 - 1e-12, _s_star600, 0.05, 0.5, 2.0))
+boolcheck("d=600 skewed partition obeys H < ln(600), nonzero tail 0.99 < e^{-s} for 0 < s < s_*, and 0 tail for s >= s_*",
+          _H600 < _cap600 and abs(_exc_below - 0.99) < 1e-15 and _exc_below <= 594.0 / 599.0 < math.exp(-0.004)
+          and _exc_at_star == 0.0 and _slack_ok)
 mutant("without slack s > 0, 99% of trials on skewed d=600 partition exceed ln(600) despite H < ln(600)",
        _exc_mass_0 == 0.99 and -math.log(_p600_lo) > _cap600)
 
@@ -1581,8 +1762,9 @@ def _dirichlet_sq(th):
     den = math.sin(0.5 * th)
     return (num * num) / (2.0 * math.pi * (2 * _K_dir + 1) * den * den)
 _p_hit_dir = simpson(_dirichlet_sq, -_delta_dir, _delta_dir, N=2000)
+_dir_cs_ceil = (2 * _K_dir + 1) * _delta_dir / math.pi
 boolcheck("Dirichlet K=20 hit prob (~0.3096) obeys Cauchy-Schwarz ceiling (2K+1)*delta/pi == 1/pi",
-          0.309 < _p_hit_dir < 1.0 / math.pi and 3.0 / math.pi < 1.0 and 1.0 / (4.0 * math.pi) < 0.5)
+          0.309 < _p_hit_dir < _dir_cs_ceil and abs(_dir_cs_ceil - 1.0 / math.pi) < 1e-15 and _p_hit_dir < 0.5)
 n_max_A = 2.0 * math.log2(c_SI * A_app / (4.0 * math.pi * Phi_vac)) - 4.0
 n_max_R = 4.0 * math.log2(R_app / ell_P) - 4.0
 check("n_max(A) == 4 log2(R/ell_P) - 4 at R=1 m", n_max_A, n_max_R, rel_tol=1e-13)
@@ -1698,8 +1880,9 @@ _g_bshift = lambda s: 3 * s * s - 2 * s * s * s
 _s_quarter = Fraction(1, 4)
 boolcheck("boundary-shifted g(s)=3s^2-2s^3 preserves complementarity g(1-s)==1-g(s) at s=1/4",
           _g_bshift(Fraction(1) - _s_quarter) == Fraction(1) - _g_bshift(_s_quarter))
+_E_bshift_q = 2 * _g_bshift(_s_quarter) - 1
 mutant("boundary-shifted g(s)=3s^2-2s^3 gives E(s=1/4) == -11/16 != -1/2 (discriminated by absolute Dirichlet baseline D2)",
-       2 * _g_bshift(_s_quarter) - 1 == Fraction(-11, 16) and Fraction(-11, 16) != Fraction(-1, 2))
+       _E_bshift_q == Fraction(-11, 16) and _E_bshift_q != (2 * _s_quarter - 1))
 # Mutant at theta=0 (a=b): anti-aligned singlet has S_7^min = 0, flipped sign gives S_7 = 1 > 0
 psi_a0 = oconj(omul(a_u, L_u))
 mutant("flipped boundary sign gives nonzero action 1 != 0 for anti-aligned singlet at theta=0",
@@ -1914,7 +2097,8 @@ mutant("uncalibrated non-Haar radial U ~ Unif[0.4,0.6] breaks Gram rep and reach
 # Mutant: PR-box S=4 gives strictly negative SOS value 8 - 8 sqrt(2) < -3.
 eq("eq:tsirelson_sos", 867, "Hurwitz sum-of-squares Tsirelson bound 8 -/+ 2 sqrt(2) S >= 0")
 check("Tsirelson SOS saturates to 0 at S=-2 sqrt(2)", 8.0 + 2.0 * math.sqrt(2.0) * S_chsh, 0.0, abs_tol=1e-13)
-mutant("PR-box S=4 fails Hurwitz SOS (8 - 8 sqrt(2) < 0)", 8.0 - 2.0 * math.sqrt(2.0) * 4.0 < -3.0)
+_S_pr_box = 4.0
+mutant("PR-box S=4 fails Hurwitz SOS (8 - 8 sqrt(2) < 0)", (8.0 - 2.0 * math.sqrt(2.0) * _S_pr_box) < -3.0 and abs(S_chsh) < _S_pr_box)
 
 # eq:ctd_no_randomness (octonionic_reality_full.tex L893)
 # States: Every CTD-computable sequence satisfies K_TM(omega_{1..n}|n) <= |M|+O(1) and is defeated exponentially by exact computable martingale d_M(omega_{1..n}) = 2^n.
@@ -1960,22 +2144,27 @@ frac_compressible = Fraction(max_short_progs, total_strings)
 frac_incompressible = Fraction(1, 1) - frac_compressible
 boolcheck("Kraft compressible fraction strictly < 2^{-c} = 1/16", frac_compressible < Fraction(1, 1 << c_slack))
 boolcheck("incompressible fraction strictly > 1 - 2^{-c} = 15/16", frac_incompressible > Fraction(15, 16))
-# All-prefix disjoint cylinder union via prefix minimization B_c (I10.16 / M12):
-# Candidate compressible strings at c=2: "0000" (|p|=1 < 4-2), "10100" (|p|=2 < 5-2), plus extensions "00000", "00001".
-_cand_bad = [("0000", 1), ("10100", 2), ("00000", 2), ("00001", 2)]
+# All-prefix disjoint cylinder union via realizable prefix-free code B_c (I11.14 / Codex M10):
+# Explicit prefix-free code {"0" -> "0000", "10" -> "10100", "110" -> "000000", "111" -> "000001"} (Kraft mass == 1, strict |c| < |s| - 2 at c=2).
+_cand_bad = [("0000", "0"), ("10100", "10"), ("000000", "110"), ("000001", "111")]
+_cand_codes = [cd for _, cd in _cand_bad]
+_codes_pf = all(not (c1 != c2 and c2.startswith(c1)) for c1 in _cand_codes for c2 in _cand_codes)
+_kraft_code_sum = sum(Fraction(1, 1 << len(cd)) for cd in _cand_codes)
+_strict_def_ok = all(len(cd) < len(s) - 2 for s, cd in _cand_bad)
 _cand_strs = [s for s, _ in _cand_bad]
-_prefix_min = [(s, pl) for s, pl in _cand_bad if not any(s != t and s.startswith(t) for t in _cand_strs)]
+_prefix_min = [(s, cd) for s, cd in _cand_bad if not any(s != t and s.startswith(t) for t in _cand_strs)]
 _mu_disj = sum(Fraction(1, 1 << len(s)) for s, _ in _prefix_min)
-_kraft_rhs = Fraction(1, 1 << 2) * sum(Fraction(1, 1 << pl) for _, pl in _prefix_min)
+_kraft_rhs = Fraction(1, 1 << 2) * sum(Fraction(1, 1 << len(cd)) for _, cd in _prefix_min)
 _mu_double_cnt = sum(Fraction(1, 1 << len(s)) for s, _ in _cand_bad)
-boolcheck("prefix-minimal disjoint cylinder union has exact measure 3/32 <= 2^{-2} * (3/4) = 3/16 <= 2^{-2}",
-          len(_prefix_min) == 2 and _mu_disj == Fraction(3, 32) and _mu_disj <= _kraft_rhs <= Fraction(1, 4))
-mutant("omitting prefix minimization double-counts extensions of '0000' (5/32 != 3/32)", _mu_double_cnt > _mu_disj)
+boolcheck("realizable prefix-free code (Kraft mass == 1) yields prefix-minimal disjoint cylinder mass 3/32 <= 2^{-2}*(3/4) = 3/16 <= 2^{-2}",
+          _codes_pf and _kraft_code_sum == Fraction(1) and _strict_def_ok and len(_prefix_min) == 2
+          and _mu_disj == Fraction(3, 32) and _mu_disj <= _kraft_rhs <= Fraction(1, 4))
+mutant("omitting prefix minimization double-counts extensions of '0000' (1/8 != 3/32)", _mu_double_cnt == Fraction(1, 8) and _mu_double_cnt > _mu_disj)
 non_prefix_kraft = sum(Fraction(1 << k, 1 << k) for k in range(1, 5))
 mutant("non-prefix code sum violates Kraft inequality (> 1)", non_prefix_kraft > Fraction(1, 1))
 
 # eq:deterministic_outcome_readout (octonionic_reality_full.tex L911)
-# States: Deterministic non-random 7D interval readout a* = a iff U(Lambda*) = G_Beta(|lambda_4*|^2) in [sum_{b<a} p_b, sum_{b<=a} p_b).
+# States: Total deterministic 7D Borel selector a* = a iff U(Lambda*) = G_Beta(|lambda_4*|^2) in [sum_{b<a} p_b, sum_{b<=a} p_b) or (U(Lambda*) in N and a = a_0).
 # Derived from: eq:beta_cdf, eq:oct_bell_constructive_map
 # Test: Exact rational 7D points t = |lambda_4*|^2 in {0, 7/16, 3/4, 15/16} (with rational sqrt(1-t) in {1, 3/4, 1/2, 1/4}) evaluated under G_Beta(t) = 1 - (1-t)^{3/2}(1 + 3t/2) select unique outcomes for Born partition (1/4, 1/2, 1/4).
 # Mutant: Dropping the transverse fiber (lambda_4 === 0 -> t === 0 -> U === 0) locks all outcomes to a* = 0 regardless of Born weights.
@@ -2275,24 +2464,40 @@ for _bit_k in range(64):
 check("64-step binary prefix-tree cylinder bisection yields exact measure 2^{-64}", _hi_cyl - _lo_cyl, Fraction(1, 1 << 64))
 _rH_exact = Fraction(13725 * 10**63, 1616255)
 _rObs_exact = Fraction(44 * 10**66, 1616255)
-boolcheck("exact rational Hubble enclosure 2^809 < (R_H/ell_P)^4 < 2^810 (L_max<=805; canonical d<=401, aggregate d<=804)",
-          (1 << 809) < _rH_exact**4 < (1 << 810) and 2 * 401 + 2 <= 805 < 2 * 402 + 2 and 804 + 1 <= 805 < 805 + 1)
-boolcheck("exact rational particle-horizon enclosure 2^816 < (R_obs/ell_P)^4 < 2^817 (L_max<=812; canonical d<=405, aggregate d<=811)",
-          (1 << 816) < _rObs_exact**4 < (1 << 817) and 2 * 405 + 2 <= 812 < 2 * 406 + 2 and 811 + 1 <= 812 < 812 + 1)
+_L_H_int = int(math.floor(4.0 * math.log2(float(_rH_exact)) - 4.0))
+_L_Obs_int = int(math.floor(4.0 * math.log2(float(_rObs_exact)) - 4.0))
+boolcheck("exact rational Hubble enclosure 2^809 < (R_H/ell_P)^4 < 2^810 (B_poly<=805; canonical d<=401, aggregate d<=804)",
+          (1 << 809) < _rH_exact**4 < (1 << 810) and _L_H_int == 805
+          and 2 * 401 + 2 <= _L_H_int < 2 * 402 + 2 and 804 + 1 <= _L_H_int < 805 + 1)
+boolcheck("exact rational particle-horizon enclosure 2^816 < (R_obs/ell_P)^4 < 2^817 (B_poly<=812; canonical d<=405, aggregate d<=811)",
+          (1 << 816) < _rObs_exact**4 < (1 << 817) and _L_Obs_int == 812
+          and 2 * 405 + 2 <= _L_Obs_int < 2 * 406 + 2 and 811 + 1 <= _L_Obs_int < 812 + 1)
 _pi_lo_f, _pi_hi_f = Fraction(3141592, 10**6), Fraction(3141593, 10**6)
 _polyH_lo = (_rH_exact**4) * (1 + (_rH_exact**2) / _pi_hi_f) ** 2
 _polyH_hi = (_rH_exact**4) * (1 + (_rH_exact**2) / _pi_lo_f) ** 2
-boolcheck("exact rational full Hubble multi-shot polynomial 2^1615 < r_H^4 (1 + r_H^2/pi)^2 < 2^1616 (L_max^(N)<=1611; canonical d<=804, aggregate d<=1610)",
-          (1 << 1615) < _polyH_lo < _polyH_hi < (1 << 1616) and 2 * 804 + 2 <= 1611 < 2 * 805 + 2 and 1610 + 1 <= 1611 < 1611 + 1)
+_L_HN_int = (_polyH_lo.numerator // _polyH_lo.denominator).bit_length() - 1 - 4
+boolcheck("exact rational full Hubble multi-shot polynomial 2^1615 < r_H^4 (1 + r_H^2/pi)^2 < 2^1616 (B_poly^(N)<=1611; canonical d<=804, aggregate d<=1610)",
+          (1 << 1615) < _polyH_lo < _polyH_hi < (1 << 1616) and _L_HN_int == 1611
+          and 2 * 804 + 2 <= _L_HN_int < 2 * 805 + 2 and 1610 + 1 <= _L_HN_int < 1611 + 1)
+_par_j_fac = 3.0 / (2.0 * math.pi)
 boolcheck("parallel J-pointer factor 3/(2 pi) < 1/2 preserves single-shot ceiling unchanged",
-          3.0 / (2.0 * math.pi) < 0.5)
+          _par_j_fac < 0.5 and abs(_par_j_fac - 0.477464829275686) < 1e-12)
+# Sharper analytic Tier-3 bound B_sharp = 2 log2[2 N (X + 1)/pi] - 4 vs polynomial bound B_poly (I11.17 / Codex Tier-3 note):
+_X_hubble = float(_rH_exact ** 2)
+_B_sharp_H = 2.0 * math.log2(2.0 * (_X_hubble + 1.0) / math.pi) - 4.0
+_N_hubble_max = 1.0 + _X_hubble / math.pi
+_B_sharp_HN = 2.0 * math.log2(2.0 * _N_hubble_max * (_X_hubble + 1.0) / math.pi) - 4.0
+_p_hit_x100_k3 = 7.0 * math.atan(2.0 ** (-6.5)) / math.pi  # X=100, K=3, N=1 at n=9 -> 0.024617 << 1/2
+boolcheck("sharper analytic Tier-3 bounds give Hubble B_sharp ~ 804.304 (<= 804) & multi-shot ~ 1610.608 (<= 1610); loose bound n=9 at X=100,K=3 has P_hit ~ 0.0246 << 1/2",
+          804.30 < _B_sharp_H < 804.31 and 1610.60 < _B_sharp_HN < 1610.62 and abs(_p_hit_x100_k3 - 0.0246170) < 1e-6)
 # Exact multi-proof geometric tail sum__{n>=d} 2^n 2^{-(2n+2)} == 2^{-(d+1)} and Codex/Gemini 803-bit counterexample
 _d_ex = 803
 _p1_all_803 = Fraction(1 << _d_ex, 1 << (2 * _d_ex + 2))  # accepting all 2^803 strings of length 803 -> 2^{-805}
 check("all 2^803 strings of length 803 have exact aggregate Kraft weight 2^{-805} (L=805 <= 805, d=803 > 401)",
       _p1_all_803, Fraction(1, 1 << 805))
+_d_agg_cap = int(4.0 * math.log2(float(_rH_exact)) - 5.0)
 boolcheck("unconditional multi-proof geometric tail bound 2^{-(d+1)} holds strictly at d=803",
-          _p1_all_803 <= Fraction(1, 1 << (_d_ex + 1)) and _d_ex <= 804)
+          _p1_all_803 <= Fraction(1, 1 << (_d_ex + 1)) and _d_ex <= _d_agg_cap)
 mutant("multi-proof aggregate weight violates naive single-proof bound 2*d+2 <= L (803 > 401 despite L=805)",
        _p1_all_803 == Fraction(1, 1 << 805) and 2 * _d_ex + 2 > 805)
 # Real (non-integer) L = -log2(p_1) check: 3 * 2^801 strings of length 803 gives L = 805.415037 < 805.6071 while > 805 (yet d = 803 <= 804 still holds)
@@ -2344,7 +2549,8 @@ boolcheck("all 6 pairwise TV distances of symmetric 4-state witness equal (sqrt(
 # General measured-violation Hall floor D_TV >= (|S| - 2)/6 at Storz et al. point estimate S = 2.0747
 _D_storz_hall = (Fraction(20747, 10000) - Fraction(2, 1)) / Fraction(6, 1)
 check("measured-violation Hall floor at Storz S = 2.0747 equals 0.01245 (1.245%)", _D_storz_hall, Fraction(249, 20000))
-mutant("D_TV = 0 gives S <= 2 < 2 sqrt(2)", 2.0 + 6.0 * 0.0 < 2.0 * math.sqrt(2.0))
+_D_zero_hall = 0.0
+mutant("D_TV = 0 gives S <= 2 < 2 sqrt(2)", (2.0 + 6.0 * _D_zero_hall) < _hall_S)
 
 # eq:wigner_friend_associator (octonionic_reality_full.tex L1131)
 # States: Exact 3-body Wigner's-Friend associator norm |[Lambda_sys, Lambda_app, Lambda_obs]| = 2 |Lambda_sys x_3 Lambda_app| |Lambda_obs_perp| = 2 sin(theta_sa) |Lambda_obs_perp|.
@@ -2971,8 +3177,10 @@ for _tsa in _s64_assoc.values():
 _log10_p108 = math.log10(_P108_exact.numerator) - math.log10(_P108_exact.denominator)
 check("exact one-shot-per-setting max signed excursion sum across 64 settings == +108", _max_payoff_sum, Fraction(108))
 check("exact rational product associative C(phi_perp=0) one-shot log10 P(Q_hat == +108) == -61.3117007290124",
-      _log10_p108, -61.3117007290124, abs_tol=1e-11)
-# Exact Cartan boost D = diag(k, k^{-1}, 1) at k = 101/100 (I9.2 / I10.2 / C2):
+      _log10_p108, -61.3117007290124, abs_tol=1e-11, rel_tol=0.0)
+mutant("3e-11 perturbation on log10 P(Q_hat == +108) fails strict abs_tol=1e-11 check (rel_tol=0.0)",
+       abs((_log10_p108 + 3e-11) - (-61.3117007290124)) > 1e-11)
+# Exact Cartan boost D = diag(k, k^{-1}, 1) at k = 101/100 (I9.2 / I10.2 / I11.6 / I11.7):
 # nonzero Sorkin I_3 = -90677800/41638586246230701 with Gisin shift 0.009949 < 0.01 (within 0.01 equivalence band)
 def _sorkin_boost_I3(k_val):
     dv = [k_val, Fraction(1) / k_val, Fraction(1)]
@@ -2985,32 +3193,136 @@ _gisin_r92 = (_k_r92 ** 4 - Fraction(1)) / (2 * (_k_r92 ** 4 + Fraction(1)))
 check("Cartan boost k=101/100 exact rational Sorkin I_3 == -90677800/41638586246230701",
       _I3_r92, Fraction(-90677800, 41638586246230701))
 check("unboosted k=1 Cartan Sorkin I_3 == 0 identically", _sorkin_boost_I3(Fraction(1)), Fraction(0))
-# Table-level O5 joint-region intersection check (I10.2 / C2): k=101/100 survives O5 region (I3_rad=1e-10, Gisin_margin=0.01) & fails disjoint region
-_O5_I3_box = (float(_I3_r92) - 1e-10, float(_I3_r92) + 1e-10)
+# Table-level O5 joint-region intersection check with independently fixed box [-1e-8, 0] (Claude F3) + O2 tilted-region mutant (I11.6 / Codex M1):
+_O5_I3_fixed = (-1e-8, 0.0)
 _O5_disj_box = (1e-5, 2e-5)
-_in_O5_overlap = (_O5_I3_box[0] <= float(_I3_r92) <= _O5_I3_box[1]) and (float(_gisin_r92) <= 0.01)
+_in_O5_overlap = (_O5_I3_fixed[0] <= float(_I3_r92) <= _O5_I3_fixed[1]) and (float(_gisin_r92) <= 0.01)
 _in_O5_disj = (_O5_disj_box[0] <= float(_I3_r92) <= _O5_disj_box[1]) and (float(_gisin_r92) <= 0.01)
-boolcheck("O5 attainable-vector rule retains k=101/100 on overlapping region and rejects it on disjoint region",
+boolcheck("O5 attainable-vector rule retains k=101/100 on fixed region [-1e-8,0] and rejects it on disjoint region",
           _in_O5_overlap and not _in_O5_disj and abs(float(_gisin_r92) - 0.0099490175) < 1e-8)
-# Combined weight+probability systematic triangle bound on H_4(R) rank-(2,1) misweight (I10.6 / M2):
-# |w_hat.p' - w.p| <= sum|w_hat_i||p'_i - p_i| + sum|w_hat_i - w_i|p_i bounds |-4/81| even at p' == p (dp == 0)!
-_h4_wrong_val = _eval_Q4(_ma(_ms(Fraction(1, 2), _Qp4), _Qm4, Fraction(-1)))
-_h4_p_plus_part = _eval_Q4(_ms(Fraction(1, 2), _Qp4))  # (1/2) contribution when misweighted by 1 instead of 2 -> delta_w = 1
-_h4_wt_bound = abs(Fraction(1) * _h4_p_plus_part)
-boolcheck("combined weight+probability bound covers rank-misweight offset |-4/81| at Delta p == 0 on H_4(R)",
-          abs(_h4_wrong_val) == Fraction(4, 81) and abs(_h4_wrong_val) <= _h4_wt_bound)
-# Real shared-flag countermodel for complex 2-qubit probabilities outside independent-source real tensor networks (I10.7 / M3):
+# Codex M1 tilted correlated confidence region C = {(q0+x, 0.01+y): |x| <= 0.001, |y - 10x| <= 0.0001}:
+# both marginals match (q0 in proj_q(C) at x=0, 0 in proj_c(C) at x=-0.001,y=-0.01), yet (q0, 0) not in C!
+_q0_m1 = Fraction(1408, 15625)
+def _in_tilted_C(q_v, c_v):
+    xv, yv = q_v - _q0_m1, c_v - Fraction(1, 100)
+    return abs(xv) <= Fraction(1, 1000) and abs(yv - 10 * xv) <= Fraction(1, 10000)
+mutant("tilted correlated confidence region passes both marginal projections yet excludes joint point (q0, 0) (V_10 == empty)",
+       _in_tilted_C(_q0_m1, Fraction(1, 100)) and _in_tilted_C(_q0_m1 - Fraction(1, 1000), Fraction(0))
+       and not _in_tilted_C(_q0_m1, Fraction(0)))
+# Codex M2 nonlinear spinor h = eps <Z>^2 / 2 & spectator-qubit 3-path test (I11.7):
+# Bloch rotation about z by 2 eps t n_z leaves both Z- and X-ensembles stationary (Delta P_Gisin == 0), while antipodal (1,0,1)/sqrt(2) vs Z yields sin(sqrt(2) eps t)/(2 sqrt(2)) ~ 0.349228 at eps t = 1.
+def _nl_bloch_evolve(nx, ny, nz, et):
+    ang = 2.0 * et * nz
+    ca_n, sa_n = math.cos(ang), math.sin(ang)
+    return (ca_n * nx - sa_n * ny, sa_n * nx + ca_n * ny, nz)
+_z_ens_y = 0.5 * (_nl_bloch_evolve(0.0, 0.0, 1.0, 1.0)[1] + _nl_bloch_evolve(0.0, 0.0, -1.0, 1.0)[1])
+_x_ens_y = 0.5 * (_nl_bloch_evolve(1.0, 0.0, 0.0, 1.0)[1] + _nl_bloch_evolve(-1.0, 0.0, 0.0, 1.0)[1])
+_s2_m2 = 1.0 / math.sqrt(2.0)
+_diag_ens_y = 0.5 * (_nl_bloch_evolve(_s2_m2, 0.0, _s2_m2, 1.0)[1] + _nl_bloch_evolve(-_s2_m2, 0.0, -_s2_m2, 1.0)[1])
+_gisin_diag_m2 = 0.5 * (_diag_ens_y - _z_ens_y)
+check("nonlinear spinor h=eps<Z>^2/2 at eps*t=1 gives antipodal-vs-Z Gisin contrast sin(sqrt(2))/(2 sqrt(2)) ~ 0.349228",
+      _gisin_diag_m2, math.sin(math.sqrt(2.0)) / (2.0 * math.sqrt(2.0)), rel_tol=1e-14)
+mutant("nonlinear spinor h=eps<Z>^2/2 leaves both Z- and X-ensembles stationary (0 Gisin contrast on Z vs X)",
+       abs(_z_ens_y) < 1e-15 and abs(_x_ens_y) < 1e-15 and _gisin_diag_m2 > 0.34)
+# Spectator-qubit + nonlinear-path control (I11.7 / Codex M2): normalized D on 3-path sector gives I_3 != 0 while independent spectator qubit stays strictly invariant
+_rho_spec_in = [[Fraction(3, 4), Fraction(1, 4)], [Fraction(1, 4), Fraction(1, 4)]]
+_p_path_all = Fraction(1, 3) * ((_k_r92 + Fraction(1) / _k_r92 + Fraction(1)) ** 2) / (_k_r92 ** 2 + Fraction(1) / (_k_r92 ** 2) + Fraction(1))
+_rho_spec_out = [[_rho_spec_in[r][c] * _p_path_all / _p_path_all for c in range(2)] for r in range(2)]
+mutant("nonlinear 3-path filter yields I_3 != 0 while leaving an independent spectator qubit strictly invariant (routes unlocalized I_3 to O5)",
+       _I3_r92 != Fraction(0) and _rho_spec_out == _rho_spec_in)
+# Full 864-term exact Fraction weight+probability systematic triangle bound on rank-(2,1) H_4(R) fixture (I11.11 / Codex M7 + Gemini M11.3):
+_I4_m7 = [[Fraction(1) if i == j else Fraction(0) for j in range(4)] for i in range(4)]
+def _sp4_m7(X):
+    X2 = _mm(X, X)
+    return _ms(Fraction(1, 2), _ma(X2, X)), _ma(_I4_m7, X2, Fraction(-1)), _ms(Fraction(1, 2), _ma(X2, X, Fraction(-1)))
+def _U4_m7(P, Y):
+    return _mm(_mm(P, Y), P)
+_Pp4, _, _Pm4 = _sp4_m7(_A4)
+_Rp4, _, _Rm4 = _sp4_m7(_C4)
+_rho_p4, _rho_m4 = _ms(Fraction(1, 2), _Qp4), _Qm4
+_LA4_m7 = [(Fraction(1, 2), _Pp4), (Fraction(-1, 2), _ma(_I4_m7, _Pp4, Fraction(-1))),
+           (Fraction(-1, 2), _Pm4), (Fraction(1, 2), _ma(_I4_m7, _Pm4, Fraction(-1)))]
+_Ut4_m7 = lambda Xp, Xm: [(Fraction(2), Xp), (Fraction(2), Xm), (Fraction(-1), _ma(Xp, Xm))]
+_w_true_4, _w_hat_4, _p_true_4 = [], [], []
+for _rt4, _rh4, _r4 in [(Fraction(2), Fraction(1), _rho_p4), (Fraction(-1), Fraction(-1), _rho_m4)]:
+    for _w04, _pi04 in _LA4_m7:
+        _s04 = _U4_m7(_pi04, _r4)
+        for _w14, _pi14 in _Ut4_m7(_Rp4, _Rm4):
+            _s14 = _U4_m7(_pi14, _s04)
+            for _w24, _piA4 in _Ut4_m7(_Pp4, _Pm4):
+                for _w34, _piB4 in _Ut4_m7(_Qp4, _Qm4):
+                    _sBA4, _sAB4 = _U4_m7(_piB4, _U4_m7(_piA4, _s14)), _U4_m7(_piA4, _U4_m7(_piB4, _s14))
+                    for _cr24, _rl4 in [(Fraction(1), _Rp4), (Fraction(-1), _Rm4)]:
+                        _fac4 = _w04 * _w14 * _w24 * _w34 * _cr24
+                        _pba4, _pab4 = _mtr(_mm(_rl4, _sBA4)), _mtr(_mm(_rl4, _sAB4))
+                        _w_true_4.extend([_rt4 * _fac4, -_rt4 * _fac4])
+                        _w_hat_4.extend([_rh4 * _fac4, -_rh4 * _fac4])
+                        _p_true_4.extend([_pba4, _pab4])
+_wp_4 = sum(w * p for w, p in zip(_w_true_4, _p_true_4))
+_whp_4 = sum(wh * p for wh, p in zip(_w_hat_4, _p_true_4))
+_wt_rhs_4 = sum(abs(wh - w) * p for wh, w, p in zip(_w_hat_4, _w_true_4, _p_true_4))
+check("864-term H_4(R) exact true sum w.p == 0", _wp_4, Fraction(0))
+check("864-term H_4(R) misweighted sum w_hat.p == -4/81", _whp_4, Fraction(-4, 81))
+check("864-term H_4(R) exact termwise weight-error RHS sum |w_hat_i - w_i| p_i == 33101896/4782969",
+      _wt_rhs_4, Fraction(33101896, 4782969))
+# Combined case (Codex M7): decrease tracked outcome (w_hat=4, p=8192/4782969) by 1/100000 (mass moved to zero-score outcome)
+_idx_m7 = next(i for i, (wh, p) in enumerate(zip(_w_hat_4, _p_true_4)) if wh == Fraction(4) and p == Fraction(8192, 4782969))
+_p_pert_4 = _p_true_4[:]
+_p_pert_4[_idx_m7] -= Fraction(1, 100000)
+_comb_lhs_4 = abs(sum(wh * pp for wh, pp in zip(_w_hat_4, _p_pert_4)) - _wp_4)
+_prob_rhs_4 = sum(abs(wh) * abs(pp - pt) for wh, pp, pt in zip(_w_hat_4, _p_pert_4, _p_true_4))
+_prob_only_lhs_4 = abs(sum(w * pp for w, pp in zip(_w_true_4, _p_pert_4)) - _wp_4)
+_prob_only_rhs_4 = sum(abs(w) * abs(pp - pt) for w, pp, pt in zip(_w_true_4, _p_pert_4, _p_true_4))
+boolcheck("combined 864-term triangle bound holds on combined (100081/2025000 <= 1/25000 + 33101896/4782969) and prob-only cases",
+          _comb_lhs_4 == Fraction(100081, 2025000) and _prob_rhs_4 == Fraction(1, 25000)
+          and _comb_lhs_4 <= _prob_rhs_4 + _wt_rhs_4 and _prob_only_lhs_4 <= _prob_only_rhs_4)
+mutant("omitting weight-error term fails at Delta p == 0 (prob-only RHS 0 < 4/81); omitting prob-error term fails at w_hat == w (0 < prob shift)",
+       Fraction(0) < abs(_whp_4 - _wp_4) and Fraction(0) < _prob_only_lhs_4)
+# Explicit 16x16 real positive trace-1 shared-flag state rho_tilde = (1/2)(P+ x P+ x rho + P- x P- x rho_bar) & real local effects (I11.12 / Codex M8):
 _s2_m3 = math.sqrt(2.0)
 _E1_m3 = [[0.5, (1.0 - 1j) / (2.0 * _s2_m3)], [(1.0 + 1j) / (2.0 * _s2_m3), 0.5]]
 _E2_m3 = [[0.5, -0.5j], [0.5j, 0.5]]
 _psi_m3 = [1.0 / _s2_m3, 0j, 0j, 1j / _s2_m3]
-_p_cx_m3 = sum(_psi_m3[2 * a + b].conjugate() * _E1_m3[a][c] * _E2_m3[b][d] * _psi_m3[2 * c + d]
-               for a in range(2) for b in range(2) for c in range(2) for d in range(2)).real
-# Real shared-flag average (1/2)[Tr(rho (E1 x E2)) + Tr(conj(rho) (conj(E1) x conj(E2)))] == Re[Tr(rho (E1 x E2))] == _p_cx_m3 identically
-_p_rf_m3 = 0.5 * (_p_cx_m3 + sum(_psi_m3[2 * a + b] * _E1_m3[a][c].conjugate() * _E2_m3[b][d].conjugate() * _psi_m3[2 * c + d].conjugate()
-                                 for a in range(2) for b in range(2) for c in range(2) for d in range(2)).real)
-check("shared-flag real state reproduces complex joint probability 0.4267766953 (requiring independent-source network premise)",
-      _p_rf_m3, 0.4267766953, abs_tol=1e-9)
+def _kron_c(A, B):
+    ra, ca, rb, cb = len(A), len(A[0]), len(B), len(B[0])
+    return [[A[i // rb][j // cb] * B[i % rb][j % cb] for j in range(ca * cb)] for i in range(ra * rb)]
+_Pp_fl = [[0.5, -0.5j], [0.5j, 0.5]]
+_Pm_fl = [[0.5, 0.5j], [-0.5j, 0.5]]
+_rho4_m3 = [[_psi_m3[i] * _psi_m3[j].conjugate() for j in range(4)] for i in range(4)]
+_rho4b_m3 = [[x.conjugate() for x in row] for row in _rho4_m3]
+_T1_16 = _kron_c(_kron_c(_Pp_fl, _Pp_fl), _rho4_m3)
+_T2_16 = _kron_c(_kron_c(_Pm_fl, _Pm_fl), _rho4b_m3)
+_R16_c = [[0.5 * (_T1_16[i][j] + _T2_16[i][j]) for j in range(16)] for i in range(16)]
+_R16_im = max(abs(_R16_c[i][j].imag) for i in range(16) for j in range(16))
+_R16_real = [[_R16_c[i][j].real for j in range(16)] for i in range(16)]
+_R16_sym = max(abs(_R16_real[i][j] - _R16_real[j][i]) for i in range(16) for j in range(16))
+_R16_tr = sum(_R16_real[i][i] for i in range(16))
+# Explicit real rank-2 PSD factorization R16 == 0.5*(u_re u_re^T + u_im u_im^T) certifying positive semidefiniteness (eigenvalues {1/2, 1/2, 0})
+_yp_m3 = [1.0 / _s2_m3, 1j / _s2_m3]
+_v16_m3 = [_yp_m3[a] * _yp_m3[b] * _psi_m3[c] for a in range(2) for b in range(2) for c in range(4)]
+_ure16 = [_s2_m3 * z.real for z in _v16_m3]
+_uim16 = [_s2_m3 * z.imag for z in _v16_m3]
+_R16_psd_err = max(abs(_R16_real[i][j] - 0.5 * (_ure16[i] * _ure16[j] + _uim16[i] * _uim16[j])) for i in range(16) for j in range(16))
+_E1b_m3 = [[x.conjugate() for x in row] for row in _E1_m3]
+_E2b_m3 = [[x.conjugate() for x in row] for row in _E2_m3]
+_M16_c = [[0j] * 16 for _ in range(16)]
+for _FA, _EA in ((_Pp_fl, _E1_m3), (_Pm_fl, _E1b_m3)):
+    for _FB, _EB in ((_Pp_fl, _E2_m3), (_Pm_fl, _E2b_m3)):
+        _blk16 = _kron_c(_kron_c(_FA, _FB), _kron_c(_EA, _EB))
+        for _i16 in range(16):
+            for _j16 in range(16):
+                _M16_c[_i16][_j16] += _blk16[_i16][_j16]
+_M16_im = max(abs(_M16_c[i][j].imag) for i in range(16) for j in range(16))
+_M16_real = [[_M16_c[i][j].real for j in range(16)] for i in range(16)]
+_p_rf_16 = sum(_R16_real[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
+_R16_dec = _kron_c([[0.25 if i == j else 0.0 for j in range(4)] for i in range(4)],
+                   [[_rho4_m3[i][j].real for j in range(4)] for i in range(4)])
+_p_dec_16 = sum(_R16_dec[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
+boolcheck("16x16 real symmetric PSD trace-1 shared-flag state & real local effects reproduce complex joint probability 0.4267766953",
+          _R16_im < 1e-15 and _M16_im < 1e-15 and _R16_sym < 1e-15 and _R16_psd_err < 1e-15 and abs(_R16_tr - 1.0) < 1e-15
+          and abs(_p_rf_16 - 0.426776695296637) < 1e-12)
+mutant("decorrelated flag state (I_4/4) x Re(rho) drops joint probability to 0.25 != 0.4267766953",
+       abs(_p_dec_16 - 0.25) < 1e-14 and abs(_p_rf_16 - _p_dec_16) > 0.17)
 mutant("octonionic e4 breaks associative null", q_direct != 0)
 
 # eq:glennie_poly (octonionic_reality_full.tex L1358)
@@ -3266,8 +3578,10 @@ boolcheck("exact Q(sqrt(2),sqrt(3)) global-max 64-setting variance V_64^max == 3
           _V64_k == _Q23(Fraction(36466, 729)) and all(_v.is_rat() for _v in _vlist_k))
 _qmax_rat = Fraction(4, 27)
 _V64max_rat = _V64_k.v[0]
+_M64max_ceil = int((25 * _V64max_rat + _qmax_rat ** 2 - Fraction(1, 10**18)) // (_qmax_rat ** 2))
 boolcheck("exact integer global-max uniform ceiling 56979/setting (total 3646656)",
-          56978 * (_qmax_rat ** 2) < 25 * _V64max_rat <= 56979 * (_qmax_rat ** 2) and 64 * 56979 == 3646656)
+          (_M64max_ceil - 1) * (_qmax_rat ** 2) < 25 * _V64max_rat <= _M64max_ceil * (_qmax_rat ** 2)
+          and _M64max_ceil == 56979 and len(_s64k) * _M64max_ceil == 3646656)
 # Certified math.isqrt interval enclosures on all 64 exact rational variances v_s -> Neyman continuous lower bound & feasible integer allocation
 _r2_iv = _iv_sqrt_frac(Fraction(2), Fraction(2))
 _r3_iv = _iv_sqrt_frac(Fraction(3), Fraction(3))
@@ -3308,14 +3622,16 @@ _Vi_k = _K0
 for _wk, _pk in zip(_wtk, _prk):
     _Vi_k = _Vi_k + _Q23(_wk * _wk) * _pk * (_K1 - _pk)
 _Vi_lo, _Vi_hi = _k_iv(_Vi_k)
+_M864max_ceil = math.ceil(float(25 * _Vi_hi / (_qmax_rat ** 2)))
 boolcheck("certified global-max independent-binomial ceiling == 56246/term (total 48596544)",
-          56245 * (_qmax_rat ** 2) < 25 * _Vi_lo and 25 * _Vi_hi <= 56246 * (_qmax_rat ** 2) and 864 * 56246 == 48596544)
+          (_M864max_ceil - 1) * (_qmax_rat ** 2) < 25 * _Vi_lo and 25 * _Vi_hi <= _M864max_ceil * (_qmax_rat ** 2)
+          and _M864max_ceil == 56246 and len(_wtk) * _M864max_ceil == 48596544)
 # Negative-control mutant: Python Decimal.Context.sqrt ignores ROUND_CEILING (always half-even), failing hi^2 >= 2/3
 _ctx_ceil_bad = Context(prec=28, rounding=ROUND_CEILING)
 _dec_bad_hi = _ctx_ceil_bad.sqrt(_ctx_ceil_bad.divide(Decimal(2), Decimal(3)))
 mutant("Decimal.Context.sqrt ignores ROUND_CEILING (gives hi^2 < 2/3), proving why math.isqrt rational squaring is required",
        Fraction(_dec_bad_hi) ** 2 < Fraction(2, 3))
-mutant("suboptimal rational witness < 4/27", float(Fraction(1408, 15625)) < 4.0 / 27.0 - 0.05)
+mutant("suboptimal rational witness < 4/27", float(q_direct) < q_max_eval - 0.05)
 
 # eq:glennie_mixing (octonionic_reality_full.tex L1370)
 # States: Exact quadratic mixing law (1408/15625) sin^2 phi_perp and A <-> B antisymmetry.
@@ -3461,6 +3777,21 @@ _om_iso_2 = float(_a_iso_2) ** (-1.5)
 check("distinct-eccentricity isochronous Kepler orbits (e=0 vs e=1/2, equal a=1) have zero frequency shear", _om_iso_1 - _om_iso_2, 0.0, abs_tol=1e-15)
 mutant("zero third-body force F_3 = 0 restores {A_12, H} == 0",
        [a + b for a, b in zip(_v3cross([Fraction(0)] * 3, L_k), _v3cross(p_k, _v3cross(r_k, [Fraction(0)] * 3)))] == [Fraction(0)] * 3)
+# Special closed-form homographic 3-body control: Lagrange equilateral circular triangle (G=a=m_i=1 => a_i + 3 r_i == 0) (I11.15 / Codex M11)
+_lag_pts = [(1.0 / math.sqrt(3.0), 0.0), (-0.5 / math.sqrt(3.0), 0.5), (-0.5 / math.sqrt(3.0), -0.5)]
+_lag_res = 0.0
+for _li in range(3):
+    _fx_l = _fy_l = 0.0
+    for _lj in range(3):
+        if _li == _lj:
+            continue
+        _dx_l, _dy_l = _lag_pts[_lj][0] - _lag_pts[_li][0], _lag_pts[_lj][1] - _lag_pts[_li][1]
+        _d3_l = math.hypot(_dx_l, _dy_l) ** 3
+        _fx_l += _dx_l / _d3_l
+        _fy_l += _dy_l / _d3_l
+    _lag_res = max(_lag_res, math.hypot(_fx_l + 3.0 * _lag_pts[_li][0], _fy_l + 3.0 * _lag_pts[_li][1]))
+check("Lagrange equilateral circular 3-body homographic solution obeys a_i + 3 r_i == 0 (special-orbit control)",
+      _lag_res, 0.0, abs_tol=1e-14)
 
 # eq:sbni_capture_preimage (octonionic_reality_full.tex L1565)
 # States: Closed 2-body bijection |Phi^{-1}| = 1 vs SBNI orbital capture preimage degeneracy |pi_{12,cap}^{-1}| = continuum c.
@@ -3498,18 +3829,39 @@ boolcheck("both distinct tangential captures land on identical common-time state
 mutant("shifted insertion time t_2=pi/4 at (0,1) misses target state r(pi)=(-1,0) by > 0.7",
        math.hypot(_r2_shift[0] + 1.0, _r2_shift[1]) > 0.7)
 mutant("zero energy export leaves E_in = +1 > 0 (conservative 2-body capture impossible)", _E_in1 > Fraction(0))
-# Non-autonomy of interacting 3-body projection pi_12 (I10.5 / M1): identical binary masses at +-1/2 with 3rd unit mass at x=2 vs x=3
+# Non-autonomy & long-range 1/r tidal tail (I10.5, I11.2 / Codex M5): binary at +-1/2 with 3rd unit mass at x=2, 3, 100
 _tid_x2 = Fraction(1, (Fraction(2) - Fraction(1, 2)) ** 2) - Fraction(1, (Fraction(2) + Fraction(1, 2)) ** 2)
 _tid_x3 = Fraction(1, (Fraction(3) - Fraction(1, 2)) ** 2) - Fraction(1, (Fraction(3) + Fraction(1, 2)) ** 2)
-boolcheck("interacting 3-body projection is non-autonomous on M_12 (tidal accel 64/225 vs 96/1225 at x3=2,3)",
-          _tid_x2 == Fraction(64, 225) and _tid_x3 == Fraction(96, 1225) and _tid_x2 != _tid_x3)
-# Continuous finite-duration capture without any single instantaneous kick (I10.4 / C4):
-# (1) Analytic constrained tangential damping omega(t) = 3/2 + cos(pi t)/2 on r=1 over t in [0,1]: E(0)=+1 -> E(1)=-1/2, L(0)=2 -> L(1)=1, theta(1)=3/2
-_om0_c4, _om1_c4 = Fraction(2), Fraction(1)
-_E0_c4, _E1_c4 = Fraction(1, 2) * _om0_c4 ** 2 - Fraction(1), Fraction(1, 2) * _om1_c4 ** 2 - Fraction(1)
-_th1_c4 = Fraction(3, 2)  # exact int_0^1 (3/2 + cos(pi t)/2) dt == 3/2
-boolcheck("analytic continuous tangential damping captures from E=+1, L=2 to circular E=-1/2, L=1 at theta(1)=3/2",
-          _E0_c4 == Fraction(1) and _E1_c4 == Fraction(-1, 2) and _th1_c4 == Fraction(3, 2))
+_tid_x100 = Fraction(1, (Fraction(100) - Fraction(1, 2)) ** 2) - Fraction(1, (Fraction(100) + Fraction(1, 2)) ** 2)
+boolcheck("interacting 3-body projection is non-autonomous and 1/r tides stay nonzero at x3=2,3,100 (64/225, 96/1225, 3200/1599920001)",
+          _tid_x2 == Fraction(64, 225) and _tid_x3 == Fraction(96, 1225)
+          and _tid_x100 == Fraction(3200, 1599920001) and _tid_x2 != _tid_x3)
+# Binary relative impulse vs total momentum / environment recoil (I11.2 / Codex C2):
+# m1=m2=1 -> m=1/2, r=1, G=1/2, tangential v_rel: 2 -> 1 captures H_12: 1/2 -> -1/4 with identical dp = -1/2 under J=(-1/2,+1/2) [J_env=0] vs (-1,0) [J_env=+1]
+_m_c2 = Fraction(1, 2)
+_H12_in_c2 = Fraction(1, 2) * _m_c2 * Fraction(4) - Fraction(1, 2)
+_H12_out_c2 = Fraction(1, 2) * _m_c2 * Fraction(1) - Fraction(1, 2)
+_dp_a_c2 = _m_c2 * (Fraction(-1, 2) - Fraction(1, 2))
+_dp_b_c2 = _m_c2 * (Fraction(-1) - Fraction(0))
+_Jenv_a_c2 = -(Fraction(-1, 2) + Fraction(1, 2))
+_Jenv_b_c2 = -(Fraction(-1) + Fraction(0))
+boolcheck("same relative impulse dp=-1/2 & capture (H_12: 1/2 -> -1/4) admits distinct environment recoils J_env=0 vs +1",
+          _H12_in_c2 == Fraction(1, 2) and _H12_out_c2 == Fraction(-1, 4)
+          and _dp_a_c2 == _dp_b_c2 == Fraction(-1, 2) and _Jenv_a_c2 == Fraction(0) and _Jenv_b_c2 == Fraction(1))
+# Continuous finite-duration capture without any single instantaneous kick (I10.4, I11.17 / Claude F3):
+# Explicitly evaluate omega(t) = 3/2 + cos(pi t)/2 and integrate work, torque, and angle via Simpson's rule on [0, 1]
+_om_c4 = lambda tv: 1.5 + 0.5 * math.cos(math.pi * tv)
+_omd_c4 = lambda tv: -0.5 * math.pi * math.sin(math.pi * tv)
+_E0_c4 = 0.5 * (_om_c4(0.0) ** 2) - 1.0
+_E1_c4 = 0.5 * (_om_c4(1.0) ** 2) - 1.0
+_work_c4 = simpson(lambda tv: _omd_c4(tv) * _om_c4(tv), 0.0, 1.0, N=2000)
+_torq_c4 = simpson(_omd_c4, 0.0, 1.0, N=2000)
+_th1_c4 = simpson(_om_c4, 0.0, 1.0, N=2000)
+check("continuous damping omega(t)=3/2+cos(pi t)/2 work integral int F.v dt == Delta E == -3/2",
+      _work_c4, _E1_c4 - _E0_c4, rel_tol=1e-12)
+check("continuous damping torque integral int r x F dt == Delta L == -1", _torq_c4, _om_c4(1.0) - _om_c4(0.0), rel_tol=1e-12)
+check("continuous damping angle integral int_0^1 omega(t) dt == 3/2", _th1_c4, 1.5, rel_tol=1e-12)
+mutant("wrong profile 3/2 + sin(pi t)/2 fails initial state omega(0) == 2", abs((1.5 + 0.5 * math.sin(0.0)) - _om_c4(0.0)) > 0.4)
 # (2) Purely dissipative finite-time drag F_drag = -(2 ln 2 / T) sin^2(pi t / T) v (T=0.1) integrated backward via RK4 from circular state
 def _rk4_drag_back(n_steps):
     T_d = 0.1
@@ -3606,7 +3958,7 @@ _ptr_blank_err = max(abs(_out_ptr_vecs[a][0]) for a in range(4))
 boolcheck("20x20 5-state blank+4-symbol pointer H is Hermitian, ground E=0, mean E=1, writes 4 orthonormal non-blank states at t=pi*hbar/(2E) (2 bits/ML)",
           _H20_sym_err < 1e-15 and max(abs(e - _E_ptr) for e in _mean_Es) < 1e-15
           and max(abs(e) for e in _gnd_Es) < 1e-15 and _ptr_gram_err < 1e-11 and _ptr_blank_err < 1e-11
-          and abs(math.log2(4) - 2.0) < 1e-15)
+          and abs(math.log2(len(_out_ptr_vecs)) - 2.0) < 1e-15)
 # Certify exact matrix polynomial H^2 == 2 E H across all 20x20 entries (proving spec(H) subset {0, 2E} >= 0) & reject negative spectator mutant (I10.15 / M11)
 def _ptr_H2_res(H20):
     return max(abs(sum(H20[r][k] * H20[k][c] for k in range(20)) - 2.0 * _E_ptr * H20[r][c])
@@ -3629,23 +3981,35 @@ _t_ref_c3 = math.log(_L_d0_c3) / _h_cat
 _t_lo_c3, _t_hi_c3 = _t_ref_c3 - 0.1 / _h_cat, _t_ref_c3 + 0.1 / _h_cat
 boolcheck("periodic-metric cat suspension first passage t_hit=20.25 lies inside bracket [t_ref-0.1/lam, t_ref+0.1/lam] while differing from t_ref=20.3539",
           _t_lo_c3 - 1e-12 <= _t_hit_c3 <= _t_hi_c3 + 1e-12 and abs(_t_ref_c3 - 20.3539043461) < 1e-8 and abs(_t_hit_c3 - _t_ref_c3) > 0.1)
-# Compact integer Sp(4, Z) four-torus Jordan-block cat map M_Z = [[A, A], [0, A]] (I10.17 / m1 / Gemini m10.2):
-# A = [[2,1],[1,1]], K = [[-2,1],[1,2]], Omega = [[0,K],[-K,0]] obeys M_Z^T Omega M_Z == Omega, det(M_Z) == 1,
-# and on eigenvector v of A (a = (3+sqrt(5))/2), ||M_Z^n (0, v)||_2 == a^n sqrt(1 + n^2) on the compact 4-torus T^4!
-_M4_Z = [[2, 1, 2, 1], [1, 1, 1, 1], [0, 0, 2, 1], [0, 0, 1, 1]]
-_Om4_K = [[0, 0, -2, 1], [0, 0, 1, 2], [2, -1, 0, 0], [-1, -2, 0, 0]]
-_MZT_Om_MZ = [[sum(_M4_Z[p][i] * _Om4_K[p][q] * _M4_Z[q][j] for p in range(4) for q in range(4)) for j in range(4)] for i in range(4)]
+# Starting-condition negative control (I11.10 / Codex M6): S/hbar = 10^6, kappa = 2000 -> delta_0 = 2 L_orb, t_ref = -ln 2 < 0 (no nonnegative hit)
+_L_m6, _kap_m6, _S_m6 = 1.0, 2000.0, 1e6
+_delta0_m6 = _kap_m6 * _L_m6 / math.sqrt(_S_m6)
+_delta_m6 = lambda tv: _delta0_m6 * math.exp(tv)
+_tref_m6 = math.log(_L_m6 / _delta0_m6)
+mutant("violating starting condition kappa < sqrt(S/hbar) gives delta(0) = 2 L_orb > L_orb on all t >= 0 and negative t_ref = -ln 2",
+       abs(_tref_m6 + math.log(2.0)) < 1e-14 and _tref_m6 < 0.0 and all(_delta_m6(_tv) > _L_m6 for _tv in (0.0, 0.5, 1.0)))
+# Genuine canonical unimodular Sp(4, Z) four-torus Jordan-block cat map M_K = [[A, AK], [0, A^{-1}]] (I11.1 / Codex C1 + Gemini M11.1 + Claude F1):
+# A = [[2,1],[1,1]], K = [[-2,1],[1,2]], AK = [[-3,4],[-1,3]], A^{-1} = [[1,-1],[-1,2]]; M_K^T J_4 M_K == J_4 (det J_4 == 1),
+# and on unit expanding eigenvector v_- = (1, -phi)/sqrt(1+phi^2) of A^{-1}, ||M_K^n (0, v_-)||_2 == a^n sqrt(1 + 5 n^2)!
+_MK_Sp4 = [[2, 1, -3, 4], [1, 1, -1, 3], [0, 0, 1, -1], [0, 0, -1, 2]]
+_J4_std = [[0, 0, 1, 0], [0, 0, 0, 1], [-1, 0, 0, 0], [0, -1, 0, 0]]
+_MKT_J_MK = [[sum(_MK_Sp4[p][i] * _J4_std[p][q] * _MK_Sp4[q][j] for p in range(4) for q in range(4)) for j in range(4)] for i in range(4)]
 _phi_ev = 0.5 * (1.0 + math.sqrt(5.0))
-_v_norm = math.hypot(_phi_ev, 1.0)
-_v_jcat = [0.0, 0.0, _phi_ev / _v_norm, 1.0 / _v_norm]
+_v_norm = math.hypot(1.0, _phi_ev)
+_v_jcat = [0.0, 0.0, 1.0 / _v_norm, -_phi_ev / _v_norm]
 for _ in range(20):
-    _v_jcat = [sum(_M4_Z[r][c] * _v_jcat[c] for c in range(4)) for r in range(4)]
+    _v_jcat = [sum(_MK_Sp4[r][c] * _v_jcat[c] for c in range(4)) for r in range(4)]
 _stretch_jcat = math.sqrt(sum(x * x for x in _v_jcat))
-_expected_jcat = (_cat_eig_p ** 20) * math.sqrt(1.0 + 20.0 * 20.0)
-boolcheck("integer Sp(4, Z) 4-torus Jordan-block cat map (M_Z^T Omega M_Z == Omega) achieves exact ||M_Z^20(0,v)|| == a^20 sqrt(1 + 20^2)",
-          _MZT_Om_MZ == _Om4_K and abs(_stretch_jcat - _expected_jcat) / _expected_jcat < 1e-12)
-mutant("compact 4-torus Jordan-block stretch exceeds asymptotic a^n by factor sqrt(1+n^2) > 20 at n=20 (requiring explicit C_pm brackets)",
-       _stretch_jcat / (_cat_eig_p ** 20) > 20.0)
+_expected_jcat = (_cat_eig_p ** 20) * math.sqrt(1.0 + 5.0 * 20.0 * 20.0)
+boolcheck("canonical unimodular Sp(4, Z) Jordan-block cat map (M_K^T J_4 M_K == J_4) achieves exact ||M_K^20(0,v_-)||_2 == a^20 sqrt(1 + 5*20^2)",
+          _MKT_J_MK == _J4_std and abs(_stretch_jcat - _expected_jcat) / _expected_jcat < 1e-12)
+# Negative control mutant: old block matrix [[A, A], [0, A]] fails standard symplectic identity M^T J_4 M == J_4 (upper-right block A^T A = [[5,3],[3,2]] != I_2)
+_M4_old = [[2, 1, 2, 1], [1, 1, 1, 1], [0, 0, 2, 1], [0, 0, 1, 1]]
+_MoldT_J_Mold = [[sum(_M4_old[p][i] * _J4_std[p][q] * _M4_old[q][j] for p in range(4) for q in range(4)) for j in range(4)] for i in range(4)]
+mutant("non-standard matrix [[A, A], [0, A]] fails standard Sp(4, Z) identity M^T J_4 M == J_4 (upper-right block [[5,3],[3,2]])",
+       _MoldT_J_Mold != _J4_std and _MoldT_J_Mold[0][2] == 5 and _MoldT_J_Mold[1][3] == 2)
+mutant("canonical Sp(4, Z) 4-torus Jordan-block stretch exceeds asymptotic a^n by factor sqrt(1 + 5 n^2) > 44 at n=20 (requiring explicit C_pm brackets)",
+       _stretch_jcat / (_cat_eig_p ** 20) > 44.0)
 mutant("smaller hbar strictly increases Ehrenfest horizon (diverges as hbar -> 0)", t_ehr_smaller_hbar - t_ehr_1 > 6.0)
 
 # eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1601)
@@ -3661,8 +4025,10 @@ for u_val, alpha_exp in [(0.0, 1.0), (0.75, 0.5), (0.9375, 0.25), (0.99, 0.1)]:
     t_coord = t_ehr_1 / alpha_u
     b_coord = alpha_u * _b_cat_prop
     check(f"t_Ehr,coord * b_dot_coord invariant at u={u_val}", t_coord * b_coord, t_ehr_1 * _b_cat_prop, rel_tol=1e-13)
+_u_near_hor = 0.9999
+_alpha_near_hor = math.sqrt(1.0 - _u_near_hor)
 boolcheck("coordinate fiber pull-through rate throttles monotonically toward 0 as u -> 1",
-          math.sqrt(1.0 - 0.9999) < 0.02 and t_ehr_1 / math.sqrt(1.0 - 0.9999) > 50.0 * t_ehr_1)
+          _alpha_near_hor < 0.02 and t_ehr_1 / _alpha_near_hor > 50.0 * t_ehr_1)
 # Dimensionally consistent Brudno sampled-map Landauer heat tariff: n=100 steps, Delta t=1/4 s, h_mu=ln 2 s^{-1} -> 25 bits = 25 k_B T ln 2 [J]
 _n_br, _dt_br, _h_br = 100, Fraction(1, 4), math.log(2.0)
 _bits_br = _n_br * (float(_dt_br) * _h_br / math.log(2.0))

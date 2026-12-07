@@ -4,6 +4,7 @@
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{placeins}
+\usepackage{mathtools}
 \usepackage{graphicx,lmodern,microtype,xcolor,tikz}\usepackage[T1]{fontenc}\definecolor{linkblue}{RGB}{22,64,128}
 % revtex4-2 redefines \label, so nameref warns while loading and puts the
 % kernel \label back, which is what hyperref needs. Mute nameref's warnings
@@ -938,14 +939,12 @@ giving cosmological specific power $c^2 H_0^*\approx 0.20025\,\mathrm{W\,kg^{-1}
     \label{eq:zitter_hubble_bridge}
 \end{equation}
 \item \emph{Closed-form geometric fine-structure relation.} Because $\alpha_\text{fs}=r_e/\lambdabar_{C,e}=\mathring{r}_e/\mathring{\lambdabar}_{C,e}$, substituting $\mathring{r}_e=\ell_P^{2/3}(R_H^*)^{1/3}$ from Eq.~\eqref{eq:holographic_bridge_extracted} gives the equivalent closed forms
-\begin{equation}
-    \alpha_\text{fs}
-    = \left(\frac{\ell_P}{\mathring{\lambdabar}_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\mathring{\lambdabar}_{C,e}}\right)^{1/3}
-    = \frac{1}{k_\text{holo}}\!\left(\frac{\ell_P}{\lambdabar_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\lambdabar_{C,e}}\right)^{1/3}
-    = \left(\frac{2 G m_e^3 c}{\pi \hbar^2 H_0^*}\right)^{1/3}
-    = \frac{1}{k_\text{holo}}\,\frac{m_e}{m_S(R_H^*)} ,
-    \label{eq:alpha_from_bridge}
-\end{equation}
+\begin{align}
+    \Aboxed{\alpha_\text{fs} &= \left(\frac{\ell_P}{\mathring{\lambdabar}_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\mathring{\lambdabar}_{C,e}}\right)^{1/3}} \label{eq:alpha_from_bridge} \\
+    &= \frac{1}{k_\text{holo}}\!\left(\frac{\ell_P}{\lambdabar_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\lambdabar_{C,e}}\right)^{1/3} \nonumber \\
+    &= \left(\frac{2 G m_e^3 c}{\pi \hbar^2 H_0^*}\right)^{1/3} \nonumber \\
+    &= \frac{1}{k_\text{holo}}\,\frac{m_e}{m_S(R_H^*)} , \nonumber
+\end{align}
 where $m_S(R_H^*)=(\hbar^2 H_0^*/(G c))^{1/3}\approx 60.24\,\mathrm{MeV}/c^2$ is the unconditional holographic bridge mass of Eq.~\eqref{eq:bridge_freq_mass_cubic}. Equation~\eqref{eq:alpha_from_bridge} expresses $\alpha_\text{fs}\approx 1/137.036$ as the $(2/3,1/3)$-weighted geometric mean of the ultraviolet Planck-to-Compton ratio $\ell_P/\mathring{\lambdabar}_{C,e}\approx 3.6006\times 10^{-23}$ (raw $\ell_P/\lambdabar_{C,e}=m_e/m_P\approx 4.1855\times 10^{-23}$) and the infrared Hubble-to-Compton ratio $R_H^*/\mathring{\lambdabar}_{C,e}\approx 2.9975\times 10^{38}$ (raw $R_H^*/\lambdabar_{C,e}\approx 3.4844\times 10^{38}$), and equivalently relates the vacuum permittivity $\varepsilon_0$ to $H_0^*$ in post-2019 SI units where $e,\hbar,c$ are exact.
 \item \emph{Strict non-circularity and interpretive evidence boundary.} Because $\alpha_\text{fs}$ enters $r_e=\alpha_\text{fs}\lambdabar_{C,e}$ in determining $R_H^*$ and $H_0^*$ under Hypothesis~\ref{hyp:em_bridge}, Eqs.~\eqref{eq:holographic_bridge_extracted}, \eqref{eq:qci_fundamental}, and~\eqref{eq:alpha_from_bridge} are algebraically equivalent restatements of the same conditional relation and cannot be used circularly to prove one another: substituting $H_0^*$ into Eq.~\eqref{eq:alpha_from_bridge} recovers CODATA~2022 $\alpha_\text{fs}=7.2973525643\times 10^{-3}$ ($\alpha_\text{fs}^{-1}=137.035999177$) identically by algebra. Evaluated instead on independent cosmological measurements $H_0^\text{obs}$, Eq.~\eqref{eq:alpha_from_bridge} returns $\alpha_\text{fs}^{-1}(H_0^\text{TRGB,comb})=138.12\pm 1.27$ ($+0.85\sigma$ for CCHP combined HST+JWST TRGB, and $137.08\pm 1.47$, $+0.03\sigma$, for the JWST-only subset~\citep{Freedman2025Status}), $136.65\pm 0.19$ ($-2.07\sigma$ for DESI~DR2+CMB~\citep{DESI2025DR2}), and $136.11\pm 0.36$ ($-2.56\sigma$ for Planck~2018~\citep{Planck2020Cosmology}): this is the identical single empirical test ($H_0^\text{obs}/H_0^*$) expressed in $\alpha_\text{fs}^{-1}$ units, conditionally assigning the fine-structure constant a geometric-mean structure across the Planck, Compton, and Hubble scales.
 \end{enumerate}

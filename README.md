@@ -67,25 +67,35 @@ Explains why isolated $`3+1`$D quantum systems evolve reversibly under associati
 
 Although each paper is written to stand alone, the six manuscripts form a single interlocking theoretical system in which later papers **derive assumptions** taken as starting points in earlier papers, earlier papers **constrain and validate** later ones, and every shared constant, algebra, and field identity is cross-checked across paper boundaries (including direct cross-package imports in Lean 4):
 
-```text
-  [Paper I: SGM Force Law]  ◀── derives ω̂ & all 19 forces ──  [Paper II: Quaternionic Dirac]
-            │                                                              │
-            │  backgrounds (g_μν, α, F_μν) derived from B1–B3              │ Hurwitz + Stone select ℍ (3+1D time)
-            ▼                                                              ▼ over 𝕆 (7D atemporal internal)
-  [Paper III: Vacuum-Bandwidth Gravity]  ◀── closes shear-free loophole ──▶ [Paper IV: Planck to Hubble]
-      │  (derives G_μν + Λg_μν = 8πG/c⁴ T_μν,                                  │  (7 kugelblitz-to-Hubble laws,
-      │   kugelblitz floor R_s,min = √2 ℓ_P,                                   │   MVEH, CKN Hölder, I_T vs I_S,
-      │   flat-coord optics, T_kk^vac ≡ 0)                                     │   radiative ceilings, cond. H1)
-      │                                                                        │
-      ├──────────────────────────▶  [Paper V: Standard Model & BSM]  ◀─────────┤
-      │              (17 SM species, N_g = 3, M_g = M_i for QCD mass,          │
-      │               3 Majorana N_i + optional axion, J_3(𝕆) / E_6 audits)    │
-      │                                      │                                 │
-      │      Planck aperture Φ_vac = ℓ_P² c  │  ℍ_0 ⊂ 𝕆, G_2, J_3(𝕆), BGW      │  radiative Landauer &
-      └────────────────────────────────────▶ ▼ ◀───────────────────────────────┘  horizon throttling
-                            [Paper VI: Octonionic Reality]
-             (CTD time vs. 7D elliptic Event DAG, Born/Bell/MLR portal,
-              Gödel/Sacks/BH censorship, 8 rivals excluded, Glennie G_8 qutrit test)
+```mermaid
+flowchart TB
+    P1["<b>Paper I</b><br/><b>Spectral Gradient Mechanics</b><br/>F = −ℏ∇ω · m<sub>g</sub> = m<sub>i</sub><br/>Unitary BMV entanglement<br/>No mean-field collapse"]
+    P2["<b>Paper II</b><br/><b>Quaternionic Dirac</b><br/>Exact ω̂ &amp; all 19 forces<br/>O(ℏ²) Bohr–Sommerfeld<br/>Hurwitz–Stone ℍ time"]
+    P3["<b>Paper III</b><br/><b>Vacuum-Bandwidth Gravity</b><br/>Einstein + Maxwell (B1–B3)<br/>√2 ℓ<sub>P</sub> floor · T<sub>kk</sub><sup>vac</sup> ≡ 0<br/>Flat Plebański optics"]
+    P4["<b>Paper IV</b><br/><b>Planck to Hubble</b><br/>MVEH · 7 horizon laws<br/>CKN Hölder · I<sub>T</sub> vs. I<sub>S</sub><br/>Radiative ceilings · H1"]
+    P5["<b>Paper V</b><br/><b>Standard Model &amp; BSM</b><br/>17 SM species · N<sub>g</sub> = 3<br/>M<sub>g</sub> = M<sub>i</sub> (QCD) · 3 N<sub>i</sub> + a<br/>J<sub>3</sub>(𝕆) / E<sub>6</sub> audits"]
+    P6["<b>Paper VI</b><br/><b>Octonionic Reality</b><br/>CTD time vs. 7D DAG<br/>Born · Bell · MLR portal<br/>7D oracle censorship<br/>8 rivals · Glennie G<sub>8</sub> test"]
+
+    P1 <-->|"kinematics ↔<br/>derives ω̂ &amp; 19 forces"| P2
+    P1 <-->|"clock-rate law &amp; BMV ↔<br/>derives g<sub>μν</sub>, α, F<sub>μν</sub>"| P3
+    P2 -->|"biquaternion<br/>Dirac–Maxwell"| P3
+    P3 <-->|"√2 ℓ<sub>P</sub>, optics, B1–B3 ↔<br/>closes shear-free (MVEH)"| P4
+    P3 -->|"Planck aperture Φ<sub>vac</sub><br/>&amp; kugelblitz √2 ℓ<sub>P</sub>"| P6
+    P4 <-->|"horizons &amp; BMV lift ↔<br/>DM (N<sub>1</sub>, a), no spin-0"| P5
+    P3 <-->|"T<sub>kk</sub><sup>vac</sup> ≡ 0, 4-spin ↔<br/>SM T<sub>μν</sub> &amp; n<sub>pol</sub> = 2"| P5
+    P2 -->|"Hurwitz + Stone:<br/>ℍ time vs. 𝕆 internal"| P5
+    P4 -->|"radiative Landauer<br/>&amp; horizon throttling"| P6
+    P5 -->|"ℍ<sub>0</sub> ⊂ 𝕆, G<sub>2</sub>, J<sub>3</sub>(𝕆)<br/>Storz Bell &amp; BGW"| P6
+
+    classDef kin fill:#e8f1fb,stroke:#2b6cb0,stroke-width:2px,color:#0f172a
+    classDef grav fill:#e6f6f4,stroke:#0f766e,stroke-width:2px,color:#0f172a
+    classDef part fill:#fef6e4,stroke:#b45309,stroke-width:2px,color:#0f172a
+    classDef found fill:#f3ecff,stroke:#6d28d9,stroke-width:2px,color:#0f172a
+
+    class P1,P2 kin
+    class P3,P4 grav
+    class P5 part
+    class P6 found
 ```
 
 ### Cross-Paper Axiom Reductions Already Achieved

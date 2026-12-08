@@ -68,25 +68,25 @@ Explains why reality selects specifically the two cross-product dimensions $`d \
 Although each paper is written to stand alone, the six manuscripts form a single interlocking theoretical system in which later papers **derive assumptions** taken as starting points in earlier papers, earlier papers **constrain and validate** later ones, and every shared constant, algebra, and field identity is cross-checked across paper boundaries (including direct cross-package imports in Lean 4):
 
 ```mermaid
-%%{init: {'flowchart': {'rankSpacing': 28, 'nodeSpacing': 22, 'curve': 'basis'}}}%%
-flowchart LR
-    P1["<b>Paper I</b><br/><b>Spectral Gradient</b><br/>F = −ℏ∇ω · m<sub>g</sub> = m<sub>i</sub><br/>Unitary BMV<br/>No mean-field collapse"]
-    P2["<b>Paper II</b><br/><b>Quaternionic Dirac</b><br/>Exact ω̂ &amp; 19 forces<br/>O(ℏ²) Bohr–Somm.<br/>Hurwitz–Stone ℍ time"]
-    P3["<b>Paper III</b><br/><b>Vacuum Gravity</b><br/>Einstein + Maxwell<br/>√2 ℓ<sub>P</sub> · T<sub>kk</sub><sup>vac</sup> ≡ 0<br/>Flat Plebański optics"]
-    P4["<b>Paper IV</b><br/><b>Planck to Hubble</b><br/>MVEH · 7 laws<br/>CKN Hölder · I<sub>T</sub> vs. I<sub>S</sub><br/>Radiative caps · H1"]
-    P5["<b>Paper V</b><br/><b>Standard Model</b><br/>17 SM · N<sub>g</sub> = 3<br/>M<sub>g</sub> = M<sub>i</sub> · 3 N<sub>i</sub> + a<br/>J<sub>3</sub>(𝕆) / E<sub>6</sub> audits"]
-    P6["<b>Paper VI</b><br/><b>Octonionic Reality</b><br/>3D/7D ×-prod · CTD/DAG<br/>Born · Bell · MLR portal<br/>No 3+1D hypercomputer<br/>8 rivals · Glennie G<sub>8</sub>"]
+%%{init: {'flowchart': {'rankSpacing': 26, 'nodeSpacing': 46, 'wrappingWidth': 540, 'curve': 'basis'}}}%%
+flowchart TB
+    P1["<b>Paper I · Spectral Gradient Mechanics</b><br/>F = −ℏ∇ω · m<sub>g</sub> = m<sub>i</sub> · Unitary BMV · No mean-field collapse"]
+    P2["<b>Paper II · Quaternionic Dirac</b><br/>Exact ω̂ &amp; 19 forces · O(ℏ²) Bohr–Sommerfeld · Hurwitz–Stone ℍ time"]
+    P3["<b>Paper III · Vacuum-Bandwidth Gravity</b><br/>Einstein + Maxwell (B1–B3) · √2 ℓ<sub>P</sub> floor · T<sub>kk</sub><sup>vac</sup> ≡ 0 · Plebański optics"]
+    P4["<b>Paper IV · Planck to Hubble</b><br/>MVEH · 7 horizon laws · CKN Hölder · I<sub>T</sub> vs. I<sub>S</sub> · Radiative caps · H1"]
+    P5["<b>Paper V · Standard Model &amp; BSM</b><br/>17 SM species · N<sub>g</sub> = 3 · M<sub>g</sub> = M<sub>i</sub> (QCD) · 3 N<sub>i</sub> + a · J<sub>3</sub>(𝕆) / E<sub>6</sub>"]
+    P6["<b>Paper VI · Octonionic Reality</b><br/>3D/7D ×-product · CTD vs. 7D DAG · Born · Bell · MLR portal<br/>No 3+1D hypercomputer · 8 rivals excluded · Glennie G<sub>8</sub> qutrit test"]
 
-    P1 <-->|"kinematics ↔<br/>ω̂, 19 forces"| P2
-    P1 <-->|"clock, BMV ↔<br/>g<sub>μν</sub>, α, F<sub>μν</sub>"| P3
-    P2 -->|"Dirac–<br/>Maxwell"| P3
-    P3 <-->|"√2 ℓ<sub>P</sub>, B1–B3<br/>↔ MVEH"| P4
-    P3 -->|"aperture Φ<sub>vac</sub> &amp; √2 ℓ<sub>P</sub>"| P6
-    P4 <-->|"horizons, BMV<br/>↔ N<sub>1</sub>, a"| P5
-    P3 <-->|"T<sub>kk</sub><sup>vac</sup>≡0, 4-spin<br/>↔ SM T<sub>μν</sub>"| P5
-    P2 -->|"ℍ time vs. 𝕆 internal"| P5
-    P4 -->|"Landauer &amp;<br/>throttling"| P6
-    P5 -->|"ℍ<sub>0</sub>⊂𝕆, J<sub>3</sub>(𝕆)<br/>Storz &amp; BGW"| P6
+    P1 <-->|"kinematics ↔<br/>derives ω̂ &amp; 19 forces"| P2
+    P1 <-->|"clock rate &amp; BMV ↔<br/>derives g<sub>μν</sub>, α, F<sub>μν</sub>"| P3
+    P2 -->|"biquaternion Dirac–Maxwell"| P3
+    P3 <-->|"√2 ℓ<sub>P</sub>, B1–B3 ↔<br/>closes shear-free (MVEH)"| P4
+    P3 -->|"Planck aperture Φ<sub>vac</sub><br/>&amp; kugelblitz √2 ℓ<sub>P</sub>"| P6
+    P4 <-->|"horizons &amp; BMV ↔<br/>DM (N<sub>1</sub>, a), no spin-0"| P5
+    P3 <-->|"T<sub>kk</sub><sup>vac</sup> ≡ 0, 4-spin ↔<br/>SM T<sub>μν</sub> &amp; n<sub>pol</sub> = 2"| P5
+    P2 -->|"Hurwitz + Stone:<br/>ℍ time vs. 𝕆 internal"| P5
+    P4 -->|"radiative Landauer<br/>&amp; horizon throttling"| P6
+    P5 -->|"ℍ<sub>0</sub> ⊂ 𝕆, G<sub>2</sub>, J<sub>3</sub>(𝕆)<br/>Storz Bell &amp; BGW"| P6
 
     classDef kin fill:#e8f1fb,stroke:#2b6cb0,stroke-width:2px,color:#0f172a
     classDef grav fill:#e6f6f4,stroke:#0f766e,stroke-width:2px,color:#0f172a

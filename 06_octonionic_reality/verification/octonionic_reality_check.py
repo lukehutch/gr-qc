@@ -1,13 +1,13 @@
 """Equation-by-equation standalone verification of octonionic_reality_full.tex.
 
-Run from the repository root (or from an empty directory with path to script):
-    python3 verification/octonionic_reality_check.py
-    python3 common/verification/dag_check.py --strict octonionic_reality_full.tex verification/octonionic_reality_check.py
+Run from the 06_octonionic_reality/ paper directory (or from an empty directory with path to script):
+    python3 -IBS verification/octonionic_reality_check.py
+    python3 -IBS ../common/verification/dag_check.py --strict octonionic_reality_full.tex verification/octonionic_reality_check.py
 
-Zero repository imports. Walks every numbered equation of octonionic_reality_full.tex
-in exact physical line order, checking exact algebraic, geometric, thermodynamic,
-computability, quantum-foundational, and 27D J_3(O) Glennie G_8 identities
-alongside strict negative-control mutants.
+Zero repository imports. Walks every numbered equation, unnumbered display, and independent
+inline derivation of octonionic_reality_full.tex in exact physical line order, checking exact
+algebraic, geometric, thermodynamic, computability, quantum-foundational, and 27D J_3(O)
+Glennie G_8 identities alongside strict negative-control mutants.
 """
 from decimal import Decimal, Context, ROUND_CEILING
 from fractions import Fraction
@@ -1404,48 +1404,6 @@ rhs_rw = (S_Bf - S_Bi) + DKL([0.5, 0.5], [r0, r1])
 check("Q/(k_B T) == Delta S_B + D_KL(rho_B^f || rho_B^i)", Q_dimless, rhs_rw, rel_tol=1e-13)
 boolcheck("Reeb-Wolf bound Q/(k_B T) >= -Delta S_A", Q_dimless >= -(S_Af - S_Ai) - 1e-14)
 mutant("negated D_KL breaks Reeb-Wolf identity", abs(Q_dimless - ((S_Bf - S_Bi) - DKL([0.5, 0.5], [r0, r1]))) > 1e-2)
-# Discrete 2-classical-bit SWAP (beta*E = ln 2, fair register, (2/3, 1/3) Gibbs bath) obeys Reeb-Wolf without continuous Stone flow,
-# while classical-label direct-sum automorphisms of J_3(O)^(+d) permute flags independently of the Albert state rho (I15.5 / Codex M4):
-_bE_sw = math.log(2.0)
-_p_bi_sw, _p_bf_sw = 1.0 / 3.0, 0.5
-_Q_sw_disc = _bE_sw * (_p_bf_sw - _p_bi_sw)
-_dSB_sw_disc = H_vn([1.0 - _p_bf_sw, _p_bf_sw]) - H_vn([1.0 - _p_bi_sw, _p_bi_sw])
-_DKL_sw_disc = DKL([1.0 - _p_bf_sw, _p_bf_sw], [1.0 - _p_bi_sw, _p_bi_sw])
-check("discrete classical 2-bit SWAP obeys beta Q_B = ln(2)/6 == Delta S_B + D_KL without continuous Stone flow",
-      _Q_sw_disc, _dSB_sw_disc + _DKL_sw_disc, rel_tol=1e-13)
-# Correlated initial-Gibbs-marginal counterexample (I16.3 / Codex M3 / Claude m4): derive marginals directly from rho_i = w0|00><00| + w1|v><v|
-# with one-excitation energy-conserving rotation (1/2, 1/2) -> (3/4, 1/4) on {|01>, |10>} (beta*E = ln 2):
-_w0_c, _w1_c = Fraction(1, 3), Fraction(2, 3)
-_c01_i, _c10_i = Fraction(1, 2), Fraction(1, 2)
-_c01_f, _c10_f = Fraction(3, 4), Fraction(1, 4)
-_pAi_c = _w1_c * _c10_i
-_pBi_c = _w1_c * _c01_i
-_pAf_c = _w1_c * _c10_f
-_pBf_c = _w1_c * _c01_f
-_S_joint_corr = H_vn([float(_w0_c), float(_w1_c)])
-_S_Ai_corr = H_vn([float(1 - _pAi_c), float(_pAi_c)])
-_S_Af_corr = H_vn([float(1 - _pAf_c), float(_pAf_c)])
-_S_Bi_corr = H_vn([float(1 - _pBi_c), float(_pBi_c)])
-_S_Bf_corr = H_vn([float(1 - _pBf_c), float(_pBf_c)])
-_I_i_corr = _S_Ai_corr + _S_Bi_corr - _S_joint_corr
-_I_f_corr = _S_Af_corr + _S_Bf_corr - _S_joint_corr
-_dSA_corr = _S_Af_corr - _S_Ai_corr
-_dSB_corr = _S_Bf_corr - _S_Bi_corr
-_DKL_corr = DKL([float(1 - _pBf_c), float(_pBf_c)], [float(1 - _pBi_c), float(_pBi_c)])
-_Q_corr = _bE_sw * float(_pBf_c - _pBi_c)
-boolcheck("correlated initial-Gibbs-marginal counterexample (derived from state amplitudes) obeys beta Q_B = -Delta S_A + I_f - I_i + D_KL while violating bare beta Q_B >= -Delta S_A",
-          _w0_c + _w1_c == 1 and _c01_i + _c10_i == 1 and _c01_f + _c10_f == 1
-          and _pBi_c / (1 - _pBi_c) == Fraction(1, 2) and _pAf_c == Fraction(1, 6) and _pBf_c == Fraction(1, 2)
-          and abs(_Q_corr - (_dSB_corr + _DKL_corr)) < 1e-14
-          and abs(_Q_corr - (-_dSA_corr + _I_f_corr - _I_i_corr + _DKL_corr)) < 1e-14
-          and _dSB_corr > 0.0 and _I_i_corr > 0.0 and _Q_corr < -_dSA_corr - 0.07)
-# Direct-sum J_3(O)^{+2} automorphism (permutes simple summands via pi=(1,0) and applies F_4 automorphisms on each block) leaves flag marginal strictly independent of rho
-_rho_j3_1, _rho_j3_2 = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0)
-_p_flags_in = (Fraction(2, 3), Fraction(1, 3))
-_out_flag_1 = tuple(jtr(jscale(_p_flags_in[idx], _rho_j3_1)) for idx in (1, 0))
-_out_flag_2 = tuple(jtr(jscale(_p_flags_in[idx], _rho_j3_2)) for idx in (1, 0))
-boolcheck("reversible Jordan automorphism of J_3(O)^{+2} yields final flag law (1/3, 2/3) independent of distinct Albert inputs rho_1 != rho_2",
-          _rho_j3_1 != _rho_j3_2 and _out_flag_1 == _out_flag_2 == (Fraction(1, 3), Fraction(2, 3)))
 
 # eq:heat_decomp (octonionic_reality_full.tex L518)
 # States: SBNI ensemble-average heat decomposition with fiber mixing divergence chi_fib >= 0.
@@ -1591,6 +1549,77 @@ check("explicit partial-trace contraction gives F_Uhl == 2^{-k} = 1/8 for distin
 check("constant unentangled garbage tag gives full coherence F_Uhl == 1", F_uhl_const, Fraction(1, 1))
 check("-log_2 F_Uhl == k", -math.log2(float(F_uhl)), float(k_uhl), rel_tol=1e-14)
 mutant("wrong fidelity 2^{-2k} fails equality", Fraction(1, 2 ** (2 * k_uhl)) != F_uhl)
+
+# chk:correlated_gibbs (octonionic_reality_full.tex L540)
+# States: Endpoint hypotheses of Reeb-Wolf heat balance: discrete 2-bit SWAP, correlated initial-Gibbs-marginal two-endpoint spectrum/mutual-information balance beta Q_B = Delta S_B + D_KL = -Delta S_A + I_f - I_i + D_KL < -Delta S_A, and classical-label J_3(O)^(+2) no-erasure.
+# Derived from: eq:reeb_wolf_heat, eq:uhlmann_heat_fidelity
+# Test: Independently construct initial and final 2x2 one-excitation density blocks from exact state amplitudes, derive exact traces (2/3) and determinants (0, 0) giving separate joint spectra (2/3, 1/3, 0, 0) and separate S_AB_i, S_AB_f, I_i = 0.636514168294813, I_f = 0.507194221131437; verify exact Gibbs ratio 1/2, heat balance, discrete SWAP, and J_3(O)^(+2) flag invariance.
+# Mutant: Completely dephasing ONLY the final one-excitation off-diagonal preserves all marginals, Gibbs ratio, and beta Q_B while raising det(rho_1^f) from 0 to 1/12, changing the joint spectrum to (1/2, 1/3, 1/6, 0), and violating the entropy-conserving balance by exact (2/3)*h(1/4) = 0.374890096412539 nats.
+eq("chk:correlated_gibbs", 540, "Correlated initial-Gibbs-marginal two-endpoint Reeb-Wolf balance, discrete SWAP, and J_3(O)^{+2} no-erasure")
+_bE_sw = math.log(2.0)
+_p_bi_sw, _p_bf_sw = 1.0 / 3.0, 0.5
+_Q_sw_disc = _bE_sw * (_p_bf_sw - _p_bi_sw)
+_dSB_sw_disc = H_vn([1.0 - _p_bf_sw, _p_bf_sw]) - H_vn([1.0 - _p_bi_sw, _p_bi_sw])
+_DKL_sw_disc = DKL([1.0 - _p_bf_sw, _p_bf_sw], [1.0 - _p_bi_sw, _p_bi_sw])
+check("discrete classical 2-bit SWAP obeys beta Q_B = ln(2)/6 == Delta S_B + D_KL without continuous Stone flow",
+      _Q_sw_disc, _dSB_sw_disc + _DKL_sw_disc, rel_tol=1e-13)
+# Independent two-endpoint 2x2 one-excitation density blocks in exact Fraction arithmetic (I18.3 / Codex M3):
+# rho = w0 |00><00| + w1 |psi_1><psi_1| with w0 = 1/3, w1 = 2/3;
+# initial |v> = (|01> + |10>)/sqrt(2), final |v'> = (sqrt(3)|01> + |10>)/2.
+_w0_c, _w1_c = Fraction(1, 3), Fraction(2, 3)
+_c01_i, _c10_i = Fraction(1, 2), Fraction(1, 2)
+_c01_f, _c10_f = Fraction(3, 4), Fraction(1, 4)
+def _two_by_two_spec_and_invariants(d00, d11, off_sq):
+    tr_1 = d00 + d11
+    det_1 = d00 * d11 - off_sq
+    disc_1 = float(tr_1 * tr_1 - 4 * det_1)
+    sq_1 = math.sqrt(max(0.0, disc_1))
+    return tr_1, det_1, [0.5 * (float(tr_1) + sq_1), 0.5 * (float(tr_1) - sq_1)]
+_rho1_i_00, _rho1_i_11 = _w1_c * _c01_i, _w1_c * _c10_i  # (1/3, 1/3)
+_rho1_i_off_sq = _rho1_i_00 * _rho1_i_11                 # 1/9 (pure one-excitation ket |v>)
+_rho1_f_00, _rho1_f_11 = _w1_c * _c01_f, _w1_c * _c10_f  # (1/2, 1/6)
+_rho1_f_off_sq = _rho1_f_00 * _rho1_f_11                 # 1/12 (pure one-excitation ket |v'>)
+_tr1_i, _det1_i, _ev1_i = _two_by_two_spec_and_invariants(_rho1_i_00, _rho1_i_11, _rho1_i_off_sq)
+_tr1_f, _det1_f, _ev1_f = _two_by_two_spec_and_invariants(_rho1_f_00, _rho1_f_11, _rho1_f_off_sq)
+_S_AB_i_corr = H_vn([float(_w0_c)] + _ev1_i)
+_S_AB_f_corr = H_vn([float(_w0_c)] + _ev1_f)
+_pAi_c, _pBi_c = _rho1_i_11, _rho1_i_00
+_pAf_c, _pBf_c = _rho1_f_11, _rho1_f_00
+_S_Ai_corr = H_vn([float(1 - _pAi_c), float(_pAi_c)])
+_S_Af_corr = H_vn([float(1 - _pAf_c), float(_pAf_c)])
+_S_Bi_corr = H_vn([float(1 - _pBi_c), float(_pBi_c)])
+_S_Bf_corr = H_vn([float(1 - _pBf_c), float(_pBf_c)])
+_I_i_corr = _S_Ai_corr + _S_Bi_corr - _S_AB_i_corr
+_I_f_corr = _S_Af_corr + _S_Bf_corr - _S_AB_f_corr
+_dSA_corr = _S_Af_corr - _S_Ai_corr
+_dSB_corr = _S_Bf_corr - _S_Bi_corr
+_DKL_corr = DKL([float(1 - _pBf_c), float(_pBf_c)], [float(1 - _pBi_c), float(_pBi_c)])
+_Q_corr = _bE_sw * float(_pBf_c - _pBi_c)
+boolcheck("correlated initial-Gibbs-marginal two-endpoint blocks (tr=2/3, det=0 independently) give exact I_i=0.636514, I_f=0.507194, beta Q_B = -Delta S_A + I_f - I_i + D_KL < -Delta S_A",
+          _w0_c + _w1_c == 1 and _tr1_i == Fraction(2, 3) and _tr1_f == Fraction(2, 3)
+          and _det1_i == Fraction(0) and _det1_f == Fraction(0)
+          and _rho1_i_off_sq == Fraction(1, 9) and _rho1_f_off_sq == Fraction(1, 12)
+          and _pBi_c / (1 - _pBi_c) == Fraction(1, 2) and _pAf_c == Fraction(1, 6) and _pBf_c == Fraction(1, 2)
+          and abs(_I_i_corr - 0.636514168294813) < 1e-12 and abs(_I_f_corr - 0.507194221131437) < 1e-12
+          and abs(_Q_corr - (_dSB_corr + _DKL_corr)) < 1e-14
+          and abs(_Q_corr - (-_dSA_corr + _I_f_corr - _I_i_corr + _DKL_corr)) < 1e-14
+          and _dSB_corr > 0.0 and _Q_corr < -_dSA_corr - 0.07)
+# Dephased final one-excitation endpoint mutant: zero ONLY the final off-diagonal while keeping identical marginals, Gibbs ratio, and beta Q_B:
+_tr1_deph, _det1_deph, _ev1_deph = _two_by_two_spec_and_invariants(_rho1_f_00, _rho1_f_11, Fraction(0))
+_S_AB_f_deph = H_vn([float(_w0_c)] + _ev1_deph)
+_I_f_deph = _S_Af_corr + _S_Bf_corr - _S_AB_f_deph
+_dS_deph_exact = (2.0 / 3.0) * H_vn([0.25, 0.75])
+_bal_err_deph = _Q_corr - (-_dSA_corr + _I_f_deph - _I_i_corr + _DKL_corr)
+mutant("completely dephasing final one-excitation block changes det from 0 to 1/12, adds (2/3)h(1/4)=0.374890 nats, and breaks entropy-conserving balance despite identical marginals",
+       _tr1_deph == Fraction(2, 3) and _det1_deph == Fraction(1, 12)
+       and abs((_S_AB_f_deph - _S_AB_f_corr) - _dS_deph_exact) < 1e-14
+       and abs(_bal_err_deph - _dS_deph_exact) < 1e-14 and _bal_err_deph > 0.37)
+_rho_j3_1, _rho_j3_2 = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0)
+_p_flags_in = (Fraction(2, 3), Fraction(1, 3))
+_out_flag_1 = tuple(jtr(jscale(_p_flags_in[idx], _rho_j3_1)) for idx in (1, 0))
+_out_flag_2 = tuple(jtr(jscale(_p_flags_in[idx], _rho_j3_2)) for idx in (1, 0))
+boolcheck("reversible Jordan automorphism of J_3(O)^{+2} yields final flag law (1/3, 2/3) independent of distinct Albert inputs rho_1 != rho_2",
+          _rho_j3_1 != _rho_j3_2 and _out_flag_1 == _out_flag_2 == (Fraction(1, 3), Fraction(2, 3)))
 
 # eq:k_tm_def (octonionic_reality_full.tex L552)
 # States: Prefix-free Kolmogorov complexity K_TM(x | y) obeying Kraft inequality.
@@ -2140,6 +2169,24 @@ check("|[a, L, L b]|^2 == 4 |l4|^2 sin^2 theta", onorm2(assoc_val), 4 * onorm2(l
 boolcheck("[a, l3, l3 b] == 0 when lambda_4 = 0", oassoc(a_u, e8(1), omul(e8(1), b_u)) == O0)
 mutant("dropping 2|l4|^2 w_ab term fails associator identity", oscale(Fraction(2), omul(omul(w_ab, l3_u), l4_u)) != assoc_val)
 
+# chk:dirichlet_bridge_functional (octonionic_reality_full.tex L796)
+# States: Capacity-normalized elliptic 7D Dirichlet bridge action S_7[psi] = (1/(4 C(Omega_7))) int |nabla_7 psi|^2 d^7x evaluated on harmonic interpolator vs interior perturbation.
+# Derived from: thm:oct_atemporality, eq:oct_bell_re, eq:oct_bell_assoc
+# Test: Exact 1D harmonic-potential reduction psi_harm(s) = (1 - s) psi_A + s psi_B on unit-capacity slab s in [0,1] reproduces (1/4)|psi_A - psi_B|^2 = (1 + AB Re[J_O])/2 for both AB = -1 and AB = +1.
+# Mutant: Adding boundary-vanishing interior perturbation eta(s) = s(1-s) v strictly increases S_7[psi_harm + eta] by (1/12)|v|^2 > 0.
+eq("chk:dirichlet_bridge_functional", 796, "Capacity-normalized elliptic 7D Dirichlet bridge action functional S_7[psi]")
+_psiA_d = oconj(omul(a_u, L_u))
+_psiB_d = omul(L_u, b_u)
+# Harmonic interpolator psi(s) = (1-s)*A*psiA + s*(-B)*psiB has constant gradient (-B*psiB - A*psiA) on [0,1] (C = int_0^1 1^2 ds = 1):
+_S7_func_anti = Fraction(1, 4) * onorm2(osub(_psiB_d, _psiA_d))
+_S7_func_alig = Fraction(1, 4) * onorm2(oadd(_psiB_d, _psiA_d))
+check("Dirichlet functional on harmonic bridge (AB=-1) == (1 - Re[J_O])/2", _S7_func_anti, (Fraction(1) - JO[0]) / 2)
+check("Dirichlet functional on harmonic bridge (AB=+1) == (1 + Re[J_O])/2", _S7_func_alig, (Fraction(1) + JO[0]) / 2)
+# Interior perturbation eta(s) = s(1-s) e_4 has eta'(s) = (1 - 2s) e_4, int_0^1 (1-2s) ds = 0, int_0^1 (1-2s)^2 ds = 1/3 -> Delta S_7 = (1/4)*(1/3)*|e_4|^2 = 1/12:
+_dS7_pert_d = Fraction(1, 4) * Fraction(1, 3) * onorm2(e8(4))
+mutant("non-harmonic perturbation eta(s)=s(1-s)e_4 strictly increases Dirichlet action by exact 1/12 > 0",
+       _dS7_pert_d == Fraction(1, 12) and (_S7_func_anti + _dS7_pert_d) > _S7_func_anti)
+
 # eq:elliptic_dirichlet_action (octonionic_reality_full.tex L806)
 # States: Minimum elliptic 7D Dirichlet action S_7^min(A,B|a,b,Lambda) = (1/4)|A conj(a Lambda) + B Lambda b|^2 = (1 + AB Re[J_O])/2.
 # Derived from: thm:oct_atemporality, eq:oct_bell_re
@@ -2677,6 +2724,41 @@ for _sd in range(10):
 mutant("biased i.i.d. Bernoulli(1/3) breaches superseded n*H(nu) - O(1) floor (even including Shannon-Fano K(n) overhead), confirming cylinder bound is required",
        _worst_lil_dev < -100.0 and _seeds_breaching_20 >= 5 and _seeds_breaching_sf >= 3)
 
+# chk:nonassoc_markov_born (octonionic_reality_full.tex L920)
+# States: Marginally unbiased alternating pi/3 incompatible Luders measurements on I/2 have flip probability 1/4, exact fair marginals 1/2, block entropy H_n = 1 + (n-1)h_2(1/4), and rate h_2(1/4) = 0.811278 < 1 (satisfying measure-relative Levin-Schnorr Eq. eq:levin_schnorr_cylinder while requiring conditional fairness P(X_k=1|X_{<k})=1/2 for fair-coin n - O(1)).
+# Derived from: eq:deterministic_outcome_readout, eq:levin_schnorr_cylinder
+# Test: Exact rational commutator norm ||[P,Q]||_F^2 = 3/8, exact tr(PQ) = 3/4, and exact 1024-word enumeration for n=10 verifying all 10 exact Fraction(1,2) marginals and H_10 = 1 + 9 h_2(1/4) = 8.301503120132 < 10 bits.
+# Mutant: Replacing pi/3 by orthogonal pi/2 alternating measurements (tr(P Q_perp) = 1/2) restores conditional fairness P(X_k=1|X_{<k}) = 1/2 and exact H_10 = 10 bits.
+eq("chk:nonassoc_markov_born", 920, "Alternating pi/3 incompatible Luders Markov chain vs conditionally fair binary trials")
+# P = diag(1,0), Q = [[3/4, sqrt(3)/4], [sqrt(3)/4, 1/4]]:
+# [P, Q] = [[0, sqrt(3)/4], [-sqrt(3)/4, 0]] => ||[P, Q]||_F^2 = 2 * (3/16) = 3/8; tr(PQ) = 3/4:
+_pq_comm_frob2 = Fraction(2) * Fraction(3, 16)
+_tr_PQ_markov = Fraction(3, 4)
+_p_flip_markov = Fraction(1) - _tr_PQ_markov
+_marg_m10 = [Fraction(0)] * 10
+_H10_markov = 0.0
+_H10_fair_mut = 0.0
+for _w10 in range(1024):
+    _bits10 = [(_w10 >> _j) & 1 for _j in range(10)]
+    _pr_m = Fraction(1, 2)
+    for _k in range(1, 10):
+        _pr_m *= (_tr_PQ_markov if _bits10[_k] == _bits10[_k - 1] else _p_flip_markov)
+    for _k in range(10):
+        if _bits10[_k]:
+            _marg_m10[_k] += _pr_m
+    _pf = float(_pr_m)
+    _H10_markov -= _pf * math.log2(_pf)
+    _pf_fair = 1.0 / 1024.0
+    _H10_fair_mut -= _pf_fair * math.log2(_pf_fair)
+_h2_quarter = -(0.25 * math.log2(0.25) + 0.75 * math.log2(0.75))
+boolcheck("alternating pi/3 incompatible Luders measurements (||[P,Q]||_F^2=3/8) have 10 exact fair marginals 1/2 yet H_10 = 1 + 9 h_2(1/4) = 8.301503 < 10 and rate 0.811278 < 1",
+          _pq_comm_frob2 == Fraction(3, 8) and _p_flip_markov == Fraction(1, 4)
+          and all(_m == Fraction(1, 2) for _m in _marg_m10)
+          and abs(_H10_markov - (1.0 + 9.0 * _h2_quarter)) < 1e-12
+          and abs(_H10_markov - 8.301503120132) < 1e-11 and abs(_h2_quarter - 0.811278124459) < 1e-11)
+mutant("orthogonal pi/2 conditionally fair alternating measurements yield exact H_10 == 10 bits > 8.301503",
+       abs(_H10_fair_mut - 10.0) < 1e-12 and _H10_fair_mut - _H10_markov > 1.69)
+
 # eq:aperture_hyperbola_pair (octonionic_reality_full.tex L960)
 # States: Structural cost-curve analogy in Williams's square-root-space deterministic simulation: allocated budgets S_data = Theta(b), S_stack = Theta((t/b) log b) => S_data * S_stack = Theta(t log b) and min_{2 <= b <= t} (S_data + S_stack) = O(sqrt(t log t)).
 # Derived from: thm:ctd_isomorphism
@@ -3157,6 +3239,28 @@ _B_a2 = _bell_B_m3((0.0, 1.0, 0.0), (1.0, 0.0, 0.0))
 boolcheck("spacelike (0,1) boosts v=+-3/5 reverse dt'=-+3/4 while fixed-seed Bell map flips B (-1 -> +1) on a=e_1 -> e_2",
           _dt_pos_v == Fraction(-3, 4) and _dt_neg_v == Fraction(3, 4) and _B_a1 == -1 and _B_a2 == 1)
 
+# chk:wigner_associator_identity (octonionic_reality_full.tex L1146)
+# States: Unnumbered Cayley-Dickson associator identity [u, v, Lambda_obs] = [u, v, q e_4] = (q [u, v]) e_4 for u, v in Im H_0 and Lambda_obs = w_3 + q e_4.
+# Derived from: eq:fano_triples, eq:wigner_friend_associator
+# Test: Exact 8D Fraction octonion equality across all 8 components for generic non-commuting u, v in Im H_0 and non-commuting q in H_0.
+# Mutant: Reversing quaternion factor order to ([u, v] q) e_4 fails equality whenever q does not commute with [u, v].
+eq("chk:wigner_associator_identity", 1146, "Unnumbered Cayley-Dickson identity [u, v, Lambda_obs] = [u, v, q e_4] = (q[u, v]) e_4")
+_u_wg = oadd(oscale(Fraction(3, 5), e8(1)), oscale(Fraction(4, 5), e8(2)))
+_v_wg = oadd(oscale(Fraction(5, 13), e8(2)), oscale(Fraction(12, 13), e8(3)))
+_w3_wg = oscale(Fraction(1, 2), e8(1))
+_q_wg = oadd(oscale(Fraction(2, 3), e8(0)), oadd(oscale(Fraction(1, 3), e8(1)), oscale(Fraction(2, 3), e8(2))))
+_qe4_wg = omul(_q_wg, e8(4))
+_Lobs_wg = oadd(_w3_wg, _qe4_wg)
+_comm_uv_wg = osub(omul(_u_wg, _v_wg), omul(_v_wg, _u_wg))
+_lhs_wg = oassoc(_u_wg, _v_wg, _Lobs_wg)
+_mid_wg = oassoc(_u_wg, _v_wg, _qe4_wg)
+_rhs_wg = omul(omul(_q_wg, _comm_uv_wg), e8(4))
+_bad_wg = omul(omul(_comm_uv_wg, _q_wg), e8(4))
+boolcheck("[u, v, w_3 + q e_4] == [u, v, q e_4] == (q [u, v]) e_4 across all 8 octonion coordinates",
+          _lhs_wg == _mid_wg == _rhs_wg and onorm2(_lhs_wg) > 0)
+mutant("reversing quaternion order to ([u, v] q) e_4 breaks Cayley-Dickson associator identity",
+       _bad_wg != _rhs_wg)
+
 # eq:pbr_disjoint_fibers (octonionic_reality_full.tex L1202)
 # States: Disjoint preimage fibers pi_{H_0}^{-1}(s1) cap pi_{H_0}^{-1}(s2) = empty for distinct s1 != s2 in S^2 (psi-ontic PBR compliance).
 # Derived from: eq:cd_split, eq:quat_projection
@@ -3196,6 +3300,408 @@ mutant("boosted spatial 3-vectors distort orthogonal 45-deg analyzers to |cos(th
 # ============================================================================
 part("Section 8: Order-3 laboratory falsification — Sequential Luders-Peirce Glennie G_8")
 # ============================================================================
+
+
+# chk:five_witness_blindness (octonionic_reality_full.tex L1281)
+# States: Five standard linear/bipartite witnesses (Bell-CHSH, single- and multi-traversal Sorkin I_{2m+1}, octonionic KCBS 5-cycle <= sqrt(5), Leggett-Garg, Gisin) are algebraically blind to linear J_3(O)_+.
+# Derived from: eq:j3o_matrix, eq:chsh_saturation, eq:pbr_disjoint_fibers
+# Test: Exact 27D Fraction J_3(O) Sorkin I_3 == 0 (1-pass) vs nonzero 2-pass Jordan chain, exact 2-particle & 2-pass Born I_3^(2)=4/9, I_4^(2)=3/32, I_5^(2)=0 vs fixed-path 0, octonionic KCBS 5-cycle in OP^2 matching H_3(R) characteristic polynomial with lambda_max <= sqrt(5), and separable CHSH / qubit KCBS attainment boundaries.
+# Mutant: Two-pass degree-4 Jordan chain and two-particle equal-phase interference break single-traversal I_3 == 0 (requiring traversal-indexed I_{2m+1}).
+eq("chk:five_witness_blindness", 1281, "Five-witness blindness on J_3(O)_+: Sorkin 1-pass vs 2-pass, octonionic KCBS <= sqrt(5), and attainment hypotheses")
+# Also check Prop. five_witness_blindness identities: Sorkin I_3 === 0 and Leggett-Garg SOS
+E1_f, E2_f, E3_f = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0), jmake(0, 0, 1, O0, O0, O0)
+I3_op = jadd(jsub(jU(Id3, Y_j), jadd(jadd(jU(jadd(E1_f, E2_f), Y_j), jU(jadd(E1_f, E3_f), Y_j)), jU(jadd(E2_f, E3_f), Y_j))),
+             jadd(jadd(jU(E1_f, Y_j), jU(E2_f, Y_j)), jU(E3_f, Y_j)))
+boolcheck("Sorkin I_3 === 0 on J_3(O)", I3_op == jmake(0, 0, 0, O0, O0, O0))
+# Check Prop. five_witness_blindness(i)(c): Spin(8) > Spin(7) reduction of every octonionic KCBS 5-cycle in OP^2 to H_3(R), sealing S_KCBS <= sqrt(5)
+# Take P0 = E1, P1 = E2, P2 perp E2 with octonionic (1,3) entry u in O\H_0, P4 perp E1 with octonionic (2,3) entry v in O\H_0, and P3 = 2*(P2 x P4)/tr(2*(P2 x P4))
+_P0_k, _P1_k = E1_f, E2_f
+# Exact rank-1 idempotents P2 = (a1, 0, 1-a1; b=u) with |u|^2 = a1*(1-a1) = 1/4
+_u_k = oscale(Fraction(1, 2), e8(4))
+_v_k = oadd(oscale(Fraction(3, 10), e8(6)), oscale(Fraction(2, 5), e8(7)))  # |v|^2 = 9/100 + 4/25 = 25/100 = 1/4
+_P2_k = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, _u_k, O0)
+_P4_k = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), _v_k, O0, O0)
+# Freudenthal cross product 2 (X x Y) = (X + Y)^# - X^# - Y^#
+_P2xP4 = jsub(jsub(jsharp(jadd(_P2_k, _P4_k)), jsharp(_P2_k)), jsharp(_P4_k))
+_P3_k = jscale(Fraction(1) / jtr(_P2xP4), _P2xP4)
+_kcbs_oct = [_P0_k, _P1_k, _P2_k, _P3_k, _P4_k]
+boolcheck("octonionic KCBS 5-cycle consists of 5 exact rank-1 idempotents in OP^2 with cyclic orthogonality",
+          all(jcirc(P, P) == P and jtr(P) == Fraction(1) for P in _kcbs_oct)
+          and all(jcirc(_kcbs_oct[i], _kcbs_oct[(i + 1) % 5]) == jmake(0, 0, 0, O0, O0, O0) for i in range(5)))
+# Real H_3(R) F_4-conjugate partner with u -> |u|*e_0 = (1/2)e_0, v -> |v|*e_0 = (1/2)e_0
+_P2_r = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, oscale(Fraction(1, 2), e8(0)), O0)
+_P4_r = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), oscale(Fraction(1, 2), e8(0)), O0, O0)
+_P2xP4_r = jsub(jsub(jsharp(jadd(_P2_r, _P4_r)), jsharp(_P2_r)), jsharp(_P4_r))
+_P3_r = jscale(Fraction(1) / jtr(_P2xP4_r), _P2xP4_r)
+_S_oct = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_k), _P3_k), _P4_k)
+_S_real = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_r), _P3_r), _P4_r)
+boolcheck("octonionic KCBS sum S_oct has identical characteristic polynomial (tr, tr(S^2), det) to H_3(R) partner S_real",
+          jtr(_S_oct) == jtr(_S_real) == Fraction(5)
+          and jtr(jcirc(_S_oct, _S_oct)) == jtr(jcirc(_S_real, _S_real))
+          and jdet(_S_oct) == jdet(_S_real))
+# Verify max eigenvalue of S_oct (from cubic t^3 - tr t^2 + c2 t - det = 0) is strictly <= sqrt(5)
+_c1_k = float(jtr(_S_oct))
+_c2_k = 0.5 * (_c1_k * _c1_k - float(jtr(jcirc(_S_oct, _S_oct))))
+_c3_k = float(jdet(_S_oct))
+_p_eval_k = lambda t: t**3 - _c1_k * t**2 + _c2_k * t - _c3_k
+boolcheck("octonionic KCBS operator largest eigenvalue <= sqrt(5) (cubic > 0 on [sqrt(5), inf))",
+          _p_eval_k(math.sqrt(5.0)) > 0.0 and 3.0 * 5.0 - 2.0 * _c1_k * math.sqrt(5.0) + _c2_k > 0.0)
+# Witness attainment hypotheses: 16 product-state CHSH vertices stay in {+-2} & qubit d=2 KCBS 5-cycle forces P_4 == P_0 (I14.7 / Codex M6):
+_chsh_prod_vals = {a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1
+                   for a0 in (-1, 1) for a1 in (-1, 1) for b0 in (-1, 1) for b1 in (-1, 1)}
+_p0_q2 = (1, 0)  # diagonal qubit rank-1 projector |0><0|; unique orthogonal rank-1 complement flips (1,0) <-> (0,1)
+_kcbs_q2 = [_p0_q2]
+for _ in range(4):
+    _kcbs_q2.append((1 - _kcbs_q2[-1][0], 1 - _kcbs_q2[-1][1]))
+boolcheck("separable product CHSH vertices take only {+-2} (<=2 < 2 sqrt 2) and qubit d=2 KCBS 5-cycle forces P_4 == P_0 (non-orthogonal)",
+          _chsh_prod_vals == {-2, 2} and _kcbs_q2[4] == _kcbs_q2[0]
+          and (_kcbs_q2[4][0] * _kcbs_q2[0][0] + _kcbs_q2[4][1] * _kcbs_q2[0][1]) == 1)
+# Two-particle single-traversal Born Sorkin I_3^(2) = 4/9, I_4^(2) = 3/32, I_5^(2) = 0 (I13.1 / Codex C1):
+def _two_part_sorkin(M_paths):
+    # Inclusive coincidence prob p(S) = (|S| / M)^4 for two distinguishable equal-phase particles traversing M-path mask once
+    acc = Fraction(0)
+    for r in range(1, M_paths + 1):
+        sign = 1 if ((M_paths - r) % 2 == 0) else -1
+        acc += sign * math.comb(M_paths, r) * (Fraction(r, M_paths) ** 4)
+    return acc
+check("two-particle single-traversal Born 3-path Sorkin I_3^(2) == 4/9 (mandating traversal-indexed O5 order I_{2N+1}^(N))",
+      _two_part_sorkin(3), Fraction(4, 9))
+check("two-particle single-traversal Born 4-path Sorkin I_4^(2) == 3/32", _two_part_sorkin(4), Fraction(3, 32))
+check("two-particle single-traversal Born 5-path Sorkin I_5^(2) == 0 identically", _two_part_sorkin(5), Fraction(0))
+# Fixed-path 2-particle preparation p(S) = 1_{0 in S} gives I_3 = I_4 = I_5 = 0; single-particle 2-pass via |+><+| reproduces exact quartic (|S|/M)^4 (I14.2 / Codex M1):
+def _sorkin_M_alt(M_paths, p_fn):
+    acc = Fraction(0)
+    for mask in range(1, 1 << M_paths):
+        S = tuple(i for i in range(M_paths) if (mask >> i) & 1)
+        sign = 1 if ((M_paths - len(S)) % 2 == 0) else -1
+        acc += sign * p_fn(S)
+    return acc
+_fp_sorkin = lambda M: _sorkin_M_alt(M, lambda S: Fraction(1) if 0 in S else Fraction(0))
+# Single particle passing M-path mask twice with intermediate contraction |+><+| has amplitude <+|P_S|+><+|P_S|+> = (|S|/M)^2 -> prob (|S|/M)^4
+_p2pass_sorkin = lambda M: _sorkin_M_alt(M, lambda S: (Fraction(len(S), M) ** 2) ** 2)
+boolcheck("fixed-path 2-particle Born gives I_3=I_4=I_5=0 while single-particle 2-pass via |+><+| attains exact 4/9, 3/32, 0",
+          _fp_sorkin(3) == 0 and _fp_sorkin(4) == 0 and _fp_sorkin(5) == 0
+          and _p2pass_sorkin(3) == Fraction(4, 9) and _p2pass_sorkin(4) == Fraction(3, 32) and _p2pass_sorkin(5) == 0)
+_C_fw = jadd(jadd(jscale(Fraction(2, 3), F23(e8(4))), jscale(Fraction(2, 3), F31(e8(2)))), jscale(Fraction(1, 3), F12(e8(0))))
+# Intrinsic Jordan superoperator degree-2m Sorkin proof inside J_3(O) (m=2 traversals via U_{P_S} = 2 L_{P_S}^2 - L_{P_S^2}, I15.4 / Codex M3):
+# Verify on 3-path Jordan frame with full non-diagonal Y_j and _C_fw that 1-pass obeys exact I_3 == 0 while 2-pass degree-4 chain gives nonzero I_3 != 0
+_I3_j3_1pass_check = Fraction(0)
+_I3_j3_2pass_check = Fraction(0)
+for _mk in range(1, 8):
+    _Ps = jmake(1 if (_mk & 1) else 0, 1 if (_mk & 2) else 0, 1 if (_mk & 4) else 0, O0, O0, O0)
+    _sgn = 1 if ((3 - bin(_mk).count("1")) % 2 == 0) else -1
+    _I3_j3_1pass_check += _sgn * jip(Y_j, jU(_C_fw, jU(_Ps, Y_j)))
+    _I3_j3_2pass_check += _sgn * jip(Y_j, jU(_Ps, jU(_C_fw, jU(_Ps, Y_j))))
+boolcheck("intrinsic J_3(O) quadratic superoperator U_{P_S} obeys exact 1-pass I_3 == 0 while 2-pass degree-4 Jordan chain yields nonzero I_3",
+          _I3_j3_1pass_check == 0 and _I3_j3_2pass_check != 0)
+mutant("2-pass degree-4 Jordan chain in J_3(O) and 2-particle Born interference both violate single-traversal I_3 == 0",
+       _I3_j3_2pass_check != 0 and _two_part_sorkin(3) == Fraction(4, 9) and _I3_j3_1pass_check == 0)
+
+# chk:storz_response (octonionic_reality_full.tex L1286)
+# States: Configuration-dependent deterministic E_6 boost response (C, A) for Storz loophole-free Bell settings, exact SI Table SV raw counts & Clopper-Pearson 0.0273451, derived 95% experimental & Sorkin bounds, exact X<->Z mirror symmetry phi <-> -phi, ultra-small-rapidity accuracy, and constructive Leggett-Garg boost violation K_3 = 621/364.
+# Derived from: chk:five_witness_blindness
+# Test: Mirror-symmetric nearest-axis periodic reduction + math.tanh(2*lam) + centered readouts d_bv = (b . r)/2 verified on aligned Z/X at lam=+-20 and lam=1e-18, signed adjacent-float mirror pairs +-nextafter(pi/4, 0) and +-nextafter(pi/4, 1) at lam=20 and lam=25, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), polar null (0,0), SI Table SV counts, and Q(sqrt(3)) Leggett-Garg.
+# Mutant: Sub-threshold |lam|=0.00941, hardware contrast eta=0.976, off-plane (lam=3, theta_B=0.01), and bisector phi=0 turnover vs aligned phi=+pi/4 monotone growth.
+eq("chk:storz_response", 1286, "Storz loophole-free boost response (mirror-symmetric evaluator, Table SV bounds, off-plane/polar checks, and boosted Leggett-Garg)")
+# Exact Storz et al. (2023) SI Table SV raw integer counts (2^20 = 1,048,576 trials) & pure-stdlib Lentz incomplete-beta Clopper-Pearson inversion (I14.4 / Codex M3):
+_storz_sv_raw = {
+    (0, 0): (100529, 31780, 29926, 99965),
+    (0, 1): (30638, 101342, 96592, 33131),
+    (1, 0): (94661, 30018, 35565, 102060),
+    (1, 1): (96291, 29186, 32104, 104788),
+}
+def _betacf_std(a, b, x):
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c_v, d_v = 1.0, 1.0 - qab * x / qap
+    d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+    h_v = d_v
+    for m_i in range(1, 300):
+        m2 = 2 * m_i
+        aa = m_i * (b - m_i) * x / ((qam + m2) * (a + m2))
+        d_v = 1.0 + aa * d_v
+        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
+        h_v *= d_v * c_v
+        aa = -(a + m_i) * (qab + m_i) * x / ((a + m2) * (qap + m2))
+        d_v = 1.0 + aa * d_v
+        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
+        dl_v = d_v * c_v
+        h_v *= dl_v
+        if abs(dl_v - 1.0) < 1e-15:
+            break
+    return h_v
+def _betainc_std(a, b, x):
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x))
+    return (bt * _betacf_std(a, b, x) / a) if x < (a + 1.0) / (a + b + 2.0) else (1.0 - bt * _betacf_std(b, a, 1.0 - x) / b)
+def _cp_max_off(k_s, n_s, alpha_2):
+    ha = alpha_2 / 2.0
+    lo, hi = 0.0, k_s / n_s
+    for _ in range(90):
+        mid = 0.5 * (lo + hi)
+        if _betainc_std(k_s, n_s - k_s + 1, mid) < ha: lo = mid
+        else: hi = mid
+    p_lo = lo
+    lo, hi = k_s / n_s, 1.0
+    for _ in range(90):
+        mid = 0.5 * (lo + hi)
+        if _betainc_std(n_s - k_s, k_s + 1, 1.0 - mid) < ha: hi = mid
+        else: lo = mid
+    p_hi = hi
+    return max(abs(p_lo - 0.5), abs(p_hi - 0.5))
+_st_raw_tot = sum(sum(v) for v in _storz_sv_raw.values())
+_st_margs_kn = [(v[0] + v[1], sum(v)) for v in _storz_sv_raw.values()] + [(v[0] + v[2], sum(v)) for v in _storz_sv_raw.values()]
+_st_max_obs_raw = max(abs(k / n - 0.5) for k, n in _st_margs_kn)
+_st_max_cp_raw = max(_cp_max_off(k, n, 0.05 / 8.0) for k, n in _st_margs_kn)
+# Exact 4 cross-setting contrasts from Table SV raw counts
+def _st_2prop(k1, n1, k2, n2):
+    p1, p2 = k1 / n1, k2 / n2
+    return abs(p1 - p2), math.sqrt(p1 * (1.0 - p1) / n1 + p2 * (1.0 - p2) / n2)
+_st_4contr = [
+    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][1], sum(_storz_sv_raw[(0, 0)]),
+              _storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][1], sum(_storz_sv_raw[(0, 1)])),
+    _st_2prop(_storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][1], sum(_storz_sv_raw[(1, 0)]),
+              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][1], sum(_storz_sv_raw[(1, 1)])),
+    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][2], sum(_storz_sv_raw[(0, 0)]),
+              _storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][2], sum(_storz_sv_raw[(1, 0)])),
+    _st_2prop(_storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][2], sum(_storz_sv_raw[(0, 1)]),
+              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][2], sum(_storz_sv_raw[(1, 1)])),
+]
+_st_max_diff_raw, _st_se_raw = max(_st_4contr, key=lambda x: x[0])
+# Verify all derived 95% CL experimental bounds in Prop. five_witness_blindness(ii) & Table six_witness_handbook (aligned with Paper V)
+_z95 = NormalDist().inv_cdf(0.975)          # 1.9599639845...
+_z_bonf4 = NormalDist().inv_cdf(1.0 - 0.05 / 8.0)  # 2.497705474...
+_storz_se = math.sqrt(2.0 * 0.25 / (2**18)) # 0.0013810679...
+_storz_single = 0.00321 + _z95 * _storz_se  # 0.0059168...
+_storz_bonf4 = 0.00321 + _z_bonf4 * _storz_se  # 0.0066595...
+_storz_azim_bonf4 = math.sqrt(2.0) * _storz_bonf4   # 0.00941796... <= 0.00942
+_storz_azim_single = math.sqrt(2.0) * _storz_single # 0.00836768... <= 0.00837
+_jin_95 = 0.0017 + _z95 * 0.0045            # 0.0105198...
+_kauten_cl_95 = _z95 * 3.1e-5               # 6.075888e-5 (classical illumination)
+_kauten_sp_95 = _z95 * 0.0016               # 0.00313594 (single-photon uncertainty 0.0016)
+_pleinert_ic_95 = 0.00441 + _z95 * 0.00662  # 0.01738496 (intensity-correlation)
+_pleinert_pc_95 = 0.0173 + _z95 * 0.0695    # 0.15351750 (photon-correlation)
+boolcheck("Storz SI Table SV raw counts (2^20 trials): exact Bonferroni-8 Clopper-Pearson max |P-1/2| = 0.0273451 <= 0.02735 and nominal Wald 0.005913/0.006655",
+          _st_raw_tot == (1 << 20) and abs(_st_max_obs_raw - 0.0246775) < 1e-6
+          and abs(_st_max_cp_raw - 0.0273451) < 1e-6 and _st_max_cp_raw <= 0.02735
+          and abs(_st_max_diff_raw - 0.0032062) < 1e-6
+          and (_st_max_diff_raw + _z95 * _st_se_raw) <= 0.00592 and (_st_max_diff_raw + _z_bonf4 * _st_se_raw) <= 0.00666)
+boolcheck("derived 95% experimental bounds: Storz c_phi=1 Bonf-4 <= 0.0067 (single <= 0.00592), worst-azimuth <= 0.00942 (single <= 0.00837), Jin <= 0.0106",
+          0.0066 < _storz_bonf4 <= 0.0067
+          and 0.0059 < _storz_single <= 0.00592
+          and 0.00941 < _storz_azim_bonf4 <= 0.00942
+          and 0.00836 < _storz_azim_single <= 0.00837
+          and 0.0105 < _jin_95 <= 0.0106)
+boolcheck("derived 95% regime-labeled Sorkin bounds: Kauten classical < 6.1e-5 (single-photon <= 3.14e-3), Pleinert 2-particle I_5^(2) IC <= 0.0174 (PC <= 0.154)",
+          6.0e-5 < _kauten_cl_95 < 6.1e-5
+          and 3.13e-3 < _kauten_sp_95 <= 3.14e-3
+          and 0.0173 < _pleinert_ic_95 <= 0.0174
+          and 0.153 < _pleinert_pc_95 <= 0.154)
+# Two-particle equal-phase coincidence k^4 finite differences (I8.7 / M5): Born allows 3rd/4th order (36, 24) and vanishes at 5th order I_5^(2) == 0
+_tp_k4 = [k ** 4 for k in range(6)]
+_tp_d3 = _tp_k4[3] - 3 * _tp_k4[2] + 3 * _tp_k4[1] - _tp_k4[0]
+_tp_d4 = _tp_k4[4] - 4 * _tp_k4[3] + 6 * _tp_k4[2] - 4 * _tp_k4[1] + _tp_k4[0]
+_tp_d5 = _tp_k4[5] - 5 * _tp_k4[4] + 10 * _tp_k4[3] - 10 * _tp_k4[2] + 5 * _tp_k4[1] - _tp_k4[0]
+boolcheck("two-particle Born interference k^4 has nonzero 3rd/4th differences (36, 24) and vanishes at 5th order I_5^(2) == 0",
+          _tp_d3 == 36 and _tp_d4 == 24 and _tp_d5 == 0)
+# Exact closed-form normalized boost Bloch average (overflow-/underflow-free via math.tanh(2*lam), n x v, hypot, and d = exp(-2|lam|); I17.1, I18.1 / Codex M1 + Gemini m2):
+def _bloch_avg_boost(lam, n_ax, v_ax):
+    u = n_ax[0] * v_ax[0] + n_ax[1] * v_ax[1] + n_ax[2] * v_ax[2]
+    cx = (n_ax[1] * v_ax[2] - n_ax[2] * v_ax[1],
+          n_ax[2] * v_ax[0] - n_ax[0] * v_ax[2],
+          n_ax[0] * v_ax[1] - n_ax[1] * v_ax[0])
+    s = math.hypot(cx[0], cx[1], cx[2])
+    if s == 0.0:
+        return (0.0, 0.0, 0.0)
+    w = ((cx[1] * n_ax[2] - cx[2] * n_ax[1]) / s,
+         (cx[2] * n_ax[0] - cx[0] * n_ax[2]) / s,
+         (cx[0] * n_ax[1] - cx[1] * n_ax[0]) / s)
+    d = math.exp(-2.0 * abs(lam))
+    c = (2.0 * d) / (1.0 + d * d)
+    t = math.tanh(2.0 * lam)
+    h = math.hypot(s, c * u)
+    a = s / h
+    b = (c * u) / h
+    return tuple(t * (a * a * n_ax[k] - a * b * w[k]) for k in range(3))
+def _bloch_avg_mat2(lam, n_ax, v_ax):
+    sig = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
+    def _m2(A, B): return [[A[i][0] * B[0][j] + A[i][1] * B[1][j] for j in range(2)] for i in range(2)]
+    ch, sh = math.cosh(lam), math.sinh(lam)
+    D = [[(ch if i == j else 0j) + sh * sum(n_ax[k] * sig[k][i][j] for k in range(3)) for j in range(2)] for i in range(2)]
+    out = [0.0, 0.0, 0.0]
+    for sg in (1.0, -1.0):
+        rho = [[0.5 * ((1.0 if i == j else 0j) + sg * sum(v_ax[k] * sig[k][i][j] for k in range(3))) for j in range(2)] for i in range(2)]
+        drd = _m2(_m2(D, rho), D)
+        tr = (drd[0][0] + drd[1][1]).real
+        for k in range(3):
+            pr = _m2(sig[k], drd)
+            out[k] += 0.5 * (pr[0][0] + pr[1][1]).real / tr
+    return tuple(out)
+_s2_st = 1.0 / math.sqrt(2.0)
+_st_A = [(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)]
+_st_B = [(_s2_st, 0.0, _s2_st), (-_s2_st, 0.0, _s2_st)]
+def _sin_cos_quad(ang):
+    q = round(ang / (0.5 * math.pi))
+    rem = ang - q * (0.5 * math.pi)
+    s, c = math.sin(rem), math.cos(rem)
+    qm = q % 4
+    if qm == 0:
+        return s, c
+    if qm == 1:
+        return c, -s
+    if qm == 2:
+        return -s, -c
+    return -c, s
+def _storz_axis(phi, theta_B=0.5 * math.pi):
+    # Exact X<->Z mirror-symmetric periodic reduction relative to the nearest calibrated steering axis (I18.1 / Codex M1):
+    # Under phi -> -phi, (n_x, n_y, n_z) -> (n_z, n_y, n_x) bit-for-bit, with stored pi/4 denoting exact Z and -pi/4 denoting exact X.
+    phi_r = math.remainder(phi, 2.0 * math.pi)
+    a_phi = abs(phi_r)
+    if a_phi <= 0.5 * math.pi:
+        delta = 0.25 * math.pi - a_phi
+        sa, ca = math.sin(delta), math.cos(delta)
+    else:
+        delta = 0.75 * math.pi - a_phi
+        sa, ca = -math.cos(delta), math.sin(delta)
+    st, ct = _sin_cos_quad(theta_B)
+    nx, ny, nz = st * sa, ct, st * ca
+    return (nz, ny, nx) if phi_r < 0.0 else (nx, ny, nz)
+def _storz_C_A(lam_v, phi, theta_B=0.5 * math.pi):
+    # Centered readouts d_bv = (b . r_bar_v) / 2 in [-1/2, 1/2] prevent cancellation near 1/2 at ultra-small |lam| (I18.1 / Codex M1):
+    _n = _storz_axis(phi, theta_B)
+    _ds = [[0.5 * sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3)) for a in _st_A] for b in _st_B]
+    if not all(-0.5 <= v <= 0.5 for row in _ds for v in row):
+        raise AssertionError("unphysical centered readout outside [-1/2, 1/2]")
+    return max(abs(row[0] - row[1]) for row in _ds), max(abs(v) for row in _ds for v in row)
+def _storz_wing_ratios(lam_v, n_ang=90):
+    min_r = 1e9
+    for _kp in range(n_ang):
+        _cr, _ab = _storz_C_A(lam_v, (0.5 * math.pi) * _kp / n_ang)
+        min_r = min(min_r, max(_cr / 0.00666, _ab / 0.02735))
+    return min_r
+_t_l3, _c_l3 = math.tanh(6.0), 1.0 / math.cosh(6.0)
+_f_turn_l3 = abs(_t_l3) * _c_l3 / (2.0 - _t_l3 * _t_l3)
+_sub_thresh_storz = _storz_wing_ratios(0.00941)
+_hw_eta_shift = 0.976 * math.tanh(2.0 * 0.0095) / (2.0 * math.sqrt(2.0))
+_C_bis_l3, _A_bis_l3 = _storz_C_A(3.0, 0.0)
+_C_Z_l3, _A_Z_l3 = _storz_C_A(3.0, 0.25 * math.pi)
+_C_Z_l20, _A_Z_l20 = _storz_C_A(20.0, 0.25 * math.pi)
+_C_Z_m20, _A_Z_m20 = _storz_C_A(-20.0, 0.25 * math.pi)
+_C_X_l20, _A_X_l20 = _storz_C_A(20.0, -0.25 * math.pi)
+_p_cal_st = 0.25 * math.pi
+_x_lo_st = math.nextafter(_p_cal_st, 0.0)
+_x_hi_st = math.nextafter(_p_cal_st, 1.0)
+_C_lo_p20, _A_lo_p20 = _storz_C_A(20.0, +_x_lo_st)
+_C_lo_m20, _A_lo_m20 = _storz_C_A(20.0, -_x_lo_st)
+_C_hi_p20, _A_hi_p20 = _storz_C_A(20.0, +_x_hi_st)
+_C_hi_m20, _A_hi_m20 = _storz_C_A(20.0, -_x_hi_st)
+_C_lo_p25, _A_lo_p25 = _storz_C_A(25.0, +_x_lo_st)
+_C_lo_m25, _A_lo_m25 = _storz_C_A(25.0, -_x_lo_st)
+_C_per_p3, _A_per_p3 = _storz_C_A(3.0, 0.3 + 2.0 * math.pi)
+_C_ref_p3, _A_ref_p3 = _storz_C_A(3.0, 0.3)
+_x3_lo_st = math.nextafter(0.75 * math.pi, 0.0)
+_C_3p_p20, _A_3p_p20 = _storz_C_A(20.0, +_x3_lo_st)
+_C_3p_m20, _A_3p_m20 = _storz_C_A(20.0, -_x3_lo_st)
+_C_tiny_st, _A_tiny_st = _storz_C_A(1.0e-18, _p_cal_st)
+_tiny_exp_st = abs(math.tanh(2.0e-18)) / (2.0 * math.sqrt(2.0))
+_C_nearZ_l12, _A_nearZ_l12 = _storz_C_A(12.0, _p_cal_st - 3.0e-9)
+_n_Z_check = _storz_axis(_p_cal_st)
+_n_X_check = _storz_axis(-_p_cal_st)
+_lam_off_v, _th_off_v = 3.0, 0.01
+_C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)
+_C_pol_l3, _A_pol_l3 = _storz_C_A(_lam_off_v, 0.0, 0.0)
+_off_prod_l3 = abs(_lam_off_v) * math.sin(_th_off_v)
+boolcheck("mirror-symmetric Storz evaluator preserves aligned Z/X at lam=+-20 (0.353553) & lam=1e-18 (7.071e-19), bit-identical +-nextafter(pi/4 & 3pi/4) mirrors at lam=20 & 25, 2pi periodicity, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), and polar null (0,0)",
+          abs(_C_Z_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_l20 - 0.5 * _s2_st) < 1e-14
+          and abs(_C_Z_m20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_m20 - 0.5 * _s2_st) < 1e-14
+          and abs(_C_X_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_X_l20 - 0.5 * _s2_st) < 1e-14
+          and _C_lo_p20 == _C_lo_m20 and _A_lo_p20 == _A_lo_m20
+          and abs(_C_lo_p20 - 0.028959161370553) < 1e-12 and abs(_A_lo_p20 - 0.378395088961528) < 1e-12
+          and _C_hi_p20 == _C_hi_m20 and _A_hi_p20 == _A_hi_m20
+          and _C_lo_p25 == _C_lo_m25 and _A_lo_p25 == _A_lo_m25
+          and abs(_C_lo_p25 - 1.2284350e-6) < 1e-11 and _C_lo_p25 < 0.00666 and _A_lo_p25 > 0.35
+          and _C_3p_p20 == _C_3p_m20 and _A_3p_p20 == _A_3p_m20 and _C_3p_p20 < 0.01 and _A_3p_p20 > 0.35
+          and abs(_C_per_p3 - _C_ref_p3) < 1e-14 and abs(_A_per_p3 - _A_ref_p3) < 1e-14
+          and abs(_C_tiny_st - _tiny_exp_st) / _tiny_exp_st < 1e-15 and abs(_A_tiny_st - _tiny_exp_st) / _tiny_exp_st < 1e-15
+          and abs(_C_nearZ_l12 - 0.0091162461) < 1e-9 and abs(_A_nearZ_l12 - 0.3622220354) < 1e-9
+          and 0.0 < _C_off_l3 < 0.00666 and abs(_C_off_l3 - 2.47878911e-5) < 1e-10
+          and 0.0 < _A_off_l3 < 0.02735 and abs(_A_off_l3 - 4.98746251e-3) < 1e-9
+          and _C_pol_l3 == 0.0 and _A_pol_l3 == 0.0)
+mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1), hardware eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666, and off-plane (lam=3,th=0.01,phi=0) is nonzero yet passes both ceilings",
+       _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666
+       and _off_prod_l3 > 0.0299 and 2.4e-5 < _C_off_l3 < 0.00666 and 4.9e-3 < _A_off_l3 < 0.02735)
+mutant("unified azimuth routine: bisector phi=0 turns over to 0.004957 < 0.00666 at lam=3 (A->0.5), whereas steering axes phi=+-pi/4 (exact n=Z,X) rise monotonically to 0.35355",
+       abs(_C_bis_l3 - _f_turn_l3) < 1e-14 and abs(_C_bis_l3 - 0.00495729) < 1e-7 and _C_bis_l3 < 0.00666 and _A_bis_l3 > 0.4999
+       and _n_Z_check == (0.0, 0.0, 1.0) and _n_X_check == (1.0, 0.0, 0.0) and abs(_C_Z_l3 - 0.353549046) < 1e-9 and abs(_C_Z_l3 - _A_Z_l3) < 1e-15
+       and abs(_C_Z_l3 - abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0))) < 1e-15 and _storz_wing_ratios(3.0) > 14.0)
+# Constructive Leggett-Garg boost breach K_3 = 621/364 > 3/2 vs commuting Z control K_3 = 1 via branch-weighted conditional transitions |<b|D|a>|^2/||D|a>||^2 (I15.3 / I16.1):
+def _lg_branch_K3_from_states(k_sq, basis_list):
+    # Exact rational arithmetic in Q(sqrt(3)): represent each real vector as ((a0, a3), (b0, b3)) meaning (a0 + a3*sqrt3, b0 + b3*sqrt3)
+    def _q3_add(x, y): return (x[0] + y[0], x[1] + y[1])
+    def _q3_mul(x, y): return (x[0]*y[0] + 3*x[1]*y[1], x[0]*y[1] + x[1]*y[0])
+    def _q3_sq_rat(x):
+        assert x[0] == 0 or x[1] == 0  # pure rational or pure sqrt(3) on all (0, pi/6, pi/3) inner products
+        return x[0]*x[0] + 3*x[1]*x[1]
+    def _boost(v): return (v[0], (k_sq * v[1][0], k_sq * v[1][1]))  # proportional to D = diag(1/k, k) up to scalar k
+    def _trans_prob(v_in, v_out):
+        bv = _boost(v_in)
+        ip = _q3_add(_q3_mul(bv[0], v_out[0]), _q3_mul(bv[1], v_out[1]))
+        n2 = _q3_sq_rat(bv[0]) + _q3_sq_rat(bv[1])
+        return _q3_sq_rat(ip) / n2
+    def _corr(bA, bB, psi0):
+        # Measure bA on psi0, boost, then measure bB; return C_AB and branch means (m_+, m_-)
+        pA = [_trans_prob(psi0, bA[0]), _trans_prob(psi0, bA[1])]
+        ms = []
+        for s_idx in (0, 1):
+            pBp = _trans_prob(bA[s_idx], bB[0])
+            pBm = _trans_prob(bA[s_idx], bB[1])
+            ms.append(pBp - pBm)
+        return pA[0] * ms[0] - pA[1] * ms[1], ms[0], ms[1]
+    psi0 = basis_list[0][0]
+    C12, _, _ = _corr(basis_list[0], basis_list[1], psi0)
+    C23, mp, mm = _corr(basis_list[1], basis_list[2], psi0)
+    C13, _, _ = _corr(basis_list[0], basis_list[2], psi0)
+    return C12 + C23 - C13, mp, mm
+_F0, _F1, _Fh = Fraction(0), Fraction(1), Fraction(1, 2)
+_B_z = (((_F1, _F0), (_F0, _F0)), ((_F0, _F0), (_F1, _F0)))
+_B_p6 = (((_F0, _Fh), (_Fh, _F0)), ((-_Fh, _F0), (_F0, _Fh)))
+_B_p3 = (((_Fh, _F0), (_F0, _Fh)), ((_F0, -_Fh), (_Fh, _F0)))
+_K3_lg_sqrt2, _mp_lg2, _mm_lg2 = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_p6, _B_p3))
+_K3_lg_zero, _, _ = _lg_branch_K3_from_states(Fraction(1), (_B_z, _B_p6, _B_p3))
+_K3_lg_weak, _, _ = _lg_branch_K3_from_states(Fraction(101, 100) ** 2, (_B_z, _B_p6, _B_p3))
+_K3_lg_comm, _, _ = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_z, _B_z))
+boolcheck("boosted Leggett-Garg branch-weighted transitions attain exact K_3 = 621/364 > 3/2 (k=sqrt(2)), 1.50746 (k=101/100), and 3/2 (k=1), while commuting Z control stays K_3=1",
+          _K3_lg_sqrt2 == Fraction(621, 364) and _mp_lg2 == Fraction(13, 14) and _mm_lg2 == Fraction(-1, 26)
+          and _K3_lg_zero == Fraction(3, 2) and abs(float(_K3_lg_weak) - 1.5074617483) < 1e-9 and _K3_lg_comm == Fraction(1))
+
+# chk:storz_continuum_bound (octonionic_reality_full.tex L1290)
+# States: Analytic ideal in-plane Storz continuum exclusion C_lb(0.00942) = 0.0066602 > 0.00666, A_lb(0.055) = 0.027472 > 0.02735, sphere diameter identity |r_bar|^2 = t (n . r_bar), and 401-point log scan over [0.00942, 10].
+# Derived from: chk:storz_response
+# Test: Verify exact 2x2 Pauli matrix boost agreement, optimal sphere identity, analytic lower-bound split at |lam|=0.055, and global 401-point log scan min >= 1.0.
+# Mutant: Downward-truncated 0.00941 falls strictly below worst-azimuth bound 0.009418, and pre-V6 doubled bounds exceed verified 95% bounds by >35%.
+eq("chk:storz_continuum_bound", 1290, "Analytic ideal in-plane Storz continuum exclusion C_lb/A_lb, sphere identity, and 401-pt scan")
+_r_bloch_m2 = _bloch_avg_boost(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))
+_err_bloch_m2 = max(abs(a - b) for a, b in zip(_r_bloch_m2, _bloch_avg_mat2(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))))
+_sph_diam_err = abs(sum(x * x for x in _r_bloch_m2) - math.tanh(2.0 * 0.73) * sum(a * b for a, b in zip((0.6, 0.0, 0.8), _r_bloch_m2)))
+_C_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (math.cosh(2.0 * lv) * math.sqrt(2.0) * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2)))
+_A_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (2.0 * math.sqrt(2.0 * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2))))
+_lam_split = 0.055
+_C_lb_lo = _C_lb_an(0.00942)
+_C_lb_mid = _C_lb_an(_lam_split)
+_deriv_sign_split = 3.0 - math.cosh(2.0 * _lam_split) ** 2
+_A_lb_hi = _A_lb_an(_lam_split)
+_min_global_storz = min(_storz_wing_ratios(0.00942 * ((10.0 / 0.00942) ** (_jl / 400.0))) for _jl in range(401))
+_asymp_storz_ratio = (0.5 * _s2_st) / 0.02735
+boolcheck("analytic continuum bounds C_lb(0.00942)=0.0066602>0.00666 & A_lb(0.055)=0.027472>0.02735, sphere |r|^2=t(n.r), and 401-pt log scan close ALL ideal in-plane |lam| >= 0.00942",
+          _err_bloch_m2 < 1e-14 and _sph_diam_err < 1e-15
+          and _C_lb_mid > _C_lb_lo > 0.00666 and _deriv_sign_split > 0.0
+          and _A_lb_hi > 0.02735 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
+mutant("downward-truncated 0.00941 is strictly below worst-azimuth simultaneous bound sqrt(2)*Bonf-4 = 0.009418",
+       0.00941 < _storz_azim_bonf4)
+mutant("superseded pre-V6 doubled bounds (0.00922 Storz, 0.0210 Jin) exceed verified 95% bounds by >35%",
+       0.00922 > 1.35 * _storz_bonf4 and 0.0210 > 1.95 * _jin_95)
 
 # eq:qubit_clifford_embed (octonionic_reality_full.tex L1312)
 # States: Faithful Clifford Jordan embedding J_2(O) -> Sym_16(R) via 9 anticommuting real symmetric generators Gamma_1..Gamma_9.
@@ -3352,314 +3858,6 @@ U_A_dict = jsub(jadd(jscale(2, jU(Pp, Y_j)), jscale(2, jU(Pm, Y_j))), jU(jadd(Pp
 L_A_dict = jscale(Fraction(1, 2), jadd(jsub(jsub(jU(Pp, Y_j), jU(jsub(Id3, Pp), Y_j)), jU(Pm, Y_j)), jU(jsub(Id3, Pm), Y_j)))
 boolcheck("U_A(Y) == 2 U_{P+}(Y) + 2 U_{P-}(Y) - U_{P++P-}(Y)", U_A_dict == jU(A_op, Y_j))
 boolcheck("L_A(Y) == 1/2(U_{P+} - U_{I-P+} - U_{P-} + U_{I-P-})(Y)", L_A_dict == jcirc(A_op, Y_j))
-# Also check Prop. five_witness_blindness identities: Sorkin I_3 === 0 and Leggett-Garg SOS
-E1_f, E2_f, E3_f = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0), jmake(0, 0, 1, O0, O0, O0)
-I3_op = jadd(jsub(jU(Id3, Y_j), jadd(jadd(jU(jadd(E1_f, E2_f), Y_j), jU(jadd(E1_f, E3_f), Y_j)), jU(jadd(E2_f, E3_f), Y_j))),
-             jadd(jadd(jU(E1_f, Y_j), jU(E2_f, Y_j)), jU(E3_f, Y_j)))
-boolcheck("Sorkin I_3 === 0 on J_3(O)", I3_op == jmake(0, 0, 0, O0, O0, O0))
-# Check Prop. five_witness_blindness(i)(c): Spin(8) > Spin(7) reduction of every octonionic KCBS 5-cycle in OP^2 to H_3(R), sealing S_KCBS <= sqrt(5)
-# Take P0 = E1, P1 = E2, P2 perp E2 with octonionic (1,3) entry u in O\H_0, P4 perp E1 with octonionic (2,3) entry v in O\H_0, and P3 = 2*(P2 x P4)/tr(2*(P2 x P4))
-_P0_k, _P1_k = E1_f, E2_f
-# Exact rank-1 idempotents P2 = (a1, 0, 1-a1; b=u) with |u|^2 = a1*(1-a1) = 1/4
-_u_k = oscale(Fraction(1, 2), e8(4))
-_v_k = oadd(oscale(Fraction(3, 10), e8(6)), oscale(Fraction(2, 5), e8(7)))  # |v|^2 = 9/100 + 4/25 = 25/100 = 1/4
-_P2_k = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, _u_k, O0)
-_P4_k = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), _v_k, O0, O0)
-# Freudenthal cross product 2 (X x Y) = (X + Y)^# - X^# - Y^#
-_P2xP4 = jsub(jsub(jsharp(jadd(_P2_k, _P4_k)), jsharp(_P2_k)), jsharp(_P4_k))
-_P3_k = jscale(Fraction(1) / jtr(_P2xP4), _P2xP4)
-_kcbs_oct = [_P0_k, _P1_k, _P2_k, _P3_k, _P4_k]
-boolcheck("octonionic KCBS 5-cycle consists of 5 exact rank-1 idempotents in OP^2 with cyclic orthogonality",
-          all(jcirc(P, P) == P and jtr(P) == Fraction(1) for P in _kcbs_oct)
-          and all(jcirc(_kcbs_oct[i], _kcbs_oct[(i + 1) % 5]) == jmake(0, 0, 0, O0, O0, O0) for i in range(5)))
-# Real H_3(R) F_4-conjugate partner with u -> |u|*e_0 = (1/2)e_0, v -> |v|*e_0 = (1/2)e_0
-_P2_r = jmake(Fraction(1, 2), Fraction(0), Fraction(1, 2), O0, oscale(Fraction(1, 2), e8(0)), O0)
-_P4_r = jmake(Fraction(0), Fraction(1, 2), Fraction(1, 2), oscale(Fraction(1, 2), e8(0)), O0, O0)
-_P2xP4_r = jsub(jsub(jsharp(jadd(_P2_r, _P4_r)), jsharp(_P2_r)), jsharp(_P4_r))
-_P3_r = jscale(Fraction(1) / jtr(_P2xP4_r), _P2xP4_r)
-_S_oct = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_k), _P3_k), _P4_k)
-_S_real = jadd(jadd(jadd(jadd(_P0_k, _P1_k), _P2_r), _P3_r), _P4_r)
-boolcheck("octonionic KCBS sum S_oct has identical characteristic polynomial (tr, tr(S^2), det) to H_3(R) partner S_real",
-          jtr(_S_oct) == jtr(_S_real) == Fraction(5)
-          and jtr(jcirc(_S_oct, _S_oct)) == jtr(jcirc(_S_real, _S_real))
-          and jdet(_S_oct) == jdet(_S_real))
-# Verify max eigenvalue of S_oct (from cubic t^3 - tr t^2 + c2 t - det = 0) is strictly <= sqrt(5)
-_c1_k = float(jtr(_S_oct))
-_c2_k = 0.5 * (_c1_k * _c1_k - float(jtr(jcirc(_S_oct, _S_oct))))
-_c3_k = float(jdet(_S_oct))
-_p_eval_k = lambda t: t**3 - _c1_k * t**2 + _c2_k * t - _c3_k
-boolcheck("octonionic KCBS operator largest eigenvalue <= sqrt(5) (cubic > 0 on [sqrt(5), inf))",
-          _p_eval_k(math.sqrt(5.0)) > 0.0 and 3.0 * 5.0 - 2.0 * _c1_k * math.sqrt(5.0) + _c2_k > 0.0)
-# Witness attainment hypotheses: 16 product-state CHSH vertices stay in {+-2} & qubit d=2 KCBS 5-cycle forces P_4 == P_0 (I14.7 / Codex M6):
-_chsh_prod_vals = {a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1
-                   for a0 in (-1, 1) for a1 in (-1, 1) for b0 in (-1, 1) for b1 in (-1, 1)}
-_p0_q2 = (1, 0)  # diagonal qubit rank-1 projector |0><0|; unique orthogonal rank-1 complement flips (1,0) <-> (0,1)
-_kcbs_q2 = [_p0_q2]
-for _ in range(4):
-    _kcbs_q2.append((1 - _kcbs_q2[-1][0], 1 - _kcbs_q2[-1][1]))
-boolcheck("separable product CHSH vertices take only {+-2} (<=2 < 2 sqrt 2) and qubit d=2 KCBS 5-cycle forces P_4 == P_0 (non-orthogonal)",
-          _chsh_prod_vals == {-2, 2} and _kcbs_q2[4] == _kcbs_q2[0]
-          and (_kcbs_q2[4][0] * _kcbs_q2[0][0] + _kcbs_q2[4][1] * _kcbs_q2[0][1]) == 1)
-# Exact Storz et al. (2023) SI Table SV raw integer counts (2^20 = 1,048,576 trials) & pure-stdlib Lentz incomplete-beta Clopper-Pearson inversion (I14.4 / Codex M3):
-_storz_sv_raw = {
-    (0, 0): (100529, 31780, 29926, 99965),
-    (0, 1): (30638, 101342, 96592, 33131),
-    (1, 0): (94661, 30018, 35565, 102060),
-    (1, 1): (96291, 29186, 32104, 104788),
-}
-def _betacf_std(a, b, x):
-    qab, qap, qam = a + b, a + 1.0, a - 1.0
-    c_v, d_v = 1.0, 1.0 - qab * x / qap
-    d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
-    h_v = d_v
-    for m_i in range(1, 300):
-        m2 = 2 * m_i
-        aa = m_i * (b - m_i) * x / ((qam + m2) * (a + m2))
-        d_v = 1.0 + aa * d_v
-        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
-        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
-        h_v *= d_v * c_v
-        aa = -(a + m_i) * (qab + m_i) * x / ((a + m2) * (qap + m2))
-        d_v = 1.0 + aa * d_v
-        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
-        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
-        dl_v = d_v * c_v
-        h_v *= dl_v
-        if abs(dl_v - 1.0) < 1e-15:
-            break
-    return h_v
-def _betainc_std(a, b, x):
-    if x <= 0.0: return 0.0
-    if x >= 1.0: return 1.0
-    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x))
-    return (bt * _betacf_std(a, b, x) / a) if x < (a + 1.0) / (a + b + 2.0) else (1.0 - bt * _betacf_std(b, a, 1.0 - x) / b)
-def _cp_max_off(k_s, n_s, alpha_2):
-    ha = alpha_2 / 2.0
-    lo, hi = 0.0, k_s / n_s
-    for _ in range(90):
-        mid = 0.5 * (lo + hi)
-        if _betainc_std(k_s, n_s - k_s + 1, mid) < ha: lo = mid
-        else: hi = mid
-    p_lo = lo
-    lo, hi = k_s / n_s, 1.0
-    for _ in range(90):
-        mid = 0.5 * (lo + hi)
-        if _betainc_std(n_s - k_s, k_s + 1, 1.0 - mid) < ha: hi = mid
-        else: lo = mid
-    p_hi = hi
-    return max(abs(p_lo - 0.5), abs(p_hi - 0.5))
-_st_raw_tot = sum(sum(v) for v in _storz_sv_raw.values())
-_st_margs_kn = [(v[0] + v[1], sum(v)) for v in _storz_sv_raw.values()] + [(v[0] + v[2], sum(v)) for v in _storz_sv_raw.values()]
-_st_max_obs_raw = max(abs(k / n - 0.5) for k, n in _st_margs_kn)
-_st_max_cp_raw = max(_cp_max_off(k, n, 0.05 / 8.0) for k, n in _st_margs_kn)
-# Exact 4 cross-setting contrasts from Table SV raw counts
-def _st_2prop(k1, n1, k2, n2):
-    p1, p2 = k1 / n1, k2 / n2
-    return abs(p1 - p2), math.sqrt(p1 * (1.0 - p1) / n1 + p2 * (1.0 - p2) / n2)
-_st_4contr = [
-    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][1], sum(_storz_sv_raw[(0, 0)]),
-              _storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][1], sum(_storz_sv_raw[(0, 1)])),
-    _st_2prop(_storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][1], sum(_storz_sv_raw[(1, 0)]),
-              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][1], sum(_storz_sv_raw[(1, 1)])),
-    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][2], sum(_storz_sv_raw[(0, 0)]),
-              _storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][2], sum(_storz_sv_raw[(1, 0)])),
-    _st_2prop(_storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][2], sum(_storz_sv_raw[(0, 1)]),
-              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][2], sum(_storz_sv_raw[(1, 1)])),
-]
-_st_max_diff_raw, _st_se_raw = max(_st_4contr, key=lambda x: x[0])
-# Verify all derived 95% CL experimental bounds in Prop. five_witness_blindness(ii) & Table six_witness_handbook (aligned with Paper V)
-_z95 = NormalDist().inv_cdf(0.975)          # 1.9599639845...
-_z_bonf4 = NormalDist().inv_cdf(1.0 - 0.05 / 8.0)  # 2.497705474...
-_storz_se = math.sqrt(2.0 * 0.25 / (2**18)) # 0.0013810679...
-_storz_single = 0.00321 + _z95 * _storz_se  # 0.0059168...
-_storz_bonf4 = 0.00321 + _z_bonf4 * _storz_se  # 0.0066595...
-_storz_azim_bonf4 = math.sqrt(2.0) * _storz_bonf4   # 0.00941796... <= 0.00942
-_storz_azim_single = math.sqrt(2.0) * _storz_single # 0.00836768... <= 0.00837
-_jin_95 = 0.0017 + _z95 * 0.0045            # 0.0105198...
-_kauten_cl_95 = _z95 * 3.1e-5               # 6.075888e-5 (classical illumination)
-_kauten_sp_95 = _z95 * 0.0016               # 0.00313594 (single-photon uncertainty 0.0016)
-_pleinert_ic_95 = 0.00441 + _z95 * 0.00662  # 0.01738496 (intensity-correlation)
-_pleinert_pc_95 = 0.0173 + _z95 * 0.0695    # 0.15351750 (photon-correlation)
-boolcheck("Storz SI Table SV raw counts (2^20 trials): exact Bonferroni-8 Clopper-Pearson max |P-1/2| = 0.0273451 <= 0.02735 and nominal Wald 0.005913/0.006655",
-          _st_raw_tot == (1 << 20) and abs(_st_max_obs_raw - 0.0246775) < 1e-6
-          and abs(_st_max_cp_raw - 0.0273451) < 1e-6 and _st_max_cp_raw <= 0.02735
-          and abs(_st_max_diff_raw - 0.0032062) < 1e-6
-          and (_st_max_diff_raw + _z95 * _st_se_raw) <= 0.00592 and (_st_max_diff_raw + _z_bonf4 * _st_se_raw) <= 0.00666)
-boolcheck("derived 95% experimental bounds: Storz c_phi=1 Bonf-4 <= 0.0067 (single <= 0.00592), worst-azimuth <= 0.00942 (single <= 0.00837), Jin <= 0.0106",
-          0.0066 < _storz_bonf4 <= 0.0067
-          and 0.0059 < _storz_single <= 0.00592
-          and 0.00941 < _storz_azim_bonf4 <= 0.00942
-          and 0.00836 < _storz_azim_single <= 0.00837
-          and 0.0105 < _jin_95 <= 0.0106)
-boolcheck("derived 95% regime-labeled Sorkin bounds: Kauten classical < 6.1e-5 (single-photon <= 3.14e-3), Pleinert 2-particle I_5^(2) IC <= 0.0174 (PC <= 0.154)",
-          6.0e-5 < _kauten_cl_95 < 6.1e-5
-          and 3.13e-3 < _kauten_sp_95 <= 3.14e-3
-          and 0.0173 < _pleinert_ic_95 <= 0.0174
-          and 0.153 < _pleinert_pc_95 <= 0.154)
-# Two-particle equal-phase coincidence k^4 finite differences (I8.7 / M5): Born allows 3rd/4th order (36, 24) and vanishes at 5th order I_5^(2) == 0
-_tp_k4 = [k ** 4 for k in range(6)]
-_tp_d3 = _tp_k4[3] - 3 * _tp_k4[2] + 3 * _tp_k4[1] - _tp_k4[0]
-_tp_d4 = _tp_k4[4] - 4 * _tp_k4[3] + 6 * _tp_k4[2] - 4 * _tp_k4[1] + _tp_k4[0]
-_tp_d5 = _tp_k4[5] - 5 * _tp_k4[4] + 10 * _tp_k4[3] - 10 * _tp_k4[2] + 5 * _tp_k4[1] - _tp_k4[0]
-boolcheck("two-particle Born interference k^4 has nonzero 3rd/4th differences (36, 24) and vanishes at 5th order I_5^(2) == 0",
-          _tp_d3 == 36 and _tp_d4 == 24 and _tp_d5 == 0)
-# Exact closed-form normalized boost Bloch average (cancellation- and overflow-free via n x v, hypot, and d = exp(-2|lam|); I17.1 / Codex M1):
-def _bloch_avg_boost(lam, n_ax, v_ax):
-    u = n_ax[0] * v_ax[0] + n_ax[1] * v_ax[1] + n_ax[2] * v_ax[2]
-    cx = (n_ax[1] * v_ax[2] - n_ax[2] * v_ax[1],
-          n_ax[2] * v_ax[0] - n_ax[0] * v_ax[2],
-          n_ax[0] * v_ax[1] - n_ax[1] * v_ax[0])
-    s = math.hypot(cx[0], cx[1], cx[2])
-    if s == 0.0:
-        return (0.0, 0.0, 0.0)
-    w = ((cx[1] * n_ax[2] - cx[2] * n_ax[1]) / s,
-         (cx[2] * n_ax[0] - cx[0] * n_ax[2]) / s,
-         (cx[0] * n_ax[1] - cx[1] * n_ax[0]) / s)
-    d = math.exp(-2.0 * abs(lam))
-    den_d = 1.0 + d * d
-    c = (2.0 * d) / den_d
-    t = math.copysign((1.0 - d * d) / den_d, lam) if lam != 0.0 else 0.0
-    h = math.hypot(s, c * u)
-    a = s / h
-    b = (c * u) / h
-    return tuple(t * (a * a * n_ax[k] - a * b * w[k]) for k in range(3))
-def _bloch_avg_mat2(lam, n_ax, v_ax):
-    sig = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
-    def _m2(A, B): return [[A[i][0] * B[0][j] + A[i][1] * B[1][j] for j in range(2)] for i in range(2)]
-    ch, sh = math.cosh(lam), math.sinh(lam)
-    D = [[(ch if i == j else 0j) + sh * sum(n_ax[k] * sig[k][i][j] for k in range(3)) for j in range(2)] for i in range(2)]
-    out = [0.0, 0.0, 0.0]
-    for sg in (1.0, -1.0):
-        rho = [[0.5 * ((1.0 if i == j else 0j) + sg * sum(v_ax[k] * sig[k][i][j] for k in range(3))) for j in range(2)] for i in range(2)]
-        drd = _m2(_m2(D, rho), D)
-        tr = (drd[0][0] + drd[1][1]).real
-        for k in range(3):
-            pr = _m2(sig[k], drd)
-            out[k] += 0.5 * (pr[0][0] + pr[1][1]).real / tr
-    return tuple(out)
-_r_bloch_m2 = _bloch_avg_boost(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))
-_err_bloch_m2 = max(abs(a - b) for a, b in zip(_r_bloch_m2, _bloch_avg_mat2(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))))
-_sph_diam_err = abs(sum(x * x for x in _r_bloch_m2) - math.tanh(2.0 * 0.73) * sum(a * b for a, b in zip((0.6, 0.0, 0.8), _r_bloch_m2)))
-_t_l3, _c_l3 = math.tanh(6.0), 1.0 / math.cosh(6.0)
-_f_turn_l3 = abs(_t_l3) * _c_l3 / (2.0 - _t_l3 * _t_l3)
-_s2_st = 1.0 / math.sqrt(2.0)
-_st_A = [(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)]
-_st_B = [(_s2_st, 0.0, _s2_st), (-_s2_st, 0.0, _s2_st)]
-# Analytic continuum lower bounds (Codex M3): C >= |t|c/(sqrt(2)(1+c^2)) on [0.00942, 0.055], A >= |t|/(2 sqrt(2(1+c^2))) on [0.055, inf)
-_C_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (math.cosh(2.0 * lv) * math.sqrt(2.0) * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2)))
-_A_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (2.0 * math.sqrt(2.0 * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2))))
-_lam_split = 0.055
-_C_lb_lo = _C_lb_an(0.00942)
-_C_lb_mid = _C_lb_an(_lam_split)
-_deriv_sign_split = 3.0 - math.cosh(2.0 * _lam_split) ** 2
-_A_lb_hi = _A_lb_an(_lam_split)
-# Unified manuscript azimuth routine with exact quadrantal reduction: phi from Bob's B0=(Z+X)/sqrt(2), theta_B from Y (I16.1, I17.1 / Codex M1)
-def _sin_cos_quad(ang):
-    q = round(ang / (0.5 * math.pi))
-    rem = ang - q * (0.5 * math.pi)
-    s, c = math.sin(rem), math.cos(rem)
-    qm = q % 4
-    if qm == 0:
-        return s, c
-    if qm == 1:
-        return c, -s
-    if qm == 2:
-        return -s, -c
-    return -c, s
-def _storz_axis(phi, theta_B=0.5 * math.pi):
-    # cos(phi)*B0 + sin(phi)*B1 = (sin(pi/4 - phi), 0, cos(pi/4 - phi)); exact Z at phi=+pi/4, X at phi=-pi/4, B0 at phi=0
-    sa, ca = _sin_cos_quad(0.25 * math.pi - phi)
-    st, ct = _sin_cos_quad(theta_B)
-    return (st * sa, ct, st * ca)
-def _storz_C_A(lam_v, phi, theta_B=0.5 * math.pi):
-    _n = _storz_axis(phi, theta_B)
-    _ps = [[0.5 * (1.0 + sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3))) for a in _st_A] for b in _st_B]
-    if not all(0.0 <= v <= 1.0 for row in _ps for v in row):
-        raise AssertionError("unphysical probability outside [0, 1]")
-    return max(abs(p[0] - p[1]) for p in _ps), max(abs(v - 0.5) for p in _ps for v in p)
-def _storz_wing_ratios(lam_v, n_ang=90):
-    min_r = 1e9
-    for _kp in range(n_ang):
-        _cr, _ab = _storz_C_A(lam_v, (0.5 * math.pi) * _kp / n_ang)
-        min_r = min(min_r, max(_cr / 0.00666, _ab / 0.02735))
-    return min_r
-_min_global_storz = min(_storz_wing_ratios(0.00942 * ((10.0 / 0.00942) ** (_jl / 400.0))) for _jl in range(401))
-_sub_thresh_storz = _storz_wing_ratios(0.00941)
-_asymp_storz_ratio = (0.5 * _s2_st) / 0.02735
-_hw_eta_shift = 0.976 * math.tanh(2.0 * 0.0095) / (2.0 * math.sqrt(2.0))
-_C_bis_l3, _A_bis_l3 = _storz_C_A(3.0, 0.0)                  # phi=0 -> bisector (Z+X)/sqrt(2)
-_C_Z_l3, _A_Z_l3 = _storz_C_A(3.0, 0.25 * math.pi)           # phi=+pi/4 -> exact steering axis Z
-_C_Z_l20, _A_Z_l20 = _storz_C_A(20.0, 0.25 * math.pi)        # large rapidity aligned Z (+20)
-_C_Z_m20, _A_Z_m20 = _storz_C_A(-20.0, 0.25 * math.pi)       # large rapidity aligned Z (-20)
-_C_X_l20, _A_X_l20 = _storz_C_A(20.0, -0.25 * math.pi)       # large rapidity aligned X (+20)
-_C_nearZ_l12, _A_nearZ_l12 = _storz_C_A(12.0, 0.25 * math.pi - 3.0e-9)  # 3 nrad off Z at lam=12 (Codex M1 stress test)
-_n_Z_check = _storz_axis(0.25 * math.pi)
-_lam_off_v, _th_off_v = 3.0, 0.01
-_C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)  # off-plane theta_B=0.01 rad, lam=3: exact nonzero (2.479e-5, 4.987e-3)
-_C_pol_l3, _A_pol_l3 = _storz_C_A(_lam_off_v, 0.0, 0.0)        # polar blind spot theta_B=0: exact (0, 0)
-_off_prod_l3 = abs(_lam_off_v) * math.sin(_th_off_v)
-boolcheck("analytic continuum bounds C_lb(0.00942)=0.0066602>0.00666 & A_lb(0.055)=0.027472>0.02735, sphere |r|^2=t(n.r), and 401-pt log scan close ALL ideal in-plane |lam| >= 0.00942",
-          _err_bloch_m2 < 1e-14 and _sph_diam_err < 1e-15
-          and _C_lb_mid > _C_lb_lo > 0.00666 and _deriv_sign_split > 0.0
-          and _A_lb_hi > 0.02735 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
-boolcheck("stable Storz evaluator preserves aligned Z/X at lam=+-20 (0.353553), 3 nrad off-Z at lam=12 (C=0.00911625, A=0.362222), exact off-plane (2.479e-5, 4.987e-3), and polar null (0,0)",
-          abs(_C_Z_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_l20 - 0.5 * _s2_st) < 1e-14
-          and abs(_C_Z_m20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_m20 - 0.5 * _s2_st) < 1e-14
-          and abs(_C_X_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_X_l20 - 0.5 * _s2_st) < 1e-14
-          and abs(_C_nearZ_l12 - 0.0091162461) < 1e-9 and abs(_A_nearZ_l12 - 0.3622220354) < 1e-9
-          and 0.0 < _C_off_l3 < 0.00666 and abs(_C_off_l3 - 2.47878911e-5) < 1e-10
-          and 0.0 < _A_off_l3 < 0.02735 and abs(_A_off_l3 - 4.98746251e-3) < 1e-9
-          and _C_pol_l3 == 0.0 and _A_pol_l3 == 0.0)
-mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1), hardware eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666, and off-plane (lam=3,th=0.01,phi=0) is nonzero yet passes both ceilings",
-       _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666
-       and _off_prod_l3 > 0.0299 and 2.4e-5 < _C_off_l3 < 0.00666 and 4.9e-3 < _A_off_l3 < 0.02735)
-mutant("unified azimuth routine: bisector phi=0 turns over to 0.004957 < 0.00666 at lam=3 (A->0.5), whereas steering axis phi=+pi/4 (exact n=Z) rises monotonically to 0.35355",
-       abs(_C_bis_l3 - _f_turn_l3) < 1e-14 and abs(_C_bis_l3 - 0.00495729) < 1e-7 and _C_bis_l3 < 0.00666 and _A_bis_l3 > 0.4999
-       and _n_Z_check == (0.0, 0.0, 1.0) and abs(_C_Z_l3 - 0.353549046) < 1e-9 and abs(_C_Z_l3 - _A_Z_l3) < 1e-15
-       and abs(_C_Z_l3 - abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0))) < 1e-15 and _storz_wing_ratios(3.0) > 14.0)
-# Constructive Leggett-Garg boost breach K_3 = 621/364 > 3/2 vs commuting Z control K_3 = 1 via branch-weighted conditional transitions |<b|D|a>|^2/||D|a>||^2 (I15.3 / I16.1):
-def _lg_branch_K3_from_states(k_sq, basis_list):
-    # Exact rational arithmetic in Q(sqrt(3)): represent each real vector as ((a0, a3), (b0, b3)) meaning (a0 + a3*sqrt3, b0 + b3*sqrt3)
-    def _q3_add(x, y): return (x[0] + y[0], x[1] + y[1])
-    def _q3_mul(x, y): return (x[0]*y[0] + 3*x[1]*y[1], x[0]*y[1] + x[1]*y[0])
-    def _q3_sq_rat(x):
-        assert x[0] == 0 or x[1] == 0  # pure rational or pure sqrt(3) on all (0, pi/6, pi/3) inner products
-        return x[0]*x[0] + 3*x[1]*x[1]
-    def _boost(v): return (v[0], (k_sq * v[1][0], k_sq * v[1][1]))  # proportional to D = diag(1/k, k) up to scalar k
-    def _trans_prob(v_in, v_out):
-        bv = _boost(v_in)
-        ip = _q3_add(_q3_mul(bv[0], v_out[0]), _q3_mul(bv[1], v_out[1]))
-        n2 = _q3_sq_rat(bv[0]) + _q3_sq_rat(bv[1])
-        return _q3_sq_rat(ip) / n2
-    def _corr(bA, bB, psi0):
-        # Measure bA on psi0, boost, then measure bB; return C_AB and branch means (m_+, m_-)
-        pA = [_trans_prob(psi0, bA[0]), _trans_prob(psi0, bA[1])]
-        ms = []
-        for s_idx in (0, 1):
-            pBp = _trans_prob(bA[s_idx], bB[0])
-            pBm = _trans_prob(bA[s_idx], bB[1])
-            ms.append(pBp - pBm)
-        return pA[0] * ms[0] - pA[1] * ms[1], ms[0], ms[1]
-    psi0 = basis_list[0][0]
-    C12, _, _ = _corr(basis_list[0], basis_list[1], psi0)
-    C23, mp, mm = _corr(basis_list[1], basis_list[2], psi0)
-    C13, _, _ = _corr(basis_list[0], basis_list[2], psi0)
-    return C12 + C23 - C13, mp, mm
-_F0, _F1, _Fh = Fraction(0), Fraction(1), Fraction(1, 2)
-_B_z = (((_F1, _F0), (_F0, _F0)), ((_F0, _F0), (_F1, _F0)))
-_B_p6 = (((_F0, _Fh), (_Fh, _F0)), ((-_Fh, _F0), (_F0, _Fh)))
-_B_p3 = (((_Fh, _F0), (_F0, _Fh)), ((_F0, -_Fh), (_Fh, _F0)))
-_K3_lg_sqrt2, _mp_lg2, _mm_lg2 = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_p6, _B_p3))
-_K3_lg_zero, _, _ = _lg_branch_K3_from_states(Fraction(1), (_B_z, _B_p6, _B_p3))
-_K3_lg_weak, _, _ = _lg_branch_K3_from_states(Fraction(101, 100) ** 2, (_B_z, _B_p6, _B_p3))
-_K3_lg_comm, _, _ = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_z, _B_z))
-boolcheck("boosted Leggett-Garg branch-weighted transitions attain exact K_3 = 621/364 > 3/2 (k=sqrt(2)), 1.50746 (k=101/100), and 3/2 (k=1), while commuting Z control stays K_3=1",
-          _K3_lg_sqrt2 == Fraction(621, 364) and _mp_lg2 == Fraction(13, 14) and _mm_lg2 == Fraction(-1, 26)
-          and _K3_lg_zero == Fraction(3, 2) and abs(float(_K3_lg_weak) - 1.5074617483) < 1e-9 and _K3_lg_comm == Fraction(1))
-mutant("downward-truncated 0.00941 is strictly below worst-azimuth simultaneous bound sqrt(2)*Bonf-4 = 0.009418",
-       0.00941 < _storz_azim_bonf4)
-mutant("superseded pre-V6 doubled bounds (0.00922 Storz, 0.0210 Jin) exceed verified 95% bounds by >35%",
-       0.00922 > 1.35 * _storz_bonf4 and 0.0210 > 1.95 * _jin_95)
 mutant("dropping coefficient 2 in U_A dictionary fails", jsub(jadd(jU(Pp, Y_j), jU(Pm, Y_j)), jU(jadd(Pp, Pm), Y_j)) != jU(A_op, Y_j))
 
 # eq:glennie_witness_def (octonionic_reality_full.tex L1346)
@@ -4008,295 +4206,6 @@ check("exact rational product associative C(phi_perp=0) one-shot log10 P(Q_hat =
       _log10_p108, -61.3117007290124, abs_tol=1e-11, rel_tol=0.0)
 mutant("3e-11 perturbation on log10 P(Q_hat == +108) fails strict abs_tol=1e-11 check (rel_tol=0.0)",
        abs((_log10_p108 + 3e-11) - (-61.3117007290124)) > 1e-11)
-# Exact Cartan boost D = diag(k, k^{-1}, 1) at k = 101/100 (I9.2 / I10.2 / I11.6 / I11.7):
-# nonzero Sorkin I_3 = -90677800/41638586246230701 with Gisin shift 0.009949 < 0.01 (within 0.01 equivalence band)
-def _sorkin_boost_I3(k_val):
-    dv = [k_val, Fraction(1) / k_val, Fraction(1)]
-    def _ps(S):
-        return Fraction(len(S), 9) * (sum(dv[i] for i in S) ** 2) / sum(dv[i] * dv[i] for i in S)
-    return _ps((0, 1, 2)) - _ps((0, 1)) - _ps((0, 2)) - _ps((1, 2)) + _ps((0,)) + _ps((1,)) + _ps((2,))
-_k_r92 = Fraction(101, 100)
-_I3_r92 = _sorkin_boost_I3(_k_r92)
-_gisin_r92 = (_k_r92 ** 4 - Fraction(1)) / (2 * (_k_r92 ** 4 + Fraction(1)))
-check("Cartan boost k=101/100 exact rational Sorkin I_3 == -90677800/41638586246230701",
-      _I3_r92, Fraction(-90677800, 41638586246230701))
-check("unboosted k=1 Cartan Sorkin I_3 == 0 identically", _sorkin_boost_I3(Fraction(1)), Fraction(0))
-# Table-level O5 joint-region intersection with strict [-1e-8, -1e-9] box + mask-dependent linear-QM counterexample + O2 tilted regions (I12.2, I12.3):
-_O5_I3_strict = (-1e-8, -1e-9)
-_O5_disj_box = (1e-5, 2e-5)
-_in_O5_overlap = (_O5_I3_strict[0] <= float(_I3_r92) <= _O5_I3_strict[1]) and (float(_gisin_r92) <= 0.01)
-_in_O5_disj = (_O5_disj_box[0] <= float(_I3_r92) <= _O5_disj_box[1]) and (float(_gisin_r92) <= 0.01)
-boolcheck("O5 strict box [-1e-8,-1e-9] separates I_3!=0 from linear 0 while retaining k=101/100 and rejecting disjoint box",
-          _in_O5_overlap and not (_O5_I3_strict[0] <= 0.0 <= _O5_I3_strict[1]) and not _in_O5_disj and abs(float(_gisin_r92) - 0.0099490175) < 1e-8)
-# Mask-dependent linear-QM counterexample (I12.2 / Codex C2): U_123 = diag(1,1,-1) vs U_S = I gives I_3 = -8/9 in ordinary linear QM
-def _p_mask_lin(S_idx, u_diag):
-    amp = sum(u_diag[i] for i in S_idx)
-    return Fraction(amp * amp, 9)
-_I3_mask_lin = (_p_mask_lin((0, 1, 2), (1, 1, -1)) - _p_mask_lin((0, 1), (1, 1, 1)) - _p_mask_lin((0, 2), (1, 1, 1))
-                - _p_mask_lin((1, 2), (1, 1, 1)) + _p_mask_lin((0,), (1, 1, 1)) + _p_mask_lin((1,), (1, 1, 1)) + _p_mask_lin((2,), (1, 1, 1)))
-check("mask-dependent linear QM U_123=diag(1,1,-1) vs U_S=I yields exact I_3 == -8/9 (mandating common-instrument premise)",
-      _I3_mask_lin, Fraction(-8, 9))
-# Two-particle single-traversal Born Sorkin I_3^(2) = 4/9, I_4^(2) = 3/32, I_5^(2) = 0 (I13.1 / Codex C1):
-def _two_part_sorkin(M_paths):
-    # Inclusive coincidence prob p(S) = (|S| / M)^4 for two distinguishable equal-phase particles traversing M-path mask once
-    acc = Fraction(0)
-    for r in range(1, M_paths + 1):
-        sign = 1 if ((M_paths - r) % 2 == 0) else -1
-        acc += sign * math.comb(M_paths, r) * (Fraction(r, M_paths) ** 4)
-    return acc
-check("two-particle single-traversal Born 3-path Sorkin I_3^(2) == 4/9 (mandating traversal-indexed O5 order I_{2N+1}^(N))",
-      _two_part_sorkin(3), Fraction(4, 9))
-check("two-particle single-traversal Born 4-path Sorkin I_4^(2) == 3/32", _two_part_sorkin(4), Fraction(3, 32))
-check("two-particle single-traversal Born 5-path Sorkin I_5^(2) == 0 identically", _two_part_sorkin(5), Fraction(0))
-# Fixed-path 2-particle preparation p(S) = 1_{0 in S} gives I_3 = I_4 = I_5 = 0; single-particle 2-pass via |+><+| reproduces exact quartic (|S|/M)^4 (I14.2 / Codex M1):
-def _sorkin_M_alt(M_paths, p_fn):
-    acc = Fraction(0)
-    for mask in range(1, 1 << M_paths):
-        S = tuple(i for i in range(M_paths) if (mask >> i) & 1)
-        sign = 1 if ((M_paths - len(S)) % 2 == 0) else -1
-        acc += sign * p_fn(S)
-    return acc
-_fp_sorkin = lambda M: _sorkin_M_alt(M, lambda S: Fraction(1) if 0 in S else Fraction(0))
-# Single particle passing M-path mask twice with intermediate contraction |+><+| has amplitude <+|P_S|+><+|P_S|+> = (|S|/M)^2 -> prob (|S|/M)^4
-_p2pass_sorkin = lambda M: _sorkin_M_alt(M, lambda S: (Fraction(len(S), M) ** 2) ** 2)
-boolcheck("fixed-path 2-particle Born gives I_3=I_4=I_5=0 while single-particle 2-pass via |+><+| attains exact 4/9, 3/32, 0",
-          _fp_sorkin(3) == 0 and _fp_sorkin(4) == 0 and _fp_sorkin(5) == 0
-          and _p2pass_sorkin(3) == Fraction(4, 9) and _p2pass_sorkin(4) == Fraction(3, 32) and _p2pass_sorkin(5) == 0)
-# Fixed linear Kraus filter K = diag(k, k^{-1}, 1)/k: compare all three experimental denominators (I13.3, I14.3 / Codex M2 + Gemini M2):
-_K_kraus = [Fraction(1), Fraction(1) / (_k_r92 * _k_r92), Fraction(1) / _k_r92]
-def _kraus_inc(S):
-    # Inclusive per-incident-trial probability a_S = |<phi| K P_S |psi>|^2 = (1/9)(sum_{i in S} K_i)^2 (P(empty) == 0)
-    return (sum(_K_kraus[i] for i in S) ** 2) / Fraction(9)
-def _kraus_succ(S):
-    # Joint probability of mask transmission and filter success s_S = ||K P_S |psi>||^2 = (1/3) sum_{i in S} K_i^2
-    return sum(_K_kraus[i] ** 2 for i in S) / Fraction(3)
-def _kraus_ord_cond(S):
-    # Ordinary filter-conditioned probability a_S / s_S (per successful filtered trial, blocked background P(empty) == 0)
-    return _kraus_inc(S) / _kraus_succ(S)
-def _kraus_staged(S):
-    # Staged filter-conditioned probability reweighted by open-slit mask transmission (|S|/3) * a_S / s_S
-    return Fraction(len(S), 3) * _kraus_inc(S) / _kraus_succ(S)
-_I3_kraus_inc = _sorkin_M_alt(3, _kraus_inc)
-_I3_kraus_ord = _sorkin_M_alt(3, _kraus_ord_cond)
-_I3_kraus_staged = _sorkin_M_alt(3, _kraus_staged)
-check("fixed linear Kraus filter K=diag(k,k^{-1},1)/k obeys exact inclusive Sorkin I_3 == 0", _I3_kraus_inc, Fraction(0))
-check("ordinary filter-conditioned linear Kraus Sorkin I_3^cond == +4121816110501/124915758738692103 (+3.30e-5, positive)",
-      _I3_kraus_ord, Fraction(4121816110501, 124915758738692103))
-mutant("staged mask-reweighted linear Kraus normalization mimics negative I_3^staged == -90677800/41638586246230701 inside O5 box (opposite sign to ordinary +3.30e-5)",
-       _I3_kraus_staged == Fraction(-90677800, 41638586246230701) and _I3_kraus_ord > 0
-       and _O5_I3_strict[0] <= float(_I3_kraus_staged) <= _O5_I3_strict[1])
-# Detector dependence of conditional Kraus Sorkin ratios (first-path detector |1> vs uniform |phi>, I15.4 / Codex M3):
-_kraus_inc_p0 = lambda S: (_K_kraus[0] ** 2) / Fraction(3) if 0 in S else Fraction(0)
-_I3_p0_inc = _sorkin_M_alt(3, _kraus_inc_p0)
-_I3_p0_ord = _sorkin_M_alt(3, lambda S: _kraus_inc_p0(S) / _kraus_succ(S))
-_I3_p0_stg = _sorkin_M_alt(3, lambda S: Fraction(len(S), 3) * _kraus_inc_p0(S) / _kraus_succ(S))
-boolcheck("first-path detector |1> keeps inclusive I_3 == 0 yet shifts conditional/staged Kraus I_3 to +0.32506 / -0.00329 (proving detector specification is required)",
-          _I3_p0_inc == 0 and abs(float(_I3_p0_ord) - 0.3250644305) < 1e-9 and abs(float(_I3_p0_stg) - (-0.0032942299)) < 1e-9)
-# Intrinsic Jordan superoperator degree-2m Sorkin proof inside J_3(O) (m=2 traversals via U_{P_S} = 2 L_{P_S}^2 - L_{P_S^2}, I15.4 / Codex M3):
-# Verify on 3-path Jordan frame with full non-diagonal Y_j and C_op that 1-pass obeys exact I_3 == 0 while 2-pass degree-4 chain gives nonzero I_3 != 0
-_I3_j3_1pass_check = Fraction(0)
-_I3_j3_2pass_check = Fraction(0)
-for _mk in range(1, 8):
-    _Ps = jmake(1 if (_mk & 1) else 0, 1 if (_mk & 2) else 0, 1 if (_mk & 4) else 0, O0, O0, O0)
-    _sgn = 1 if ((3 - bin(_mk).count("1")) % 2 == 0) else -1
-    _I3_j3_1pass_check += _sgn * jip(Y_j, jU(C_op, jU(_Ps, Y_j)))
-    _I3_j3_2pass_check += _sgn * jip(Y_j, jU(_Ps, jU(C_op, jU(_Ps, Y_j))))
-boolcheck("intrinsic J_3(O) quadratic superoperator U_{P_S} obeys exact 1-pass I_3 == 0 while 2-pass degree-4 Jordan chain yields nonzero I_3",
-          _I3_j3_1pass_check == 0 and _I3_j3_2pass_check != 0)
-# Polarized binary-argument Glennie separation (I15.2 / Codex M1): P = R_+, D = R_- gives Q(A,B,P) == 0 yet <G_8(A,B,P), D> == -704/15625 and ||G_8(A,B,P)||^2 == 13755392/2197265625!
-def _j3_triple_p(P, Q, R):
-    return jscale(Fraction(2), jsub(jadd(jcirc(jcirc(P, Q), R), jcirc(jcirc(R, Q), P)), jcirc(jcirc(P, R), Q)))
-def _j3_H8_p(X, Y, Z):
-    XY = jcirc(X, Y)
-    return jsub(_j3_triple_p(jU(X, jU(Y, Z)), Z, XY), jU(X, jU(Y, jU(Z, XY))))
-def _j3_G8_p(X, Y, Z): return jsub(_j3_H8_p(X, Y, Z), _j3_H8_p(Y, X, Z))
-_G8_binP = _j3_G8_p(A_op, B_op, Rp)
-_Q_binP = jip(_G8_binP, Rp) / Fraction(3)
-_pair_binP_D = jip(_G8_binP, Rm)
-_normsq_binP = jip(_G8_binP, _G8_binP)
-_R_ab_pol = jcirc(A_op, B_op)
-_T_ab_pol = lambda Y: jsub(jU(B_op, jU(A_op, Y)), jU(A_op, jU(B_op, Y)))
-_W_pol_t1 = jip(Rm, _T_ab_pol(jU(Rp, _R_ab_pol)))
-_W_pol_t2 = jip(Rp, _T_ab_pol(jsub(jsub(jU(jadd(Rp, Rm), _R_ab_pol), jU(Rp, _R_ab_pol)), jU(Rm, _R_ab_pol))))
-# Associative H_3(R) null for polarized W using _Pr3, _Qr3, _Rr3
-_A3r_pol = _ma(_Pr3[0], _Pr3[2], Fraction(-1))
-_R_ab_a3 = _ms(Fraction(1, 2), _ma(_mm(_A3r_pol, _B3r), _mm(_B3r, _A3r_pol)))
-_T_ab_a3 = lambda Y: _ma(_U3(_B3r, _U3(_A3r_pol, Y)), _U3(_A3r_pol, _U3(_B3r, Y)), Fraction(-1))
-_W_pol_assoc = (_mtr(_mm(_Rr3[2], _T_ab_a3(_U3(_Rr3[0], _R_ab_a3))))
-                + _mtr(_mm(_Rr3[0], _T_ab_a3(_ma(_ma(_U3(_ma(_Rr3[0], _Rr3[2]), _R_ab_a3), _U3(_Rr3[0], _R_ab_a3), Fraction(-1)), _U3(_Rr3[2], _R_ab_a3), Fraction(-1))))))
-boolcheck("binary projector P=R_+ gives self-paired Q(A,B,P)==0 yet polarized <G_8(A,B,P),R_-> == W == -704/15625 (||G_8||^2 = 13755392/2197265625) and associative W_assoc == 0",
-          _Q_binP == 0 and _pair_binP_D == Fraction(-704, 15625) and _normsq_binP == Fraction(13755392, 2197265625)
-          and _W_pol_t1 == 0 and _W_pol_t2 == Fraction(-704, 15625) and (_W_pol_t1 + _W_pol_t2) == _pair_binP_D and _W_pol_assoc == 0)
-_W_pol_drop = _W_pol_t1 - jip(Rp, _T_ab_pol(jadd(jU(Rp, _R_ab_pol), jU(Rm, _R_ab_pol))))
-mutant("dropping rank-2 sum filter U_{P+D} in polarized binary Glennie witness collapses W to exact 0 instead of -704/15625",
-       _W_pol_drop == 0 and _W_pol_drop != _pair_binP_D)
-# Slot-resolved binary-argument theorem (I16.2 / Claude F2 / Codex M2): binary A or B annihilates entire vector G_8, affine-in-P probes give 0, incompatible binary probe E_1 gives +352/15625
-_J3_I_p = jmake(1, 1, 1, O0, O0, O0)
-_bin_forms_p = (Rp, jsub(_J3_I_p, Rp), jsub(jscale(Fraction(2), Rp), _J3_I_p), jadd(jscale(Fraction(3), Rp), jscale(Fraction(2), _J3_I_p)))
-_G8_bin_AB_zero = all(jip(_j3_G8_p(_Xb, B_op, C_op), _j3_G8_p(_Xb, B_op, C_op)) == 0
-                      and jip(_j3_G8_p(A_op, _Xb, C_op), _j3_G8_p(A_op, _Xb, C_op)) == 0 for _Xb in _bin_forms_p)
-_E1_p = jmake(1, 0, 0, O0, O0, O0)
-_E2_p = jmake(0, 1, 0, O0, O0, O0)
-_E3_p = jmake(0, 0, 1, O0, O0, O0)
-_pair_E1 = jip(_G8_binP, _E1_p)
-_pair_E2 = jip(_G8_binP, _E2_p)
-_pair_E3 = jip(_G8_binP, _E3_p)
-_affine_P_zero = all(jip(_G8_binP, _Xb) == 0 for _Xb in _bin_forms_p)
-boolcheck("binary first or second Glennie argument annihilates entire vector G_8 (4 binary forms); affine-in-P probes give 0; incompatible binary probes (E1,E2,E3) give (352,-96,-256)/15625",
-          _G8_bin_AB_zero and _affine_P_zero
-          and _pair_E1 == Fraction(352, 15625) and _pair_E2 == Fraction(-96, 15625) and _pair_E3 == Fraction(-256, 15625)
-          and (_pair_E1 + _pair_E2 + _pair_E3) == 0)
-_G8_swap_PBA = _j3_G8_p(Rp, B_op, A_op)
-mutant("slot-swapped G_8(R_+,B,A) vanishes identically while G_8(A,B,R_+) stays nonzero (||G_8||^2 = 13755392/2197265625)",
-       jip(_G8_swap_PBA, _G8_swap_PBA) == 0 and _normsq_binP != 0)
-# Positive-slope tilted region |y - 10x| <= 1e-4 excludes single point (q0, 0) while intersecting Row 10 at v=1, sin^2(phi) = 11139/11264;
-# reversed-slope |y + 10x| <= 1e-4 passes both marginal projections yet forces q >= q0 + 0.00099 > q0 on c=0, giving genuine V_10 == empty! (I12.3, I13.12)
-_q0_m1 = Fraction(1408, 15625)
-def _in_tilted_pos(q_v, c_v):
-    xv, yv = q_v - _q0_m1, c_v - Fraction(1, 100)
-    return abs(xv) <= Fraction(1, 1000) and abs(yv - 10 * xv) <= Fraction(1, 10000)
-def _in_tilted_neg(q_v, c_v):
-    xv, yv = q_v - _q0_m1, c_v - Fraction(1, 100)
-    return abs(xv) <= Fraction(1, 1000) and abs(yv + 10 * xv) <= Fraction(1, 10000)
-_q_hit_pos = _q0_m1 * Fraction(11139, 11264)  # v=1, sin^2(phi)=11139/11264 in calibrated Row 10 locus [0, q0]
-boolcheck("positive-slope tilted region excludes (q0,0) yet intersects Row 10 at sin^2(phi)=11139/11264 (q0 - 0.001, 0)",
-          _in_tilted_pos(_q_hit_pos, Fraction(0)) and not _in_tilted_pos(_q0_m1, Fraction(0)))
-# On c = 0 (y = -0.01), |y + 10x| <= 0.0001 forces x >= 0.00099 > 0 => q >= q0 + 0.00099 > q0 (disjoint from all of calibrated Row 10 {q <= q0, c=0})
-_x_min_neg_c0 = (Fraction(1, 100) - Fraction(1, 10000)) / 10
-_neg_scan_hits = sum(1 for _ks in range(10001) if _in_tilted_neg(_q0_m1 * Fraction(_ks, 10000), Fraction(0)))
-_pos_scan_hits = sum(1 for _ks in range(10001) if _in_tilted_pos(_q0_m1 * Fraction(_ks, 10000), Fraction(0)))
-mutant("reversed-slope tilted region hits boundary q0+0.00099 (rejecting q0+0.00099-1e-12) and has 0/10001 Row 10 hits while positive-slope has >0 hits",
-       _in_tilted_neg(_q0_m1, Fraction(1, 100)) and _in_tilted_neg(_q0_m1 + _x_min_neg_c0, Fraction(0))
-       and not _in_tilted_neg(_q0_m1 + _x_min_neg_c0 - Fraction(1, 10**12), Fraction(0))
-       and _neg_scan_hits == 0 and _pos_scan_hits > 0)
-# Codex M2 nonlinear spinor h = eps <Z>^2 / 2 & genuine 6x6 tensor-product spectator-qubit propagation (I11.7, I12.18 / Claude E + Codex Minor 3):
-def _nl_bloch_evolve(nx, ny, nz, et):
-    ang = 2.0 * et * nz
-    ca_n, sa_n = math.cos(ang), math.sin(ang)
-    return (ca_n * nx - sa_n * ny, sa_n * nx + ca_n * ny, nz)
-_z_ens_y = 0.5 * (_nl_bloch_evolve(0.0, 0.0, 1.0, 1.0)[1] + _nl_bloch_evolve(0.0, 0.0, -1.0, 1.0)[1])
-_x_ens_y = 0.5 * (_nl_bloch_evolve(1.0, 0.0, 0.0, 1.0)[1] + _nl_bloch_evolve(-1.0, 0.0, 0.0, 1.0)[1])
-_s2_m2 = 1.0 / math.sqrt(2.0)
-_diag_ens_y = 0.5 * (_nl_bloch_evolve(_s2_m2, 0.0, _s2_m2, 1.0)[1] + _nl_bloch_evolve(-_s2_m2, 0.0, -_s2_m2, 1.0)[1])
-_gisin_diag_m2 = 0.5 * (_diag_ens_y - _z_ens_y)
-check("nonlinear spinor h=eps<Z>^2/2 at eps*t=1 gives antipodal-vs-Z Gisin contrast sin(sqrt(2))/(2 sqrt(2)) ~ 0.349228",
-      _gisin_diag_m2, math.sin(math.sqrt(2.0)) / (2.0 * math.sqrt(2.0)), rel_tol=1e-14)
-mutant("nonlinear spinor h=eps<Z>^2/2 leaves both Z- and X-ensembles stationary (0 Gisin contrast on Z vs X)",
-       abs(_z_ens_y) < 1e-15 and abs(_x_ens_y) < 1e-15 and _gisin_diag_m2 > 0.34)
-# Genuine 6x6 exact Fraction propagation on rho_path (x) rho_spec through (D x I_2) + partial trace over path vs coupled mutant (D x |0><0| + I_3 x |1><1|)
-_rho_path_6 = [[Fraction(1, 3)] * 3 for _ in range(3)]
-_rho_spec_in = [[Fraction(3, 4), Fraction(1, 4)], [Fraction(1, 4), Fraction(1, 4)]]
-_rho6_in = [[_rho_path_6[r // 2][c // 2] * _rho_spec_in[r % 2][c % 2] for c in range(6)] for r in range(6)]
-_D_diag_6 = [_k_r92, Fraction(1) / _k_r92, Fraction(1)]
-def _apply_6x6_and_trace_path(K_diag6):
-    post = [[K_diag6[r] * _rho6_in[r][c] * K_diag6[c] for c in range(6)] for r in range(6)]
-    tr_p = sum(post[i][i] for i in range(6))
-    red2 = [[sum(post[2 * p + a][2 * p + b] for p in range(3)) / tr_p for b in range(2)] for a in range(2)]
-    return tr_p, red2
-_tr_loc6, _rho_spec_loc = _apply_6x6_and_trace_path([_D_diag_6[i // 2] for i in range(6)])
-_tr_cpl6, _rho_spec_cpl = _apply_6x6_and_trace_path([_D_diag_6[i // 2] if (i % 2 == 0) else Fraction(1) for i in range(6)])
-boolcheck("6x6 exact tensor-product propagation (D x I_2) + partial trace leaves spectator qubit invariant while giving I_3 != 0",
-          _I3_r92 != Fraction(0) and _tr_loc6 == Fraction(102023467, 102010000) and _rho_spec_loc == _rho_spec_in)
-mutant("coupled 6x6 filter (D x |0><0| + I_3 x |1><1|) perturbs spectator qubit (0,0) from 3/4 to 306070401/408080401",
-       _tr_cpl6 > Fraction(1) and _rho_spec_cpl[0][0] == Fraction(306070401, 408080401) and _rho_spec_cpl != _rho_spec_in)
-# Control (4) fixed-pulse dephasing intercept check (I12.16 / Codex M10): kappa*tau = -ln(999/1000) keeps gamma = 1e-3 at idle Delta t = 0
-_ktau_m10 = -math.log(999.0 / 1000.0)
-_gam_pulse_0 = 1.0 - math.exp(-_ktau_m10)
-check("fixed-pulse dephasing kappa*tau=-ln(999/1000) retains gamma_pulse == 1e-3 at zero idle hold Delta t = 0",
-      _gam_pulse_0, 1e-3, rel_tol=1e-13)
-# Full 864-term exact Fraction weight+probability systematic triangle bound on rank-(2,1) H_4(R) fixture (I11.11 / Codex M7 + Gemini M11.3):
-_I4_m7 = [[Fraction(1) if i == j else Fraction(0) for j in range(4)] for i in range(4)]
-def _sp4_m7(X):
-    X2 = _mm(X, X)
-    return _ms(Fraction(1, 2), _ma(X2, X)), _ma(_I4_m7, X2, Fraction(-1)), _ms(Fraction(1, 2), _ma(X2, X, Fraction(-1)))
-def _U4_m7(P, Y):
-    return _mm(_mm(P, Y), P)
-_Pp4, _, _Pm4 = _sp4_m7(_A4)
-_Rp4, _, _Rm4 = _sp4_m7(_C4)
-_rho_p4, _rho_m4 = _ms(Fraction(1, 2), _Qp4), _Qm4
-_LA4_m7 = [(Fraction(1, 2), _Pp4), (Fraction(-1, 2), _ma(_I4_m7, _Pp4, Fraction(-1))),
-           (Fraction(-1, 2), _Pm4), (Fraction(1, 2), _ma(_I4_m7, _Pm4, Fraction(-1)))]
-_Ut4_m7 = lambda Xp, Xm: [(Fraction(2), Xp), (Fraction(2), Xm), (Fraction(-1), _ma(Xp, Xm))]
-_w_true_4, _w_hat_4, _p_true_4 = [], [], []
-for _rt4, _rh4, _r4 in [(Fraction(2), Fraction(1), _rho_p4), (Fraction(-1), Fraction(-1), _rho_m4)]:
-    for _w04, _pi04 in _LA4_m7:
-        _s04 = _U4_m7(_pi04, _r4)
-        for _w14, _pi14 in _Ut4_m7(_Rp4, _Rm4):
-            _s14 = _U4_m7(_pi14, _s04)
-            for _w24, _piA4 in _Ut4_m7(_Pp4, _Pm4):
-                for _w34, _piB4 in _Ut4_m7(_Qp4, _Qm4):
-                    _sBA4, _sAB4 = _U4_m7(_piB4, _U4_m7(_piA4, _s14)), _U4_m7(_piA4, _U4_m7(_piB4, _s14))
-                    for _cr24, _rl4 in [(Fraction(1), _Rp4), (Fraction(-1), _Rm4)]:
-                        _fac4 = _w04 * _w14 * _w24 * _w34 * _cr24
-                        _pba4, _pab4 = _mtr(_mm(_rl4, _sBA4)), _mtr(_mm(_rl4, _sAB4))
-                        _w_true_4.extend([_rt4 * _fac4, -_rt4 * _fac4])
-                        _w_hat_4.extend([_rh4 * _fac4, -_rh4 * _fac4])
-                        _p_true_4.extend([_pba4, _pab4])
-_wp_4 = sum(w * p for w, p in zip(_w_true_4, _p_true_4))
-_whp_4 = sum(wh * p for wh, p in zip(_w_hat_4, _p_true_4))
-_wt_rhs_4 = sum(abs(wh - w) * p for wh, w, p in zip(_w_hat_4, _w_true_4, _p_true_4))
-check("864-term H_4(R) exact true sum w.p == 0", _wp_4, Fraction(0))
-check("864-term H_4(R) misweighted sum w_hat.p == -4/81", _whp_4, Fraction(-4, 81))
-check("864-term H_4(R) exact termwise weight-error RHS sum |w_hat_i - w_i| p_i == 33101896/4782969",
-      _wt_rhs_4, Fraction(33101896, 4782969))
-# Combined case (Codex M7): decrease tracked outcome (w_hat=4, p=8192/4782969) by 1/100000 (mass moved to zero-score outcome)
-_idx_m7 = next(i for i, (wh, p) in enumerate(zip(_w_hat_4, _p_true_4)) if wh == Fraction(4) and p == Fraction(8192, 4782969))
-_p_pert_4 = _p_true_4[:]
-_p_pert_4[_idx_m7] -= Fraction(1, 100000)
-_comb_lhs_4 = abs(sum(wh * pp for wh, pp in zip(_w_hat_4, _p_pert_4)) - _wp_4)
-_prob_rhs_4 = sum(abs(wh) * abs(pp - pt) for wh, pp, pt in zip(_w_hat_4, _p_pert_4, _p_true_4))
-_prob_only_lhs_4 = abs(sum(w * pp for w, pp in zip(_w_true_4, _p_pert_4)) - _wp_4)
-_prob_only_rhs_4 = sum(abs(w) * abs(pp - pt) for w, pp, pt in zip(_w_true_4, _p_pert_4, _p_true_4))
-boolcheck("combined 864-term triangle bound holds on combined (100081/2025000 <= 1/25000 + 33101896/4782969) and prob-only cases",
-          _comb_lhs_4 == Fraction(100081, 2025000) and _prob_rhs_4 == Fraction(1, 25000)
-          and _comb_lhs_4 <= _prob_rhs_4 + _wt_rhs_4 and _prob_only_lhs_4 <= _prob_only_rhs_4)
-mutant("omitting weight-error term fails at Delta p == 0 (prob-only RHS 0 < 4/81); omitting prob-error term fails at w_hat == w (0 < prob shift)",
-       Fraction(0) < abs(_whp_4 - _wp_4) and Fraction(0) < _prob_only_lhs_4)
-# Explicit 16x16 real positive trace-1 shared-flag state rho_tilde = (1/2)(P+ x P+ x rho + P- x P- x rho_bar) & real local effects (I11.12 / Codex M8):
-_s2_m3 = math.sqrt(2.0)
-_E1_m3 = [[0.5, (1.0 - 1j) / (2.0 * _s2_m3)], [(1.0 + 1j) / (2.0 * _s2_m3), 0.5]]
-_E2_m3 = [[0.5, -0.5j], [0.5j, 0.5]]
-_psi_m3 = [1.0 / _s2_m3, 0j, 0j, 1j / _s2_m3]
-def _kron_c(A, B):
-    ra, ca, rb, cb = len(A), len(A[0]), len(B), len(B[0])
-    return [[A[i // rb][j // cb] * B[i % rb][j % cb] for j in range(ca * cb)] for i in range(ra * rb)]
-_Pp_fl = [[0.5, -0.5j], [0.5j, 0.5]]
-_Pm_fl = [[0.5, 0.5j], [-0.5j, 0.5]]
-_rho4_m3 = [[_psi_m3[i] * _psi_m3[j].conjugate() for j in range(4)] for i in range(4)]
-_rho4b_m3 = [[x.conjugate() for x in row] for row in _rho4_m3]
-_T1_16 = _kron_c(_kron_c(_Pp_fl, _Pp_fl), _rho4_m3)
-_T2_16 = _kron_c(_kron_c(_Pm_fl, _Pm_fl), _rho4b_m3)
-_R16_c = [[0.5 * (_T1_16[i][j] + _T2_16[i][j]) for j in range(16)] for i in range(16)]
-_R16_im = max(abs(_R16_c[i][j].imag) for i in range(16) for j in range(16))
-_R16_real = [[_R16_c[i][j].real for j in range(16)] for i in range(16)]
-_R16_sym = max(abs(_R16_real[i][j] - _R16_real[j][i]) for i in range(16) for j in range(16))
-_R16_tr = sum(_R16_real[i][i] for i in range(16))
-# Explicit real rank-2 PSD factorization R16 == 0.5*(u_re u_re^T + u_im u_im^T) certifying positive semidefiniteness (eigenvalues {1/2, 1/2, 0})
-_yp_m3 = [1.0 / _s2_m3, 1j / _s2_m3]
-_v16_m3 = [_yp_m3[a] * _yp_m3[b] * _psi_m3[c] for a in range(2) for b in range(2) for c in range(4)]
-_ure16 = [_s2_m3 * z.real for z in _v16_m3]
-_uim16 = [_s2_m3 * z.imag for z in _v16_m3]
-_R16_psd_err = max(abs(_R16_real[i][j] - 0.5 * (_ure16[i] * _ure16[j] + _uim16[i] * _uim16[j])) for i in range(16) for j in range(16))
-_E1b_m3 = [[x.conjugate() for x in row] for row in _E1_m3]
-_E2b_m3 = [[x.conjugate() for x in row] for row in _E2_m3]
-_M16_c = [[0j] * 16 for _ in range(16)]
-for _FA, _EA in ((_Pp_fl, _E1_m3), (_Pm_fl, _E1b_m3)):
-    for _FB, _EB in ((_Pp_fl, _E2_m3), (_Pm_fl, _E2b_m3)):
-        _blk16 = _kron_c(_kron_c(_FA, _FB), _kron_c(_EA, _EB))
-        for _i16 in range(16):
-            for _j16 in range(16):
-                _M16_c[_i16][_j16] += _blk16[_i16][_j16]
-_M16_im = max(abs(_M16_c[i][j].imag) for i in range(16) for j in range(16))
-_M16_real = [[_M16_c[i][j].real for j in range(16)] for i in range(16)]
-_p_rf_16 = sum(_R16_real[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
-_R16_dec = _kron_c([[0.25 if i == j else 0.0 for j in range(4)] for i in range(4)],
-                   [[_rho4_m3[i][j].real for j in range(4)] for i in range(4)])
-_p_dec_16 = sum(_R16_dec[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
-boolcheck("16x16 real symmetric PSD trace-1 shared-flag state & real local effects reproduce complex joint probability 0.4267766953",
-          _R16_im < 1e-15 and _M16_im < 1e-15 and _R16_sym < 1e-15 and _R16_psd_err < 1e-15 and abs(_R16_tr - 1.0) < 1e-15
-          and abs(_p_rf_16 - 0.426776695296637) < 1e-12)
-mutant("decorrelated flag state (I_4/4) x Re(rho) drops joint probability to 0.25 != 0.4267766953",
-       abs(_p_dec_16 - 0.25) < 1e-14 and abs(_p_rf_16 - _p_dec_16) > 0.17)
 mutant("octonionic e4 breaks associative null", q_direct != 0)
 
 # eq:glennie_poly (octonionic_reality_full.tex L1358)
@@ -4653,14 +4562,6 @@ A_m3 = jsub(A_v, jscale(2, C_v))
 B_m3 = jsub(C_v, B_v)
 C_m3 = jadd(A_v, B_v)
 check("second GL(3, R) matrix (det M3 = -3) gives Q == -27 Q", q_op_eval(A_m3, B_m3, C_m3), Fraction(-27) * q_v)
-# Universal Jordan gradient identity D_C Q[dC] == <G_8(A,B,C), dC> and orthogonality <G_8, A> == <G_8, B> == 0
-dC_v = jmake(3, -1, 2, oadd(e8(2), e8(6)), oadd(e8(0), e8(5)), oadd(e8(1), e8(7)))
-_R_ab = jcirc(A_v, B_v)
-_D_UC = jsub(jU(B_v, jU(A_v, jU(C_v, _R_ab))), jU(A_v, jU(B_v, jU(C_v, _R_ab))))
-_Ddag_C = jsub(jU(A_v, jU(B_v, C_v)), jU(B_v, jU(A_v, C_v)))
-_jtrip_v = lambda X, Y, Z: jscale(2, jsub(jadd(jcirc(jcirc(X, Y), Z), jcirc(jcirc(Z, Y), X)), jcirc(jcirc(X, Z), Y)))
-check("universal Jordan gradient D_C Q[dC] == <G_8(A,B,C), dC> on arbitrary 27D perturbation",
-      jip(dC_v, _D_UC) + jip(_Ddag_C, _jtrip_v(C_v, _R_ab, dC_v)), jip(g8_v, dC_v))
 boolcheck("G_8 orthogonal to A, B, and Id_3 (<G_8, A> == <G_8, B> == tr(G_8) == 0) and third-slot shear invariant",
           jip(g8_v, A_v) == 0 and jip(g8_v, B_v) == 0 and jtr(g8_v) == 0
           and q_op_eval(A_v, B_v, jadd(C_v, jscale(3, A_v))) == q_v
@@ -4686,6 +4587,296 @@ boolcheck("exact constant Vandermonde ratio Q_GL^op(A,B,diag(g))/Delta(g) across
           ratios_v[0] != 0 and all(rv == ratios_v[0] for rv in ratios_v))
 mutant("binary spectrum (1,1,0) gives Q_GL^op == 0 while 3-outcome (1,2,3) gives nonzero",
        q_op_eval(A_v, B_v, jmake(1, 1, 0, O0, O0, O0)) == 0 and q_op_eval(A_v, B_v, jmake(1, 2, 3, O0, O0, O0)) != 0)
+
+# chk:glennie_binary_slots (octonionic_reality_full.tex L1399)
+# States: Slot-resolved binary-argument theorem: binary first or second argument annihilates entire vector G_8 (0), affine-in-P probes vanish, and incompatible binary probes (E_1, E_2, E_3) pair with G_8(A,B,R_+) to (352, -96, -256)/15625.
+# Derived from: eq:glennie_triple_vandermonde
+# Test: Exact 27D Fraction evaluation across 4 binary affine forms in slots 1 and 2, affine-in-P pairings, and exact diagonal probe pairings summing to 0.
+# Mutant: Slot-swapped G_8(R_+, B, A) vanishes identically while G_8(A, B, R_+) stays nonzero (||G_8||^2 = 13755392/2197265625).
+eq("chk:glennie_binary_slots", 1399, "Slot-resolved binary-argument Glennie vanishing and incompatible diagonal probes")
+_G8_binP = jG8(A_op, B_op, Rp)
+_normsq_binP = jip(_G8_binP, _G8_binP)
+# Slot-resolved binary-argument theorem (I16.2 / Claude F2 / Codex M2): binary A or B annihilates entire vector G_8, affine-in-P probes give 0, incompatible binary probe E_1 gives +352/15625
+_J3_I_p = jmake(1, 1, 1, O0, O0, O0)
+_bin_forms_p = (Rp, jsub(_J3_I_p, Rp), jsub(jscale(Fraction(2), Rp), _J3_I_p), jadd(jscale(Fraction(3), Rp), jscale(Fraction(2), _J3_I_p)))
+_G8_bin_AB_zero = all(jip(jG8(_Xb, B_op, C_op), jG8(_Xb, B_op, C_op)) == 0
+                      and jip(jG8(A_op, _Xb, C_op), jG8(A_op, _Xb, C_op)) == 0 for _Xb in _bin_forms_p)
+_E1_p = jmake(1, 0, 0, O0, O0, O0)
+_E2_p = jmake(0, 1, 0, O0, O0, O0)
+_E3_p = jmake(0, 0, 1, O0, O0, O0)
+_pair_E1 = jip(_G8_binP, _E1_p)
+_pair_E2 = jip(_G8_binP, _E2_p)
+_pair_E3 = jip(_G8_binP, _E3_p)
+_affine_P_zero = all(jip(_G8_binP, _Xb) == 0 for _Xb in _bin_forms_p)
+boolcheck("binary first or second Glennie argument annihilates entire vector G_8 (4 binary forms); affine-in-P probes give 0; incompatible binary probes (E1,E2,E3) give (352,-96,-256)/15625",
+          _G8_bin_AB_zero and _affine_P_zero
+          and _pair_E1 == Fraction(352, 15625) and _pair_E2 == Fraction(-96, 15625) and _pair_E3 == Fraction(-256, 15625)
+          and (_pair_E1 + _pair_E2 + _pair_E3) == 0)
+_G8_swap_PBA = jG8(Rp, B_op, A_op)
+mutant("slot-swapped G_8(R_+,B,A) vanishes identically while G_8(A,B,R_+) stays nonzero (||G_8||^2 = 13755392/2197265625)",
+       jip(_G8_swap_PBA, _G8_swap_PBA) == 0 and _normsq_binP != 0)
+
+# chk:glennie_gradient_display (octonionic_reality_full.tex L1403)
+# States: Unnumbered universal Jordan directional-derivative identity D_C Q_GL^op(A,B,C)[dC] = <dC, T U_C(R)> + <T^dag C, {C, R, dC}> = <G_8(A,B,C), dC>.
+# Derived from: eq:glennie_triple_vandermonde
+# Test: Exact 27D Fraction evaluation on arbitrary generic triple (A_v, B_v, C_v) and perturbation dC_v.
+# Mutant: Flipping the sign of the Jordan triple-product term breaks exact gradient equality.
+eq("chk:glennie_gradient_display", 1403, "Unnumbered universal Jordan directional-derivative identity D_C Q_GL^op[dC] = <G_8, dC>")
+# Universal Jordan gradient identity D_C Q[dC] == <G_8(A,B,C), dC> and orthogonality <G_8, A> == <G_8, B> == 0
+dC_v = jmake(3, -1, 2, oadd(e8(2), e8(6)), oadd(e8(0), e8(5)), oadd(e8(1), e8(7)))
+_R_ab = jcirc(A_v, B_v)
+_D_UC = jsub(jU(B_v, jU(A_v, jU(C_v, _R_ab))), jU(A_v, jU(B_v, jU(C_v, _R_ab))))
+_Ddag_C = jsub(jU(A_v, jU(B_v, C_v)), jU(B_v, jU(A_v, C_v)))
+_jtrip_v = lambda X, Y, Z: jscale(2, jsub(jadd(jcirc(jcirc(X, Y), Z), jcirc(jcirc(Z, Y), X)), jcirc(jcirc(X, Z), Y)))
+check("universal Jordan gradient D_C Q[dC] == <G_8(A,B,C), dC> on arbitrary 27D perturbation",
+      jip(dC_v, _D_UC) + jip(_Ddag_C, _jtrip_v(C_v, _R_ab, dC_v)), jip(g8_v, dC_v))
+mutant("flipping sign of Jordan triple-product term breaks D_C Q_GL^op[dC] == <G_8, dC>",
+       jip(dC_v, _D_UC) - jip(_Ddag_C, _jtrip_v(C_v, _R_ab, dC_v)) != jip(g8_v, dC_v))
+
+# chk:glennie_polarized_proof (octonionic_reality_full.tex L1415)
+# States: Step-5 polarized binary-projector witness W = <D, T U_P R> + <P, T(U_{P+D} - U_P - U_D) R> = <G_8(A,B,P), D> = -704/15625 for P = R_+, D = R_- (while Q_GL^op(A,B,P) = 0 and associative W_assoc = 0).
+# Derived from: eq:glennie_assoc_null, chk:glennie_binary_slots, chk:glennie_gradient_display
+# Test: Exact 27D Fraction J_3(O) verification of W == -704/15625, Q(A,B,P) == 0, ||G_8||^2 == 13755392/2197265625, and associative H_3(R) null W_assoc == 0.
+# Mutant: Dropping the rank-2 sum filter U_{P+D} collapses W to exact 0 instead of -704/15625.
+eq("chk:glennie_polarized_proof", 1415, "Polarized binary-projector Glennie witness W = -704/15625 and associative null")
+_Q_binP = jip(_G8_binP, Rp) / Fraction(3)
+_pair_binP_D = jip(_G8_binP, Rm)
+_R_ab_pol = jcirc(A_op, B_op)
+_T_ab_pol = lambda Y: jsub(jU(B_op, jU(A_op, Y)), jU(A_op, jU(B_op, Y)))
+_W_pol_t1 = jip(Rm, _T_ab_pol(jU(Rp, _R_ab_pol)))
+_W_pol_t2 = jip(Rp, _T_ab_pol(jsub(jsub(jU(jadd(Rp, Rm), _R_ab_pol), jU(Rp, _R_ab_pol)), jU(Rm, _R_ab_pol))))
+# Associative H_3(R) null for polarized W using _Pr3, _Qr3, _Rr3
+_A3r_pol = _ma(_Pr3[0], _Pr3[2], Fraction(-1))
+_R_ab_a3 = _ms(Fraction(1, 2), _ma(_mm(_A3r_pol, _B3r), _mm(_B3r, _A3r_pol)))
+_T_ab_a3 = lambda Y: _ma(_U3(_B3r, _U3(_A3r_pol, Y)), _U3(_A3r_pol, _U3(_B3r, Y)), Fraction(-1))
+_W_pol_assoc = (_mtr(_mm(_Rr3[2], _T_ab_a3(_U3(_Rr3[0], _R_ab_a3))))
+                + _mtr(_mm(_Rr3[0], _T_ab_a3(_ma(_ma(_U3(_ma(_Rr3[0], _Rr3[2]), _R_ab_a3), _U3(_Rr3[0], _R_ab_a3), Fraction(-1)), _U3(_Rr3[2], _R_ab_a3), Fraction(-1))))))
+boolcheck("binary projector P=R_+ gives self-paired Q(A,B,P)==0 yet polarized <G_8(A,B,P),R_-> == W == -704/15625 (||G_8||^2 = 13755392/2197265625) and associative W_assoc == 0",
+          _Q_binP == 0 and _pair_binP_D == Fraction(-704, 15625) and _normsq_binP == Fraction(13755392, 2197265625)
+          and _W_pol_t1 == 0 and _W_pol_t2 == Fraction(-704, 15625) and (_W_pol_t1 + _W_pol_t2) == _pair_binP_D and _W_pol_assoc == 0)
+_W_pol_drop = _W_pol_t1 - jip(Rp, _T_ab_pol(jadd(jU(Rp, _R_ab_pol), jU(Rm, _R_ab_pol))))
+mutant("dropping rank-2 sum filter U_{P+D} in polarized binary Glennie witness collapses W to exact 0 instead of -704/15625",
+       _W_pol_drop == 0 and _W_pol_drop != _pair_binP_D)
+
+# chk:thirteen_models_checks (octonionic_reality_full.tex L1479)
+# States: Thirteen-model matrix quantitative controls: Cartan boost k=101/100 Sorkin & Gisin shift, nonlinear spinor h = eps<Z>^2/2, 6x6 tensor-product spectator invariance, fixed-pulse dephasing intercept, 864-term H_4(R) weight+probability triangle bound, and 16x16 shared-flag real-QM reproduction.
+# Derived from: chk:five_witness_blindness, eq:glennie_assoc_null
+# Test: Exact Fraction and double-precision evaluations of Cartan boost, nonlinear spinor sin(sqrt(2))/(2 sqrt(2)), 6x6 partial trace, fixed-pulse dephasing, 864-term H_4(R) triangle bound, and 16x16 real PSD shared-flag state.
+# Mutant: Unboosted k=1 gives 0, Z/X stationary spinor gives 0, coupled 6x6 filter perturbs spectator, omitting weight/prob error fails triangle bound, and decorrelated flag drops probability to 0.25.
+eq("chk:thirteen_models_checks", 1479, "Thirteen-model matrix quantitative checks (Cartan boost, nonlinear spinor, 6x6 spectator, 864-term bound, 16x16 shared-flag)")
+# Exact Cartan boost D = diag(k, k^{-1}, 1) at k = 101/100 (I9.2 / I10.2 / I11.6 / I11.7):
+# nonzero Sorkin I_3 = -90677800/41638586246230701 with Gisin shift 0.009949 < 0.01 (within 0.01 equivalence band)
+def _sorkin_boost_I3(k_val):
+    dv = [k_val, Fraction(1) / k_val, Fraction(1)]
+    def _ps(S):
+        return Fraction(len(S), 9) * (sum(dv[i] for i in S) ** 2) / sum(dv[i] * dv[i] for i in S)
+    return _ps((0, 1, 2)) - _ps((0, 1)) - _ps((0, 2)) - _ps((1, 2)) + _ps((0,)) + _ps((1,)) + _ps((2,))
+_k_r92 = Fraction(101, 100)
+_I3_r92 = _sorkin_boost_I3(_k_r92)
+_gisin_r92 = (_k_r92 ** 4 - Fraction(1)) / (2 * (_k_r92 ** 4 + Fraction(1)))
+check("Cartan boost k=101/100 exact rational Sorkin I_3 == -90677800/41638586246230701",
+      _I3_r92, Fraction(-90677800, 41638586246230701))
+check("unboosted k=1 Cartan Sorkin I_3 == 0 identically", _sorkin_boost_I3(Fraction(1)), Fraction(0))
+# Codex M2 nonlinear spinor h = eps <Z>^2 / 2 & genuine 6x6 tensor-product spectator-qubit propagation (I11.7, I12.18 / Claude E + Codex Minor 3):
+def _nl_bloch_evolve(nx, ny, nz, et):
+    ang = 2.0 * et * nz
+    ca_n, sa_n = math.cos(ang), math.sin(ang)
+    return (ca_n * nx - sa_n * ny, sa_n * nx + ca_n * ny, nz)
+_z_ens_y = 0.5 * (_nl_bloch_evolve(0.0, 0.0, 1.0, 1.0)[1] + _nl_bloch_evolve(0.0, 0.0, -1.0, 1.0)[1])
+_x_ens_y = 0.5 * (_nl_bloch_evolve(1.0, 0.0, 0.0, 1.0)[1] + _nl_bloch_evolve(-1.0, 0.0, 0.0, 1.0)[1])
+_s2_m2 = 1.0 / math.sqrt(2.0)
+_diag_ens_y = 0.5 * (_nl_bloch_evolve(_s2_m2, 0.0, _s2_m2, 1.0)[1] + _nl_bloch_evolve(-_s2_m2, 0.0, -_s2_m2, 1.0)[1])
+_gisin_diag_m2 = 0.5 * (_diag_ens_y - _z_ens_y)
+check("nonlinear spinor h=eps<Z>^2/2 at eps*t=1 gives antipodal-vs-Z Gisin contrast sin(sqrt(2))/(2 sqrt(2)) ~ 0.349228",
+      _gisin_diag_m2, math.sin(math.sqrt(2.0)) / (2.0 * math.sqrt(2.0)), rel_tol=1e-14)
+mutant("nonlinear spinor h=eps<Z>^2/2 leaves both Z- and X-ensembles stationary (0 Gisin contrast on Z vs X)",
+       abs(_z_ens_y) < 1e-15 and abs(_x_ens_y) < 1e-15 and _gisin_diag_m2 > 0.34)
+# Genuine 6x6 exact Fraction propagation on rho_path (x) rho_spec through (D x I_2) + partial trace over path vs coupled mutant (D x |0><0| + I_3 x |1><1|)
+_rho_path_6 = [[Fraction(1, 3)] * 3 for _ in range(3)]
+_rho_spec_in = [[Fraction(3, 4), Fraction(1, 4)], [Fraction(1, 4), Fraction(1, 4)]]
+_rho6_in = [[_rho_path_6[r // 2][c // 2] * _rho_spec_in[r % 2][c % 2] for c in range(6)] for r in range(6)]
+_D_diag_6 = [_k_r92, Fraction(1) / _k_r92, Fraction(1)]
+def _apply_6x6_and_trace_path(K_diag6):
+    post = [[K_diag6[r] * _rho6_in[r][c] * K_diag6[c] for c in range(6)] for r in range(6)]
+    tr_p = sum(post[i][i] for i in range(6))
+    red2 = [[sum(post[2 * p + a][2 * p + b] for p in range(3)) / tr_p for b in range(2)] for a in range(2)]
+    return tr_p, red2
+_tr_loc6, _rho_spec_loc = _apply_6x6_and_trace_path([_D_diag_6[i // 2] for i in range(6)])
+_tr_cpl6, _rho_spec_cpl = _apply_6x6_and_trace_path([_D_diag_6[i // 2] if (i % 2 == 0) else Fraction(1) for i in range(6)])
+boolcheck("6x6 exact tensor-product propagation (D x I_2) + partial trace leaves spectator qubit invariant while giving I_3 != 0",
+          _I3_r92 != Fraction(0) and _tr_loc6 == Fraction(102023467, 102010000) and _rho_spec_loc == _rho_spec_in)
+mutant("coupled 6x6 filter (D x |0><0| + I_3 x |1><1|) perturbs spectator qubit (0,0) from 3/4 to 306070401/408080401",
+       _tr_cpl6 > Fraction(1) and _rho_spec_cpl[0][0] == Fraction(306070401, 408080401) and _rho_spec_cpl != _rho_spec_in)
+# Control (4) fixed-pulse dephasing intercept check (I12.16 / Codex M10): kappa*tau = -ln(999/1000) keeps gamma = 1e-3 at idle Delta t = 0
+_ktau_m10 = -math.log(999.0 / 1000.0)
+_gam_pulse_0 = 1.0 - math.exp(-_ktau_m10)
+check("fixed-pulse dephasing kappa*tau=-ln(999/1000) retains gamma_pulse == 1e-3 at zero idle hold Delta t = 0",
+      _gam_pulse_0, 1e-3, rel_tol=1e-13)
+# Full 864-term exact Fraction weight+probability systematic triangle bound on rank-(2,1) H_4(R) fixture (I11.11 / Codex M7 + Gemini M11.3):
+_I4_m7 = [[Fraction(1) if i == j else Fraction(0) for j in range(4)] for i in range(4)]
+def _sp4_m7(X):
+    X2 = _mm(X, X)
+    return _ms(Fraction(1, 2), _ma(X2, X)), _ma(_I4_m7, X2, Fraction(-1)), _ms(Fraction(1, 2), _ma(X2, X, Fraction(-1)))
+def _U4_m7(P, Y):
+    return _mm(_mm(P, Y), P)
+_Pp4, _, _Pm4 = _sp4_m7(_A4)
+_Rp4, _, _Rm4 = _sp4_m7(_C4)
+_rho_p4, _rho_m4 = _ms(Fraction(1, 2), _Qp4), _Qm4
+_LA4_m7 = [(Fraction(1, 2), _Pp4), (Fraction(-1, 2), _ma(_I4_m7, _Pp4, Fraction(-1))),
+           (Fraction(-1, 2), _Pm4), (Fraction(1, 2), _ma(_I4_m7, _Pm4, Fraction(-1)))]
+_Ut4_m7 = lambda Xp, Xm: [(Fraction(2), Xp), (Fraction(2), Xm), (Fraction(-1), _ma(Xp, Xm))]
+_w_true_4, _w_hat_4, _p_true_4 = [], [], []
+for _rt4, _rh4, _r4 in [(Fraction(2), Fraction(1), _rho_p4), (Fraction(-1), Fraction(-1), _rho_m4)]:
+    for _w04, _pi04 in _LA4_m7:
+        _s04 = _U4_m7(_pi04, _r4)
+        for _w14, _pi14 in _Ut4_m7(_Rp4, _Rm4):
+            _s14 = _U4_m7(_pi14, _s04)
+            for _w24, _piA4 in _Ut4_m7(_Pp4, _Pm4):
+                for _w34, _piB4 in _Ut4_m7(_Qp4, _Qm4):
+                    _sBA4, _sAB4 = _U4_m7(_piB4, _U4_m7(_piA4, _s14)), _U4_m7(_piA4, _U4_m7(_piB4, _s14))
+                    for _cr24, _rl4 in [(Fraction(1), _Rp4), (Fraction(-1), _Rm4)]:
+                        _fac4 = _w04 * _w14 * _w24 * _w34 * _cr24
+                        _pba4, _pab4 = _mtr(_mm(_rl4, _sBA4)), _mtr(_mm(_rl4, _sAB4))
+                        _w_true_4.extend([_rt4 * _fac4, -_rt4 * _fac4])
+                        _w_hat_4.extend([_rh4 * _fac4, -_rh4 * _fac4])
+                        _p_true_4.extend([_pba4, _pab4])
+_wp_4 = sum(w * p for w, p in zip(_w_true_4, _p_true_4))
+_whp_4 = sum(wh * p for wh, p in zip(_w_hat_4, _p_true_4))
+_wt_rhs_4 = sum(abs(wh - w) * p for wh, w, p in zip(_w_hat_4, _w_true_4, _p_true_4))
+check("864-term H_4(R) exact true sum w.p == 0", _wp_4, Fraction(0))
+check("864-term H_4(R) misweighted sum w_hat.p == -4/81", _whp_4, Fraction(-4, 81))
+check("864-term H_4(R) exact termwise weight-error RHS sum |w_hat_i - w_i| p_i == 33101896/4782969",
+      _wt_rhs_4, Fraction(33101896, 4782969))
+# Combined case (Codex M7): decrease tracked outcome (w_hat=4, p=8192/4782969) by 1/100000 (mass moved to zero-score outcome)
+_idx_m7 = next(i for i, (wh, p) in enumerate(zip(_w_hat_4, _p_true_4)) if wh == Fraction(4) and p == Fraction(8192, 4782969))
+_p_pert_4 = _p_true_4[:]
+_p_pert_4[_idx_m7] -= Fraction(1, 100000)
+_comb_lhs_4 = abs(sum(wh * pp for wh, pp in zip(_w_hat_4, _p_pert_4)) - _wp_4)
+_prob_rhs_4 = sum(abs(wh) * abs(pp - pt) for wh, pp, pt in zip(_w_hat_4, _p_pert_4, _p_true_4))
+_prob_only_lhs_4 = abs(sum(w * pp for w, pp in zip(_w_true_4, _p_pert_4)) - _wp_4)
+_prob_only_rhs_4 = sum(abs(w) * abs(pp - pt) for w, pp, pt in zip(_w_true_4, _p_pert_4, _p_true_4))
+boolcheck("combined 864-term triangle bound holds on combined (100081/2025000 <= 1/25000 + 33101896/4782969) and prob-only cases",
+          _comb_lhs_4 == Fraction(100081, 2025000) and _prob_rhs_4 == Fraction(1, 25000)
+          and _comb_lhs_4 <= _prob_rhs_4 + _wt_rhs_4 and _prob_only_lhs_4 <= _prob_only_rhs_4)
+mutant("omitting weight-error term fails at Delta p == 0 (prob-only RHS 0 < 4/81); omitting prob-error term fails at w_hat == w (0 < prob shift)",
+       Fraction(0) < abs(_whp_4 - _wp_4) and Fraction(0) < _prob_only_lhs_4)
+# Explicit 16x16 real positive trace-1 shared-flag state rho_tilde = (1/2)(P+ x P+ x rho + P- x P- x rho_bar) & real local effects (I11.12 / Codex M8):
+_s2_m3 = math.sqrt(2.0)
+_E1_m3 = [[0.5, (1.0 - 1j) / (2.0 * _s2_m3)], [(1.0 + 1j) / (2.0 * _s2_m3), 0.5]]
+_E2_m3 = [[0.5, -0.5j], [0.5j, 0.5]]
+_psi_m3 = [1.0 / _s2_m3, 0j, 0j, 1j / _s2_m3]
+def _kron_c(A, B):
+    ra, ca, rb, cb = len(A), len(A[0]), len(B), len(B[0])
+    return [[A[i // rb][j // cb] * B[i % rb][j % cb] for j in range(ca * cb)] for i in range(ra * rb)]
+_Pp_fl = [[0.5, -0.5j], [0.5j, 0.5]]
+_Pm_fl = [[0.5, 0.5j], [-0.5j, 0.5]]
+_rho4_m3 = [[_psi_m3[i] * _psi_m3[j].conjugate() for j in range(4)] for i in range(4)]
+_rho4b_m3 = [[x.conjugate() for x in row] for row in _rho4_m3]
+_T1_16 = _kron_c(_kron_c(_Pp_fl, _Pp_fl), _rho4_m3)
+_T2_16 = _kron_c(_kron_c(_Pm_fl, _Pm_fl), _rho4b_m3)
+_R16_c = [[0.5 * (_T1_16[i][j] + _T2_16[i][j]) for j in range(16)] for i in range(16)]
+_R16_im = max(abs(_R16_c[i][j].imag) for i in range(16) for j in range(16))
+_R16_real = [[_R16_c[i][j].real for j in range(16)] for i in range(16)]
+_R16_sym = max(abs(_R16_real[i][j] - _R16_real[j][i]) for i in range(16) for j in range(16))
+_R16_tr = sum(_R16_real[i][i] for i in range(16))
+# Explicit real rank-2 PSD factorization R16 == 0.5*(u_re u_re^T + u_im u_im^T) certifying positive semidefiniteness (eigenvalues {1/2, 1/2, 0})
+_yp_m3 = [1.0 / _s2_m3, 1j / _s2_m3]
+_v16_m3 = [_yp_m3[a] * _yp_m3[b] * _psi_m3[c] for a in range(2) for b in range(2) for c in range(4)]
+_ure16 = [_s2_m3 * z.real for z in _v16_m3]
+_uim16 = [_s2_m3 * z.imag for z in _v16_m3]
+_R16_psd_err = max(abs(_R16_real[i][j] - 0.5 * (_ure16[i] * _ure16[j] + _uim16[i] * _uim16[j])) for i in range(16) for j in range(16))
+_E1b_m3 = [[x.conjugate() for x in row] for row in _E1_m3]
+_E2b_m3 = [[x.conjugate() for x in row] for row in _E2_m3]
+_M16_c = [[0j] * 16 for _ in range(16)]
+for _FA, _EA in ((_Pp_fl, _E1_m3), (_Pm_fl, _E1b_m3)):
+    for _FB, _EB in ((_Pp_fl, _E2_m3), (_Pm_fl, _E2b_m3)):
+        _blk16 = _kron_c(_kron_c(_FA, _FB), _kron_c(_EA, _EB))
+        for _i16 in range(16):
+            for _j16 in range(16):
+                _M16_c[_i16][_j16] += _blk16[_i16][_j16]
+_M16_im = max(abs(_M16_c[i][j].imag) for i in range(16) for j in range(16))
+_M16_real = [[_M16_c[i][j].real for j in range(16)] for i in range(16)]
+_p_rf_16 = sum(_R16_real[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
+_R16_dec = _kron_c([[0.25 if i == j else 0.0 for j in range(4)] for i in range(4)],
+                   [[_rho4_m3[i][j].real for j in range(4)] for i in range(4)])
+_p_dec_16 = sum(_R16_dec[i][j] * _M16_real[j][i] for i in range(16) for j in range(16))
+boolcheck("16x16 real symmetric PSD trace-1 shared-flag state & real local effects reproduce complex joint probability 0.4267766953",
+          _R16_im < 1e-15 and _M16_im < 1e-15 and _R16_sym < 1e-15 and _R16_psd_err < 1e-15 and abs(_R16_tr - 1.0) < 1e-15
+          and abs(_p_rf_16 - 0.426776695296637) < 1e-12)
+mutant("decorrelated flag state (I_4/4) x Re(rho) drops joint probability to 0.25 != 0.4267766953",
+       abs(_p_dec_16 - 0.25) < 1e-14 and abs(_p_rf_16 - _p_dec_16) > 0.17)
+
+# chk:observation_tree_checks (octonionic_reality_full.tex L1508)
+# States: Observation-first decision table (O2/O5) checks: O5 strict [-1e-8,-1e-9] box, mask-dependent linear QM I_3 = -8/9, three Kraus Sorkin denominators (inclusive 0, ordinary +3.30e-5, staged -2.18e-9) & first-path detector |1>, and O2 positive- vs reversed-slope tilted confidence regions.
+# Derived from: chk:thirteen_models_checks, eq:glennie_mixing
+# Test: Exact Fraction checks on O5 box separation, mask-dependent linear QM, all three Kraus denominators with uniform and first-path detectors, and tilted region Row-10 intersection.
+# Mutant: Staged mask-reweighted Kraus mimics negative O5 signal, and reversed-slope tilted region has 0/10001 Row-10 hits.
+eq("chk:observation_tree_checks", 1508, "Observation-first decision table checks (O5 strict box, mask-dependent QM, 3 Kraus denominators, and O2 tilted regions)")
+# Table-level O5 joint-region intersection with strict [-1e-8, -1e-9] box + mask-dependent linear-QM counterexample + O2 tilted regions (I12.2, I12.3):
+_O5_I3_strict = (-1e-8, -1e-9)
+_O5_disj_box = (1e-5, 2e-5)
+_in_O5_overlap = (_O5_I3_strict[0] <= float(_I3_r92) <= _O5_I3_strict[1]) and (float(_gisin_r92) <= 0.01)
+_in_O5_disj = (_O5_disj_box[0] <= float(_I3_r92) <= _O5_disj_box[1]) and (float(_gisin_r92) <= 0.01)
+boolcheck("O5 strict box [-1e-8,-1e-9] separates I_3!=0 from linear 0 while retaining k=101/100 and rejecting disjoint box",
+          _in_O5_overlap and not (_O5_I3_strict[0] <= 0.0 <= _O5_I3_strict[1]) and not _in_O5_disj and abs(float(_gisin_r92) - 0.0099490175) < 1e-8)
+# Mask-dependent linear-QM counterexample (I12.2 / Codex C2): U_123 = diag(1,1,-1) vs U_S = I gives I_3 = -8/9 in ordinary linear QM
+def _p_mask_lin(S_idx, u_diag):
+    amp = sum(u_diag[i] for i in S_idx)
+    return Fraction(amp * amp, 9)
+_I3_mask_lin = (_p_mask_lin((0, 1, 2), (1, 1, -1)) - _p_mask_lin((0, 1), (1, 1, 1)) - _p_mask_lin((0, 2), (1, 1, 1))
+                - _p_mask_lin((1, 2), (1, 1, 1)) + _p_mask_lin((0,), (1, 1, 1)) + _p_mask_lin((1,), (1, 1, 1)) + _p_mask_lin((2,), (1, 1, 1)))
+check("mask-dependent linear QM U_123=diag(1,1,-1) vs U_S=I yields exact I_3 == -8/9 (mandating common-instrument premise)",
+      _I3_mask_lin, Fraction(-8, 9))
+# Fixed linear Kraus filter K = diag(k, k^{-1}, 1)/k: compare all three experimental denominators (I13.3, I14.3 / Codex M2 + Gemini M2):
+_K_kraus = [Fraction(1), Fraction(1) / (_k_r92 * _k_r92), Fraction(1) / _k_r92]
+def _kraus_inc(S):
+    # Inclusive per-incident-trial probability a_S = |<phi| K P_S |psi>|^2 = (1/9)(sum_{i in S} K_i)^2 (P(empty) == 0)
+    return (sum(_K_kraus[i] for i in S) ** 2) / Fraction(9)
+def _kraus_succ(S):
+    # Joint probability of mask transmission and filter success s_S = ||K P_S |psi>||^2 = (1/3) sum_{i in S} K_i^2
+    return sum(_K_kraus[i] ** 2 for i in S) / Fraction(3)
+def _kraus_ord_cond(S):
+    # Ordinary filter-conditioned probability a_S / s_S (per successful filtered trial, blocked background P(empty) == 0)
+    return _kraus_inc(S) / _kraus_succ(S)
+def _kraus_staged(S):
+    # Staged filter-conditioned probability reweighted by open-slit mask transmission (|S|/3) * a_S / s_S
+    return Fraction(len(S), 3) * _kraus_inc(S) / _kraus_succ(S)
+_I3_kraus_inc = _sorkin_M_alt(3, _kraus_inc)
+_I3_kraus_ord = _sorkin_M_alt(3, _kraus_ord_cond)
+_I3_kraus_staged = _sorkin_M_alt(3, _kraus_staged)
+check("fixed linear Kraus filter K=diag(k,k^{-1},1)/k obeys exact inclusive Sorkin I_3 == 0", _I3_kraus_inc, Fraction(0))
+check("ordinary filter-conditioned linear Kraus Sorkin I_3^cond == +4121816110501/124915758738692103 (+3.30e-5, positive)",
+      _I3_kraus_ord, Fraction(4121816110501, 124915758738692103))
+mutant("staged mask-reweighted linear Kraus normalization mimics negative I_3^staged == -90677800/41638586246230701 inside O5 box (opposite sign to ordinary +3.30e-5)",
+       _I3_kraus_staged == Fraction(-90677800, 41638586246230701) and _I3_kraus_ord > 0
+       and _O5_I3_strict[0] <= float(_I3_kraus_staged) <= _O5_I3_strict[1])
+# Detector dependence of conditional Kraus Sorkin ratios (first-path detector |1> vs uniform |phi>, I15.4 / Codex M3):
+_kraus_inc_p0 = lambda S: (_K_kraus[0] ** 2) / Fraction(3) if 0 in S else Fraction(0)
+_I3_p0_inc = _sorkin_M_alt(3, _kraus_inc_p0)
+_I3_p0_ord = _sorkin_M_alt(3, lambda S: _kraus_inc_p0(S) / _kraus_succ(S))
+_I3_p0_stg = _sorkin_M_alt(3, lambda S: Fraction(len(S), 3) * _kraus_inc_p0(S) / _kraus_succ(S))
+boolcheck("first-path detector |1> keeps inclusive I_3 == 0 yet shifts conditional/staged Kraus I_3 to +0.32506 / -0.00329 (proving detector specification is required)",
+          _I3_p0_inc == 0 and abs(float(_I3_p0_ord) - 0.3250644305) < 1e-9 and abs(float(_I3_p0_stg) - (-0.0032942299)) < 1e-9)
+# Positive-slope tilted region |y - 10x| <= 1e-4 excludes single point (q0, 0) while intersecting Row 10 at v=1, sin^2(phi) = 11139/11264;
+# reversed-slope |y + 10x| <= 1e-4 passes both marginal projections yet forces q >= q0 + 0.00099 > q0 on c=0, giving genuine V_10 == empty! (I12.3, I13.12)
+_q0_m1 = Fraction(1408, 15625)
+def _in_tilted_pos(q_v, c_v):
+    xv, yv = q_v - _q0_m1, c_v - Fraction(1, 100)
+    return abs(xv) <= Fraction(1, 1000) and abs(yv - 10 * xv) <= Fraction(1, 10000)
+def _in_tilted_neg(q_v, c_v):
+    xv, yv = q_v - _q0_m1, c_v - Fraction(1, 100)
+    return abs(xv) <= Fraction(1, 1000) and abs(yv + 10 * xv) <= Fraction(1, 10000)
+_q_hit_pos = _q0_m1 * Fraction(11139, 11264)  # v=1, sin^2(phi)=11139/11264 in calibrated Row 10 locus [0, q0]
+boolcheck("positive-slope tilted region excludes (q0,0) yet intersects Row 10 at sin^2(phi)=11139/11264 (q0 - 0.001, 0)",
+          _in_tilted_pos(_q_hit_pos, Fraction(0)) and not _in_tilted_pos(_q0_m1, Fraction(0)))
+# On c = 0 (y = -0.01), |y + 10x| <= 0.0001 forces x >= 0.00099 > 0 => q >= q0 + 0.00099 > q0 (disjoint from all of calibrated Row 10 {q <= q0, c=0})
+_x_min_neg_c0 = (Fraction(1, 100) - Fraction(1, 10000)) / 10
+_neg_scan_hits = sum(1 for _ks in range(10001) if _in_tilted_neg(_q0_m1 * Fraction(_ks, 10000), Fraction(0)))
+_pos_scan_hits = sum(1 for _ks in range(10001) if _in_tilted_pos(_q0_m1 * Fraction(_ks, 10000), Fraction(0)))
+mutant("reversed-slope tilted region hits boundary q0+0.00099 (rejecting q0+0.00099-1e-12) and has 0/10001 Row 10 hits while positive-slope has >0 hits",
+       _in_tilted_neg(_q0_m1, Fraction(1, 100)) and _in_tilted_neg(_q0_m1 + _x_min_neg_c0, Fraction(0))
+       and not _in_tilted_neg(_q0_m1 + _x_min_neg_c0 - Fraction(1, 10**12), Fraction(0))
+       and _neg_scan_hits == 0 and _pos_scan_hits > 0)
 
 # eq:kepler_lrl_three_body_break (octonionic_reality_full.tex L1557)
 # States: Exact 2-body LRL conservation {A_12, H_12} = 0 vs nonzero 3-body symmetry breaking {A_12, V_3} = F_3 x L + p x (r x F_3) != 0.

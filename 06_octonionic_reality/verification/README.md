@@ -1,0 +1,85 @@
+[← Back to Paper VI](../README.md) · [Repository Overview](../../README.md)
+
+# Paper VI — Reproducing All Verification Checks
+
+Commands below are written to be run from this directory (`06_octonionic_reality/verification/`).
+
+---
+
+## 1. Symbolic & Numerical Verification Suite (`645 / 645` Checks)
+
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,436 lines across 96 strictly ordered blocks — 77 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+
+```bash
+python3 -IBS octonionic_reality_check.py
+```
+
+---
+
+## 2. Backward-DAG & Equation-Order Audit
+
+Checks 96-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+
+```bash
+python3 ../../common/verification/dag_check.py --strict ../octonionic_reality_full.tex octonionic_reality_check.py
+python3 ../../common/verification/dag_check.py ../octonionic_reality_medium.tex
+python3 ../../common/verification/dag_check.py ../octonionic_reality_short.tex
+```
+
+---
+
+## 3. Lean 4 Build & Kernel Axiom Audit (`SGMReality` + `SGMParticle` + `SGMFields` + `SGMCommon`)
+
+On a fresh clone, building `../../common/lean` first populates the single shared Mathlib4 cache (`common/lean/.lake/packages`) reused by all paper packages:
+
+```bash
+# Build shared common package, Papers III & V dependencies, and Paper VI Lean 4 package
+(cd ../../common/lean && lake build)
+(cd ../../03_dynamical_fields/lean && lake build)
+(cd ../../05_particle_theory/lean && lake build)
+(cd ../lean && lake build)
+
+# Verify zero sorry / admit / custom axiom declarations across Paper VI and its dependencies
+! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" \
+  ../lean/SGM ../../05_particle_theory/lean/SGM ../../03_dynamical_fields/lean/SGM ../../common/lean/SGM
+
+# Inspect kernel axioms for flagship Paper VI theorems (strictly propext, Classical.choice, Quot.sound)
+tmp="$(mktemp /tmp/sgm_p6_axioms_XXXXXX.lean)"
+cat > "$tmp" <<'EOF'
+import SGM.Reality
+#print axioms SGM.Reality.oct_fano_associator_jacobi_and_sedenion_zd
+#print axioms SGM.Reality.oct_bell_gram_associator_tsirelson_and_hall
+#print axioms SGM.Reality.glennie_associative_universal_null
+#print axioms SGM.Reality.glennie_vandermonde_and_binary_null
+#print axioms SGM.Reality.godel_tarski_chaitin_completeness_and_censorship
+#print axioms SGM.Reality.planck_aperture_parallel_and_multishot_censorship
+#print axioms SGM.Reality.ehrenfest_first_passage_exists_and_bracket
+EOF
+(cd ../lean && lake lean "$tmp")
+rm -f "$tmp"
+```
+
+---
+
+## 4. Citation Verification Record (`124 / 124` Keys)
+
+[`bib.md`](bib.md) documents all `124` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`85` Paper VI primary-source entries + `39` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+
+---
+
+## 5. Building Paper VI PDFs from Source
+
+Builds `octonionic_reality_full.tex` (substitute `octonionic_reality_medium` or `octonionic_reality_short` for the other editions) using the self-contained bibliography [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib):
+
+```bash
+mkdir -p /tmp/latex-build
+(
+  cd ..
+  BIB="$PWD"
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build octonionic_reality_full.tex
+  (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex octonionic_reality_full)
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build octonionic_reality_full.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build octonionic_reality_full.tex
+  pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build octonionic_reality_full.tex
+)
+```

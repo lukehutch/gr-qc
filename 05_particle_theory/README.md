@@ -1,4 +1,4 @@
-[← Back to Repository Overview](../README.md) · Previous: [← Paper IV — Planck to Hubble](../04_planck_to_hubble/)
+[← Back to Repository Overview](../README.md) · Previous: [← Paper IV — Planck to Hubble](../04_planck_to_hubble/) · Next: [Paper VI — Octonionic Reality →](../06_octonionic_reality/)
 
 # Paper V: Quaternionic–Octonionic Particle Theory
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (93 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`586 / 586`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: 6 modules, **95** public theorems + **259** private lemmas = **354** proofs) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
+| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`611 / 611`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: 6 modules, **96** public theorems + **263** private lemmas = **359** proofs) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
 | **Bibliography** | [`references-sgm-particle.bib`](references-sgm-particle.bib) (self-contained, 209 verified citations) |
 
 <table width="90%">

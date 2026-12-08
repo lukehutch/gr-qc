@@ -5492,12 +5492,12 @@ _pleinert_ic_bad = 0.0441 + _z95 * 0.00662
 mutant("inflating Pleinert IC center magnitude to 0.0441 breaches the verified 0.0174 ceiling by > 3x",
        _pleinert_ic_bad > 3.0 * 0.0174 and _pleinert_ic_95 <= 0.0174)
 
-# eq:kepler_lrl_three_body_break (octonionic_reality_full.tex L1680)
+# eq:kepler_lrl_three_body_break (octonionic_reality_full.tex L1688)
 # States: Exact 2-body LRL conservation {A_12, H_12} = 0 vs nonzero 3-body symmetry breaking {A_12, V_3} = F_3 x L + p x (r x F_3) != 0.
 # Derived from: eq:fano_triples
 # Test: Exact Fraction verification of {A_12, H_12} == 0, SO(4) bracket {A_0, A_1} == -2 m H_12 L_2, and exact {A_12, V_3} == F_3 x L + p x (r x F_3) != 0 on Pythagorean rational vectors |r|=5, |r-r_3|=13.
 # Mutant: Turning off third-body coupling (mu_3 = 0) restores {A_12, H} == 0.
-eq("eq:kepler_lrl_three_body_break", 1680, "Order-2 SO(4) LRL conservation vs Order-3 Poisson bracket breaking {A_12, V_3} != 0")
+eq("eq:kepler_lrl_three_body_break", 1688, "Order-2 SO(4) LRL conservation vs Order-3 Poisson bracket breaking {A_12, V_3} != 0")
 def _v3cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 def _v3dot(a, b):
@@ -5588,12 +5588,12 @@ for _li in range(3):
 check("Lagrange equilateral circular 3-body homographic solution obeys a_i + 3 r_i == 0 (special-orbit control)",
       _lag_res, 0.0, abs_tol=1e-14)
 
-# eq:sbni_capture_preimage (octonionic_reality_full.tex L1688)
+# eq:sbni_capture_preimage (octonionic_reality_full.tex L1696)
 # States: Closed 2-body bijection |Phi^{-1}| = 1 vs SBNI orbital capture preimage degeneracy |pi_{12,cap}^{-1}| = continuum c.
 # Derived from: eq:kepler_lrl_three_body_break, eq:fiber_lyapunov
 # Test: Exact tangential non-radial hyperbolic orbits (L_z=2 != 0, E_in=+1 > 0) inserted at distinct times t_1=0 at (1,0) and t_2=pi/2 at (0,1) exporting Delta E=3/2 land at the EXACT SAME common-time phase-space state r(pi)=(-1,0), v(pi)=(0,-1) at t=pi.
 # Mutant: Zero energy export leaves E_in=+1 > 0 (unbound), and shifting insertion time t_2 -> pi/4 at (0,1) misses r(pi)=(-1,0).
-eq("eq:sbni_capture_preimage", 1688, "Bijective 2-body flow vs uncountable SBNI orbital-capture preimage degeneracy")
+eq("eq:sbni_capture_preimage", 1696, "Bijective 2-body flow vs uncountable SBNI orbital-capture preimage degeneracy")
 R_orb, mu_orb, m_orb = Fraction(1), Fraction(1), Fraction(1)
 E_orb = Fraction(1, 2) * m_orb * (mu_orb / R_orb) - mu_orb / R_orb  # -1/2
 check("circular bound orbit energy E_orb == -1/2 < 0", E_orb, Fraction(-1, 2))
@@ -5682,12 +5682,12 @@ _E_drg, _L_drg = _rk4_drag_back(400)
 boolcheck("purely dissipative smooth finite-time drag captures from unbound E_in ~ 0.99935 > 0, L_in == 2.0 without any kick",
           abs(_E_drg - 0.9993513185) < 1e-6 and abs(_L_drg - 2.0) < 1e-10)
 
-# eq:lyapunov_ehrenfest_aperture (octonionic_reality_full.tex L1698)
+# eq:lyapunov_ehrenfest_aperture (octonionic_reality_full.tex L1706)
 # States: Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb / hbar) = (1/(2 lambda_L)) ln(G S_orb / (c^2 Phi_vac)) and metric entropy bit rate h_mu / ln 2 > 0.
 # Derived from: eq:hbar_7d_aperture, eq:heisenberg_aperture_bound, eq:kepler_lrl_three_body_break
 # Test: Verify exact SI equivalence S_orb / hbar == G S_orb / (c^2 Phi_vac), finite t_Ehr for hbar > 0, and logarithmic divergence as hbar -> 0.
 # Mutant: Zero Lyapunov exponent (integrable 2-body) produces zero bit rate and infinite horizon.
-eq("eq:lyapunov_ehrenfest_aperture", 1698, "Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb/hbar)")
+eq("eq:lyapunov_ehrenfest_aperture", 1706, "Finite-aperture Lyapunov-Ehrenfest horizon t_Ehr ~ (1/(2 lambda_L)) ln(S_orb/hbar)")
 S_orb_test = 1.0  # 1 J*s macroscopic action
 lam_L_test = 1.0  # 1 s^{-1} Lyapunov exponent
 ratio_hbar = S_orb_test / hbar_SI
@@ -5809,12 +5809,12 @@ mutant("canonical Sp(4, Z) 4-torus Jordan-block stretch exceeds asymptotic a^n b
        _stretch_jcat / (_cat_eig_p ** 20) > 44.0)
 mutant("smaller hbar strictly increases Ehrenfest horizon (diverges as hbar -> 0)", t_ehr_smaller_hbar - t_ehr_1 > 6.0)
 
-# eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1724)
+# eq:portal_ehrenfest_throttle (octonionic_reality_full.tex L1732)
 # States: Gravitational bandwidth throttling t_{Ehr,coord}(r) = t_{Ehr,prop}/sqrt(1 - u(r)) and b_dot_{fib,coord}(r) = sqrt(1 - u(r)) h_{mu,prop}/ln 2 <= sqrt(1 - u(r)) u_sys(R) c^2 R/(pi Phi_vac) log_2 d_ptr -> 0 as u(r) -> 1.
 # Derived from: eq:portal_areal_cap, eq:lyapunov_ehrenfest_aperture
 # Test: Verify exact dilation and throttling factors at u in {0, 3/4, 15/16, 99/100} using non-unit Arnold-cat rate h_cat/ln 2 and strict horizon throttling limit as u -> 1.
 # Mutant: Inverting alpha = sqrt(1 - u) speeds up coordinate bit rate near a horizon instead of throttling it.
-eq("eq:portal_ehrenfest_throttle", 1724, "Gravitational bandwidth-loading throttling of Ehrenfest portal and fiber bit rate")
+eq("eq:portal_ehrenfest_throttle", 1732, "Gravitational bandwidth-loading throttling of Ehrenfest portal and fiber bit rate")
 _b_cat_prop = _h_cat / math.log(2.0)
 for u_val, alpha_exp in [(0.0, 1.0), (0.75, 0.5), (0.9375, 0.25), (0.99, 0.1)]:
     alpha_u = math.sqrt(1.0 - u_val)

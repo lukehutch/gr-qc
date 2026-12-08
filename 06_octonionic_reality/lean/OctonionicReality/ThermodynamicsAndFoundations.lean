@@ -22,10 +22,16 @@ Wigner's-friend associator, and PBR disjoint-fiber results of Paper VI:
    mutual information, plus monoid entropy production `Σ = I + D_KL ≥ 0` and Zurek--Landauer
    codeword-length excess ratio.
 2. **`aperture_hbar_and_heisenberg_bound`**:
-   Exact aperture identity `ℏ = c^3 / (4 η G) = (c^2 / G) Φ_vac`, Robertson--Heisenberg
-   lower bound `Δx Δp ≥ (c^2 / (2 G)) Φ_vac`, and classical decoupling `Φ_vac → 0`.
+   Dimensional reparameterization `ℏ = c^3 / (4 η G) = (c^2 / G) Φ_vac` and rescaled
+   Robertson--Heisenberg bound `Δx Δp ≥ (c^2 / (2 G)) Φ_vac` given input `(ℏ, Δx Δp ≥ ℏ / 2)`
+   (the analytical `L^2(ℝ^3)` CCR proof is in `prop:heisenberg_aperture`, and `rem:portal_open_boundaries`
+   explicitly notes that pure algebra + `{c, G}` cannot derive `ℏ` from zero dimensional inputs).
 3. **`oct_bell_gram_associator_tsirelson_and_hall`**:
-   Full symbolic octonionic Bell product `J_𝕆(a, b, Λ) = (a Λ)(Λ b)` on `S^6`:
+   Full symbolic octonionic Bell product `J_𝕆(a, b, Λ) = (a Λ)(Λ b)` on `S^6` (invoking
+   `ParticleTheory.Octonionic7D.oct_bell_product_and_tsirelson_gram`, which proves 16-variable
+   Hurwitz norm multiplicativity `|x y|^2 = |x|^2 |y|^2`, unit-norm Gram vector preservation,
+   and the general symbolic Tsirelson CHSH upper bound `|S_CHSH| ≤ 2√2` for all unit octonions
+   `u_0, u_1, v_0, v_1 ∈ S^7` with zero cosine assumption):
    - Exact associator norm `|[a, Λ, Λ b]|^2 = 4 |λ_4|^2 |a ×_7 b|^2` (`eq:oct_bell_assoc`);
    - Exact CHSH Tsirelson saturation `S_CHSH = 2√2` at optimal planar angles;
    - Hall's sharp superdeterminism bound `D_TV ≥ (√2 - 1)/3 ≈ 0.138071` (`eq:hall_superdet_bound`),
@@ -197,12 +203,15 @@ theorem reeb_wolf_zurek_landauer_and_monoid_entropy
 
 /-! ### Part 2: Finite Vacuum Planck Aperture and Heisenberg Uncertainty -/
 
-/-- **Vacuum Aperture Origin of `ℏ` and Robertson--Heisenberg Inequality**
-(`prop:heisenberg_aperture`, `eq:hbar_7d_aperture`, `eq:heisenberg_aperture_bound`):
-For `ℏ, G, c > 0` with `ℓ_P = √(ℏ G / c³)`, `Φ_vac = ℓ_P² c`, and `η = 1 / (4 ℓ_P²)`:
-1. `ℏ = c³ / (4 η G) = (c² / G) Φ_vac`.
-2. Any uncertainties `Δx, Δp` satisfying `Δx · Δp ≥ ℏ / 2` satisfy
-   `Δx · Δp ≥ (c² / (2 G)) Φ_vac`. -/
+/-- **Dimensional Reparameterization of `ℏ` via Vacuum Aperture and Rescaled Heisenberg Bound**
+(`prop:heisenberg_aperture`, `rem:portal_open_boundaries`, `eq:hbar_7d_aperture`,
+`eq:heisenberg_aperture_bound`):
+Taking `ℏ, G, c > 0` and the continuum `L^2(ℝ^3)` Robertson--Heisenberg bound `Δx · Δp ≥ ℏ / 2`
+as inputs (proved analytically on `D(x̂) ∩ D(p̂)` in `prop:heisenberg_aperture`; as declared in
+`rem:portal_open_boundaries`, `ℏ` is not derived algebraically from `{c, G}` alone), with
+`ℓ_P = √(ℏ G / c³)`, `Φ_vac = ℓ_P² c`, and `η = 1 / (4 ℓ_P²)`:
+1. `ℏ = c³ / (4 η G) = (c² / G) Φ_vac` (one independent dimensional constant, not two).
+2. `Δx · Δp ≥ (c² / (2 G)) Φ_vac`. -/
 theorem aperture_hbar_and_heisenberg_bound {ℏ G c dx dp : ℝ}
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hHeis : ℏ / 2 ≤ dx * dp) :
     let lP := DynamicalFields.planckLength ℏ G c
@@ -336,10 +345,14 @@ theorem hall_chsh_general_upper_bound
   have ht3 := abs_add_le S0 d1
   linarith
 
-/-- **Octonionic Bell Associator Norm, CHSH Saturation at `2√2`, and Sharp Hall Bound**
+/-- **Octonionic Bell Associator Norm, Optimal-Angle CHSH Saturation at `2√2`, and Sharp Hall Bound**
 (`lem:oct_bell_gram`, `thm:born_bell_tsirelson`, `thm:7d_realism_uniqueness`,
 `eq:oct_bell_re`, `eq:oct_bell_im`, `eq:oct_bell_assoc`, `eq:chsh_saturation`,
 `eq:hall_superdet_bound`):
+(Note: the general symbolic Tsirelson upper bound `|⟨u₀,v₀⟩ + ⟨u₀,v₁⟩ + ⟨u₁,v₀⟩ - ⟨u₁,v₁⟩| ≤ 2√2`
+for arbitrary unit octonions `u₀, u₁, v₀, v₁ ∈ S⁷`, together with 16-variable Hurwitz norm
+multiplicativity and unit-norm Gram preservation, is proved with zero cosine assumption in the
+imported theorem `ParticleTheory.Octonionic7D.oct_bell_product_and_tsirelson_gram`, called below.)
 1. For any pure-imaginary quaternionic measurement axes `a, b ∈ Im(ℍ₀)` and any unit
    7D ontic state `Λ = λ₃ + λ₄ ∈ S⁶ ⊂ Im(𝕆)` (`|Λ|² = 1`), the octonionic Bell associator
    satisfies `|[a, Λ, Λ b]|² = 4 |λ₄|² |a ×₇ b|²` (vanishing iff `λ₄ = 0` or `a ∥ b`).

@@ -2740,7 +2740,7 @@ mutant("biased i.i.d. Bernoulli(1/3) breaches superseded n*H(nu) - O(1) floor (e
 # States: Alternating incompatible Luders measurements on I/2 along Bloch axes separated by pi/3 (tr(PQ)=3/4, ||[P,Q]||_F^2=3/8) produce exact fair marginals 1/2 yet prefix-conditional transitions {1/4, 3/4}, block entropy H_10 = 1 + 9 h_2(1/4) = 8.301503 < 10, and rate 0.811278 < 1, whereas Bloch pi/2 gives H_10 = 10 and Bloch 0 gives H_10 = 1.
 # Derived from: eq:deterministic_outcome_readout, eq:levin_schnorr_cylinder
 # Test: Instantiate explicit 2x2 Q(sqrt(3)) projectors P, Q_{pi/3}, Q_{pi/2}, Q_0; derive Q^2=Q, ||[P,Q]||_F^2, and T_{ab}=tr(P_a Q_b) by matrix multiplication; run all three angles through the same exact 10-step Luders updater verifying prefix-child transitions P(w.b) == P(w) T_{w_last,b} for every positive-probability prefix w.
-# Mutant: Permuting the time-index traversal to (0,2,4,6,8,1,3,5,7,9) keeps identical marginals and scalar H_10 yet violates the physical two-step flip law (P(X_1 != X_0) = 31/64 != 1/4), while Bloch pi/2 gives exact H_10 = 10 and Bloch 0 gives 2 supported words and H_10 = 1.
+# Mutant: Permuting the time-index traversal to (0,2,4,6,8,1,3,5,7,9) via Y_k = X_{perm.index(k)} (so Y_1 = X_5) keeps identical marginals and scalar H_10 yet violates the physical two-step flip law (P(Y_1 != Y_0) = 31/64 != 1/4), while Bloch pi/2 gives exact H_10 = 10 and Bloch 0 gives 2 supported words and H_10 = 1.
 eq("chk:nonassoc_markov_born", 920, "Projector-derived Bloch-pi/3 Luders Markov chain vs Bloch-pi/2 fair and Bloch-0 same-axis controls")
 def _q3_mm2(A, B):
     return [[_q3_add_c(_q3_mul_c(A[i][0], B[0][j]), _q3_mul_c(A[i][1], B[1][j])) for j in range(2)] for i in range(2)]
@@ -2818,7 +2818,7 @@ _perm_m2 = (0, 2, 4, 6, 8, 1, 3, 5, 7, 9)
 _w3_shuf = {tuple(w[_perm_m2.index(k)] for k in range(10)): p for w, p in _w3.items()}
 _p_flip01_shuf = sum(p for w, p in _w3_shuf.items() if w[0] != w[1])
 _p_flip01_phys = sum(p for w, p in _w3.items() if w[0] != w[1])
-mutant("Bloch-pi/2 control gives H_10==10 (all words 1/1024), Bloch-0 control gives 2 words (H_10==1), and time-permuted traversal fails prefix law with P(X_1!=X_0)==31/64 != 1/4",
+mutant("Bloch-pi/2 control gives H_10==10 (all words 1/1024), Bloch-0 control gives 2 words (H_10==1), and time-permuted traversal Y_k=X_{perm.index(k)} (Y_1=X_5) fails prefix law with P(Y_1!=Y_0)==31/64 != 1/4",
        _id2 and _cf2 == Fraction(1, 2) and _T2[0][0] == Fraction(1, 2) and _ch2 and _cs2 == {Fraction(1, 2)}
        and all(p == Fraction(1, 1024) for p in _w2.values()) and abs(_H10_2 - 10.0) < 1e-12
        and all(m == Fraction(1, 2) for m in _mg2) and _ns2 == 1024
@@ -3103,23 +3103,66 @@ part("Section 7: Conditional necessity of the seven-dimensional octonionic regim
 # ============================================================================
 
 # chk:sparse_born_law (octonionic_reality_full.tex L1087)
-# States: Computable atomless sparse Born law preparing |+> at powers of two 1,2,4,... and |0> elsewhere has max cylinder mass 2^{-(1+floor(log_2 n))} -> 0 (atomless) yet supports uncomputable nu-MLR paths of O(log n) complexity, requiring conditional fairness or positive lower information rate to rule out sparse encodings.
+# States: Computable atomless sparse Born law nu_s preparing |+> at powers of two 1,2,4,... and |0> elsewhere (computational basis) has max cylinder mass 2^{-(1+floor(log_2 n))} -> 0 (atomless) yet supports uncomputable nu_s-MLR paths of O(log n) complexity, requiring conditional fairness or positive lower information rate to rule out sparse encodings.
 # Derived from: eq:levin_schnorr_cylinder, chk:nonassoc_markov_born
-# Test: Exact evaluation at n = 1024 verifying m(1024) = 11 free positions, 1013 deterministic zeros, exact cylinder mass Fraction(1, 2048), and computable fair-coin martingale capital d(sigma) = 2^n nu(sigma) == 2^1013.
-# Mutant: On the conditionally fair binary branch (cylinder mass 2^{-1024}), the same fair-coin martingale stays identically 1 and cannot win.
-eq("chk:sparse_born_law", 1087, "Computable atomless sparse Born law vs conditionally fair binary incompressibility (E2b)")
+# Test: Single prefix martingale evaluator _D_sparse(w) = nu_s[w]/mu[w] = 2^{|w|-m(|w|)} 1{w_i = 0 at non-powers-of-2}: verify m(n) == n.bit_length() and mass 2^{-m(n)} across n = 1..4096, full martingale averaging 2 D_s(w) == D_s(w0) + D_s(w1) across all 63 prefixes of lengths 0..5, exact child split D_s(00)=1, D_s(000)=2, D_s(001)=0, and at n = 1024 the fair-coin distribution Pr_mu(D_s = 2^1013) = 2^{-1013}, Pr_mu(D_s = 0) = 1 - 2^{-1013}, E_mu[D_s] = 1 alongside the distinct matched fair-law likelihood ratio D_mu = mu/mu == 1.
+# Mutant: Both a constant-1 bettor D_const(w) == 1 (failing on 00 -> 000, 001) and an unconditional 2^{n-m(n)} bettor D_uncond(w) (failing on unsupported 001 and violating 2 D(00) == D(000) + D(001)) are rejected as models of the fixed sparse bettor D_s.
+eq("chk:sparse_born_law", 1087, "Computable atomless sparse Born law fixed martingale D_s vs matched fair-law D_mu (E2b)")
+def _D_sparse(w):
+    n_w = len(w)
+    if n_w == 0:
+        return Fraction(1)
+    for idx_1, bit in enumerate(w, 1):
+        if (idx_1 & (idx_1 - 1)) != 0 and bit != 0:
+            return Fraction(0)
+    return Fraction(1 << (n_w - n_w.bit_length()))
+_sp_pow2_ok = True
+_sp_pcount = 0
+for _nk in range(1, 4097):
+    if (_nk & (_nk - 1)) == 0:
+        _sp_pcount += 1
+    if _sp_pcount != _nk.bit_length() or Fraction(1, 1 << _sp_pcount) != Fraction(1, 1 << _nk.bit_length()):
+        _sp_pow2_ok = False
+        break
+_sp_tree_ok = all(
+    2 * _D_sparse(tuple((k >> j) & 1 for j in range(L)))
+    == _D_sparse(tuple((k >> j) & 1 for j in range(L)) + (0,))
+       + _D_sparse(tuple((k >> j) & 1 for j in range(L)) + (1,))
+    for L in range(6) for k in range(1 << L)
+)
+_ds_00 = _D_sparse((0, 0))
+_ds_000 = _D_sparse((0, 0, 0))
+_ds_001 = _D_sparse((0, 0, 1))
+_ds_110 = _D_sparse((1, 1, 0))
 _n_sp = 1024
-_pow2_pos = {1 << j for j in range(11) if (1 << j) <= _n_sp}
-_m_sp = len(_pow2_pos)
+_m_sp = _n_sp.bit_length()
 _n_det_zeros = _n_sp - _m_sp
 _cyl_mass_sp = Fraction(1, 1 << _m_sp)
-_mart_cap_sp = (1 << _n_sp) * _cyl_mass_sp
+_ds_zero_1024 = _D_sparse((0,) * _n_sp)
+_ds_lastpow2_1024 = _D_sparse((0,) * (_n_sp - 1) + (1,))
+_ds_bad_1024 = _D_sparse((0,) * (_n_sp - 2) + (1, 0))
+_p_mu_win = Fraction(1 << _m_sp, 1 << _n_sp)
+_p_mu_lose = Fraction(1) - _p_mu_win
+_E_mu_ds = _p_mu_win * _ds_zero_1024 + _p_mu_lose * _ds_bad_1024
 _cyl_mass_fair = Fraction(1, 1 << _n_sp)
-_mart_cap_fair = (1 << _n_sp) * _cyl_mass_fair
-boolcheck("sparse atomless Born law at n=1024 has m=11 free bits, 1013 predictable zeros, mass 1/2048, and fair-coin martingale capital 2^1013",
-          _m_sp == 11 and _n_det_zeros == 1013 and _cyl_mass_sp == Fraction(1, 2048) and _mart_cap_sp == Fraction(1 << 1013))
-mutant("conditionally fair binary law at n=1024 has cylinder mass 2^{-1024} and unit fair-coin martingale capital 1 << 2^1013",
-       _mart_cap_fair == Fraction(1) and _cyl_mass_fair < _cyl_mass_sp)
+_D_mu_matched = (1 << _n_sp) * _cyl_mass_fair
+boolcheck("sparse atomless Born law: m(n)==n.bit_length() (n=1..4096), martingale tree (L=0..5), fixed D_s(00)=1, D_s(000)=D_s(110)=2, D_s(001)=0, fair-coin E_mu[D_s]=1 at n=1024 (Pr=2^-1013 at 2^1013, 1-2^-1013 at 0), and distinct matched fair-law D_mu==1",
+          _sp_pow2_ok and _sp_tree_ok
+          and _ds_00 == Fraction(1) and _ds_000 == Fraction(2) and _ds_110 == Fraction(2) and _ds_001 == Fraction(0)
+          and 2 * _ds_00 == _ds_000 + _ds_001
+          and _m_sp == 11 and _n_det_zeros == 1013 and _cyl_mass_sp == Fraction(1, 2048)
+          and _ds_zero_1024 == Fraction(1 << 1013) and _ds_lastpow2_1024 == Fraction(1 << 1013) and _ds_bad_1024 == Fraction(0)
+          and _p_mu_win == Fraction(1, 1 << 1013) and _p_mu_lose == Fraction((1 << 1013) - 1, 1 << 1013)
+          and _E_mu_ds == Fraction(1) and _D_mu_matched == Fraction(1) and _cyl_mass_fair < _cyl_mass_sp)
+def _D_const_mut(w):
+    return Fraction(1)
+def _D_uncond_mut(w):
+    return Fraction(1) if len(w) == 0 else Fraction(1 << (len(w) - len(w).bit_length()))
+_mut_w_p, _mut_w_ok, _mut_w_bad = (0, 0), (0, 0, 0), (0, 0, 1)
+mutant("constant-1 bettor fails D_s on children 000/001 and unconditional 2^{n-m(n)} bettor fails D_s on unsupported 001 and violates 2 D(00)==D(000)+D(001)",
+       _D_const_mut(_mut_w_ok) != _ds_000 and _D_const_mut(_mut_w_bad) != _ds_001
+       and _D_uncond_mut(_mut_w_bad) != _ds_001 and _D_uncond_mut(_mut_w_bad) == Fraction(2)
+       and 2 * _D_uncond_mut(_mut_w_p) != _D_uncond_mut(_mut_w_ok) + _D_uncond_mut(_mut_w_bad))
 
 # eq:hall_superdet_bound (octonionic_reality_full.tex L1104)
 # States: Sharp Hall superdeterminism lower bound S_CHSH <= 2 + 6 D_TV => D_TV >= (sqrt(2) - 1)/3 ~ 0.138071.
@@ -3518,7 +3561,7 @@ mutant("2-pass degree-4 Jordan chain in J_3(O) and 2-particle Born interference 
 # chk:storz_response (octonionic_reality_full.tex L1286)
 # States: Configuration-dependent deterministic E_6 boost response (C, A) for Storz loophole-free Bell settings, exact SI Table SV raw counts & Clopper-Pearson 0.0273451, derived 95% experimental & Sorkin bounds, exact X<->Z mirror symmetry phi <-> -phi, ultra-small-rapidity accuracy, and constructive Leggett-Garg boost violation K_3 = 621/364.
 # Derived from: chk:five_witness_blindness
-# Test: Mirror-symmetric nearest-axis periodic reduction + math.tanh(2*lam) + centered readouts d_bv = (b . r)/2 verified on aligned Z/X at lam=+-20 and lam=1e-18, signed adjacent-float mirror pairs +-nextafter(pi/4, 0) and +-nextafter(pi/4, 1) at lam=20 and lam=25, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), polar null (0,0), SI Table SV counts, and Q(sqrt(3)) Leggett-Garg.
+# Test: Vector-factored mirror-symmetric nearest-axis periodic reduction + math.tanh(2*lam) + centered readouts d_bv = (b . r)/2 verified on aligned Z/X at lam=+-20 and lam=1e-18, signed adjacent-float mirror pairs +-nextafter(pi/4, 0/1) and +-nextafter(3pi/4, 0) (measuring exact 2^-53 / 2^-52 rad offsets from the binary64 reference constants 0.25*math.pi and 0.75*math.pi) at lam=20 and lam=25, all four bisectors (+-0, +-pi/2, +-pi) across lam=3..100, oblique mirror +-0.3, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), polar null (0,0), SI Table SV counts, and Q(sqrt(3)) Leggett-Garg.
 # Mutant: Sub-threshold |lam|=0.00941, hardware contrast eta=0.976, off-plane (lam=3, theta_B=0.01), and bisector phi=0 turnover vs aligned phi=+pi/4 monotone growth.
 eq("chk:storz_response", 1286, "Storz loophole-free boost response (mirror-symmetric evaluator, Table SV bounds, off-plane/polar checks, and boosted Leggett-Garg)")
 # Exact Storz et al. (2023) SI Table SV raw integer counts (2^20 = 1,048,576 trials) & pure-stdlib Lentz incomplete-beta Clopper-Pearson inversion (I14.4 / Codex M3):
@@ -3685,7 +3728,7 @@ def _storz_C_A(lam_v, phi, theta_B=0.5 * math.pi):
     _n = _storz_axis(phi, theta_B)
     rZ, b2Z, abwZ, t_v = _bloch_avg_parts(lam_v, _n, _st_A[0])
     rX, b2X, abwX, _ = _bloch_avg_parts(lam_v, _n, _st_A[1])
-    dr = tuple(t_v * ((b2X - b2Z) * _n[k] + abwX[k] - abwZ[k]) for k in range(3))
+    dr = tuple(t_v * ((b2X - b2Z) * _n[k] + (abwX[k] - abwZ[k])) for k in range(3))
     _ds = [[0.5 * sum(rv[k] * b[k] for k in range(3)) for rv in (rZ, rX)] for b in _st_B]
     if not all(-0.5 <= v <= 0.5 for row in _ds for v in row):
         raise AssertionError("unphysical centered readout outside [-1/2, 1/2]")
@@ -3731,14 +3774,17 @@ _C_nearZ_l12, _A_nearZ_l12 = _storz_C_A(12.0, _p_cal_st - 3.0e-9)
 _n_Z_check = _storz_axis(_p_cal_st)
 _n_X_check = _storz_axis(-_p_cal_st)
 _n_b0_pos, _n_b0_neg = _storz_axis(+0.0), _storz_axis(-0.0)
+_n_bh_pos, _n_bh_neg = _storz_axis(+0.5 * math.pi), _storz_axis(-0.5 * math.pi)
 _n_bpi_pos, _n_bpi_neg = _storz_axis(+math.pi), _storz_axis(-math.pi)
+_C_neg_p3, _A_neg_p3 = _storz_C_A(3.0, -0.3)
 _bis_lams = (3.0, 18.0, 20.0, 25.0, 100.0)
 _bis_pairs = [(_storz_C_A(lv, 0.0)[0], _bisector_exact_C(lv)) for lv in _bis_lams]
+_bis_half_pairs = [(_storz_C_A(lv, +0.5 * math.pi), _storz_C_A(lv, -0.5 * math.pi), _bisector_exact_C(lv)) for lv in _bis_lams]
 _lam_off_v, _th_off_v = 3.0, 0.01
 _C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)
 _C_pol_l3, _A_pol_l3 = _storz_C_A(_lam_off_v, 0.0, 0.0)
 _off_prod_l3 = abs(_lam_off_v) * math.sin(_th_off_v)
-boolcheck("vector-factored mirror-symmetric Storz evaluator preserves aligned Z/X at lam=+-20 & 1e-18, bit-identical +-nextafter(pi/4 & 3pi/4) mirrors, exact bisector fixed points +-0 & +-pi, bisector contrast across lam=3..100 (<2e-15 rel err), 3 nrad off-Z at lam=12, exact off-plane, and polar null (0,0)",
+boolcheck("vector-factored mirror-symmetric Storz evaluator preserves aligned Z/X at lam=+-20 & 1e-18, bit-identical +-nextafter(pi/4 & 3pi/4) & oblique +-0.3 mirrors, exact bisectors +-0/+-pi/2/+-pi across lam=3..100 (<2e-15 rel err), 3 nrad off-Z at lam=12, exact off-plane, and polar null (0,0)",
           abs(_C_Z_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_l20 - 0.5 * _s2_st) < 1e-14
           and abs(_C_Z_m20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_m20 - 0.5 * _s2_st) < 1e-14
           and abs(_C_X_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_X_l20 - 0.5 * _s2_st) < 1e-14
@@ -3749,9 +3795,12 @@ boolcheck("vector-factored mirror-symmetric Storz evaluator preserves aligned Z/
           and abs(_C_lo_p25 - 1.2284350e-6) < 1e-11 and _C_lo_p25 < 0.00666 and _A_lo_p25 > 0.35
           and _C_3p_p20 == _C_3p_m20 and _A_3p_p20 == _A_3p_m20 and _C_3p_p20 < 0.01 and _A_3p_p20 > 0.35
           and abs(_C_per_p3 - _C_ref_p3) < 1e-14 and abs(_A_per_p3 - _A_ref_p3) < 1e-14
+          and _C_ref_p3 == _C_neg_p3 and _A_ref_p3 == _A_neg_p3
           and _n_b0_pos == _n_b0_neg and _n_b0_pos[0] == _n_b0_pos[2]
+          and _n_bh_pos == (-_s2_st, 0.0, _s2_st) and _n_bh_neg == (_s2_st, 0.0, -_s2_st)
           and _n_bpi_pos == _n_bpi_neg and _n_bpi_pos[0] == _n_bpi_pos[2]
           and all(c_v > 0.0 and abs(c_v - c_ex) / c_ex < 2e-15 for c_v, c_ex in _bis_pairs)
+          and all(cp == cm and cp[0] > 0.0 and abs(cp[0] - c_ex) / c_ex < 2e-15 for cp, cm, c_ex in _bis_half_pairs)
           and abs(_C_tiny_st - _tiny_exp_st) / _tiny_exp_st < 1e-15 and abs(_A_tiny_st - _tiny_exp_st) / _tiny_exp_st < 1e-15
           and abs(_C_nearZ_l12 - 0.0091162461) < 1e-9 and abs(_A_nearZ_l12 - 0.3622220354) < 1e-9
           and 0.0 < _C_off_l3 < 0.00666 and abs(_C_off_l3 - 2.47878911e-5) < 1e-10

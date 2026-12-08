@@ -25,7 +25,7 @@ done
 
 ## 2. Shared Lean 4 Library Build & Kernel Axiom Audit (`SGMCommon`)
 
-Builds [`../lean/`](../lean/) (`SGMCommon`, 8 shared modules, 153 public theorems) and caches Mathlib4 once into `common/lean/.lake/packages` for reuse by all five per-paper packages:
+Builds [`../lean/`](../lean/) (`SGMCommon`, 8 shared modules, 156 public theorems) and caches Mathlib4 once into `common/lean/.lake/packages` for reuse by all five per-paper packages:
 
 ```bash
 (cd ../lean && lake build)
@@ -49,5 +49,5 @@ rm -f "$tmp"
 
 ## 3. Citation Verification Record & Primary-Source Archives
 
-- [`bib.md`](bib.md) (`14,086` lines): Full-text literature verification log auditing citations across Papers I–V directly against primary texts.
+- [`bib.md`](bib.md) (`14,293` lines): Full-text literature verification log auditing citations across Papers I–V directly against primary texts.
 - [`source/`](source/): 32 archived primary-source arXiv/literature packages referenced across multiple papers.

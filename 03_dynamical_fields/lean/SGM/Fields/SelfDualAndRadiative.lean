@@ -17,7 +17,7 @@ import Mathlib.Tactic
 /-!
 # Self-Dual Biquaternionic Gravity, Weyl–Riemann–Silberstein Gravitational Waves,
 # Euclidean 4×4 Clifford Dirac Seeley–DeWitt Induction, and Radiative Causality–LOCC Bounds
-(Dynamical Field Equations: `papers/sgm_fields.tex` — `lem:biq_em_invariants`, `thm:maxwell_dirac_action`,
+(Dynamical Field Equations: `03_dynamical_fields/sgm_fields_full.tex` — `lem:biq_em_invariants`, `thm:maxwell_dirac_action`,
 `lem:sd_iso`, `thm:pleb_einstein`, `thm:weyl_biq_gw`, `lem:dirac_sd`, `thm:sakharov_ind`,
 `thm:rad_complementarity`, `thm:rad_trichotomy`)
 
@@ -277,13 +277,15 @@ symmetry — valid even for arbitrary Einstein–Cartan torsion!), form the self
 theorem plebanski_scalar_curvature_and_holst_bianchi
     {c G Λ : ℝ} (hG : G ≠ 0)
     (R01_01 R02_02 R03_03 R23_23 R31_31 R12_12 : ℝ)
-    (R01_23 R02_31 R03_12 R23_01 R31_02 R12_03 : ℝ) :
-    let F1 : TwoForm4 := ⟨(-R23_01 + Complex.I * R01_01) / 2, 0, 0,
-                          (-R23_23 + Complex.I * R01_23) / 2, 0, 0⟩
-    let F2 : TwoForm4 := ⟨0, (-R31_02 + Complex.I * R02_02) / 2, 0,
-                          0, (-R31_31 + Complex.I * R02_31) / 2, 0⟩
-    let F3 : TwoForm4 := ⟨0, 0, (-R12_03 + Complex.I * R03_03) / 2,
-                          0, 0, (-R12_12 + Complex.I * R03_12) / 2⟩
+    (R01_23 R02_31 R03_12 R23_01 R31_02 R12_03 : ℝ)
+    -- All 12 off-block complex curvature 2-form components kept completely free & symbolic:
+    (f1_02 f1_03 f1_31 f1_12 f2_01 f2_03 f2_23 f2_12 f3_01 f3_02 f3_23 f3_31 : ℂ) :
+    let F1 : TwoForm4 := ⟨(-R23_01 + Complex.I * R01_01) / 2, f1_02, f1_03,
+                          (-R23_23 + Complex.I * R01_23) / 2, f1_31, f1_12⟩
+    let F2 : TwoForm4 := ⟨f2_01, (-R31_02 + Complex.I * R02_02) / 2, f2_03,
+                          f2_23, (-R31_31 + Complex.I * R02_31) / 2, f2_12⟩
+    let F3 : TwoForm4 := ⟨f3_01, f3_02, (-R12_03 + Complex.I * R03_03) / 2,
+                          f3_23, f3_31, (-R12_12 + Complex.I * R03_12) / 2⟩
     let ScSF : ℂ := -(wedge4 (sigmaForm 0) F1 + wedge4 (sigmaForm 1) F2 + wedge4 (sigmaForm 2) F3)
     let R_scalar : ℝ := 2 * (R01_01 + R02_02 + R03_03 + R23_23 + R31_31 + R12_12)
     -- `ε^{IJKL} R_{IJKL}` with `ε^{0123} = -1` and `R_{0a bc} = -R^{0a}_{bc}`, `R_{bc 0a} = +R^{bc}_{0a}`:
@@ -464,7 +466,7 @@ theorem belenchia_wald_complementarity_bound
     let χ := Q_A / (mP * D ^ 2)
     (ΔR_A / ΔR_vac = χ * (c * T_B / D) ^ 3) ∧
     (N_grav = χ ^ 2 * (D / (c * T_A)) ^ 4) ∧
-    (1 ≤ ΔR_A / ΔR_vac → 1 < N_grav) ∧
+    (1 ≤ ΔR_A / ΔR_vac → (D / (c * T_B)) ^ 6 * (D / (c * T_A)) ^ 4 ≤ N_grav ∧ 1 < N_grav) ∧
     (N_grav ≤ 1 → ΔR_A / ΔR_vac < 1) := by
   intro mP lP ΔR_A ΔR_vac N_grav χ
   have hmP_pos : 0 < mP := Real.sqrt_pos.mpr (by positivity)
@@ -518,10 +520,29 @@ theorem belenchia_wald_complementarity_bound
   refine ⟨hSNR, hN, ?_, ?_⟩
   · intro hge
     rw [hSNR] at hge
-    have hχ_gt : 1 < χ := by nlinarith
-    have hχ2_gt : 1 < χ ^ 2 := by nlinarith
-    rw [hN]
-    nlinarith
+    have hTB_pos : 0 < c * T_B := by positivity
+    have hB_gt : 1 < D / (c * T_B) := (one_lt_div hTB_pos).mpr hCausalB
+    have hχ_lb : (D / (c * T_B)) ^ 3 ≤ χ := by
+      have hmul := mul_le_mul_of_nonneg_right hge (by positivity : 0 ≤ (D / (c * T_B)) ^ 3)
+      have hinv : (c * T_B / D) ^ 3 * (D / (c * T_B)) ^ 3 = 1 := by
+        rw [← mul_pow]
+        have h1 : (c * T_B / D) * (D / (c * T_B)) = 1 := by
+          field_simp [ne_of_gt hD, ne_of_gt hTB_pos]
+        rw [h1, one_pow]
+      have hrhs : χ * (c * T_B / D) ^ 3 * (D / (c * T_B)) ^ 3 = χ := by
+        rw [mul_assoc, hinv, mul_one]
+      linarith
+    have hχ2_lb : (D / (c * T_B)) ^ 6 ≤ χ ^ 2 := by
+      have hB3_nn : 0 ≤ (D / (c * T_B)) ^ 3 := by positivity
+      have hsq : ((D / (c * T_B)) ^ 3) ^ 2 ≤ χ ^ 2 := by nlinarith
+      simpa [← pow_mul] using hsq
+    have hN_lb : (D / (c * T_B)) ^ 6 * (D / (c * T_A)) ^ 4 ≤ N_grav := by
+      rw [hN]
+      exact mul_le_mul_of_nonneg_right hχ2_lb (by positivity)
+    have hB6_gt : 1 < (D / (c * T_B)) ^ 6 := by
+      calc (1 : ℝ) = 1 ^ 6 := (one_pow 6).symm
+        _ < (D / (c * T_B)) ^ 6 := pow_lt_pow_left₀ hB_gt (by norm_num) (by norm_num)
+    exact ⟨hN_lb, by nlinarith⟩
   · intro hle
     rw [hN] at hle
     have hχ2_lt : χ ^ 2 < 1 := by nlinarith
@@ -531,17 +552,18 @@ theorem belenchia_wald_complementarity_bound
 
 /-- **Postquantum Classical-Quantum Gravity Diffusion–Decoherence Trade-Off (`thm:rad_trichotomy`)**:
 In a linear completely positive trace-preserving (CPTP) classical-quantum master equation
-(Oppenheim et al. 2023), complete positivity of the `2 × 2` hybrid diffusion–decoherence matrix
-`M = !![2 D_diff, i ℏ; -i ℏ, 2 D_dec]` (`∀ v : Fin 2 → ℂ, 0 ≤ Re(vᴴ M v)`) implies:
+(Oppenheim et al. 2023), complete positivity of the general `2 × 2` Hermitian hybrid
+diffusion–decoherence matrix `M = !![2 D_diff, D1; star D1, 2 D_dec]` for ANY complex
+off-diagonal coupling `D1 : ℂ` with `Complex.normSq D1 = ℏ²` (including `D1 = i ℏ`) implies:
 1. `0 ≤ D_diff` and `0 ≤ D_dec`;
-2. The universal trade-off inequality `ℏ² ≤ 4 D_diff D_dec`;
+2. The universal trade-off inequality `|D1|² = ℏ² ≤ 4 D_diff D_dec`;
 3. For `ℏ > 0`, BOTH `D_diff > 0` AND `D_dec > 0` (no classical-spacetime theory can be
    simultaneously noise-free and coherence-preserving!). -/
 theorem postquantum_cq_diffusion_decoherence_tradeoff
-    {D_diff D_dec ℏ : ℝ}
+    {D_diff D_dec ℏ : ℝ} {D1 : ℂ} (hD1 : Complex.normSq D1 = ℏ ^ 2)
     (hPSD : ∀ v : Fin 2 → ℂ,
-      0 ≤ (starRingEnd ℂ (v 0) * ((2 * D_diff : ℝ) * v 0 + (Complex.I * (ℏ : ℂ)) * v 1) +
-           starRingEnd ℂ (v 1) * (-(Complex.I * (ℏ : ℂ)) * v 0 + (2 * D_dec : ℝ) * v 1)).re) :
+      0 ≤ (starRingEnd ℂ (v 0) * ((2 * D_diff : ℝ) * v 0 + D1 * v 1) +
+           starRingEnd ℂ (v 1) * (starRingEnd ℂ D1 * v 0 + (2 * D_dec : ℝ) * v 1)).re) :
     (0 ≤ D_diff) ∧
     (0 ≤ D_dec) ∧
     (ℏ ^ 2 ≤ 4 * D_diff * D_dec) ∧
@@ -552,36 +574,52 @@ theorem postquantum_cq_diffusion_decoherence_tradeoff
   have hDec : 0 ≤ D_dec := by
     have h := hPSD ![0, 1]
     simp at h; linarith
-  have hQuad : ∀ t : ℝ, 0 ≤ 2 * D_diff * t ^ 2 + 2 * ℏ * t + 2 * D_dec := by
+  have hQuad : ∀ t : ℝ, 0 ≤ 2 * D_diff * t ^ 2 + 2 * ℏ ^ 2 * t + 2 * D_dec * ℏ ^ 2 := by
     intro t
-    have h := hPSD ![(t : ℂ), -Complex.I]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Complex.conj_ofReal, map_neg,
-      Complex.conj_I, neg_neg] at h
+    have h := hPSD ![(t : ℂ), starRingEnd ℂ D1]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Complex.conj_ofReal,
+      RingHomCompTriple.comp_apply, RingHom.id_apply] at h
     have hre :
-        ((t : ℂ) * (((2 * D_diff : ℝ) : ℂ) * (t : ℂ) + Complex.I * (ℏ : ℂ) * -Complex.I) +
-         Complex.I * (-(Complex.I * (ℏ : ℂ)) * (t : ℂ) + ((2 * D_dec : ℝ) : ℂ) * -Complex.I)).re =
-        2 * D_diff * t ^ 2 + 2 * ℏ * t + 2 * D_dec := by
-      simp [Complex.add_re, Complex.mul_re, Complex.mul_im]; ring
+        ((t : ℂ) * (((2 * D_diff : ℝ) : ℂ) * (t : ℂ) + D1 * starRingEnd ℂ D1) +
+         D1 * (starRingEnd ℂ D1 * (t : ℂ) + ((2 * D_dec : ℝ) : ℂ) * starRingEnd ℂ D1)).re =
+        2 * D_diff * t ^ 2 + 2 * ℏ ^ 2 * t + 2 * D_dec * ℏ ^ 2 := by
+      have hmul : D1 * starRingEnd ℂ D1 = ((ℏ ^ 2 : ℝ) : ℂ) := by
+        rw [Complex.mul_conj, hD1]
+      have hrw :
+          (t : ℂ) * (((2 * D_diff : ℝ) : ℂ) * (t : ℂ) + D1 * starRingEnd ℂ D1) +
+          D1 * (starRingEnd ℂ D1 * (t : ℂ) + ((2 * D_dec : ℝ) : ℂ) * starRingEnd ℂ D1) =
+          (((2 * D_diff * t ^ 2 + 2 * ℏ ^ 2 * t + 2 * D_dec * ℏ ^ 2 : ℝ) : ℂ)) := by
+        calc (t : ℂ) * (((2 * D_diff : ℝ) : ℂ) * (t : ℂ) + D1 * starRingEnd ℂ D1) +
+              D1 * (starRingEnd ℂ D1 * (t : ℂ) + ((2 * D_dec : ℝ) : ℂ) * starRingEnd ℂ D1)
+            = (2 * (D_diff : ℂ)) * (t : ℂ) ^ 2 + (t : ℂ) * (D1 * starRingEnd ℂ D1) +
+              (D1 * starRingEnd ℂ D1) * (t : ℂ) + (2 * (D_dec : ℂ)) * (D1 * starRingEnd ℂ D1) := by
+                push_cast; ring
+          _ = (2 * (D_diff : ℂ)) * (t : ℂ) ^ 2 + (t : ℂ) * ((ℏ ^ 2 : ℝ) : ℂ) +
+              ((ℏ ^ 2 : ℝ) : ℂ) * (t : ℂ) + (2 * (D_dec : ℂ)) * ((ℏ ^ 2 : ℝ) : ℂ) := by
+                rw [hmul]
+          _ = (((2 * D_diff * t ^ 2 + 2 * ℏ ^ 2 * t + 2 * D_dec * ℏ ^ 2 : ℝ) : ℂ)) := by
+                push_cast; ring
+      rw [hrw, Complex.ofReal_re]
     linarith
   have hTrade : ℏ ^ 2 ≤ 4 * D_diff * D_dec := by
-    by_cases h0 : D_diff = 0
-    · rw [h0, mul_zero, zero_mul]
-      by_contra hlt
-      push Not at hlt
-      have hℏ_ne : ℏ ≠ 0 := by intro he; rw [he] at hlt; norm_num at hlt
-      have htest := hQuad (-(D_dec + 1) / ℏ)
-      rw [h0] at htest
-      have hcancel : 2 * ℏ * (-(D_dec + 1) / ℏ) = -2 * (D_dec + 1) := by field_simp [hℏ_ne]
-      linarith
-    · have hpos : 0 < D_diff := lt_of_le_of_ne hDiff (Ne.symm h0)
-      have ht := hQuad (-ℏ / (2 * D_diff))
-      have hmul := mul_nonneg (le_of_lt (show 0 < 2 * D_diff by linarith)) ht
-      have hsimp :
-          (2 * D_diff) * (2 * D_diff * (-ℏ / (2 * D_diff)) ^ 2 +
-            2 * ℏ * (-ℏ / (2 * D_diff)) + 2 * D_dec) =
-          4 * D_diff * D_dec - ℏ ^ 2 := by
-        field_simp [h0]; ring
-      linarith
+    by_cases hℏ0 : ℏ = 0
+    · rw [hℏ0, zero_pow (by norm_num)]; positivity
+    · have hℏ2_pos : 0 < ℏ ^ 2 := sq_pos_of_ne_zero hℏ0
+      by_cases h0 : D_diff = 0
+      · rw [h0, mul_zero, zero_mul]
+        have htest := hQuad (-(D_dec + 1))
+        rw [h0] at htest
+        nlinarith
+      · have hpos : 0 < D_diff := lt_of_le_of_ne hDiff (Ne.symm h0)
+        have ht := hQuad (-(ℏ ^ 2) / (2 * D_diff))
+        have hmul := mul_nonneg (le_of_lt (show 0 < 2 * D_diff by linarith)) ht
+        have hsimp :
+            (2 * D_diff) * (2 * D_diff * (-(ℏ ^ 2) / (2 * D_diff)) ^ 2 +
+              2 * ℏ ^ 2 * (-(ℏ ^ 2) / (2 * D_diff)) + 2 * D_dec * ℏ ^ 2) =
+            ℏ ^ 2 * (4 * D_diff * D_dec - ℏ ^ 2) := by
+          field_simp [h0]; ring
+        rw [hsimp] at hmul
+        nlinarith
   refine ⟨hDiff, hDec, hTrade, ?_⟩
   intro hℏ
   have hpos_prod : 0 < 4 * D_diff * D_dec := by nlinarith

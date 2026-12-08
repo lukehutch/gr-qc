@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`05_particle_theory/ve
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`586 / 586` Checks)
+## 1. Symbolic & Numerical Verification Suite (`611 / 611` Checks)
 
-Runs [`sgm_particle_check.py`](sgm_particle_check.py) (6,447 lines across 70 equation blocks covering [`../sgm_particle_full.tex`](../sgm_particle_full.tex) in manuscript order, including CODATA 2022 / PDG 2024 / Storz Bell / NV Sorkin dataset audits and mandatory negative-control mutants):
+Runs [`sgm_particle_check.py`](sgm_particle_check.py) (6,767 lines across 70 equation blocks covering [`../sgm_particle_full.tex`](../sgm_particle_full.tex) in manuscript order, including CODATA 2022 / PDG 2024 / Storz Bell / NV Sorkin dataset audits and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_particle_check.py
@@ -57,13 +57,13 @@ rm -f "$tmp"
 
 ## 4. Building Paper V PDFs from Source
 
-Builds `sgm_particle_full.tex` (substitute `sgm_particle_medium` or `sgm_particle_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_particle_full.tex` (substitute `sgm_particle_medium` or `sgm_particle_short` for the other editions) using the self-contained bibliography [`../references-sgm-particle.bib`](../references-sgm-particle.bib):
 
 ```bash
 mkdir -p /tmp/latex-build
-BIB="$(realpath ../../bib)"
 (
   cd ..
+  BIB="$PWD"
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle_full.tex
   (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_particle_full)
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle_full.tex

@@ -9,7 +9,7 @@
 | **Editions** | Full Reference (84 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
 | **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants ([reproduction guide](verification/README.md)) |
 | **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: 2 exclusive modules, **10** proofs) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: 5 modules used by Paper I) — sorry-free, standard axioms only |
-| **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib) |
+| **Bibliography** | [`references-sgm.bib`](references-sgm.bib) (self-contained, 199 verified citations) |
 
 <table width="90%">
   <thead>
@@ -37,17 +37,20 @@
 
 ## Overview
 
-Flat-spacetime nonrelativistic quantum mechanics assumes a single spatially uniform rest-mass oscillation frequency $`\omega_0 = mc^2/\hbar`$ across a wave function and discards it ($`\nabla(\omega_0\alpha) \equiv \mathbf{0}`$). General relativity forbids that assumption: the proper-time rate $`\alpha(\mathbf{x}) = d\tau/dt = \sqrt{-g_{00}(\mathbf{x})}`$ varies with position, turning the coordinate rest-frequency term $`\omega_0\alpha(\mathbf{x})`$ inside the phase-space frequency field $`\omega(\mathbf{x},\mathbf{p}) = H(\mathbf{x},\mathbf{p})/\hbar`$ into a spatially varying field ($\nabla(\omega_0\alpha) \neq \mathbf{0}$). Lifting that flat-space single-frequency assumption removes the kinematic clash between quantum wave mechanics and general relativity. **Paper I** establishes the universal spectral-gradient force law
+Why does gravity pull every object with the exact same acceleration regardless of mass or composition, and how does curved-spacetime relativity fit together with quantum wave mechanics? Textbook flat-spacetime quantum mechanics discards a particle's rest-mass oscillation frequency $`\omega_0 = mc^2/\hbar`$ as an unobservable constant. General relativity forbids that simplification: clocks run slower deeper in a gravitational well ($`\alpha(\mathbf{x}) = d\tau/dt`$), turning the rest frequency $`\omega_0\alpha(\mathbf{x})`$ into a spatially varying field across every wave function.
+
+**Paper I** shows that lifting this flat-space assumption unifies mechanics, electromagnetism, inertia, and gravity under a single frequency-gradient law:
 
 $$
 \mathbf{F} = -\hbar\,\nabla\omega\big|_{\mathbf{p}}
 $$
 
-by four independent routes and proves four core consequences:
-1. **Time dilation generates static gravity and inertia:** Static Newtonian/strong-field Schwarzschild gravity and Rindler inertia arise from the *same* rest-frequency gradient $`-mc^2\nabla\alpha`$ (deriving $`m_g = m_i`$ and the Weak Equivalence Principle on a prescribed metric without invoking the geodesic equation; closed dynamically without circularity in [Paper III](../03_dynamical_fields/)).
-2. **Particles are causally as large as the universe:** Positive-energy Dirac states (and generic bound states) have unbounded spatial amplitude reach bounded causally by the particle horizon ($`\sim 46\,\mathrm{Glyr}`$), with couplings acting wherever the wave function is nonzero (Proposition 1).
-3. **Static fields are constrained configuration-space functions over all particles:** Static gravity ($`\alpha`$) and electrostatics ($`\Phi`$) carry no independent degrees of freedom of their own; on the joint wave function of all particles in causal contact they act as constrained $`1/r`$ Green-function sums over particle positions (Corollary 2—explicitly *not* a direct superposition of bare wave-function tails, while free EM/GW radiation still carries independent degrees of freedom).
-4. **$`\hbar`$ cancels from gravity, requiring no virtual gravitons in the static/1PN sector:** Planck's constant cancels identically from $`-mc^2\nabla\alpha`$, no combination of $`G`$ and $`c`$ forms an action, and configuration-space pair and 1PN EIH operators generate unitary Bose–Marletto–Vedral (BMV) entanglement without quantizing the static lapse or invoking virtual gravitons—while excluding deterministic nonlinear mean-field gravity (both static Schrödinger–Newton and radiative $`h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]`$; propagating radiative $`h_{ij}^\text{TT}`$ is classified in [Paper III](../03_dynamical_fields/)). It also organizes all 19 non-nuclear classical and relativistic forces and spin precessions through $`O(c^{-2})`$ and compresses all four Maxwell equations into one biquaternion equation.
+Derived by four independent routes (Hamiltonian, eikonal ray optics, Legendre transform, and Ehrenfest's theorem), this law delivers four headline findings:
+
+- **Gravity and inertia share one time-dilation origin ($`m_g = m_i`$):** On a prescribed spacetime metric, the spatial gradient of the time-dilated rest frequency ($`-mc^2\nabla\alpha`$) derives Newtonian and exact strong-field Schwarzschild gravity without invoking the geodesic equation, and derives inertial reaction ($`-m\mathbf{a}`$) from Rindler time dilation with the exact same prefactor $`\omega_0`$—explaining universal free fall (while taking the field equations fixing the metric as external input, closed dynamically in [Paper III](../03_dynamical_fields/)).
+- **All non-nuclear forces and one-equation Maxwell:** Paired with a quaternionic Dirac derivation of $`\omega(\mathbf{x}, \mathbf{p})`$ ([Paper II](../02_quaternionic_dirac/)), this single identity organizes all 19 classical and relativistic forces and spin precessions outside the nuclear interactions and compresses all four Maxwell equations into one biquaternion equation.
+- **No virtual gravitons for static gravity or gravitational entanglement:** Because $`\hbar`$ cancels identically from $`-mc^2\nabla\alpha`$ and no combination of $`G`$ and $`c`$ carries the dimensions of action, static and first post-Newtonian gravity—as well as gravitationally induced Bose–Marletto–Vedral (BMV) entanglement—follow unitarily on multi-particle configuration space without quantizing the static gravitational field or invoking virtual graviton exchange.
+- **Nonlinear mean-field gravity is ruled out:** Deterministic semiclassical mean-field gravity (both static Schrödinger–Newton and radiative) is excluded by finite-time state orthogonalization and superluminal Bell gravitational-wave signaling, leaving propagating gravitational waves requiring either quantized modes or linear stochastic dynamics.
 
 ---
 
@@ -105,23 +108,23 @@ Every displayed equation, numerical estimate, and supplement in [`sgm_full.tex`]
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_check.py`](verification/sgm_check.py) | 6,501 lines / 203 blocks | **1,015 / 1,015** | [`sgm_full.tex`](sgm_full.tex) in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
+| [`verification/sgm_check.py`](verification/sgm_check.py) | 6,579 lines / 203 blocks | **1,026 / 1,026** | [`sgm_full.tex`](sgm_full.tex) in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
 | [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 3 editions | Verifies acyclic `\label`/`\ref` cross-references across `sgm_full.tex`, `sgm_medium.tex`, and `sgm_short.tex` (`0` violations). |
 
 ---
 
 ## Lean 4 Formalization (`SGMPaper1` + `SGMCommon`)
 
-Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMPaper1`) contains Paper I's **2 exclusive modules** (`440` leaf lines, **9** public + **1** private = **10** proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, which holds the 5 shared modules co-used with Papers II–V):
+Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMPaper1`) contains Paper I's **2 exclusive modules** (`498` leaf lines, **12** public + **1** private = **13** proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, which holds the 5 shared modules co-used with Papers II–V):
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
 | [`lean/SGM/Basic/TraceDistance.lean`](lean/SGM/Basic/TraceDistance.lean) | 339 | 3 pub + 1 priv | `tail_phase_trace_distance`, `box_truncation_trace_distance` ($`d_\text{tr} = \sqrt{P_\text{tail}}`$), `pure_state_measurement_prob_diff_le_trace_distance` |
-| [`lean/SGM/Basic/PhaseSpace.lean`](lean/SGM/Basic/PhaseSpace.lean) | 101 | 6 pub | `route_I_force_frequency`, `route_II_convective_cancellation`, `legendre_bridge`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law` |
-| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 1,027 | 60 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (6), `CurvedKinematics.lean` (13), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
+| [`lean/SGM/Basic/PhaseSpace.lean`](lean/SGM/Basic/PhaseSpace.lean) | 159 | 9 pub | `route_I_force_frequency`, `route_II_convective_cancellation`, `route_II_convective_cancellation_C2` (`ContDiffAt`), `legendre_bridge`, `legendre_bridge_hasDerivAt`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law`, `spectral_third_law_hasDerivAt` |
+| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 1,375 | 63 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (8), `CurvedKinematics.lean` (14), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
 
 ---
 
 ## Reproducing Checks & Building from Source
 
-For exact commands to run the 1,015-check Python suite, DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.
+For exact commands to run the 1,026-check Python suite, DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

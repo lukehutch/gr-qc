@@ -2,11 +2,11 @@ import SGM.Horizons.HorizonThermodynamics
 
 /-!
 # Weyl-Frame Flat-Space Cosmology, Radiative Entropy-Export Ceilings & Operational Boundaries
-(`papers/sgm_horizons.tex` — `thm:weyl_flat_cosmology`,
+(`04_planck_to_hubble/sgm_horizons_full.tex` — `thm:weyl_flat_cosmology`,
 `thm:unitarity_sbni_redshift`, `thm:radiative_export_bottleneck`,
 `prop:graviton_mode_exclusion`, `thm:retarded_and_lifting_dichotomy`)
 
-Formalizes Sections V and VI of `papers/sgm_horizons.tex`:
+Formalizes Sections V and VI of `04_planck_to_hubble/sgm_horizons_full.tex`:
 1. **All-Orders Weyl-Frame Flat-Space Cosmological Kinematics (`thm:weyl_flat_cosmology`,
    `eq:weyl_observables`, `eq:weyl_q_derivation`, `eq:propagation_deceleration`)**:
    - Genuine `HasDerivAt` proofs of `H = τ'' / (τ')²`, proper-time derivative `dH/dτ`, and
@@ -784,8 +784,16 @@ theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
         (2 * (1 - Real.cos θ) ^ 2 * (1 + 2 * Real.cos θ - (Real.cos θ) ^ 2) /
           (Real.cos θ) ^ 2) θ) ∧
     (∀ θ : ℝ, 0 < θ → θ < Real.arccos (1 / 3) →
+      let γ_V : ℝ := 3 * (θ - Real.cos θ * Real.sin θ) / (2 * (Real.sin θ) ^ 3)
+      let I_α : ℝ := (3 / 2 : ℝ) * Real.cos θ * γ_V - 1 / 2
       0 < 3 * (θ - Real.cos θ * Real.sin θ) - 2 * (Real.sin θ) ^ 3 ∧
-      0 < (2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ) := by
+      0 < (2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ ∧
+      (γ_V - 1 = (3 * (θ - Real.cos θ * Real.sin θ) - 2 * (Real.sin θ) ^ 3) / (2 * (Real.sin θ) ^ 3)) ∧
+      (1 < γ_V) ∧
+      (2 * Real.cos θ * (1 - Real.cos θ) - (Real.sin θ) ^ 2 * I_α =
+        (Real.cos θ / (4 * Real.sin θ)) *
+          ((2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ)) ∧
+      ((Real.sin θ) ^ 2 * I_α < 2 * Real.cos θ * (1 - Real.cos θ))) := by
   have hsqrt7_sq : (Real.sqrt 7) ^ 2 = 7 := Real.sq_sqrt (by norm_num)
   have hsqrt7_gt : (2.6 : ℝ) < Real.sqrt 7 := by
     have hsq : (2.6 : ℝ) ^ 2 < (Real.sqrt 7) ^ 2 := by rw [hsqrt7_sq]; norm_num
@@ -865,8 +873,8 @@ theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
       intro t ht
       have ht_pi2 : t < Real.pi / 2 := lt_of_le_of_lt ht.2 hθ_pi2
       exact Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, ht.1], ht_pi2⟩
-    constructor
-    · let hV : ℝ → ℝ := fun t => 3 * (t - Real.cos t * Real.sin t) - 2 * (Real.sin t) ^ 3
+    have hV_pos : 0 < 3 * (θ - Real.cos θ * Real.sin θ) - 2 * (Real.sin θ) ^ 3 := by
+      let hV : ℝ → ℝ := fun t => 3 * (t - Real.cos t * Real.sin t) - 2 * (Real.sin t) ^ 3
       have hcont : ContinuousOn hV (Set.Icc 0 θ) := by
         intro t _
         exact (h_hV_deriv t).continuousAt.continuousWithinAt
@@ -882,7 +890,8 @@ theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
       rw [h0, sub_zero, sub_zero] at hc_eq
       have : 0 < hV θ / θ := hc_eq ▸ hd_pos
       exact (div_pos_iff_of_pos_right hθ0).mp this
-    · let G : ℝ → ℝ := fun t => (2 / Real.cos t + 8 - Real.cos t) * Real.sin t - 9 * t
+    have hG_pos : 0 < (2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ := by
+      let G : ℝ → ℝ := fun t => (2 / Real.cos t + 8 - Real.cos t) * Real.sin t - 9 * t
       have hcont : ContinuousOn G (Set.Icc 0 θ) := by
         intro t ht
         exact (h_G_deriv t (h_cos_pos_Icc t ht)).continuousAt.continuousWithinAt
@@ -904,6 +913,45 @@ theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
       rw [h0, sub_zero, sub_zero] at hc_eq
       have : 0 < G θ / θ := hc_eq ▸ hd_pos
       exact (div_pos_iff_of_pos_right hθ0).mp this
+    have hθ_pi : θ < Real.pi := by linarith [Real.pi_pos, hθ_pi2]
+    have hsin_pos : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ0 hθ_pi
+    have hcos_pos : 0 < Real.cos θ := h_cos_pos_Icc θ ⟨hθ0.le, le_rfl⟩
+    have hsin0 : Real.sin θ ≠ 0 := hsin_pos.ne'
+    have hcos0 : Real.cos θ ≠ 0 := hcos_pos.ne'
+    dsimp only
+    have hbridge1 :
+        3 * (θ - Real.cos θ * Real.sin θ) / (2 * Real.sin θ ^ 3) - 1 =
+        (3 * (θ - Real.cos θ * Real.sin θ) - 2 * Real.sin θ ^ 3) / (2 * Real.sin θ ^ 3) := by
+      field_simp [hsin0]
+    have hγV_gt1 : 1 < 3 * (θ - Real.cos θ * Real.sin θ) / (2 * Real.sin θ ^ 3) := by
+      have hq : 0 < (3 * (θ - Real.cos θ * Real.sin θ) - 2 * Real.sin θ ^ 3) / (2 * Real.sin θ ^ 3) :=
+        div_pos hV_pos (by positivity)
+      linarith
+    have hbridge2 :
+        2 * Real.cos θ * (1 - Real.cos θ) -
+          Real.sin θ ^ 2 * (3 / 2 * Real.cos θ * (3 * (θ - Real.cos θ * Real.sin θ) / (2 * Real.sin θ ^ 3)) - 1 / 2) =
+        Real.cos θ / (4 * Real.sin θ) * ((2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ) := by
+      have hsc : Real.sin θ ^ 2 = 1 - Real.cos θ ^ 2 := by
+        linarith [Real.sin_sq_add_cos_sq θ]
+      have hs3 : Real.sin θ ^ 3 = Real.sin θ * (1 - Real.cos θ ^ 2) := by
+        calc Real.sin θ ^ 3 = Real.sin θ * Real.sin θ ^ 2 := by ring
+          _ = Real.sin θ * (1 - Real.cos θ ^ 2) := by rw [hsc]
+      have hs4 : Real.sin θ ^ 4 = (1 - Real.cos θ ^ 2) ^ 2 := by
+        calc Real.sin θ ^ 4 = (Real.sin θ ^ 2) ^ 2 := by ring
+          _ = (1 - Real.cos θ ^ 2) ^ 2 := by rw [hsc]
+      have hs5 : Real.sin θ ^ 5 = Real.sin θ * (1 - Real.cos θ ^ 2) ^ 2 := by
+        calc Real.sin θ ^ 5 = Real.sin θ * (Real.sin θ ^ 2) ^ 2 := by ring
+          _ = Real.sin θ * (1 - Real.cos θ ^ 2) ^ 2 := by rw [hsc]
+      field_simp [hsin0, hcos0]
+      simp only [hs5, hs4, hs3, hsc]
+      ring
+    have hord :
+        Real.sin θ ^ 2 * (3 / 2 * Real.cos θ * (3 * (θ - Real.cos θ * Real.sin θ) / (2 * Real.sin θ ^ 3)) - 1 / 2) <
+        2 * Real.cos θ * (1 - Real.cos θ) := by
+      have hrhs_pos : 0 < Real.cos θ / (4 * Real.sin θ) * ((2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ) :=
+        mul_pos (div_pos hcos_pos (by positivity)) hG_pos
+      linarith
+    exact ⟨hV_pos, hG_pos, hbridge1, hγV_gt1, hbridge2, hord⟩
 
 /-- **Experimental Differentiation Boundary of Spatial Expansion (`I_S`) vs. Temporal Acceleration
 (`I_T`) (`rem:is_it_differentiation`, `eq:weyl_is_it_discriminants`)**:
@@ -954,5 +1002,56 @@ theorem weyl_is_it_invariance_and_breaking_discriminants
     field_simp
   · field_simp
   · field_simp
+
+/-- **Weyl-Frame Free-Particle Momentum Redshift & Spatial Flatness Uniqueness (`eq:weyl_momentum_redshift`, `thm:weyl_flat_cosmology`)**:
+1. Differentiating the Weyl-frame relativistic point-particle Lagrangian
+   `L(v) = -m τ' c₀² √(1 - v²/c₀²)` via `HasDerivAt` yields canonical momentum
+   `p_can = m τ' γ v` (`γ = (1 - v²/c₀²)^{-1/2}`), so conservation `p_can = p₀` gives
+   physical proper-velocity redshifting `γ v = p₀ / (m τ')` and non-relativistic kinetic
+   temperature cooling `T_matter ∝ (1/2) m v² = p₀² / (2 m (τ')²) ∝ (1 + z)²`;
+2. FLRW spatial curvature `R^{(3)} = 6 k / a²` vanishes if and only if `k = 0` (`Ω_k = 0`). -/
+theorem weyl_momentum_redshift_and_flatness
+    {m τ' c₀ v p₀ a k : ℝ}
+    (hm : 0 < m) (hτ : 0 < τ') (hc₀ : 0 < c₀) (hv : |v| < c₀) (ha : 0 < a) :
+    let L : ℝ → ℝ := fun u => -m * τ' * c₀ ^ 2 * Real.sqrt (1 - u ^ 2 / c₀ ^ 2)
+    let γ : ℝ := (Real.sqrt (1 - v ^ 2 / c₀ ^ 2))⁻¹
+    HasDerivAt L (m * τ' * γ * v) v ∧
+    (m * τ' * γ * v = p₀ → γ * v = p₀ / (m * τ') ∧ (1 / 2 : ℝ) * m * (γ * v) ^ 2 = p₀ ^ 2 / (2 * m * τ' ^ 2)) ∧
+    (6 * k / a ^ 2 = 0 ↔ k = 0) := by
+  intro L γ
+  have hc₀0 : c₀ ≠ 0 := hc₀.ne'
+  have hm0 : m ≠ 0 := hm.ne'
+  have hτ0 : τ' ≠ 0 := hτ.ne'
+  have ha0 : a ≠ 0 := ha.ne'
+  have hv2 : v ^ 2 < c₀ ^ 2 := by
+    have hlt := abs_lt.mp hv
+    nlinarith
+  have hrad_pos : 0 < 1 - v ^ 2 / c₀ ^ 2 := by
+    have : v ^ 2 / c₀ ^ 2 < 1 := (div_lt_one (sq_pos_of_pos hc₀)).mpr hv2
+    linarith
+  have hsq_pos : 0 < Real.sqrt (1 - v ^ 2 / c₀ ^ 2) := Real.sqrt_pos.mpr hrad_pos
+  have hsq0 : Real.sqrt (1 - v ^ 2 / c₀ ^ 2) ≠ 0 := hsq_pos.ne'
+  have hd : HasDerivAt L (m * τ' * γ * v) v := by
+    have h1 : HasDerivAt (fun u : ℝ => 1 - u ^ 2 / c₀ ^ 2) (-(2 * v / c₀ ^ 2)) v := by
+      have hp : HasDerivAt (fun u : ℝ => u ^ 2) (2 * v) v := by
+        simpa using hasDerivAt_pow 2 v
+      exact ((hasDerivAt_const v (1 : ℝ)).sub (hp.div_const (c₀ ^ 2))).congr_deriv (by ring)
+    have h2 := (h1.sqrt (ne_of_gt hrad_pos)).const_mul (-m * τ' * c₀ ^ 2)
+    refine h2.congr_deriv ?_
+    simp only [γ]
+    field_simp [hc₀0, hsq0]
+  refine ⟨hd, ?_, ?_⟩
+  · intro hp
+    have hgv : γ * v = p₀ / (m * τ') := by
+      field_simp [hm0, hτ0]
+      linarith
+    refine ⟨hgv, ?_⟩
+    rw [hgv]
+    field_simp [hm0, hτ0]
+  · constructor
+    · intro h
+      have hnum : 6 * k = 0 := (div_eq_zero_iff.mp h).resolve_right (pow_ne_zero 2 ha0)
+      linarith
+    · intro hk; rw [hk]; simp
 
 end SGM.Horizons

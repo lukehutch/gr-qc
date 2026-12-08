@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 /-!
 # All Four Fundamental Forces and the Definitive Standard Model Algebraic Audit
-(`papers/sgm_particle.tex` — `thm:qcd_quaternionic`, `thm:qcd_confinement_trace`,
+(`05_particle_theory/sgm_particle_full.tex` — `thm:qcd_quaternionic`, `thm:qcd_confinement_trace`,
 `thm:ew_bichiral`, `prop:chiral_forces_higgs`, `thm:four_force_unification`, `cor:four_spin_tower`,
 `thm:anomaly_charge_quant`, `thm:cho_one_gen`, `thm:km_generations`, `thm:neutrino_beats`,
 `prop:seesaw_neutrino`, `prop:strong_cp_edm`)

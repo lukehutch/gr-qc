@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 /-!
 # Extending the Quaternionic Framework Across the Seven Standard Model Frontiers
-(`papers/sgm_particle.tex`: `sec:bsm_predictions`,
+(`05_particle_theory/sgm_particle_full.tex`: `sec:bsm_predictions`,
 `thm:albert_three_gen_bracket`, `thm:quaternionic_axion`, `prop:vissani_hierarchy_bound`,
 `prop:leptogenesis_dm`, `thm:vacuum_decoupling_measurement`)
 
@@ -1326,6 +1326,7 @@ theorem quaternionic_axion_vafa_witten_minimum
     let V_cos := fun θ : ℝ => (χ_top / (ℏ * c) ^ 3) * (1 - Real.cos θ)
     (V_LO 0 = 0) ∧
     (∀ θ : ℝ, 0 ≤ V_LO θ) ∧
+    (∀ θ : ℝ, Real.cos θ < 1 → 0 < V_LO θ) ∧
     (∀ θ : ℝ, 0 < rad θ → HasDerivAt V_LO (V_LO' θ) θ ∧ (V_LO' θ = 0 ↔ Real.sin θ = 0)) ∧
     (HasDerivAt V_LO' (χ_top / (ℏ * c) ^ 3) 0 ∧ 0 < χ_top / (ℏ * c) ^ 3) ∧
     (V_cos 0 = 0 ∧ (∀ θ : ℝ, 0 ≤ V_cos θ) ∧
@@ -1350,7 +1351,7 @@ theorem quaternionic_axion_vafa_witten_minimum
     have h := (hasDerivAt_const θ (mu ^ 2 + md ^ 2)).add
       ((Real.hasDerivAt_cos θ).const_mul (2 * mu * md))
     convert h using 1; ring
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [V_LO, hsqrt0, div_self hsum0, sub_self, mul_zero]
   · intro θ
     have hle : rad θ ≤ (mu + md) ^ 2 := by
@@ -1362,6 +1363,19 @@ theorem quaternionic_axion_vafa_witten_minimum
         _ = mu + md := Real.sqrt_sq (le_of_lt hsum_pos)
     have hdiv_le : Real.sqrt (rad θ) / (mu + md) ≤ 1 := (div_le_one hsum_pos).mpr hsqrt_le
     exact mul_nonneg (le_of_lt hC_pos) (by linarith)
+  · intro θ hcos_lt
+    have hlt : rad θ < (mu + md) ^ 2 := by
+      simp only [rad]
+      nlinarith [mul_pos hmu hmd]
+    have hrad_nn : 0 ≤ rad θ := by
+      have hcos_ge : -1 ≤ Real.cos θ := Real.neg_one_le_cos θ
+      simp only [rad]
+      nlinarith [sq_nonneg (mu - md), mul_pos hmu hmd]
+    have hsqrt_lt : Real.sqrt (rad θ) < mu + md := by
+      rw [← Real.sqrt_sq (le_of_lt hsum_pos)]
+      exact Real.sqrt_lt_sqrt hrad_nn hlt
+    have hdiv_lt : Real.sqrt (rad θ) / (mu + md) < 1 := (div_lt_one hsum_pos).mpr hsqrt_lt
+    exact mul_pos hC_pos (by linarith)
   · intro θ hrad_pos
     have hsqrt_pos : 0 < Real.sqrt (rad θ) := Real.sqrt_pos.mpr hrad_pos
     have hsqrt0' : Real.sqrt (rad θ) ≠ 0 := ne_of_gt hsqrt_pos

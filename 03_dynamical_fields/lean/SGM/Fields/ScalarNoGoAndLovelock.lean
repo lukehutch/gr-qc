@@ -15,7 +15,7 @@ import Mathlib.Tactic
 /-!
 # Scalar-Gravity No-Go Theorems, 4D Lovelock Uniqueness, Biquaternionic Maxwell Invariants,
 # Local Rindler-Unruh-Clausius Thermodynamics, and Sakharov UV Scaling
-(Dynamical Field Equations: `papers/sgm_fields.tex` — `thm:matter_nogo`, `thm:scalar_nogo`, `cor:spin2_necessity`,
+(Dynamical Field Equations: `03_dynamical_fields/sgm_fields_full.tex` — `thm:matter_nogo`, `thm:scalar_nogo`, `cor:spin2_necessity`,
 `lem:biq_em_invariants`, `cor:poynting_sgm_balance`, `lem:rindler_clausius`, `thm:bandwidth_einstein`,
 `prop:uv_audit`)
 
@@ -315,11 +315,11 @@ Formalizes the two structural pillars of Lovelock's theorem in `D = 4` spacetime
    alternating 5-tensor `Ω : (Fin 5 → Fin 4) → ℝ` vanishes identically (`Ω = 0`). Hence the 4D
    Gauss–Bonnet (`k = 2`, built from `δ^{αβγδε}_{μνρστ}`) and all higher Lovelock tensors vanish
    identically in 4D, leaving only zeroth-order (`g_{μν}`) and linear-in-curvature tensors;
-2. **Smooth contracted-Bianchi uniqueness of `a G_{μν} + Λ₀ g_{μν}`**: Among all symmetric
-   combinations `E_{μν} = a R_{μν} + b R g_{μν} + Λ(x) g_{μν}` whose contracted divergence
-   `a (1/2 R') + b R' + Λ' = 0` vanishes identically for EVERY differentiable Ricci-scalar profile
-   `R_sc : ℝ → ℝ`, Mathlib's `is_const_of_deriv_eq_zero` uniquely forces:
-   - `b = -(a / 2)` (so `a R_{μν} + b R g_{μν} = a (R_{μν} - (1/2) R g_{μν}) = a G_{μν}`), AND
+2. **1D contracted-Bianchi uniqueness of `a G_{μν} + Λ₀ g_{μν}`**: Along any differentiable curve
+   parameter `t`, among all linear combinations `a (1/2 R'(t)) + b R'(t) + Λ'(t) = 0` vanishing
+   identically for EVERY differentiable Ricci-scalar profile `R_sc : ℝ → ℝ`, Mathlib's
+   `is_const_of_deriv_eq_zero` uniquely forces:
+   - `b = -(a / 2)` (matching `a (R_{μν} - (1/2) R g_{μν}) = a G_{μν}`), AND
    - `∃ Λ₀ : ℝ, ∀ t : ℝ, Λ t = Λ₀` (strictly constant cosmological term `Λ₀`)! -/
 theorem lovelock_4d_uniqueness_and_higher_vanishing
     {a b : ℝ} {Λ dΛ : ℝ → ℝ}

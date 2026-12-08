@@ -9,7 +9,7 @@ import Mathlib.Tactic
 /-!
 # Quaternionic Gordon Decomposition, Eriksen Zitterbewegung Cloud,
 # Full `S¹` Majorana Family & 16-Bilinear Audit, and Multi-Particle Configuration Space
-(`papers/sgm_particle.tex` — `thm:gordon_quat`, `thm:riccati_dressing_cloud`,
+(`05_particle_theory/sgm_particle_full.tex` — `thm:gordon_quat`, `thm:riccati_dressing_cloud`,
 `thm:majorana_taxonomy`, `thm:internal_tensor_boundary`, `thm:multipart_config`, `thm:no_3d_soliton`)
 
 Formalizes:
@@ -226,6 +226,233 @@ theorem gordon_charge_decomposition
     field_simp [hm, hc, hℏ]
     ring
   linarith
+
+private lemma gordon_ps_split_helper (κ c : ℝ) (φR φL sR sL : Quat) :
+    (-(c • ((κ • φL - sR) * e3))) * star φL +
+    φR * star (-(c • ((κ • φR + sL) * e3))) -
+    (-(c • ((κ • φR + sL) * e3))) * star φR -
+    φL * star (-(c • ((κ • φL - sR) * e3))) =
+    (2 * κ * c) • (spinQuat φR - spinQuat φL) +
+    c • ((sR * e3) * star φL - φR * star (sL * e3) +
+         (sL * e3) * star φR - φL * star (sR * e3)) := by
+  ext <;> simp only [spinQuat, e3,
+    QuaternionAlgebra.re_add, QuaternionAlgebra.imI_add,
+    QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add,
+    QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_sub,
+    QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imK_sub,
+    QuaternionAlgebra.re_neg, QuaternionAlgebra.imI_neg,
+    QuaternionAlgebra.imJ_neg, QuaternionAlgebra.imK_neg,
+    QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+    QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+    QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+    QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+    QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+    QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, smul_eq_mul] <;> ring
+
+private lemma gordon_q_imI (φR φL a b : Quat) :
+    ((((e1 * a) * e3) * star φL - φR * star ((e1 * b) * e3) +
+      ((e1 * b) * e3) * star φR - φL * star ((e1 * a) * e3)).imI =
+     2 * ((star φL * (a * e3)).re + (star φR * (b * e3)).re)) ∧
+    ((((e2 * a) * e3) * star φL - φR * star ((e2 * b) * e3) +
+      ((e2 * b) * e3) * star φR - φL * star ((e2 * a) * e3)).imI =
+     (a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imK) ∧
+    ((((e3 * a) * e3) * star φL - φR * star ((e3 * b) * e3) +
+      ((e3 * b) * e3) * star φR - φL * star ((e3 * a) * e3)).imI =
+     -(a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imJ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [e1, e3, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_sub,
+      QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e2, e3, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_sub,
+      QuaternionAlgebra.imK_add, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e3, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_sub,
+      QuaternionAlgebra.imJ_add, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+
+private lemma gordon_q_imJ (φR φL a b : Quat) :
+    ((((e1 * a) * e3) * star φL - φR * star ((e1 * b) * e3) +
+      ((e1 * b) * e3) * star φR - φL * star ((e1 * a) * e3)).imJ =
+     -(a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imK) ∧
+    ((((e2 * a) * e3) * star φL - φR * star ((e2 * b) * e3) +
+      ((e2 * b) * e3) * star φR - φL * star ((e2 * a) * e3)).imJ =
+     2 * ((star φL * (a * e3)).re + (star φR * (b * e3)).re)) ∧
+    ((((e3 * a) * e3) * star φL - φR * star ((e3 * b) * e3) +
+      ((e3 * b) * e3) * star φR - φL * star ((e3 * a) * e3)).imJ =
+     (a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imI) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [e1, e3, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imJ_sub,
+      QuaternionAlgebra.imK_add, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e2, e3, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imJ_sub,
+      QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e3, QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imJ_sub, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+
+private lemma gordon_q_imK (φR φL a b : Quat) :
+    ((((e1 * a) * e3) * star φL - φR * star ((e1 * b) * e3) +
+      ((e1 * b) * e3) * star φR - φL * star ((e1 * a) * e3)).imK =
+     (a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imJ) ∧
+    ((((e2 * a) * e3) * star φL - φR * star ((e2 * b) * e3) +
+      ((e2 * b) * e3) * star φR - φL * star ((e2 * a) * e3)).imK =
+     -(a * e3 * star φL + φR * e3 * star b + b * e3 * star φR + φL * e3 * star a).imI) ∧
+    ((((e3 * a) * e3) * star φL - φR * star ((e3 * b) * e3) +
+      ((e3 * b) * e3) * star φR - φL * star ((e3 * a) * e3)).imK =
+     2 * ((star φL * (a * e3)).re + (star φR * (b * e3)).re)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [e1, e3, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add,
+      QuaternionAlgebra.imK_sub, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e2, e3, QuaternionAlgebra.imI_add, QuaternionAlgebra.imK_add,
+      QuaternionAlgebra.imK_sub, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+  · simp only [e3, QuaternionAlgebra.imK_add, QuaternionAlgebra.imK_sub,
+      QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+      QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]; ring
+
+/-- **Exact Quaternionic Gordon 3-Current Decomposition (`J_q = J_{q,conv} + ∇×M_s + ∂_t P_s`,
+`thm:gordon_quat`(i), `eq:gordon_split`, `eq:J_conv`)**:
+From the minimally coupled flat-spacetime quaternionic Weyl equations
+`(1/c) (D_t φ_R) e₃ + (e·D) φ_R = κ φ_L` and `(1/c) (D_t φ_L) e₃ - (e·D) φ_L = κ φ_R`
+(with `D_t φ = ∂_t φ - (V/ℏ) φ e₃`, `D_k φ = ∂_k φ + (q/ℏ) A_k φ e₃`):
+1. The scalar potential `V` cancels identically from `∂_t P_s` and the vector potential `A_k`
+   cancels identically from `∂_k M_s` (gauge invariance of `M_s` and `P_s`);
+2. All three spatial components `j ∈ {0, 1, 2}` of `J_q = q c (s_R - s_L)` decompose identically as
+   `J_q j = J_{q,conv} j + (∇ × M_s) j + ∂_t P_s j`! -/
+theorem gordon_current_decomposition
+    {q ℏ m c V : ℝ} (hm : m ≠ 0) (hc : c ≠ 0) (hℏ : ℏ ≠ 0)
+    (φR φL dtφR dtφL : Quat)
+    (dφR dφL : Fin 3 → Quat) (A : Fin 3 → ℝ)
+    (hWeylR : (1 / c) • ((dtφR - (V / ℏ) • (φR * e3)) * e3) +
+      (∑ k : Fin 3, eUnit k * (dφR k + (q / ℏ * A k) • (φR * e3))) = (m * c / ℏ) • φL)
+    (hWeylL : (1 / c) • ((dtφL - (V / ℏ) • (φL * e3)) * e3) -
+      (∑ k : Fin 3, eUnit k * (dφL k + (q / ℏ * A k) • (φL * e3))) = (m * c / ℏ) • φR) :
+    let DR : Fin 3 → Quat := fun k => dφR k + (q / ℏ * A k) • (φR * e3)
+    let DL : Fin 3 → Quat := fun k => dφL k + (q / ℏ * A k) • (φL * e3)
+    let JqQ : Quat := (q * c) • (spinQuat φR - spinQuat φL)
+    let Jconv : Fin 3 → ℝ := fun k =>
+      -(q * ℏ / m) * ((star φL * (DR k * e3)).re + (star φR * (DL k * e3)).re)
+    let dMsQ : Fin 3 → Quat := fun k =>
+      -(q * ℏ / (2 * m)) • (dφR k * e3 * star φL + φR * e3 * star (dφL k) +
+                            dφL k * e3 * star φR + φL * e3 * star (dφR k))
+    let dtPsQ : Quat :=
+      (q * ℏ / (2 * m * c)) • (dtφR * star φL + φR * star dtφL -
+                               dtφL * star φR - φL * star dtφR)
+    -- (1) Exact gauge-potential cancellation in `∂_k M_s` (for `A_k`) and `∂_t P_s` (for `V`):
+    ((∀ k : Fin 3,
+      ((q / ℏ * A k) • (φR * e3)) * e3 * star φL + φR * e3 * star ((q / ℏ * A k) • (φL * e3)) = 0) ∧
+     ((-(V / ℏ) • (φR * e3)) * star φL + φR * star (-(V / ℏ) • (φL * e3)) = 0)) ∧
+    -- (2) Exact 3-component Gordon current decomposition `J_q = J_{q,conv} + ∇×M_s + ∂_t P_s`:
+    (JqQ.imI = Jconv 0 + ((dMsQ 1).imK - (dMsQ 2).imJ) + dtPsQ.imI ∧
+     JqQ.imJ = Jconv 1 + ((dMsQ 2).imI - (dMsQ 0).imK) + dtPsQ.imJ ∧
+     JqQ.imK = Jconv 2 + ((dMsQ 0).imJ - (dMsQ 1).imI) + dtPsQ.imK) := by
+  intro DR DL JqQ Jconv dMsQ dtPsQ
+  have hgauge :
+      (∀ k : Fin 3,
+        ((q / ℏ * A k) • (φR * e3)) * e3 * star φL + φR * e3 * star ((q / ℏ * A k) • (φL * e3)) = 0) ∧
+      ((-(V / ℏ) • (φR * e3)) * star φL + φR * star (-(V / ℏ) • (φL * e3)) = 0) := by
+    refine ⟨fun k => by ext <;> simp [e3] <;> ring, by ext <;> simp [e3] <;> ring⟩
+  let DtφR : Quat := dtφR - (V / ℏ) • (φR * e3)
+  let DtφL : Quat := dtφL - (V / ℏ) • (φL * e3)
+  have hDtR : DtφR = -(c • (((m * c / ℏ) • φL - ∑ k : Fin 3, eUnit k * DR k) * e3)) := by
+    have h1 : (1 / c) • (DtφR * e3) = (m * c / ℏ) • φL - ∑ k : Fin 3, eUnit k * DR k := by
+      simpa [DtφR, DR] using eq_sub_of_add_eq hWeylR
+    have h2 := congr_arg (fun z : Quat => c • (z * e3)) h1
+    have hLHS : c • (((1 / c) • (DtφR * e3)) * e3) = -DtφR := by
+      ext <;> (simp [e3]; field_simp [hc])
+    rw [hLHS] at h2
+    exact neg_eq_iff_eq_neg.mp h2
+  have hDtL : DtφL = -(c • (((m * c / ℏ) • φR + ∑ k : Fin 3, eUnit k * DL k) * e3)) := by
+    have h1 : (1 / c) • (DtφL * e3) = (m * c / ℏ) • φR + ∑ k : Fin 3, eUnit k * DL k := by
+      simpa [DtφL, DL] using eq_add_of_sub_eq hWeylL
+    have h2 := congr_arg (fun z : Quat => c • (z * e3)) h1
+    have hLHS : c • (((1 / c) • (DtφL * e3)) * e3) = -DtφL := by
+      ext <;> (simp [e3]; field_simp [hc])
+    rw [hLHS] at h2
+    exact neg_eq_iff_eq_neg.mp h2
+  have hPs_cov :
+      dtφR * star φL + φR * star dtφL - dtφL * star φR - φL * star dtφR =
+      DtφR * star φL + φR * star DtφL - DtφL * star φR - φL * star DtφR := by
+    ext <;> simp [DtφR, DtφL, e3] <;> ring
+  have hMs_cov : ∀ k : Fin 3,
+      dφR k * e3 * star φL + φR * e3 * star (dφL k) +
+      dφL k * e3 * star φR + φL * e3 * star (dφR k) =
+      DR k * e3 * star φL + φR * e3 * star (DL k) +
+      DL k * e3 * star φR + φL * e3 * star (DR k) := by
+    intro k
+    ext <;> simp [DR, DL, e3] <;> ring
+  let κ : ℝ := m * c / ℏ
+  let spR : Quat := ∑ k : Fin 3, eUnit k * DR k
+  let spL : Quat := ∑ k : Fin 3, eUnit k * DL k
+  have hPs_split :
+      DtφR * star φL + φR * star DtφL - DtφL * star φR - φL * star DtφR =
+      (2 * κ * c) • (spinQuat φR - spinQuat φL) +
+      c • ((spR * e3) * star φL - φR * star (spL * e3) +
+           (spL * e3) * star φR - φL * star (spR * e3)) := by
+    rw [hDtR, hDtL]
+    exact gordon_ps_split_helper κ c φR φL spR spL
+  have hsp_expand :
+      ((spR * e3) * star φL - φR * star (spL * e3) +
+       (spL * e3) * star φR - φL * star (spR * e3)) =
+      (((e1 * DR 0) * e3) * star φL - φR * star ((e1 * DL 0) * e3) +
+       ((e1 * DL 0) * e3) * star φR - φL * star ((e1 * DR 0) * e3)) +
+      (((e2 * DR 1) * e3) * star φL - φR * star ((e2 * DL 1) * e3) +
+       ((e2 * DL 1) * e3) * star φR - φL * star ((e2 * DR 1) * e3)) +
+      (((e3 * DR 2) * e3) * star φL - φR * star ((e3 * DL 2) * e3) +
+       ((e3 * DL 2) * e3) * star φR - φL * star ((e3 * DR 2) * e3)) := by
+    simp only [spR, spL, Fin.sum_univ_three, eUnit, add_mul, mul_add, star_add]
+    abel
+  refine ⟨hgauge, ?_, ?_, ?_⟩
+  · dsimp only [JqQ, Jconv, dMsQ, dtPsQ]
+    rw [hPs_cov, hPs_split, hsp_expand, hMs_cov 1, hMs_cov 2]
+    simp only [QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_smul,
+      QuaternionAlgebra.imK_smul, QuaternionAlgebra.imJ_smul, smul_eq_mul]
+    rw [(gordon_q_imI φR φL (DR 0) (DL 0)).1,
+        (gordon_q_imI φR φL (DR 1) (DL 1)).2.1,
+        (gordon_q_imI φR φL (DR 2) (DL 2)).2.2]
+    dsimp only [κ]
+    field_simp [hm, hc, hℏ]
+    ring
+  · dsimp only [JqQ, Jconv, dMsQ, dtPsQ]
+    rw [hPs_cov, hPs_split, hsp_expand, hMs_cov 2, hMs_cov 0]
+    simp only [QuaternionAlgebra.imJ_add, QuaternionAlgebra.imJ_smul,
+      QuaternionAlgebra.imI_smul, QuaternionAlgebra.imK_smul, smul_eq_mul]
+    rw [(gordon_q_imJ φR φL (DR 0) (DL 0)).1,
+        (gordon_q_imJ φR φL (DR 1) (DL 1)).2.1,
+        (gordon_q_imJ φR φL (DR 2) (DL 2)).2.2]
+    dsimp only [κ]
+    field_simp [hm, hc, hℏ]
+    ring
+  · dsimp only [JqQ, Jconv, dMsQ, dtPsQ]
+    rw [hPs_cov, hPs_split, hsp_expand, hMs_cov 0, hMs_cov 1]
+    simp only [QuaternionAlgebra.imK_add, QuaternionAlgebra.imK_smul,
+      QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imI_smul, smul_eq_mul]
+    rw [(gordon_q_imK φR φL (DR 0) (DL 0)).1,
+        (gordon_q_imK φR φL (DR 1) (DL 1)).2.1,
+        (gordon_q_imK φR φL (DR 2) (DL 2)).2.2]
+    dsimp only [κ]
+    field_simp [hm, hc, hℏ]
+    ring
 
 /-- **Separate Conservation of the Gordon Spin 4-Current via 4D Symmetric–Antisymmetric Tensor
 Contraction (`∂_μ ∂_ν (ψ̄ σ^{μν} ψ) ≡ 0`, `thm:gordon_quat`)**:

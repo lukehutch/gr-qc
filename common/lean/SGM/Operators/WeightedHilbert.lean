@@ -18,9 +18,10 @@ Formalizes:
   mapping weighted inner products `α_n⁻¹ ⟨φ, ψ⟩` identically to unweighted inner products `⟨φ̃, ψ̃⟩`.
 - `eq:ehrenfest_commutator` (`sgm.tex` Route IV & Theorem 1):
   Exact Ehrenfest expectation-value derivative `d/dt ⟨ψ(t), A ψ(t)⟩ = (1/(i ℏ)) ⟨ψ(t), [A, H] ψ(t)⟩`
-  with explicit symmetry hypotheses on `H` and `A` (and `d/dt ⟨ψ(t), ψ(t)⟩ = 0` as the `A = I` case).
-- `eq:sgm_expectation`: Whenever `[P, H] = (-i ℏ) • ∇H`, Ehrenfest reduces identically to
-  `d/dt ⟨ψ(t), P ψ(t)⟩ = -⟨ψ(t), (∇H) ψ(t)⟩`.
+  for a symmetric Hamiltonian `H` and bounded (continuous) linear observable `A : H →L[ℂ] H`
+  (with `d/dt ⟨ψ(t), ψ(t)⟩ = 0` as the `A = I` case).
+- `eq:sgm_expectation`: For a bounded linear operator `P : H →L[ℂ] H` obeying `[P, H] = (-i ℏ) • ∇H`,
+  Ehrenfest reduces identically to `d/dt ⟨ψ(t), P ψ(t)⟩ = -⟨ψ(t), (∇H) ψ(t)⟩`.
 -/
 
 namespace SGM.Operators

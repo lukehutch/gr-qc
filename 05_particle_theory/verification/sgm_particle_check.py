@@ -8,7 +8,7 @@ The file walks sgm_particle_full.tex in exact manuscript order. Each displayed
 equation or table benchmark block has a structured comment header giving the
 label, .tex line number, what the equation states, which earlier equations it is
 derived from, what the code tests, and the wrong variant (mutant) that the test
-must reject. validation via verification/dag_check.py checks that all blocks are
+must reject. Validation via ../../common/verification/dag_check.py checks that all blocks are
 in non-decreasing .tex line order and that every "# Derived from:" label is
 defined earlier in the manuscript.
 The run ends with a SUMMARY line and exits 1 if any check fails.
@@ -2008,7 +2008,7 @@ def part_S2():
 
 # ============================================================================
 # SECTION III: Spacetime Dimensionality, Gauge Groups, One Generation,
-#              Charge Quantization, and Three Generations (Theorems 1-8)
+#              Charge Quantization, and Three Generations (Theorems 1-10)
 # ============================================================================
 def part_S3():
     part("sgm_particle.tex Section III: 3D vs 7D, tensor factorization, G_2, Cl(6), Majorana, anomalies, KM & Albert")
@@ -3458,6 +3458,24 @@ def part_S3():
     n_phys_seesaw = J_orb.shape[0] - rank_u36_seesaw
     boolcheck("infinitesimal U(3)^6 orbit Jacobian on (Y_u,Y_d,Y_e,Y_nu,M_R) has rank 53 (1D U(1)_B kernel), leaving 84 - 53 == 31 UV parameters",
               rank_u36_seesaw == 53 and n_phys_seesaw == 31)
+    # Also verify minimal SM 54 x 45 U(3)^5 orbit Jacobian on (Y_u, Y_d, Y_e) has rank 41 (4D U(1)_B x U(1)_{Le,Lmu,Ltau} kernel => 13 parameters)
+    def _pack_sm(dYu, dYd, dYe):
+        v = []
+        for M_ in (dYu, dYd, dYe):
+            for z_ in M_.ravel():
+                v.append(z_.real); v.append(z_.imag)
+        return np.array(v)
+    cols_sm = []
+    for fac in range(5):
+        for G in u3_gens:
+            dYu = (G @ Yu_r if fac == 0 else (-Yu_r @ G if fac == 1 else np.zeros((3, 3), dtype=complex)))
+            dYd = (G @ Yd_r if fac == 0 else (-Yd_r @ G if fac == 2 else np.zeros((3, 3), dtype=complex)))
+            dYe = (G @ Ye_r if fac == 3 else (-Ye_r @ G if fac == 4 else np.zeros((3, 3), dtype=complex)))
+            cols_sm.append(_pack_sm(dYu, dYd, dYe))
+    J_sm = np.column_stack(cols_sm)  # 54 x 45
+    rank_u35_sm = int(np.linalg.matrix_rank(J_sm))
+    boolcheck("minimal SM 54x45 U(3)^5 orbit Jacobian on (Y_u,Y_d,Y_e) has rank 41 (4D B,Le,Lmu,Ltau kernel), leaving 54 - 41 == 13 parameters",
+              J_sm.shape == (54, 45) and rank_u35_sm == 41 and (54 - rank_u35_sm) == 13)
     # Verify exact first-order Weinberg operator invariance delta(Y_nu M_R^{-1} Y_nu^T) == 0 directly on the fac==5 orbit tangents:
     Mr_inv_r = np.linalg.inv(Mr_r)
     wein_errors = []
@@ -3569,7 +3587,7 @@ def part_S3():
 
 # ============================================================================
 # SECTION IV: All Four Fundamental Forces, Higgs Mass-Lock & 4-Spin Tower
-#             (Proposition 1, Theorems 9-15, Corollary 1)
+#             (Proposition 1, Theorems 11-17, Corollary 1)
 # ============================================================================
 def part_S4():
     part("sgm_particle.tex Section IV: Higgs necessity, EW/MSW/beats, QCD/trace-anomaly, photons, composites")
@@ -4205,6 +4223,107 @@ def part_S4():
     mutant("wrong +q_c/(2 m_q^2 c^2) chromo-spin-orbit sign fails Riccati reduction",
            (riccati_double - (darwin_nrqcd - so_nrqcd)).applyfunc(sp.expand).subs(spin_orbit_witness).doit())
 
+    # Full non-Abelian 8-generator SU(3) NRQCD verification (G^A != 0, all 8 T^A, relativistic -(sigma.pi_c)^4/(8 m_q^3 c^2),
+    # covariant (D_c . E_c)^A, and symmetrized {T^A E_c^A, x pi_c})
+    _sp_kin = sp.Symbol("sp_kin", positive=True)
+    _kin_ser = sp.series(sp.sqrt(mq_s**2 * c_s**4 + c_s**2 * _sp_kin**2) - mq_s * c_s**2, _sp_kin, 0, 5).removeO()
+    symcheck("NRQCD relativistic kinetic expansion gives +(sigma.pi_c)^2/(2 m_q) - (sigma.pi_c)^4/(8 m_q^3 c^2)",
+             sp.simplify(_kin_ser - (_sp_kin**2 / (2 * mq_s) - _sp_kin**4 / (8 * mq_s**3 * c_s**2))))
+    _rng_qcd = np.random.default_rng(202605)
+    _T8_np = [np.array(T_su3[A].tolist(), dtype=complex) for A in range(8)]
+    _S_np = [np.array(SIGMA[k].tolist(), dtype=complex) for k in range(3)]
+    _I2_np, _I3_np = np.eye(2, dtype=complex), np.eye(3, dtype=complex)
+    _f8_np = np.zeros((8, 8, 8))
+    for (A_, B_, C_), val_ in f_su3.items():
+        _f8_np[A_, B_, C_] = float(val_)
+    _qc_v, _hb_v, _mq_v, _c_v = 1.17, 0.83, 1.41, 2.29
+    _p0 = _rng_qcd.normal(size=8)
+    _p1 = _rng_qcd.normal(size=(8, 3))
+    _p2_raw = _rng_qcd.normal(size=(8, 3, 3))
+    _p2 = 0.5 * (_p2_raw + np.swapaxes(_p2_raw, 1, 2))
+    _g0 = _rng_qcd.normal(size=(8, 3))
+    _g1 = _rng_qcd.normal(size=(8, 3, 3))  # d_j G_k^A at x=0
+    _c0 = _rng_qcd.normal(size=6) + 1j * _rng_qcd.normal(size=6)
+    _c1 = _rng_qcd.normal(size=(3, 6)) + 1j * _rng_qcd.normal(size=(3, 6))
+    _c2_raw = _rng_qcd.normal(size=(3, 3, 6)) + 1j * _rng_qcd.normal(size=(3, 3, 6))
+    _c2 = 0.5 * (_c2_raw + np.swapaxes(_c2_raw, 0, 1))
+    _V0 = np.kron(_I2_np, sum(_qc_v * _p0[A_] * _T8_np[A_] for A_ in range(8)))
+    _V1 = [np.kron(_I2_np, sum(_qc_v * _p1[A_, j_] * _T8_np[A_] for A_ in range(8))) for j_ in range(3)]
+    _V2 = [[np.kron(_I2_np, sum(_qc_v * _p2[A_, i_, j_] * _T8_np[A_] for A_ in range(8))) for j_ in range(3)] for i_ in range(3)]
+    _G0m = [np.kron(_I2_np, sum(_qc_v * _g0[A_, k_] * _T8_np[A_] for A_ in range(8))) for k_ in range(3)]
+    _G1m = [[np.kron(_I2_np, sum(_qc_v * _g1[A_, k_, j_] * _T8_np[A_] for A_ in range(8))) for j_ in range(3)] for k_ in range(3)]
+    def _jet_mul(M0, M1, M2, v0, v1, v2):
+        r0 = M0 @ v0
+        r1 = [M1[j] @ v0 + M0 @ v1[j] for j in range(3)]
+        r2 = [[M2[i][j] @ v0 + M1[i] @ v1[j] + M1[j] @ v1[i] + M0 @ v2[i][j] for j in range(3)] for i in range(3)]
+        return r0, r1, r2
+    def _jet_pi(k, v0, v1, v2):
+        r0 = -1j * _hb_v * v1[k] - _G0m[k] @ v0
+        r1 = [-1j * _hb_v * v2[j][k] - _G1m[k][j] @ v0 - _G0m[k] @ v1[j] for j in range(3)]
+        return r0, r1
+    def _jet_sig_pi_val(v0, v1):
+        return sum(np.kron(_S_np[k], _I3_np) @ (-1j * _hb_v * v1[k] - _G0m[k] @ v0) for k in range(3))
+    def _jet_sig_pi(v0, v1, v2):
+        r0 = np.zeros(6, dtype=complex)
+        r1 = [np.zeros(6, dtype=complex) for _ in range(3)]
+        for k in range(3):
+            Sk = np.kron(_S_np[k], _I3_np)
+            p0k, p1k = _jet_pi(k, v0, v1, v2)
+            r0 += Sk @ p0k
+            for j in range(3):
+                r1[j] += Sk @ p1k[j]
+        return r0, r1
+    _sp_c0, _sp_c1 = _jet_sig_pi(_c0, [_c1[j] for j in range(3)], [[_c2[i, j] for j in range(3)] for i in range(3)])
+    _Vc_0, _Vc_1, _Vc_2 = _jet_mul(_V0, _V1, _V2, _c0, [_c1[j] for j in range(3)], [[_c2[i, j] for j in range(3)] for i in range(3)])
+    _sp_Vc0, _sp_Vc1 = _jet_sig_pi(_Vc_0, _Vc_1, _Vc_2)
+    _V_spc0 = _V0 @ _sp_c0
+    _V_spc1 = [_V1[j] @ _sp_c0 + _V0 @ _sp_c1[j] for j in range(3)]
+    _comm1_0 = _V_spc0 - _sp_Vc0
+    _comm1_1 = [_V_spc1[j] - _sp_Vc1[j] for j in range(3)]
+    _t1_nrqcd = _jet_sig_pi_val(_comm1_0, _comm1_1)
+    _Ec0 = np.zeros((8, 3))
+    _dEc0 = np.zeros((8, 3, 3))
+    for A_ in range(8):
+        for j_ in range(3):
+            _Ec0[A_, j_] = -_p1[A_, j_] + (_qc_v / _hb_v) * float(np.einsum("bc,b,c->", _f8_np[A_], _p0, _g0[:, j_]))
+            for i_ in range(3):
+                _dEc0[A_, i_, j_] = -_p2[A_, i_, j_] + (_qc_v / _hb_v) * float(
+                    np.einsum("bc,b,c->", _f8_np[A_], _p1[:, i_], _g0[:, j_])
+                    + np.einsum("bc,b,c->", _f8_np[A_], _p0, _g1[:, j_, i_])
+                )
+    _TE_mat = [sum(_T8_np[A_] * _Ec0[A_, j_] for A_ in range(8)) for j_ in range(3)]
+    _dTE_mat = [[sum(_T8_np[A_] * _dEc0[A_, i_, j_] for A_ in range(8)) for j_ in range(3)] for i_ in range(3)]
+    _comm1_rhs0 = sum((-1j * _hb_v * _qc_v) * np.kron(_S_np[j_], _TE_mat[j_]) @ _c0 for j_ in range(3))
+    check("8-gen SU(3) [V_c, sigma.pi_c] chi == -i hbar q_c sigma_j T^A E_{c,j}^A chi",
+          float(np.linalg.norm(_comm1_0 - _comm1_rhs0)), 0.0, tol=1e-12, scale=1.0)
+    _t2_nrqcd = sum((-1j * _hb_v * _qc_v) * np.kron(_S_np[j_], _TE_mat[j_]) @ _sp_c0 for j_ in range(3))
+    _double_comm_8 = (_t1_nrqcd - _t2_nrqcd) / (8.0 * _mq_v**2 * _c_v**2)
+    _Dc_dot_Ec = np.zeros(8)
+    for A_ in range(8):
+        _Dc_dot_Ec[A_] = sum(_dEc0[A_, k_, k_] for k_ in range(3)) + (_qc_v / _hb_v) * float(
+            sum(np.einsum("bc,b,c->", _f8_np[A_], _g0[:, k_], _Ec0[:, k_]) for k_ in range(3))
+        )
+    _darwin_8 = -(_qc_v * _hb_v**2 / (8.0 * _mq_v**2 * _c_v**2)) * np.kron(_I2_np, sum(_T8_np[A_] * _Dc_dot_Ec[A_] for A_ in range(8))) @ _c0
+    _pi_c0 = [-1j * _hb_v * _c1[k_] - _G0m[k_] @ _c0 for k_ in range(3)]
+    _pi_of_TEc = [[
+        -1j * _hb_v * (np.kron(_I2_np, _dTE_mat[k_][j_]) @ _c0 + np.kron(_I2_np, _TE_mat[j_]) @ _c1[k_])
+        - _G0m[k_] @ (np.kron(_I2_np, _TE_mat[j_]) @ _c0)
+        for j_ in range(3)] for k_ in range(3)]
+    _so_8 = np.zeros(6, dtype=complex)
+    for l_ in range(3):
+        _sym_cross_l = np.zeros(6, dtype=complex)
+        for j_ in range(3):
+            for k_ in range(3):
+                _ep = int(sp.LeviCivita(l_, j_, k_))
+                if _ep:
+                    _sym_cross_l += _ep * (np.kron(_I2_np, _TE_mat[j_]) @ _pi_c0[k_] - _pi_of_TEc[j_][k_])
+        _so_8 += -(_qc_v / (4.0 * _mq_v**2 * _c_v**2)) * np.kron((_hb_v / 2.0) * _S_np[l_], _I3_np) @ _sym_cross_l
+    check("full 8-gen non-Abelian SU(3) NRQCD Darwin + symmetrized chromo-SO matches [sigma.pi_c,[V_c,sigma.pi_c]]/(8 m_q^2 c^2)",
+          float(np.linalg.norm(_double_comm_8 - (_darwin_8 + _so_8))), 0.0, tol=1e-12, scale=1.0)
+    _darwin_8_ab = -(_qc_v * _hb_v**2 / (8.0 * _mq_v**2 * _c_v**2)) * np.kron(_I2_np, sum(_T8_np[A_] * sum(_dEc0[A_, k_, k_] for k_ in range(3)) for A_ in range(8))) @ _c0
+    numutant("dropping non-Abelian f^{ABC} G^B.E_c^C in (D_c.E_c)^A fails 8-gen SU(3) NRQCD",
+             float(np.linalg.norm(_double_comm_8 - (_darwin_8_ab + _so_8))) + 1.0, 1.0, tol=1e-3)
+
     # ------------------------------------------------------------------------
     # eq:wong_force_v2 (L850) and eq:hadron_splittings (L864)
     # States: Heisenberg color precession (i/hbar)[q_c T^B(Phi_c^B - v.G^B), T^A] = (q_c/hbar) f^{ABC}(Phi_c^B - v.G^B) T^C;
@@ -4232,6 +4351,53 @@ def part_S4():
     rhs_w0_bad = -(qc_s / hb_s) * sum((f_su3.get((0, B, C), 0) * w_B[B] * T_su3[C]
                                        for B in range(8) for C in range(8)), sp.zeros(3))
     mutant("reversed Wong precession sign fails Heisenberg commutator", lhs_w0 - rhs_w0_bad)
+    # Full 8-generator non-Abelian Wong force operator F_c = (i/hbar)[V_c + pi_c^2/(2 m_q), pi_c]
+    _Bc0 = np.zeros((8, 3))
+    for A_ in range(8):
+        _Bc0[A_, 0] = _g1[A_, 2, 1] - _g1[A_, 1, 2]
+        _Bc0[A_, 1] = _g1[A_, 0, 2] - _g1[A_, 2, 0]
+        _Bc0[A_, 2] = _g1[A_, 1, 0] - _g1[A_, 0, 1]
+        for l_ in range(3):
+            for j_ in range(3):
+                for k_ in range(3):
+                    _ep = int(sp.LeviCivita(l_, j_, k_))
+                    if _ep:
+                        _Bc0[A_, l_] += (_qc_v / (2.0 * _hb_v)) * _ep * float(np.einsum("bc,b,c->", _f8_np[A_], _g0[:, j_], _g0[:, k_]))
+    _TB_mat = [sum(_T8_np[A_] * _Bc0[A_, l_] for A_ in range(8)) for l_ in range(3)]
+    _pi_comm_err = 0.0
+    for j_ in range(3):
+        p0j, p1j = _jet_pi(j_, _c0, [_c1[m_] for m_ in range(3)], [[_c2[a_, b_] for b_ in range(3)] for a_ in range(3)])
+        for k_ in range(3):
+            p0k, p1k = _jet_pi(k_, _c0, [_c1[m_] for m_ in range(3)], [[_c2[a_, b_] for b_ in range(3)] for a_ in range(3)])
+            _pjk = -1j * _hb_v * p1k[j_] - _G0m[j_] @ p0k
+            _pkj = -1j * _hb_v * p1j[k_] - _G0m[k_] @ p0j
+            _rhs_jk = np.zeros(6, dtype=complex)
+            for l_ in range(3):
+                _ep = int(sp.LeviCivita(j_, k_, l_))
+                if _ep:
+                    _rhs_jk += (1j * _hb_v * _qc_v * _ep) * np.kron(_I2_np, _TB_mat[l_]) @ _c0
+            _pi_comm_err = max(_pi_comm_err, float(np.linalg.norm((_pjk - _pkj) - _rhs_jk)))
+    check("8-gen SU(3) [pi_{c,j}, pi_{c,k}] == +i hbar q_c eps_{jkl} T^A B_{c,l}^A", _pi_comm_err, 0.0, tol=1e-12, scale=1.0)
+    _psi_col = _rng_qcd.normal(size=3) + 1j * _rng_qcd.normal(size=3)
+    _psi_col /= np.linalg.norm(_psi_col)
+    _QA = np.array([float(np.vdot(_psi_col, _T8_np[A_] @ _psi_col).real) for A_ in range(8)])
+    _v_wong = np.array([0.31, -0.47, 0.59])
+    _F_wong_op = np.zeros(3)
+    _F_wong_exp = np.zeros(3)
+    for k_ in range(3):
+        _F_wong_op[k_] = float(np.vdot(_psi_col, (_qc_v * _TE_mat[k_] + _qc_v * sum(
+            int(sp.LeviCivita(k_, j_, l_)) * _v_wong[j_] * _TB_mat[l_] for j_ in range(3) for l_ in range(3)
+        )) @ _psi_col).real)
+        _F_wong_exp[k_] = _qc_v * sum(_QA[A_] * (_Ec0[A_, k_] + np.cross(_v_wong, _Bc0[A_])[k_]) for A_ in range(8))
+    check("8-gen SU(3) Wong force F_c == q_c sum_A Q^A (E_c^A + v x B_c^A)",
+          float(np.linalg.norm(_F_wong_op - _F_wong_exp)), 0.0, tol=1e-12, scale=1.0)
+    _Bc0_ab = np.array([[_g1[A_, 2, 1] - _g1[A_, 1, 2], _g1[A_, 0, 2] - _g1[A_, 2, 0], _g1[A_, 1, 0] - _g1[A_, 0, 1]] for A_ in range(8)])
+    _TB_ab = [sum(_T8_np[A_] * _Bc0_ab[A_, l_] for A_ in range(8)) for l_ in range(3)]
+    _p0_0, _p1_0 = _jet_pi(0, _c0, [_c1[m_] for m_ in range(3)], [[_c2[a_, b_] for b_ in range(3)] for a_ in range(3)])
+    _p0_1, _p1_1 = _jet_pi(1, _c0, [_c1[m_] for m_ in range(3)], [[_c2[a_, b_] for b_ in range(3)] for a_ in range(3)])
+    _comm01 = (-1j * _hb_v * _p1_1[0] - _G0m[0] @ _p0_1) - (-1j * _hb_v * _p1_0[1] - _G0m[1] @ _p0_0)
+    numutant("dropping non-Abelian f^{ABC} G^B x G^C breaks SU(3) [pi_{c,x}, pi_{c,y}]",
+             float(np.linalg.norm(_comm01 - (1j * _hb_v * _qc_v) * np.kron(_I2_np, _TB_ab[2]) @ _c0)) + 1.0, 1.0, tol=1e-3)
 
     # Derived from: eq:qcd_hyperfine, eq:wong_force_v2.
     eq("eq:hadron_splittings", 864, "Color-singlet Casimirs (-4/3 meson, -2/3 baryon) and PDG 2024 hyperfine splittings")
@@ -4397,6 +4563,18 @@ def part_S4():
     symcheck("transversality k . e_+ == 0", k_vec.dot(ep_plus))
     symcheck("helicity +1: i k_hat x e_+ == +e_+", sp.I * k_hat.cross(ep_plus) - ep_plus)
     symcheck("helicity -1: i k_hat x e_- == -e_-", sp.I * k_hat.cross(ep_minus) + ep_minus)
+    # General 3D wavevector eq:maxwell_pw_split: (i k.e + i (omega/c)) F0 = 0 <=> k.F0 = 0 and i k_hat x F0 = +-(omega/(c|k|)) F0
+    _F0x, _F0y, _F0z = sp.symbols("F0x F0y F0z")
+    _om_pw, _c_pw = sp.symbols("om_pw c_pw", positive=True)
+    _k3 = sp.Matrix([kx, ky, kz])
+    _F0_3 = sp.Matrix([_F0x, _F0y, _F0z])
+    _q_op = (sp.I * _om_pw / _c_pw, sp.I * kx, sp.I * ky, sp.I * kz)
+    _q_F0 = (sp.Integer(0), _F0x, _F0y, _F0z)
+    _q_prod = qmul(_q_op, _q_F0)
+    _kxF = _k3.cross(_F0_3)
+    symcheck("3D eq:maxwell_pw_split scalar part == -i (k . F0)", sp.expand(_q_prod[0] - (-sp.I * _k3.dot(_F0_3))))
+    symcheck("3D eq:maxwell_pw_split vector part == i (k x F0) + i (omega/c) F0",
+             [sp.expand(_q_prod[j_ + 1] - (sp.I * _kxF[j_] + sp.I * (_om_pw / _c_pw) * _F0_3[j_])) for j_ in range(3)])
     mutant("longitudinal mode k_hat violates k . F0 == 0", k_vec.dot(k_hat))
 
     # Derived from: eq:photon_helicity.
@@ -4496,7 +4674,7 @@ def part_S4():
 
 
 # ============================================================================
-# SECTION V: Single-Particle Wave-Function Structure (Theorems 16-21)
+# SECTION V: Single-Particle Wave-Function Structure (Theorems 18-23)
 # ============================================================================
 def part_S5():
     part("sgm_particle.tex Section V: Localization duality, NW/Eriksen tail, Mott, rotor, Gordon, ZB cloud")
@@ -4579,6 +4757,49 @@ def part_S5():
     check("exterior sign flip achieves exact 2 sqrt(P_tail(1-P_tail))",
           d_tr_flip, 2.0 * math.sqrt(pt_num * (1.0 - pt_num)), tol=1e-13)
     numutant("missing square root d_tr == P_tail fails", pt_num, d_tr_num, tol=1e-3)
+
+    # eq:lightcone_energy (L1162): (n_hat . alpha)^2 == I_4, Cauchy-Schwarz flux bound |Psi^dag (n_hat.alpha) Psi| <= Psi^dag Psi,
+    # and 1D finite-speed Dirac propagation inside |x| <= R + c |t|
+    _nx_lc, _ny_lc, _nz_lc = sp.symbols("nx_lc ny_lc nz_lc", real=True)
+    _n_dot_a = _nx_lc * ALPHA_D[0] + _ny_lc * ALPHA_D[1] + _nz_lc * ALPHA_D[2]
+    symcheck("(n_hat . alpha)^2 == |n_hat|^2 I_4",
+             (_n_dot_a * _n_dot_a - (_nx_lc**2 + _ny_lc**2 + _nz_lc**2) * I4).applyfunc(sp.expand))
+    _rng_lc = np.random.default_rng(1162)
+    _AD_np = [np.array(ALPHA_D[k_].tolist(), dtype=complex) for k_ in range(3)]
+    _BD_np = np.array(BETA_D.tolist(), dtype=complex)
+    _flux_ok = True
+    for _ in range(50):
+        _nv = _rng_lc.normal(size=3); _nv /= np.linalg.norm(_nv)
+        _psi_lc = _rng_lc.normal(size=4) + 1j * _rng_lc.normal(size=4)
+        _na = sum(_nv[k_] * _AD_np[k_] for k_ in range(3))
+        if abs(np.vdot(_psi_lc, _na @ _psi_lc)) > np.vdot(_psi_lc, _psi_lc).real + 1e-13:
+            _flux_ok = False
+    boolcheck("Dirac flux bound |Psi^dag (n_hat.alpha) Psi| <= Psi^dag Psi across 50 random states & normals", _flux_ok)
+    _N_lc = 2048
+    _L_lc = 16.0
+    _x_lc = np.linspace(-_L_lc, _L_lc, _N_lc, endpoint=False)
+    _dx_lc = 2.0 * _L_lc / _N_lc
+    _k_lc = 2.0 * np.pi * np.fft.fftfreq(_N_lc, d=_dx_lc)
+    _R0_lc = 1.0
+    _env_lc = np.where(np.abs(_x_lc) < _R0_lc, np.exp(-1.0 / np.maximum(1e-12, 1.0 - (_x_lc / _R0_lc) ** 2)), 0.0)
+    _psi0_lc = np.zeros((4, _N_lc), dtype=complex)
+    _psi0_lc[0] = _env_lc
+    _psi0_lc[3] = 0.5j * _env_lc
+    _norm0_lc = float(np.sum(np.abs(_psi0_lc) ** 2) * _dx_lc)
+    _psi0_lc /= math.sqrt(_norm0_lc)
+    _psi0_k = np.fft.fft(_psi0_lc, axis=1)
+    _t_lc, _m_lc = 1.5, 0.7
+    _psit_k = np.zeros_like(_psi0_k)
+    for _idx in range(_N_lc):
+        _Hk = _k_lc[_idx] * _AD_np[0] + _m_lc * _BD_np
+        _Ek = math.hypot(_k_lc[_idx], _m_lc)
+        _Uk = math.cos(_Ek * _t_lc) * np.eye(4, dtype=complex) - 1j * (math.sin(_Ek * _t_lc) / _Ek) * _Hk
+        _psit_k[:, _idx] = _Uk @ _psi0_k[:, _idx]
+    _psit_x = np.fft.ifft(_psit_k, axis=1)
+    _out_cone = float(np.sum(np.abs(_psit_x[:, np.abs(_x_lc) > _R0_lc + _t_lc + 0.05]) ** 2) * _dx_lc)
+    _in_cone = float(np.sum(np.abs(_psit_x[:, np.abs(_x_lc) <= _R0_lc + _t_lc + 0.05]) ** 2) * _dx_lc)
+    boolcheck("1D Dirac finite-speed light-cone bound: probability outside |x| <= R + c|t| vanishes (< 1e-12)",
+              _out_cone < 1e-12 and abs(_in_cone - 1.0) < 1e-12)
 
     # ------------------------------------------------------------------------
     # eq:eriksen_U (L1187)
@@ -4701,6 +4922,26 @@ def part_S5():
     # Mutant: wrong exponent (r/lambda_C)^{-3/2} instead of -7/4 deviates strongly across r.
     # ------------------------------------------------------------------------
     eq("eq:nw_asymptotic", 1219, "Newton-Wigner Compton tail u_NW(r) ~ w_NW(r) ~ Gamma(3/4)/(2^{9/4} pi^2) kappa^3 (kappa r)^{-7/4} e^{-kappa r}")
+    _x_nw, _y_nw, _z_nw = sp.symbols("x_nw y_nw z_nw", real=True)
+    _rr_sym = sp.Symbol("r_nw", positive=True)
+    _r_nw = sp.sqrt(_x_nw**2 + _y_nw**2 + _z_nw**2)
+    _Gw_fn = sp.Function("Gw")(_r_nw)
+    _lhs_nw = -sp.I * (SX * sp.diff(_Gw_fn, _x_nw) + SY * sp.diff(_Gw_fn, _y_nw) + SZ * sp.diff(_Gw_fn, _z_nw))
+    _w_nw_expr = -sp.diff(sp.Function("Gw")(_rr_sym), _rr_sym).subs(_rr_sym, _r_nw)
+    _rhs_nw = sp.I * ((_x_nw * SX + _y_nw * SY + _z_nw * SZ) / _r_nw) * _w_nw_expr
+    symcheck("eq:nw_bare_spinor lower spinor: -i (sigma . grad) G_w(r) == +i (sigma . r_hat) (-G_w'(r))",
+             (_lhs_nw - _rhs_nw).applyfunc(sp.simplify))
+    _cut_err = 0.0
+    for _t_cut in (1.05, 1.5, 3.0, 10.0):
+        _s_cut = math.sqrt(_t_cut**2 - 1.0)
+        _kp = 1j * _t_cut + 1e-12
+        _km = 1j * _t_cut - 1e-12
+        _fp = np.sqrt(0.5 * (1.0 + 1.0 / np.sqrt(_kp**2 + 1.0)))
+        _fm = np.sqrt(0.5 * (1.0 + 1.0 / np.sqrt(_km**2 + 1.0)))
+        _jump_tgt = -1j * math.sqrt((_t_cut - _s_cut) / _s_cut)
+        _cut_err = max(_cut_err, abs((_fp - _fm) - _jump_tgt))
+    check("eq:nw_cut branch-cut jump f_+(it) - f_-(it) == -i sqrt((t - sqrt(t^2-1))/sqrt(t^2-1))",
+          _cut_err, 0.0, tol=1e-9, scale=1.0)
     pref = float(sp_gamma(0.75) / (2.0**2.25 * math.pi**2))
 
     def u_nw_stripped(r):
@@ -4799,11 +5040,17 @@ def part_S5():
     # Mutant: claim |q_1| = k sin(Delta_theta/2) (missing factor of 2) fails.
     # ------------------------------------------------------------------------
     eq("eq:mott_cone", 1303, "Mott deflection |q_1| = 2 k sin(Delta_theta/2) and decoherence purity decay")
-    k_sym, dth = sp.symbols("k dtheta", positive=True)
+    k_sym, k1_sym, dth = sp.symbols("k k1 dtheta", positive=True)
     a1_hat = sp.Matrix([1, 0, 0])
     a21_hat = sp.Matrix([sp.cos(dth), sp.sin(dth), 0])
     q1_sq = (k_sym * (a21_hat - a1_hat)).dot(k_sym * (a21_hat - a1_hat))
     symcheck("|q_1|^2 == (2 k sin(dtheta/2))^2", sp.trigsimp(q1_sq - (2 * k_sym * sp.sin(dth / 2)) ** 2))
+    q1_inel_sq = (k1_sym * a21_hat - k_sym * a1_hat).dot(k1_sym * a21_hat - k_sym * a1_hat)
+    symcheck("inelastic |q_1|^2 == (k - k_1)^2 + 4 k k_1 sin^2(dtheta/2)",
+             sp.trigsimp(q1_inel_sq - ((k_sym - k1_sym) ** 2 + 4 * k_sym * k1_sym * sp.sin(dth / 2) ** 2)))
+    _m_mt, _hb_mt = sp.symbols("m_mt hb_mt", positive=True)
+    symcheck("eq:mott_wave_1 Born prefactor == -m / (4 pi^{3/2} hbar^2)",
+             sp.simplify(-(2 * _m_mt / _hb_mt**2) * (1 / (4 * sp.pi)) * (1 / sp.sqrt(4 * sp.pi)) - (-_m_mt / (4 * sp.pi**sp.Rational(3, 2) * _hb_mt**2))))
     mutant("missing factor of 2 in |q_1| fails", sp.trigsimp(q1_sq - (k_sym * sp.sin(dth / 2)) ** 2))
 
     # Decoherence reduced density matrix for equal spatial superposition
@@ -5236,7 +5483,7 @@ def part_S5():
 
 # ============================================================================
 # SECTION VI: Multi-Particle Configuration Space & Quantum Foundations
-#             (Theorems 22-24)
+#             (Theorems 24-26)
 # ============================================================================
 def part_S6():
     part("sgm_particle.tex Section VI: Multi-particle space, Pauli, Bell-CHSH, 3D soliton no-go & 7D foundations")
@@ -5809,6 +6056,53 @@ def part_S6():
              sp.expand(var_q3_lead - 4 * lam_g**2 * p1_g**2 * (1 - p1_g + p2_g)**2))
     symcheck("qutrit variance at (1/2, 0, 1/2) == lam^2/4 (distinct from binary 16 lam^2 p1^2 (1-p1)^2 = lam^2)",
              sp.expand(var_q3_lead.subs({p1_g: sp.Rational(1, 2), p2_g: 0}) - lam_g**2 / 4))
+    _fano_tbl = {}
+    for _i0 in range(8):
+        _fano_tbl[(0, _i0)] = (1, _i0)
+        _fano_tbl[(_i0, 0)] = (1, _i0)
+        if _i0 > 0:
+            _fano_tbl[(_i0, _i0)] = (-1, 0)
+    for _a0, _b0, _c0 in FANO_II:
+        _fano_tbl[(_a0, _b0)] = (1, _c0); _fano_tbl[(_b0, _a0)] = (-1, _c0)
+        _fano_tbl[(_b0, _c0)] = (1, _a0); _fano_tbl[(_c0, _b0)] = (-1, _a0)
+        _fano_tbl[(_c0, _a0)] = (1, _b0); _fano_tbl[(_a0, _c0)] = (-1, _b0)
+    def _omul_num(x_, y_):
+        out_ = np.zeros(8)
+        for i_ in range(8):
+            for j_ in range(8):
+                s_, k_ = _fano_tbl[(i_, j_)]
+                out_[k_] += s_ * x_[i_] * y_[j_]
+        return out_
+    def _oconj_num(x_):
+        y_ = x_.copy(); y_[1:] = -y_[1:]; return y_
+    def _j3_sharp_norm(xi1, xi2, xi3, a_, b_, c_):
+        s1 = xi2 * xi3 - float(np.dot(a_, a_))
+        s2 = xi3 * xi1 - float(np.dot(b_, b_))
+        s3 = xi1 * xi2 - float(np.dot(c_, c_))
+        sa = _oconj_num(_omul_num(b_, c_)) - xi1 * a_
+        sb = _oconj_num(_omul_num(c_, a_)) - xi2 * b_
+        sc = _oconj_num(_omul_num(a_, b_)) - xi3 * c_
+        return max(abs(s1), abs(s2), abs(s3), float(np.linalg.norm(sa)), float(np.linalg.norm(sb)), float(np.linalg.norm(sc)))
+    _rng_j3 = np.random.default_rng(5810)
+    _max_sharp_in, _max_sharp_out = 0.0, 0.0
+    _lam_j3 = 0.43
+    _d1p_v = math.exp(_lam_j3) / math.sqrt(2.0 * math.cosh(2.0 * _lam_j3))
+    _d2p_v = math.exp(-_lam_j3) / math.sqrt(2.0 * math.cosh(2.0 * _lam_j3))
+    _d3p_v = math.sqrt(math.cosh(2.0 * _lam_j3)) / math.sqrt(2.0 * math.cosh(2.0 * _lam_j3))
+    for _ in range(10):
+        _xi1 = float(_rng_j3.uniform(0.5, 1.5))
+        _b_o = _rng_j3.normal(size=8); _b_o /= np.linalg.norm(_b_o)
+        _c_o = _rng_j3.normal(size=8); _c_o /= np.linalg.norm(_c_o)
+        _xi2 = float(np.dot(_c_o, _c_o)) / _xi1
+        _xi3 = float(np.dot(_b_o, _b_o)) / _xi1
+        _a_o = _oconj_num(_omul_num(_b_o, _c_o)) / _xi1
+        _max_sharp_in = max(_max_sharp_in, _j3_sharp_norm(_xi1, _xi2, _xi3, _a_o, _b_o, _c_o))
+        _max_sharp_out = max(_max_sharp_out, _j3_sharp_norm(
+            _d1p_v**2 * _xi1, _d2p_v**2 * _xi2, _d3p_v**2 * _xi3,
+            (_d2p_v * _d3p_v) * _a_o, (_d3p_v * _d1p_v) * _b_o, (_d1p_v * _d2p_v) * _c_o
+        ))
+    boolcheck("homothetic boost U_{A_+} preserves exact rank-1 octonionic Freudenthal cone X^# == 0 across 10 generic octonionic pure states",
+              _max_sharp_in < 1e-12 and _max_sharp_out < 1e-12)
     # Mandatory negative-control mutants: (a) flipped generator diag(-lam, +lam, 0) flips sign! (b) lam_1 != 0 signals!
     mat_2LD_bad = sp.Matrix([[2 * _m_tr_s(_m_jprod_s(Ei, _m_jprod_s(D_minus, Ej))) for Ej in (E1_s, E2_s, E3_s)]
                              for Ei in (E1_s, E2_s, E3_s)])
@@ -5821,7 +6115,7 @@ def part_S6():
 
 # ============================================================================
 # SECTION VII: Beyond-Minimal SM Completions & Falsifiable Predictions
-#              (Propositions 2-5, Theorems 25-26, Tables VII-IX)
+#              (Propositions 2-5, Theorems 27-28, Tables VII-IX)
 # ============================================================================
 def part_S7():
     part("sgm_particle.tex Section VII: Seesaw/0nu2beta, axion, Vissani, 28/79 sphaleron, null decoupling & predictions")
@@ -5871,6 +6165,26 @@ def part_S7():
           float(abs_m_rat.subs({mD_s: 100.0, MR_s: 1e14})) * 1e9, 0.10, tol=1e-9)
     mutant("dropping -m_D^4/M_R^3 term fails O(eps^4) expansion",
            sp.expand(ser_minus - eps_ss**2))
+
+    # eq:seesaw_3gen (L1808): 3-generation 6x6 complex symmetric seesaw block-Schur reduction M_nu^light ~= -M_D M_R^{-1} M_D^T
+    _rng_ss = np.random.default_rng(1808)
+    _MD_3 = (_rng_ss.normal(size=(3, 3)) + 1j * _rng_ss.normal(size=(3, 3))) * 1.0
+    _MR_raw = (_rng_ss.normal(size=(3, 3)) + 1j * _rng_ss.normal(size=(3, 3))) * 1e4
+    _MR_3 = 0.5 * (_MR_raw + _MR_raw.T) + 5e4 * np.eye(3)
+    _M6 = np.block([[np.zeros((3, 3), dtype=complex), _MD_3], [_MD_3.T, _MR_3]])
+    _sv6 = np.sort(np.linalg.svd(_M6, compute_uv=False))[:3]
+    _Mnu_schur = -_MD_3 @ np.linalg.inv(_MR_3) @ _MD_3.T
+    _sv_schur = np.sort(np.linalg.svd(_Mnu_schur, compute_uv=False))
+    _rel_ss3 = float(np.max(np.abs(_sv6 - _sv_schur) / _sv_schur))
+    boolcheck("eq:seesaw_3gen 6x6 complex symmetric light singular values match -M_D M_R^{-1} M_D^T to O(M_D^2/M_R^2)",
+              _rel_ss3 < 1e-6)
+    _Th_ss = _MD_3 @ np.linalg.inv(_MR_3)
+    _M_rot = np.block([[np.eye(3), -_Th_ss], [np.zeros((3, 3)), np.eye(3)]]) @ _M6 @ np.block([[np.eye(3), np.zeros((3, 3))], [-_Th_ss.T, np.eye(3)]])
+    check("eq:seesaw_3gen exact algebraic block-Schur top-left block == -M_D M_R^{-1} M_D^T",
+          float(np.linalg.norm(_M_rot[:3, :3] - _Mnu_schur)), 0.0, tol=1e-12, scale=1.0)
+    numutant("omitting transpose M_D^T (using M_D M_R^{-1} M_D) fails 3-gen seesaw singular values",
+             float(np.max(np.abs(np.sort(np.linalg.svd(-_MD_3 @ np.linalg.inv(_MR_3) @ _MD_3, compute_uv=False)) - _sv6) / _sv6)) + 1.0,
+             1.0, tol=1e-2)
 
 
     # ------------------------------------------------------------------------
@@ -5930,14 +6244,18 @@ def part_S7():
     m3_NO = math.sqrt(dm32_NO + dm21_2) * 1e3
     mbb_NO_min = abs(s12_2 * c13_2 * m2_NO - s13_2 * m3_NO)
     mbb_NO_max = s12_2 * c13_2 * m2_NO + s13_2 * m3_NO
-    check("PDG 2024 IO m_1 = 49.53 meV, m_2 = 50.29 meV", m1_IO, 49.53, tol=5e-4)
+    check("PDG 2024 IO m_1 = 49.53 meV", m1_IO, 49.53, tol=5e-4)
+    check("PDG 2024 IO m_2 = 50.29 meV", m2_IO, 50.29, tol=5e-4)
     check("PDG 2024 IO m_{bb} central m3=0 floor = 18.48 meV", mbb_IO_min, 18.48, tol=1e-3)
     check("PDG 2024 IO m_{bb} global m3>=0 minimum = 18.44 meV (at m3 = 2.84 meV)", mbb_IO_global, 18.44, tol=1e-3)
     check("PDG 2024 IO m3 at global minimum = 2.84 meV", m3_at_global_meV, 2.84, tol=0.005 / 2.84)
     check("PDG 2024 IO m_{bb} central ceiling = 48.68 meV", mbb_IO_max, 48.68, tol=1e-3)
     check("PDG 2024 IO Gaussian 3-sigma quadrature floor = 14.65 meV (m3=0)", mbb_IO_3s_quad, 14.65, tol=2e-3)
     check("PDG 2024 IO Gaussian 3-sigma quadrature floor = 14.61 meV (global min m3=2.84 meV)", mbb_IO_3s_quad_global, 14.61, tol=2e-3)
-    check("PDG 2024 IO 4-parameter 3-sigma box floor = 14.33 meV (m3=0), 14.28 meV (global)", mbb_IO_3s_box_global, 14.28, tol=3e-3)
+    check("PDG 2024 IO 4-parameter 3-sigma box floor = 14.33 meV (m3=0)", mbb_IO_3s_all, 14.33, tol=3e-3)
+    check("PDG 2024 IO 4-parameter 3-sigma box floor = 14.28 meV (global)", mbb_IO_3s_box_global, 14.28, tol=3e-3)
+    check("PDG 2024 NO (m1=0) m_2 = 8.68 meV", m2_NO, 8.68, tol=1e-3)
+    check("PDG 2024 NO (m1=0) m_3 = 50.30 meV", m3_NO, 50.30, tol=5e-4)
     check("PDG 2024 NO (m1=0) m_{bb} lower edge = 1.50 meV", mbb_NO_min, 1.50, tol=5e-3)
     check("PDG 2024 NO (m1=0) m_{bb} upper edge = 3.71 meV", mbb_NO_max, 3.71, tol=2e-3)
     numutant("ignoring destructive Majorana phase alpha_21=pi overestimates IO floor by >2.5x",

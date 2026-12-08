@@ -8233,7 +8233,7 @@ def part_W3():
     # States: d_t psi = g_0 e_3 psi e_3  <=>  psi(t) = cosh(g_0 t) psi(0) + sinh(g_0 t) e_3 psi(0) e_3.
     # Derived from: eq:bimodule_commutator (L1463), eq:i_right_e3, eq:unitary_inner_product (L1540).
     # Test: symbolic ODE verification on an arbitrary quaternion psi(0), match with non-unitary
-    #       C^2 evolution exp(+g_0 sigma_3 t) via sigma_3 psi = -e_3 psi e_3, and non-conservation of norm.
+    #       C^2 evolution exp(-g_0 sigma_3 t) via sigma_3 psi = -e_3 psi e_3, and non-conservation of norm.
     # Mutant: replacing cosh/sinh by cos/sin fails d_t psi = g_0 e_3 psi e_3.
     # ----
     eq("eq:bimodule_flow", 1580, "d_t psi = g_0 e_3 psi e_3 <=> psi(t) = cosh(g_0 t) psi(0) + sinh(g_0 t) e_3 psi(0) e_3")
@@ -8245,6 +8245,17 @@ def part_W3():
     _rhst = [_g0s * v_ for v_ in qm(E3, qm(_psit, E3))]
     symcheck("psi(t) solves d_t psi = g_0 e_3 psi e_3",
              sp.Matrix([sp.simplify(_dpsit[_k] - _rhst[_k]) for _k in range(4)]))
+    # Verify exact C^2 spinor isomorphism: spinor(g_0 e_3 psi e_3) == -g_0 sigma_3 spinor(psi)
+    # and spinor(psi(t)) == exp(-g_0 sigma_3 t) spinor(psi(0))
+    _sp_p0 = sp.Matrix([_p0s[0] - sp.I*_p0s[3], _p0s[2] - sp.I*_p0s[1]])
+    _sp_rhs0 = sp.Matrix([_g0s*_e3p0e3[0] - sp.I*_g0s*_e3p0e3[3], _g0s*_e3p0e3[2] - sp.I*_g0s*_e3p0e3[1]])
+    _sp_psit = sp.Matrix([_psit[0] - sp.I*_psit[3], _psit[2] - sp.I*_psit[1]])
+    _exp_neg_sig3 = sp.diag(sp.exp(-_g0s*_ts_b), sp.exp(_g0s*_ts_b))
+    _sig3_b = sp.Matrix([[1, 0], [0, -1]])
+    symcheck("spinor(g_0 e_3 psi e_3) == -g_0 sigma_3 spinor(psi)",
+             (_sp_rhs0 - (-_g0s * _sig3_b * _sp_p0)).applyfunc(sp.simplify))
+    symcheck("spinor(psi(t)) == exp(-g_0 sigma_3 t) spinor(psi(0))",
+             (_sp_psit - _exp_neg_sig3 * _sp_p0).applyfunc(lambda e_: sp.simplify(e_.rewrite(sp.exp))))
     _nrm2_0 = sum(_p0s[_k]**2 for _k in range(4))
     _nrm2_t = sp.simplify(sum(_psit[_k]**2 for _k in range(4)))
     mutant("bimodule flow does not conserve |psi(t)|^2", sp.simplify(_nrm2_t - _nrm2_0))

@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 /-!
 # Vacuum Bandwidth Conservation, First-Principles Nonlinear Einstein Closure & Flat-Substrate Optical Duality
-(Dynamical Field Equations: `papers/sgm_fields.tex` — `lem:bandwidth_utilization`, `cor:two_scale_acyclicity`,
+(Dynamical Field Equations: `03_dynamical_fields/sgm_fields_full.tex` — `lem:bandwidth_utilization`, `cor:two_scale_acyclicity`,
 `cor:planck_smoothness`, `rem:scalar_bandwidth_obstruction`, `lem:rindler_clausius`,
 `thm:bandwidth_einstein`, `cor:vacuum_energy_decoupling`, `prop:horizon_entropy_lambda`,
 `thm:sgm_closure`, `thm:plebanski_duality`, `thm:ruler_contraction_1915`,
@@ -1391,6 +1391,7 @@ theorem casimir_gw_reciprocity_vs_bulk_vacuum
     let T_Cas_kk := ρ_Cas * (1 : ℝ) ^ 2 + (-ρ_Cas) * (Real.sin θ * Real.cos φ) ^ 2 +
                     (-ρ_Cas) * (Real.sin θ * Real.sin φ) ^ 2 + (3 * ρ_Cas) * (Real.cos θ) ^ 2
     let δL_Cas := (1 / 2 : ℝ) * ((3 * ρ_Cas) * h_plus + (-ρ_Cas) * (-h_plus))
+    let δL_plate_TT := (1 / 2 : ℝ) * ((V_sp * p_sz) * h_plus + (V_sp * p_sy) * (-h_plus))
     let E_tot := V_cav * ρ_Cas + E_sp
     let Tolman_tot := E_tot + (V_cav * (-ρ_Cas) + V_sp * p_sx) +
       (V_cav * (-ρ_Cas) + V_sp * p_sy) + (V_cav * (3 * ρ_Cas) + V_sp * p_sz)
@@ -1400,14 +1401,16 @@ theorem casimir_gw_reciprocity_vs_bulk_vacuum
     -- (2) Exact negative Casimir pull-in stiffness `k_Cas = -dF_Cas/dd = 4 F0 / d < 0`:
     (HasDerivAt (fun x => -FFn x) (4 * F0 / d) d ∧ 4 * F0 / d < 0) ∧
     -- (3) Isotropic passive weight via virial mechanical equilibrium (`Tolman_tot = 1 * E_tot`),
-    --     bulk decoupling, anisotropic null flux, and TT-GW reciprocity:
+    --     bulk decoupling, anisotropic null flux, TT-GW reciprocity, and Laue plate-stress
+    --     cancellation (`V_cav δL_Cas + δL_plate_TT = 0`):
     (Tolman_tot = E_tot ∧
       δL_vac = 0 ∧
       T_Cas_kk = 4 * ρ_Cas * (Real.cos θ) ^ 2 ∧
-      δL_Cas = 2 * ρ_Cas * h_plus) ∧
+      δL_Cas = 2 * ρ_Cas * h_plus ∧
+      V_cav * δL_Cas + δL_plate_TT = 0) ∧
     -- (4) Exact rigid-area (`-2 h_+`) and free-area (`-5/2 h_+`) GW force modulation derivatives at `h = 0`:
     (HasDerivAt F_rigid (-2 * F0) 0 ∧ HasDerivAt F_free (-(5 / 2 : ℝ) * F0) 0) := by
-  intro ρFn ρ_Cas FFn F0 F_rigid F_free δL_vac T_Cas_kk δL_Cas E_tot Tolman_tot
+  intro ρFn ρ_Cas FFn F0 F_rigid F_free δL_vac T_Cas_kk δL_Cas δL_plate_TT E_tot Tolman_tot
   have hd0 : d ≠ 0 := ne_of_gt hd
   have hpi_pos : 0 < Real.pi := Real.pi_pos
   have hρ_neg : ρ_Cas < 0 := by
@@ -1478,7 +1481,8 @@ theorem casimir_gw_reciprocity_vs_bulk_vacuum
     rw [heq]
     convert h using 1; ring
   refine ⟨⟨hpz, by ring⟩, ⟨hkCas, div_neg_of_neg_of_pos (by linarith) hd⟩,
-    ⟨by simp only [Tolman_tot, ρ_Cas, ρFn]; linarith [hvir_x, hvir_y, hvir_z], by ring, ?_, by ring⟩,
+    ⟨by simp only [Tolman_tot, ρ_Cas, ρFn]; linarith [hvir_x, hvir_y, hvir_z], by ring, ?_, by ring,
+      by simp only [δL_Cas, δL_plate_TT, ρ_Cas, ρFn]; linear_combination (h_plus / 2) * hvir_z - (h_plus / 2) * hvir_y⟩,
     ⟨hFrigid, hFfree⟩⟩
   have hsc : (Real.sin φ) ^ 2 + (Real.cos φ) ^ 2 = 1 := Real.sin_sq_add_cos_sq φ
   have htc : (Real.sin θ) ^ 2 + (Real.cos θ) ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
@@ -2487,7 +2491,7 @@ multiplicity family `W(α; γ) = W_Schw(α)^γ` (`γ ∈ {0, 1, 2}`):
    (`(1 + h_+/2)² - (1 - h_+/2)² = 2 h_+ = 2((1 + h_+/2) - (1 - h_+/2))`), Fermi tidal force doubles,
    and doubling `h^TT ↦ 2 h^TT` quadruples the quadratic Isaacson GW energy density (`T00_dbl = 4 T00_GR`). -/
 theorem spatial_curvature_and_tt_double_counting_exclusion
-    {α r_iso r_g G M c ω_L L h_p hdot_p hdot_x : ℝ}
+    {α r_iso r_g G M c ω_L L h_p hdot_p hdot_x m_test hdd_TT x_Fermi : ℝ}
     (hα : 0 < α) (hr : 0 < r_iso) (hrg : 0 < r_g)
     (hG : 0 < G) (hM : 0 < M) (hc : 0 < c) :
     let dphi1 : ℝ → ℝ := fun γ => 2 * (γ + 1)
@@ -2495,23 +2499,31 @@ theorem spatial_curvature_and_tt_double_counting_exclusion
     let shapiro : ℝ → ℝ := fun γ => (1 + γ) / 2
     let perih : ℝ → ℝ := fun γ => (1 + 2 * γ) / 3
     let geod : ℝ → ℝ := fun γ => γ + 1 / 2
+    -- 1PN isotropic EOM coefficients `(2(γ+1), γ, 2(γ+1))` for `(v²/c², (v·r̂)²/c², r_g/r)`
+    let eom_v2 : ℝ → ℝ := fun γ => 2 * (γ + 1)
+    let eom_vr : ℝ → ℝ := fun γ => γ
+    let eom_rg : ℝ → ℝ := fun γ => 2 * (γ + 1)
     let B_dbl : ℝ → ℝ := fun u => (1 + u) ^ 5 / (2 * u * (1 - u))
     let u_ph : ℝ := 1 - Real.sqrt 6 / 3
     let Ψ : ℝ := 1 + r_g / (2 * r_iso)
     let R3_of : ℝ → ℝ := fun γ =>
-      -8 * γ * (γ - 1) * (r_g / (2 * r_iso ^ 2)) ^ 2 / Ψ ^ 10
+      -8 * γ * (γ - 1) * (r_g / (2 * r_iso ^ 2)) ^ 2 / Real.rpow Ψ (4 * γ + 2)
     let R3_dbl : ℝ := -4 * r_g ^ 2 / (r_iso ^ 4 * Ψ ^ 10)
     let Ψ_phys : ℝ := 1 + (G * M / c ^ 2) / (2 * r_iso)
     let ρ_eff_dbl : ℝ :=
       (c ^ 4 / (16 * Real.pi * G)) * (-4 * (G * M / c ^ 2) ^ 2 / (r_iso ^ 4 * Ψ_phys ^ 10))
     let Grr_lin : ℝ → ℝ := fun γ => 2 * (1 - γ) * r_g / r_iso ^ 3
     let T00_gw : ℝ → ℝ → ℝ := fun dp dx => (c ^ 2 / (32 * Real.pi * G)) * (2 * (dp ^ 2 + dx ^ 2))
-    -- (1) Static 1PN/2PN multiplicity progressions & slope shift
+    let F_fermi : ℝ → ℝ := fun hdd => (1 / 2 : ℝ) * m_test * hdd * x_Fermi
+    -- (1) Static 1PN/2PN multiplicity progressions, 1PN EOM `(2,0,2) → (4,1,4) → (6,2,6)` & slope shift
     ((dphi1 0 = 2 ∧ dphi1 1 = 4 ∧ dphi1 2 = 6) ∧
      (dphi2 0 = 1 ∧ dphi2 1 = 15 / 4 ∧ dphi2 2 = 17 / 2) ∧
      (shapiro 0 = 1 / 2 ∧ shapiro 1 = 1 ∧ shapiro 2 = 3 / 2) ∧
      (perih 0 = 1 / 3 ∧ perih 1 = 1 ∧ perih 2 = 5 / 3) ∧
      (geod 0 = 1 / 2 ∧ geod 1 = 3 / 2 ∧ geod 2 = 5 / 2) ∧
+     ((eom_v2 0 = 2 ∧ eom_vr 0 = 0 ∧ eom_rg 0 = 2) ∧
+      (eom_v2 1 = 4 ∧ eom_vr 1 = 1 ∧ eom_rg 1 = 4) ∧
+      (eom_v2 2 = 6 ∧ eom_vr 2 = 2 ∧ eom_rg 2 = 6)) ∧
      (-(1 + 5 * α) / (α * (1 + α)) - (-(1 + 3 * α) / (α * (1 + α))) = -2 / (1 + α)) ∧
      (-2 / (1 + α) < 0)) ∧
     -- (2) Exact double-counted photon sphere
@@ -2521,11 +2533,12 @@ theorem spatial_curvature_and_tt_double_counting_exclusion
      (ρ_eff_dbl = -(G * M ^ 2) / (4 * Real.pi * r_iso ^ 4 * Ψ_phys ^ 10) ∧ ρ_eff_dbl < 0) ∧
      (∀ γ : ℝ, Grr_lin γ = 0 ↔ γ = 1) ∧
      (∀ γ : ℝ, γ * M = M ↔ γ = 1)) ∧
-    -- (4) Exact TT gravitational-wave double counting (2x phase, 4x Isaacson GW flux)
+    -- (4) Exact TT gravitational-wave double counting (2x phase, 2x Fermi tidal force, 4x Isaacson GW flux)
     ((ω_L * (2 * L / c) * ((1 + h_p / 2) ^ 2 - (1 - h_p / 2) ^ 2) =
         2 * (ω_L * (2 * L / c) * ((1 + h_p / 2) - (1 - h_p / 2)))) ∧
+     (F_fermi (2 * hdd_TT) = 2 * F_fermi hdd_TT) ∧
      (T00_gw (2 * hdot_p) (2 * hdot_x) = 4 * T00_gw hdot_p hdot_x)) := by
-  intro dphi1 dphi2 shapiro perih geod B_dbl u_ph Ψ R3_of R3_dbl Ψ_phys ρ_eff_dbl Grr_lin T00_gw
+  intro dphi1 dphi2 shapiro perih geod eom_v2 eom_vr eom_rg B_dbl u_ph Ψ R3_of R3_dbl Ψ_phys ρ_eff_dbl Grr_lin T00_gw F_fermi
   have hα0 : α ≠ 0 := hα.ne'
   have h1pα_pos : 0 < 1 + α := by linarith
   have h1pα0 : 1 + α ≠ 0 := h1pα_pos.ne'
@@ -2548,14 +2561,18 @@ theorem spatial_curvature_and_tt_double_counting_exclusion
       (shapiro 0 = 1 / 2 ∧ shapiro 1 = 1 ∧ shapiro 2 = 3 / 2) ∧
       (perih 0 = 1 / 3 ∧ perih 1 = 1 ∧ perih 2 = 5 / 3) ∧
       (geod 0 = 1 / 2 ∧ geod 1 = 3 / 2 ∧ geod 2 = 5 / 2) ∧
+      ((eom_v2 0 = 2 ∧ eom_vr 0 = 0 ∧ eom_rg 0 = 2) ∧
+       (eom_v2 1 = 4 ∧ eom_vr 1 = 1 ∧ eom_rg 1 = 4) ∧
+       (eom_v2 2 = 6 ∧ eom_vr 2 = 2 ∧ eom_rg 2 = 6)) ∧
       (-(1 + 5 * α) / (α * (1 + α)) - (-(1 + 3 * α) / (α * (1 + α))) = -2 / (1 + α)) ∧
       (-2 / (1 + α) < 0) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · simp only [dphi1]; norm_num
     · simp only [dphi2]; norm_num
     · simp only [shapiro]; norm_num
     · simp only [perih]; norm_num
     · simp only [geod]; norm_num
+    · simp only [eom_v2, eom_vr, eom_rg]; norm_num
     · field_simp [hα0, h1pα0]; ring
     · exact div_neg_of_neg_of_pos (by norm_num) h1pα_pos
   -- Part (2): Double-counted photon sphere
@@ -2623,7 +2640,11 @@ theorem spatial_curvature_and_tt_double_counting_exclusion
     have hR3_0 : R3_of 0 = 0 := by simp only [R3_of]; ring
     have hR3_1 : R3_of 1 = 0 := by simp only [R3_of]; ring
     have hR3_2 : R3_of 2 = R3_dbl := by
-      simp only [R3_of, R3_dbl]
+      have hpow10 : Real.rpow Ψ (4 * (2 : ℝ) + 2) = Ψ ^ 10 := by
+        have h10 : (4 * (2 : ℝ) + 2 : ℝ) = ((10 : ℕ) : ℝ) := by norm_num
+        rw [h10]
+        exact Real.rpow_natCast Ψ 10
+      simp only [R3_of, R3_dbl, hpow10]
       field_simp [hr0, hΨ0]
       ring
     have hR3_neg : R3_dbl < 0 := by
@@ -2661,9 +2682,10 @@ theorem spatial_curvature_and_tt_double_counting_exclusion
   have hPart4 :
       (ω_L * (2 * L / c) * ((1 + h_p / 2) ^ 2 - (1 - h_p / 2) ^ 2) =
         2 * (ω_L * (2 * L / c) * ((1 + h_p / 2) - (1 - h_p / 2)))) ∧
+      (F_fermi (2 * hdd_TT) = 2 * F_fermi hdd_TT) ∧
       (T00_gw (2 * hdot_p) (2 * hdot_x) = 4 * T00_gw hdot_p hdot_x) := by
-    constructor
-    · ring
+    refine ⟨by ring, ?_, ?_⟩
+    · simp only [F_fermi]; ring
     · simp only [T00_gw]; ring
   exact ⟨hPart1, ⟨hd_B, hB_val⟩, hPart3, hPart4⟩
 

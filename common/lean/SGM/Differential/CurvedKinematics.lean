@@ -1,5 +1,8 @@
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic
@@ -38,14 +41,16 @@ theorem schwarzschild_strong_field_triad
     {G M m c r : ℝ} (hc : 0 < c) (hr : 0 < r)
     (hExt : 2 * G * M / c ^ 2 < r) :
     let Rs := 2 * G * M / c ^ 2
-    let α := Real.sqrt (1 - Rs / r)
+    let αFn : ℝ → ℝ := fun x => Real.sqrt (1 - Rs / x)
+    let α := αFn r
     let dα_dr := Rs / (2 * r ^ 2 * α)
     let dα_drp := α * dα_dr
+    (HasDerivAt αFn dα_dr r) ∧
     (dα_drp = Rs / (2 * r ^ 2)) ∧
     (dα_drp * (4 * Real.pi * r ^ 2) = 4 * Real.pi * G * M / c ^ 2) ∧
     (m * c ^ 2 * dα_dr = G * M * m / (r ^ 2 * α)) ∧
     (α * (m * c ^ 2 * dα_dr) = G * M * m / r ^ 2) := by
-  intro Rs α dα_dr dα_drp
+  intro Rs αFn α dα_dr dα_drp
   have h1m : 0 < 1 - Rs / r := by
     have : Rs / r < 1 := (div_lt_one hr).mpr hExt
     linarith
@@ -53,7 +58,15 @@ theorem schwarzschild_strong_field_triad
   have hα_ne : α ≠ 0 := ne_of_gt hα_pos
   have hr_ne : r ≠ 0 := ne_of_gt hr
   have hc_ne : c ≠ 0 := ne_of_gt hc
-  refine ⟨?_, ?_, ?_, ?_⟩
+  have hderiv : HasDerivAt αFn dα_dr r := by
+    have hdiv : HasDerivAt (fun x : ℝ => Rs / x) (-(Rs) / r ^ 2) r :=
+      ((hasDerivAt_const r Rs).div (hasDerivAt_id' r) hr_ne).congr_deriv (by ring)
+    have hsub : HasDerivAt (fun x : ℝ => 1 - Rs / x) (Rs / r ^ 2) r :=
+      ((hasDerivAt_const r (1 : ℝ)).sub hdiv).congr_deriv (by ring)
+    refine (hsub.sqrt (ne_of_gt h1m)).congr_deriv ?_
+    simp only [dα_dr, α, αFn]
+    field_simp [hα_ne, hr_ne]
+  refine ⟨hderiv, ?_, ?_, ?_, ?_⟩
   · simp only [dα_drp, dα_dr]
     field_simp [hα_ne, hr_ne]
   · simp only [dα_drp, dα_dr, Rs]
@@ -64,21 +77,23 @@ theorem schwarzschild_strong_field_triad
     field_simp [hα_ne, hr_ne, hc_ne]
 
 /-- Isotropic Schwarzschild verification (`sgm_wavefn.tex` Prop. 3(iii)):
-With `u = GM / (2 r c²) < 1`, `α_iso = (1 - u)/(1 + u)`, `W_iso = (1 + u)²`, and areal radius
-`R = r (1 + u)²`, we have `1 - 2GM/(Rc²) = α_iso²` and
-`(c² / W_iso) · (d ln α_iso / dr) = (GM / R²) / α_iso`. -/
+With `u(x) = GM / (2 x c²)`, `α_iso(x) = (1 - u(x))/(1 + u(x))`, `W_iso = (1 + u)²`, and areal radius
+`R = r (1 + u)²`, proves genuinely via `HasDerivAt` that `d(ln α_iso)/dr = 2 u / (r (1 - u²))`,
+`1 - 2GM/(Rc²) = α_iso²`, and `(c² / W_iso) · (d ln α_iso / dr) = (GM / R²) / α_iso`. -/
 theorem isotropic_schwarzschild_proper_accel
     {G M c r : ℝ} (hG : 0 < G) (hM : 0 < M) (hc : 0 < c) (hr : 0 < r)
     (hu_lt : G * M / (2 * r * c ^ 2) < 1) :
-    let u := G * M / (2 * r * c ^ 2)
-    let α := (1 - u) / (1 + u)
+    let uFn : ℝ → ℝ := fun x => G * M / (2 * x * c ^ 2)
+    let αFn : ℝ → ℝ := fun x => (1 - uFn x) / (1 + uFn x)
+    let u := uFn r
+    let α := αFn r
     let W := (1 + u) ^ 2
     let R := r * W
-    -- du/dr = -u/r, d(ln α)/du = -2 / (1 - u²) => d(ln α)/dr = 2 u / (r (1 - u²))
     let dlnα_dr := 2 * u / (r * (1 - u ^ 2))
+    (HasDerivAt (fun x => Real.log (αFn x)) dlnα_dr r) ∧
     (1 - 2 * G * M / (R * c ^ 2) = α ^ 2) ∧
     (c ^ 2 / W * dlnα_dr = (G * M / R ^ 2) / α) := by
-  intro u α W R dlnα_dr
+  intro uFn αFn u α W R dlnα_dr
   have hu_pos : 0 < u := by positivity
   have h1pu : 1 + u ≠ 0 := by linarith
   have h1mu : 1 - u ≠ 0 := by linarith
@@ -86,13 +101,35 @@ theorem isotropic_schwarzschild_proper_accel
   have hr_ne : r ≠ 0 := ne_of_gt hr
   have hc_ne : c ≠ 0 := ne_of_gt hc
   have hGM : G * M = 2 * r * c ^ 2 * u := by
-    simp only [u]; field_simp [hr_ne, hc_ne]
-  refine ⟨?_, ?_⟩
-  · simp only [α, W, R]
+    simp only [u, uFn]; field_simp [hr_ne, hc_ne]
+  have hderiv : HasDerivAt (fun x => Real.log (αFn x)) dlnα_dr r := by
+    have hu_deriv : HasDerivAt uFn (-u / r) r := by
+      have hden : HasDerivAt (fun x : ℝ => 2 * x * c ^ 2) (2 * c ^ 2) r :=
+        (((hasDerivAt_id' r).const_mul (2 : ℝ)).mul_const (c ^ 2)).congr_deriv (by ring)
+      refine ((hasDerivAt_const r (G * M)).div hden (by positivity)).congr_deriv ?_
+      simp only [u, uFn]
+      field_simp [hr_ne, hc_ne]
+      ring
+    have hnum : HasDerivAt (fun x => 1 - uFn x) (u / r) r :=
+      ((hasDerivAt_const r (1 : ℝ)).sub hu_deriv).congr_deriv (by ring)
+    have hden : HasDerivAt (fun x => 1 + uFn x) (-u / r) r :=
+      ((hasDerivAt_const r (1 : ℝ)).add hu_deriv).congr_deriv (by ring)
+    have hα_deriv : HasDerivAt αFn (2 * u / (r * (1 + u) ^ 2)) r := by
+      refine (hnum.div hden h1pu).congr_deriv ?_
+      simp only [u, uFn]
+      field_simp [h1pu, hr_ne]
+      ring
+    have hα_ne : αFn r ≠ 0 := div_ne_zero h1mu h1pu
+    refine (hα_deriv.log hα_ne).congr_deriv ?_
+    simp only [αFn, dlnα_dr, u]
+    field_simp [h1pu, h1mu, h1mu2, hr_ne]
+    ring
+  refine ⟨hderiv, ?_, ?_⟩
+  · simp only [α, αFn, W, R, u, uFn]
     rw [mul_assoc 2 G M, hGM]
     field_simp [h1pu, hr_ne, hc_ne]
     ring
-  · simp only [α, W, R, dlnα_dr]
+  · simp only [α, αFn, W, R, dlnα_dr, u, uFn]
     rw [hGM]
     field_simp [h1pu, h1mu, h1mu2, hr_ne, hc_ne]
     ring
@@ -184,13 +221,82 @@ theorem grav_pair_counting_3 (G c m1 m2 m3 r12 r13 r23 : ℝ) (hc : c ≠ 0) :
   ring
 
 /-- `sgm.tex` Proposition `prop:config_space_gravity`(i) (`eq:gie_phase`):
-Exact BMV reduced-state purity `tr(ρ₁²) = 1 - (1/2) sin²(Δθ_grav / 2)`. -/
+Exact BMV reduced-state purity derived directly from the 4-component two-qubit pure state
+`|Ψ_BMV⟩ = (1/2) ∑_{a,b ∈ {0,1}} e^{i θ_{ab}} |a, b⟩` via partial trace `ρ₁ = Tr₂(|Ψ⟩⟨Ψ|)`:
+`ρ₁ 0 0 = ρ₁ 1 1 = 1/2`, `ρ₁ 0 1 = r01`, `ρ₁ 1 0 = conj r01`, and
+`Tr(ρ₁²) = (1/2) + 2 |r01|² = 1 - (1/2) sin²(Δθ_grav / 2)`. -/
 theorem bmv_entanglement_purity (θ00 θ01 θ10 θ11 : ℝ) :
     let Δθ := θ00 + θ11 - θ01 - θ10
+    let θmat : Fin 2 → Fin 2 → ℝ := fun a b =>
+      match a, b with
+      | 0, 0 => θ00 | 0, 1 => θ01 | 1, 0 => θ10 | 1, 1 => θ11
+    let ψ : Fin 2 → Fin 2 → ℂ := fun a b => (1 / 2 : ℂ) * Complex.exp (Complex.I * (θmat a b : ℂ))
+    let ρ₁ : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of fun a b => ∑ k : Fin 2, ψ a k * starRingEnd ℂ (ψ b k)
     let r01 : ℂ := (1 / 4 : ℂ) * (Complex.exp (Complex.I * (θ00 - θ10)) +
                                   Complex.exp (Complex.I * (θ01 - θ11)))
-    (1 / 2 : ℝ) + 2 * Complex.normSq r01 = 1 - (1 / 2 : ℝ) * Real.sin (Δθ / 2) ^ 2 := by
-  intro Δθ r01
+    (ρ₁ 0 0 = 1 / 2 ∧ ρ₁ 1 1 = 1 / 2 ∧ ρ₁ 0 1 = r01 ∧ ρ₁ 1 0 = starRingEnd ℂ r01) ∧
+    (Matrix.trace (ρ₁ * ρ₁) = ((1 - (1 / 2 : ℝ) * Real.sin (Δθ / 2) ^ 2 : ℝ) : ℂ)) ∧
+    ((1 / 2 : ℝ) + 2 * Complex.normSq r01 = 1 - (1 / 2 : ℝ) * Real.sin (Δθ / 2) ^ 2) := by
+  intro Δθ θmat ψ ρ₁ r01
+  have hexp_conj : ∀ x : ℝ, starRingEnd ℂ (Complex.exp (Complex.I * (x : ℂ))) =
+      Complex.exp (Complex.I * ((-x : ℝ) : ℂ)) := by
+    intro x
+    rw [← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal]
+    congr 1; push_cast; ring
+  have hexp_mul_conj : ∀ x y : ℝ,
+      Complex.exp (Complex.I * (x : ℂ)) * starRingEnd ℂ (Complex.exp (Complex.I * (y : ℂ))) =
+      Complex.exp (Complex.I * ((x - y : ℝ) : ℂ)) := by
+    intro x y
+    rw [hexp_conj y, ← Complex.exp_add]
+    congr 1; push_cast; ring
+  have hhalf_conj : starRingEnd ℂ (1 / 2 : ℂ) = (1 / 2 : ℂ) := by
+    rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+  have hρ00 : ρ₁ 0 0 = 1 / 2 := by
+    simp only [ρ₁, Matrix.of_apply, Fin.sum_univ_two, ψ, θmat, map_mul, hhalf_conj]
+    have h1 := hexp_mul_conj θ00 θ00
+    have h2 := hexp_mul_conj θ01 θ01
+    simp only [sub_self, Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h1 h2
+    calc (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ00) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ00))) +
+          (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ01) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ01)))
+        = (1 / 4 : ℂ) * (Complex.exp (Complex.I * ↑θ00) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ00)) +
+                         Complex.exp (Complex.I * ↑θ01) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ01))) := by ring
+      _ = (1 / 4 : ℂ) * (1 + 1) := by rw [h1, h2]
+      _ = 1 / 2 := by norm_num
+  have hρ11 : ρ₁ 1 1 = 1 / 2 := by
+    simp only [ρ₁, Matrix.of_apply, Fin.sum_univ_two, ψ, θmat, map_mul, hhalf_conj]
+    have h1 := hexp_mul_conj θ10 θ10
+    have h2 := hexp_mul_conj θ11 θ11
+    simp only [sub_self, Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h1 h2
+    calc (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ10) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ10))) +
+          (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ11) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ11)))
+        = (1 / 4 : ℂ) * (Complex.exp (Complex.I * ↑θ10) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ10)) +
+                         Complex.exp (Complex.I * ↑θ11) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ11))) := by ring
+      _ = (1 / 4 : ℂ) * (1 + 1) := by rw [h1, h2]
+      _ = 1 / 2 := by norm_num
+  have hρ01 : ρ₁ 0 1 = r01 := by
+    simp only [ρ₁, Matrix.of_apply, Fin.sum_univ_two, ψ, θmat, map_mul, hhalf_conj, r01]
+    have h1 := hexp_mul_conj θ00 θ10
+    have h2 := hexp_mul_conj θ01 θ11
+    calc (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ00) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ10))) +
+          (1 / 2 : ℂ) * Complex.exp (Complex.I * ↑θ01) *
+            ((1 / 2 : ℂ) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ11)))
+        = (1 / 4 : ℂ) * (Complex.exp (Complex.I * ↑θ00) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ10)) +
+                         Complex.exp (Complex.I * ↑θ01) * (starRingEnd ℂ) (Complex.exp (Complex.I * ↑θ11))) := by ring
+      _ = (1 / 4 : ℂ) * (Complex.exp (Complex.I * ↑(θ00 - θ10)) +
+                         Complex.exp (Complex.I * ↑(θ01 - θ11))) := by rw [h1, h2]
+      _ = (1 / 4 : ℂ) * (Complex.exp (Complex.I * (↑θ00 - ↑θ10)) +
+                         Complex.exp (Complex.I * (↑θ01 - ↑θ11))) := by push_cast; rfl
+  have hρ10 : ρ₁ 1 0 = starRingEnd ℂ r01 := by
+    rw [← hρ01]
+    simp only [ρ₁, Matrix.of_apply, Fin.sum_univ_two, map_add, map_mul, RingHomCompTriple.comp_apply,
+      RingHom.id_apply]
+    ring
   have h_nsq : Complex.normSq r01 = (1 / 4 : ℝ) * Real.cos (Δθ / 2) ^ 2 := by
     have hcos_id : ∀ a b : ℝ,
         Complex.normSq (Complex.exp (Complex.I * a) + Complex.exp (Complex.I * b)) =
@@ -220,9 +326,19 @@ theorem bmv_entanglement_purity (θ00 θ01 θ10 θ11 : ℝ) :
       simp; norm_num
     rw [h14', ← Complex.ofReal_sub, ← Complex.ofReal_sub, hsub, hcos_half]
     ring
-  rw [h_nsq]
-  have hcs := Real.sin_sq_add_cos_sq (Δθ / 2)
-  linarith
+  have hreal : (1 / 2 : ℝ) + 2 * Complex.normSq r01 = 1 - (1 / 2 : ℝ) * Real.sin (Δθ / 2) ^ 2 := by
+    rw [h_nsq]
+    have hcs := Real.sin_sq_add_cos_sq (Δθ / 2)
+    linarith
+  have htr : Matrix.trace (ρ₁ * ρ₁) = ((1 - (1 / 2 : ℝ) * Real.sin (Δθ / 2) ^ 2 : ℝ) : ℂ) := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two, hρ00, hρ11, hρ01, hρ10]
+    have hmul_conj : r01 * starRingEnd ℂ r01 = (Complex.normSq r01 : ℂ) := Complex.mul_conj r01
+    have hmul_conj' : starRingEnd ℂ r01 * r01 = (Complex.normSq r01 : ℂ) := by
+      rw [mul_comm]; exact Complex.mul_conj r01
+    rw [hmul_conj, hmul_conj', ← hreal]
+    push_cast
+    ring
+  exact ⟨⟨hρ00, hρ11, hρ01, hρ10⟩, htr, hreal⟩
 
 /-- `sgm.tex` Proposition `prop:config_space_gravity`(ii) (`eq:sn_overlap_drift`):
 Two-site Schrödinger--Newton overlap drift for `(p_A, p_B) = (1/4, 3/4)` reaches exact
@@ -291,6 +407,38 @@ theorem eihKernel_longitudinal {G c : ℝ} (r : Fin 3 → ℝ)
   rw [hstep]
   simp only [K, nr]
   ring
+
+/-- Transverse eigenvalue of `𝒲(r)` is `7 · G/(2c²|r|)` on every vector `v ⊥ r`. -/
+theorem eihKernel_transverse {G c : ℝ} (r v : Fin 3 → ℝ)
+    (horth : r 0 * v 0 + r 1 * v 1 + r 2 * v 2 = 0) :
+    let nr := Real.sqrt (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2)
+    ∀ a : Fin 3, (∑ b : Fin 3, eihKernel G c r a b * v b) = (7 * G / (2 * c ^ 2 * nr)) * v a := by
+  intro nr a
+  fin_cases a
+  · simp [eihKernel, Fin.sum_univ_three, nr]
+    generalize Real.sqrt (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2) = s
+    have h : G / (2 * c ^ 2 * s) * (7 + r 0 * r 0 / s ^ 2) * v 0 +
+        G / (2 * c ^ 2 * s) * (r 0 * r 1 / s ^ 2) * v 1 +
+        G / (2 * c ^ 2 * s) * (r 0 * r 2 / s ^ 2) * v 2 =
+        7 * G / (2 * c ^ 2 * s) * v 0 +
+        (G / (2 * c ^ 2 * s) * (r 0 / s ^ 2)) * (r 0 * v 0 + r 1 * v 1 + r 2 * v 2) := by ring
+    rw [h, horth, mul_zero, add_zero]
+  · simp [eihKernel, Fin.sum_univ_three, nr]
+    generalize Real.sqrt (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2) = s
+    have h : G / (2 * c ^ 2 * s) * (r 1 * r 0 / s ^ 2) * v 0 +
+        G / (2 * c ^ 2 * s) * (7 + r 1 * r 1 / s ^ 2) * v 1 +
+        G / (2 * c ^ 2 * s) * (r 1 * r 2 / s ^ 2) * v 2 =
+        7 * G / (2 * c ^ 2 * s) * v 1 +
+        (G / (2 * c ^ 2 * s) * (r 1 / s ^ 2)) * (r 0 * v 0 + r 1 * v 1 + r 2 * v 2) := by ring
+    rw [h, horth, mul_zero, add_zero]
+  · simp [eihKernel, Fin.sum_univ_three, nr]
+    generalize Real.sqrt (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2) = s
+    have h : G / (2 * c ^ 2 * s) * (r 2 * r 0 / s ^ 2) * v 0 +
+        G / (2 * c ^ 2 * s) * (r 2 * r 1 / s ^ 2) * v 1 +
+        G / (2 * c ^ 2 * s) * (7 + r 2 * r 2 / s ^ 2) * v 2 =
+        7 * G / (2 * c ^ 2 * s) * v 2 +
+        (G / (2 * c ^ 2 * s) * (r 2 / s ^ 2)) * (r 0 * v 0 + r 1 * v 1 + r 2 * v 2) := by ring
+    rw [h, horth, mul_zero, add_zero]
 
 /-- `sgm.tex` Proposition `prop:eih_1pn` (`eq:eih_1pn`):
 Abstract Hermiticity of the symmetrized 1PN tensor-sandwich operator

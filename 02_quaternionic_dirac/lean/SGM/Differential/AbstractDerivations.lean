@@ -15,7 +15,8 @@ Formalizes:
   quaternionic wave operator `(N⁻₀ - ∑_j e_j N⁻_j)(N⁺₀ + ∑_k e_k N⁺_k)` into:
   - diagonal Klein--Gordon part `N⁻₀ N⁺₀ + ∑_k N⁻_k N⁺_k`,
   - border electric/gravitational commutator part `∑_k e_k (N⁻₀ N⁺_k - N⁻_k N⁺₀)`,
-  - interior magnetic/curvature spin part `∑_{j<k} e_{j×k} (N⁻_j N⁺_k - N⁻_k N⁺_j)`.
+  - interior magnetic/curvature spin part `∑_{j<k} e_{j×k} (N⁻_k N⁺_j - N⁻_j N⁺_k)`
+    (`= -∑_{j<k} e_{j×k} (N⁻_j N⁺_k - N⁻_k N⁺_j)`).
 -/
 
 namespace SGM.Differential

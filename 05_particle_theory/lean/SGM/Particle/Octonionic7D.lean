@@ -11,7 +11,7 @@ import Mathlib.Tactic
 
 /-!
 # Temporal 3+1D Quaternionic Dynamics vs. Atemporal 7D Octonionic Internal Substrate
-(`papers/sgm_particle.tex`: `sec:algebra_generations`, `sec:octonionic_foundations`,
+(`05_particle_theory/sgm_particle_full.tex`: `sec:algebra_generations`, `sec:octonionic_foundations`,
 `thm:cross_temporal_dichotomy`, `thm:g2_stabilizer_chain`, `thm:7d_foundations_audit`)
 
 Formalizes all six core algebraic, non-associative, Lie-algebraic, and quantum-foundational
@@ -1751,6 +1751,7 @@ theorem spin8_hopf_characteristic_classes :
       let u2 : R := half * (x1 + x2 - x3 + x4)
       let u3 : R := half * (x1 - x2 + x3 + x4)
       let u4 : R := half * (-x1 + x2 + x3 + x4)
+      let u4_refl : R := half * (x1 - x2 - x3 - x4)
       let p1s : R := w1 ^ 2 + w2 ^ 2 + w3 ^ 2 + w4 ^ 2
       let p2s : R := w1 ^ 2 * w2 ^ 2 + w1 ^ 2 * w3 ^ 2 + w1 ^ 2 * w4 ^ 2 +
                      w2 ^ 2 * w3 ^ 2 + w2 ^ 2 * w4 ^ 2 + w3 ^ 2 * w4 ^ 2
@@ -1760,6 +1761,7 @@ theorem spin8_hopf_characteristic_classes :
       let p2c : R := u1 ^ 2 * u2 ^ 2 + u1 ^ 2 * u3 ^ 2 + u1 ^ 2 * u4 ^ 2 +
                      u2 ^ 2 * u3 ^ 2 + u2 ^ 2 * u4 ^ 2 + u3 ^ 2 * u4 ^ 2
       let ec : R := u1 * u2 * u3 * u4
+      let ec_refl : R := u1 * u2 * u3 * u4_refl
       let ch4c : R := inv12 * (u1 ^ 4 + u2 ^ 4 + u3 ^ 4 + u4 ^ 4)
       (p1s = p1v ∧ p1c = p1v) ∧
       (p2s = algebraMap ℚ R (3 / 8) * p1v ^ 2 - algebraMap ℚ R (1 / 2) * p2v - 3 * ev) ∧
@@ -1770,18 +1772,20 @@ theorem spin8_hopf_characteristic_classes :
       (p2c = algebraMap ℚ R (3 / 8) * p1v ^ 2 - algebraMap ℚ R (1 / 2) * p2v + 3 * ev) ∧
       (ec = -(algebraMap ℚ R (1 / 16) * p1v ^ 2) + algebraMap ℚ R (1 / 4) * p2v +
             algebraMap ℚ R (1 / 2) * ev) ∧
+      (ec_refl = algebraMap ℚ R (1 / 16) * p1v ^ 2 - algebraMap ℚ R (1 / 4) * p2v -
+            algebraMap ℚ R (1 / 2) * ev) ∧
       (ch4c = algebraMap ℚ R (1 / 48) * p1v ^ 2 + algebraMap ℚ R (1 / 12) * p2v -
             algebraMap ℚ R (1 / 2) * ev) ∧
       (p1v = 0 → p2v = 0 → ev = 2 * d →
         p1s = 0 ∧ es = d ∧ p2s = -(6 * d) ∧ ch4s = d ∧
-        p1c = 0 ∧ ec = d ∧ p2c = 6 * d ∧ ch4c = -d)) ∧
+        p1c = 0 ∧ ec = d ∧ ec_refl = -d ∧ p2c = 6 * d ∧ ch4c = -d)) ∧
     (∃ x1 x2 x3 x4 : ℂ,
       x1 ^ 2 + x2 ^ 2 + x3 ^ 2 + x4 ^ 2 = 0 ∧
       x1 ^ 2 * x2 ^ 2 + x1 ^ 2 * x3 ^ 2 + x1 ^ 2 * x4 ^ 2 +
         x2 ^ 2 * x3 ^ 2 + x2 ^ 2 * x4 ^ 2 + x3 ^ 2 * x4 ^ 2 = 0 ∧
       x1 * x2 * x3 * x4 ≠ 0) := by
   constructor
-  · intro R _ _ x1 x2 x3 x4 d half inv12 p1v p2v ev w1 w2 w3 w4 u1 u2 u3 u4 p1s p2s es ch4s p1c p2c ec ch4c
+  · intro R _ _ x1 x2 x3 x4 d half inv12 p1v p2v ev w1 w2 w3 w4 u1 u2 u3 u4 u4_refl p1s p2s es ch4s p1c p2c ec ec_refl ch4c
     let q48 : R := algebraMap ℚ R (1 / 48)
     have h48_one : (48 : R) * q48 = 1 := by
       have h : algebraMap ℚ R ((48 : ℚ) * (1 / 48)) = algebraMap ℚ R 1 := by norm_num
@@ -1864,6 +1868,10 @@ theorem spin8_hopf_characteristic_classes :
         simp only [ec, p1v, p2v, ev, u1, u2, u3, u4]; ring
       rw [h1, h16, one_mul]
       linear_combination -(-12 * p1v ^ 2 + 48 * p2v + 96 * ev) * h48_one
+    have hec_refl : ec_refl = algebraMap ℚ R (1 / 16) * p1v ^ 2 - algebraMap ℚ R (1 / 4) * p2v -
+        algebraMap ℚ R (1 / 2) * ev := by
+      have hneg : ec_refl = -ec := by simp only [ec_refl, ec, u4_refl, u4]; ring
+      rw [hneg, hec]; ring
     have hch4c : ch4c = algebraMap ℚ R (1 / 48) * p1v ^ 2 + algebraMap ℚ R (1 / 12) * p2v -
         algebraMap ℚ R (1 / 2) * ev := by
       apply hcancel
@@ -1874,15 +1882,16 @@ theorem spin8_hopf_characteristic_classes :
         simp only [ch4c, p1v, p2v, ev, u1, u2, u3, u4]; ring
       rw [h1, h12, h16, one_mul, one_mul]
       linear_combination -(4 * p1v ^ 2 + 16 * p2v - 96 * ev) * h48_one
-    refine ⟨⟨hp1s, hp1c⟩, hp2s, hes, hch4s, hp2c, hec, hch4c, ?_⟩
+    refine ⟨⟨hp1s, hp1c⟩, hp2s, hes, hch4s, hp2c, hec, hec_refl, hch4c, ?_⟩
     intro hp1_0 hp2_0 hev_2d
     have hhalf2d : algebraMap ℚ R (1 / 2) * (2 * d) = d := by
       change half * (2 * d) = d; linear_combination d * h2
-    refine ⟨by rw [hp1s, hp1_0], ?_, ?_, ?_, by rw [hp1c, hp1_0], ?_, ?_, ?_⟩
+    refine ⟨by rw [hp1s, hp1_0], ?_, ?_, ?_, by rw [hp1c, hp1_0], ?_, ?_, ?_, ?_⟩
     · rw [hes, hp1_0, hp2_0, hev_2d, hhalf2d]; ring
     · rw [hp2s, hp1_0, hp2_0, hev_2d]; ring
     · rw [hch4s, hp1_0, hp2_0, hev_2d, hhalf2d]; ring
     · rw [hec, hp1_0, hp2_0, hev_2d, hhalf2d]; ring
+    · rw [hec_refl, hp1_0, hp2_0, hev_2d, hhalf2d]; ring
     · rw [hp2c, hp1_0, hp2_0, hev_2d]; ring
     · rw [hch4c, hp1_0, hp2_0, hev_2d, hhalf2d]; ring
   · -- Non-vacuousness witness in `ℂ`: `x₁=1, x₂=i, x₃=(1+i)/√2, x₄=(-1+i)/√2` (`x_k² ∈ {1,-1,i,-i}`).

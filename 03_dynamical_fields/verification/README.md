@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`03_dynamical_fields/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`744 / 744` Checks)
+## 1. Symbolic & Numerical Verification Suite (`751 / 751` Checks)
 
-Runs [`sgm_fields_check.py`](sgm_fields_check.py) (5,160 lines across all 118 numbered equation blocks of [`../sgm_fields_full.tex`](../sgm_fields_full.tex) in manuscript order, including mandatory negative-control mutants):
+Runs [`sgm_fields_check.py`](sgm_fields_check.py) (5,248 lines across all 118 numbered equation blocks of [`../sgm_fields_full.tex`](../sgm_fields_full.tex) in manuscript order, including mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_fields_check.py
@@ -57,13 +57,13 @@ rm -f "$tmp"
 
 ## 4. Building Paper III PDFs from Source
 
-Builds `sgm_fields_full.tex` (substitute `sgm_fields_medium` or `sgm_fields_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_fields_full.tex` (substitute `sgm_fields_medium` or `sgm_fields_short` for the other editions) using the self-contained bibliography [`../references-sgm-fields.bib`](../references-sgm-fields.bib):
 
 ```bash
 mkdir -p /tmp/latex-build
-BIB="$(realpath ../../bib)"
 (
   cd ..
+  BIB="$PWD"
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields_full.tex
   (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_fields_full)
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields_full.tex

@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`04_planck_to_hubble/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`638 / 638` Checks)
+## 1. Symbolic & Numerical Verification Suite (`645 / 645` Checks)
 
-Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,187 lines across all 69 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
+Runs [`sgm_horizons_check.py`](sgm_horizons_check.py) (3,221 lines across all 69 numbered displays of [`../sgm_horizons_full.tex`](../sgm_horizons_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 sgm_horizons_check.py
@@ -59,13 +59,13 @@ rm -f "$tmp"
 
 ## 4. Building Paper IV PDFs from Source
 
-Builds `sgm_horizons_full.tex` (substitute `sgm_horizons_medium` or `sgm_horizons_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_horizons_full.tex` (substitute `sgm_horizons_medium` or `sgm_horizons_short` for the other editions) using the self-contained bibliography [`../references-sgm-horizons.bib`](../references-sgm-horizons.bib):
 
 ```bash
 mkdir -p /tmp/latex-build
-BIB="$(realpath ../../bib)"
 (
   cd ..
+  BIB="$PWD"
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons_full.tex
   (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_horizons_full)
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons_full.tex

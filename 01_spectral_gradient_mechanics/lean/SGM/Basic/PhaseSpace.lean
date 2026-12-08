@@ -1,6 +1,10 @@
 import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Tactic
 
 /-!
@@ -8,12 +12,14 @@ import Mathlib.Tactic
 
 Formalizes:
 - Route I (`eq:sgm`, `eq:sgm_as_dot_p`): Planck--Einstein + Hamilton's equation.
-- Route II (`eq:route2_components`): Exact cancellation of convective Hessian terms for any `C^2`
-  phase field `θ` with symmetric spatial Hessian `∂_i ∂_j θ = ∂_j ∂_i θ`.
+- Route II (`eq:route2_components`): Exact cancellation of convective Hessian terms, both
+  algebraically and via Mathlib's `ContDiffAt.isSymmSndFDerivAt` (Schwarz symmetry of second
+  Fréchet derivatives for any `C²` phase field `θ : (Fin 3 → ℝ) → ℝ`).
 - Route III (`eq:legendre_chain`, `eq:legendre_bridge`): Exact Legendre-transform bridge
-  `∂H/∂x_i|_p = -∂L/∂x_i|_v` under `p_j = ∂L/∂v_j`.
+  `∂H/∂x_i|_p = -∂L/∂x_i|_v` under `p_j = ∂L/∂v_j`, both algebraically and via `HasDerivAt`.
 - Noether pair-momentum conservation (`sec:canonical`): Translation-invariant pair frequency
-  `ω(x₁, x₂) = f(x₁ - x₂)` yields equal and opposite forces `F₁ + F₂ = 0`.
+  `ω(x₁, x₂) = f(x₁ - x₂)` yields equal and opposite forces `F₁ + F₂ = 0`, both algebraically
+  and via `HasDerivAt` chain rule.
 - Isotropic light dispersion (`eq:isotropic_dispersion`): Weak-field optical refractive index
   `n_r = W/α = (1+ε)/(1-ε) = 1 + 2ε + 2ε²/(1-ε)`, doubling the Newtonian deflection.
 - Lorentz force algebra (`eq:lorentz`): `q(E + v × B)` does zero magnetic work `(v × B) · v = 0`.
@@ -97,5 +103,57 @@ theorem spectral_third_law (ℏ : ℝ) (grad1 grad2 : Fin 3 → ℝ)
   intro i
   rw [hTrans i]
   ring
+
+/-- Route II (`sgm.tex` Eq. `eq:route2_components`) via Mathlib `ContDiffAt.isSymmSndFDerivAt`:
+For any `C²` phase field `θ : (Fin 3 → ℝ) → ℝ` at `x`, Schwarz symmetry of `fderiv ℝ (fderiv ℝ θ) x`
+automatically discharges `H_θ i j = H_θ j i` and cancels the convective terms identically! -/
+theorem route_II_convective_cancellation_C2
+    (ℏ : ℝ) (θ : (Fin 3 → ℝ) → ℝ) (x gradOmega_p v : Fin 3 → ℝ)
+    (hC2 : ContDiffAt ℝ 2 θ x) :
+    let e : Fin 3 → (Fin 3 → ℝ) := fun i j => if i = j then 1 else 0
+    let H_θ : Fin 3 → Fin 3 → ℝ := fun i j => fderiv ℝ (fderiv ℝ θ) x (e i) (e j)
+    ∀ i, (-ℏ * gradOmega_p i - ℏ * ∑ j : Fin 3, v j * H_θ i j +
+          ℏ * ∑ j : Fin 3, v j * H_θ j i) = -ℏ * gradOmega_p i := by
+  intro e H_θ
+  have hSym : ∀ i j, H_θ i j = H_θ j i := fun i j =>
+    hC2.isSymmSndFDerivAt (by norm_num) (e i) (e j)
+  exact route_II_convective_cancellation ℏ gradOmega_p v H_θ hSym
+
+/-- Route III (`sgm.tex` Eqs. `eq:legendre_chain` & `eq:legendre_bridge`) via `HasDerivAt`:
+Differentiating `H(s) = ∑_j p_j v_j(s) - L(s, v(s))` along a coordinate slice `s` at fixed `p`
+using the chain rule and `p_j = ∂L/∂v_j` cancels `v_j'(s)` and proves `HasDerivAt H (-dL_dx) x`! -/
+theorem legendre_bridge_hasDerivAt
+    (p : Fin 3 → ℝ) (v v' : Fin 3 → ℝ → ℝ) (L_slice : ℝ → ℝ)
+    (x dL_dx : ℝ) (dL_dv : Fin 3 → ℝ)
+    (hv : ∀ j : Fin 3, HasDerivAt (v j) (v' j x) x)
+    (hL : HasDerivAt L_slice (dL_dx + ∑ j : Fin 3, dL_dv j * v' j x) x)
+    (hCan : ∀ j : Fin 3, p j = dL_dv j) :
+    HasDerivAt (fun s => (∑ j : Fin 3, p j * v j s) - L_slice s) (-dL_dx) x := by
+  have hsum : HasDerivAt (fun s => ∑ j : Fin 3, p j * v j s) (∑ j : Fin 3, p j * v' j x) x := by
+    have hterm : ∀ j : Fin 3, HasDerivAt (fun s => p j * v j s) (p j * v' j x) x :=
+      fun j => (hv j).const_mul (p j)
+    simpa using HasDerivAt.fun_sum (u := Finset.univ) (fun j _ => hterm j)
+  refine (hsum.sub hL).congr_deriv ?_
+  have heq : (∑ j : Fin 3, p j * v' j x) = ∑ j : Fin 3, dL_dv j * v' j x := by
+    apply Finset.sum_congr rfl; intro j _; rw [hCan j]
+  rw [heq]; ring
+
+/-- Translation-invariant pair frequency `ω(x₁, x₂) = f(x₁ - x₂)` via `HasDerivAt`:
+differentiating in `x₁` and `x₂` yields `∂ω/∂x₂ = -∂ω/∂x₁`, hence `F₁ + F₂ = 0`! -/
+theorem spectral_third_law_hasDerivAt
+    (ℏ x₁ x₂ df : ℝ) (f : ℝ → ℝ)
+    (hf : HasDerivAt f df (x₁ - x₂)) :
+    HasDerivAt (fun s => f (s - x₂)) df x₁ ∧
+    HasDerivAt (fun s => f (x₁ - s)) (-df) x₂ ∧
+    ((-ℏ * df) + (-ℏ * (-df)) = 0) := by
+  have h1 : HasDerivAt (fun s => f (s - x₂)) df x₁ := by
+    have hsub : HasDerivAt (fun s : ℝ => s - x₂) 1 x₁ :=
+      ((hasDerivAt_id' x₁).sub (hasDerivAt_const x₁ x₂)).congr_deriv (by ring)
+    exact (hf.comp x₁ hsub).congr_deriv (by ring)
+  have h2 : HasDerivAt (fun s => f (x₁ - s)) (-df) x₂ := by
+    have hsub : HasDerivAt (fun s : ℝ => x₁ - s) (-1) x₂ :=
+      ((hasDerivAt_const x₂ x₁).sub (hasDerivAt_id' x₂)).congr_deriv (by ring)
+    exact (hf.comp x₂ hsub).congr_deriv (by ring)
+  exact ⟨h1, h2, by ring⟩
 
 end SGM.Basic

@@ -380,14 +380,19 @@ Combining:
 - `lem_labels_part_b` (constant integer shift `m_L` WITHOUT global monotonicity of `Δ_θ`),
 - fixed-`E_d` Sturm oscillation (`Δ_θ(E_d) = n π ↔ f_n(E_d) = 0`),
 - `strictly_neg_deriv_at_zeros_at_most_one_zero` (from Hellmann--Feynman `f_n'(E_d) < 0` at zeros),
-- `lem_levels_action_one_to_one` (action error to one-to-one energy approximation),
-proves that EVERY Bohr--Sommerfeld energy `E₀ ∈ [a + δ₀, b - δ₀]` has a **UNIQUE** nearby
-exact level `E_star ∈ [E₀ - δ₀, E₀ + δ₀]` with `I_hbar(E_star) ∈ 2π ℏ ℤ`! -/
+- `lem_levels_action_one_to_one` and `lem_levels_action_backward` (two-way `def:two_way`
+  action error to one-to-one energy approximation),
+proves BOTH directions of `def:two_way`:
+1. Forward uniqueness: EVERY Bohr--Sommerfeld energy `E₀ ∈ [a + δ₀, b - δ₀]` has a **UNIQUE**
+   nearby exact level `E_star ∈ [E₀ - δ₀, E₀ + δ₀]` with `I_hbar(E_star) ∈ 2π ℏ ℤ`;
+2. Backward coverage: EVERY quantized level `E' ∈ [a + δ₀, b - δ₀]` with `I_hbar(E') = 2π ℏ (n + 1)`
+   lies within `δ₀` of a Bohr--Sommerfeld solution `E₀` with `I₁(E₀) = 2π ℏ (n + 1/2)`! -/
 theorem thm_levels_crossed_one_to_one
     {a b ℏ C_I T_min T_up : ℝ} (hab : a ≤ b)
     (hℏ : 0 < ℏ) (hC : 0 ≤ C_I) (hT : 0 < T_min) (hTup : 0 < T_up)
     (I₁ I_hbar θp θm : ℝ → ℝ) (θG : ℝ → ℝ → ℝ)
-    -- Matching continuity & `O(ℏ²)` action approximation from Lemma 7 / Prop. 5
+    -- Matching continuity & `O(ℏ²)` action approximation from Lemma 7 / Prop. 8 (`prop:matching`)
+    (hCont₁ : ContinuousOn I₁ (Set.Icc a b))
     (hContI : ContinuousOn I_hbar (Set.Icc a b))
     (hApprox : ∀ E ∈ Set.Icc a b, |I_hbar E - I₁ E - Real.pi * ℏ| ≤ C_I * ℏ ^ 2)
     (hRateLo : ∀ E₁ ∈ Set.Icc a b, ∀ E₂ ∈ Set.Icc a b, E₁ ≤ E₂ →
@@ -407,14 +412,19 @@ theorem thm_levels_crossed_one_to_one
     (f_branch f_branch' : ℤ → ℝ → ℝ)
     (hOsc : ∀ j : ℤ, ∀ E ∈ Set.Icc a b, θm E - θp E = (j : ℝ) * Real.pi → f_branch j E = 0)
     (hDeriv : ∀ j : ℤ, ∀ E ∈ Set.Icc a b, HasDerivAt (f_branch j) (f_branch' j E) E)
-    (hHF : ∀ j : ℤ, ∀ E ∈ Set.Icc a b, f_branch j E = 0 → f_branch' j E < 0)
-    (n : ℤ) (E₀ : ℝ)
-    (hE₀_rule : I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2))
-    (hL : a ≤ E₀ - 2 * C_I * ℏ ^ 2 / T_min)
-    (hR : E₀ + 2 * C_I * ℏ ^ 2 / T_min ≤ b) :
+    (hHF : ∀ j : ℤ, ∀ E ∈ Set.Icc a b, f_branch j E = 0 → f_branch' j E < 0) :
     let δ₀ := 2 * C_I * ℏ ^ 2 / T_min
-    ∃! E_star : ℝ, E_star ∈ Set.Icc (E₀ - δ₀) (E₀ + δ₀) ∧
-      ∃ k : ℤ, I_hbar E_star = 2 * Real.pi * ℏ * (k : ℝ) := by
+    (∀ (n : ℤ) (E₀ : ℝ),
+      I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2) →
+      a ≤ E₀ - δ₀ → E₀ + δ₀ ≤ b →
+      ∃! E_star : ℝ, E_star ∈ Set.Icc (E₀ - δ₀) (E₀ + δ₀) ∧
+        ∃ k : ℤ, I_hbar E_star = 2 * Real.pi * ℏ * (k : ℝ)) ∧
+    (∀ (n : ℤ) (E' : ℝ),
+      I_hbar E' = 2 * Real.pi * ℏ * ((n : ℝ) + 1) →
+      a ≤ E' - δ₀ → E' + δ₀ ≤ b →
+      ∃ E₀ ∈ Set.Icc (E' - δ₀) (E' + δ₀),
+        I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2)) := by
+  intro δ₀
   -- Step 1: Constant integer shift `m_L` from Lemma 6(b) (NO global monotonicity!)
   rcases lem_labels_part_b hab hℏ I_hbar θp θm θG hContI hContGp hContGm hStrict hShift hCong
     with ⟨m_L, hm_L⟩
@@ -429,9 +439,14 @@ theorem thm_levels_crossed_one_to_one
     have hz2 := hOsc (k - m_L) E₂ hE₂ hΔ2
     exact strictly_neg_deriv_at_zeros_at_most_one_zero (f_branch (k - m_L)) (f_branch' (k - m_L))
       (hDeriv (k - m_L)) (hHF (k - m_L)) hE₁ hE₂ hz1 hz2
-  -- Step 3: Transfer to one-to-one `O(ℏ²)` spectral approximation via Lemma 1!
-  exact lem_levels_action_one_to_one hℏ hC hT hTup I₁ I_hbar hContI hApprox hRateLo hRateHi
-    hOnce hSep n E₀ hE₀_rule hL hR
+  -- Step 3: Two-way transfer to one-to-one `O(ℏ²)` spectral approximation via Lemma 1!
+  refine ⟨?_, ?_⟩
+  · intro n E₀ hE₀_rule hL hR
+    exact lem_levels_action_one_to_one hℏ hC hT hTup I₁ I_hbar hContI hApprox hRateLo hRateHi
+      hOnce hSep n E₀ hE₀_rule hL hR
+  · intro n E' hE'_quant hL hR
+    exact lem_levels_action_backward hℏ hC hT I₁ I_hbar hCont₁ hApprox hRateLo
+      n E' hE'_quant hL hR
 
 /-! ### Part 4: Theorem 4 (`thm:levels_grav`) — Corrected `ν^{±1/2}` Kernel Bijection & Weyl Identity -/
 
@@ -455,7 +470,9 @@ theorem grav_unweighted_weyl_form_identity
     (Q Q_adj N Ninv g g_inv U_op : H →ₗ[ℂ] H)
     (hQ_adj : ∀ x y : H, inner ℂ (Q x) y = inner ℂ x (Q_adj y))
     (hNNinv : ∀ x : H, Ninv (N x) = x)
+    (hNinvN : ∀ x : H, N (Ninv x) = x)
     (hgginv : ∀ x : H, g (g_inv x) = x)
+    (hginvg : ∀ x : H, g_inv (g x) = x)
     (c : ℝ)
     (u d r₁ r₂ : H)
     (hr₁ : r₁ = -(N (U_op (N u))) + (c : ℂ) • (N (Q_adj (N d))))
@@ -465,7 +482,18 @@ theorem grav_unweighted_weyl_form_identity
     (Ninv r₁ = -(U_op F) + (c : ℂ) • Q_adj G) ∧
     (G = (c : ℂ) • g (Q F) - g (Ninv r₂)) ∧
     ((c : ℂ) ^ 2 * inner ℂ (Q F) (g (Q F)) - inner ℂ F (U_op F) =
-      inner ℂ F (Ninv r₁) + (c : ℂ) * inner ℂ (Q F) (g (Ninv r₂))) := by
+      inner ℂ F (Ninv r₁) + (c : ℂ) * inner ℂ (Q F) (g (Ninv r₂))) ∧
+    -- Forward kernel implication: `r₁ = 0 ∧ r₂ = 0 → F ∈ ker(c² Q_adj g Q - U_op)` and `G = c g (Q F)`
+    ((r₁ = 0 ∧ r₂ = 0) →
+      (c : ℂ) ^ 2 • Q_adj (g (Q F)) - U_op F = 0 ∧ G = (c : ℂ) • g (Q F)) ∧
+    -- Reverse kernel implication: every `F₀ ∈ ker(c² Q_adj g Q - U_op)` lifts via
+    -- `(u₀, d₀) = (Ninv F₀, c Ninv (g (Q F₀)))` into `ker(H_unweighted - E)`!
+    (∀ F₀ : H, (c : ℂ) ^ 2 • Q_adj (g (Q F₀)) - U_op F₀ = 0 →
+      let u₀ := Ninv F₀
+      let d₀ := (c : ℂ) • Ninv (g (Q F₀))
+      (-(N (U_op (N u₀))) + (c : ℂ) • (N (Q_adj (N d₀))) = 0) ∧
+      ((c : ℂ) • (N (Q (N u₀))) - N (g_inv (N d₀)) = 0) ∧
+      (N u₀ = F₀)) := by
   intro F G
   have h1 : Ninv r₁ = -(U_op F) + (c : ℂ) • Q_adj G := by
     rw [hr₁, map_add, map_neg, map_smul, hNNinv, hNNinv]
@@ -477,18 +505,38 @@ theorem grav_unweighted_weyl_form_identity
     -- hg : g (Ninv r₂) = c • g (Q F) - G
     calc G = (c : ℂ) • g (Q F) - ((c : ℂ) • g (Q F) - G) := by abel
       _ = (c : ℂ) • g (Q F) - g (Ninv r₂) := by rw [← hg]
-  refine ⟨h1, h2, ?_⟩
-  have hinner1 : inner ℂ F (Ninv r₁) = -inner ℂ F (U_op F) + (c : ℂ) * inner ℂ (Q F) G := by
-    rw [h1, inner_add_right, inner_neg_right, inner_smul_right, hQ_adj]
-  rw [hinner1, h2, inner_sub_right, inner_smul_right]
-  ring
+  refine ⟨h1, h2, ?_, ?_, ?_⟩
+  · have hinner1 : inner ℂ F (Ninv r₁) = -inner ℂ F (U_op F) + (c : ℂ) * inner ℂ (Q F) G := by
+      rw [h1, inner_add_right, inner_neg_right, inner_smul_right, hQ_adj]
+    rw [hinner1, h2, inner_sub_right, inner_smul_right]
+    ring
+  · rintro ⟨hr10, hr20⟩
+    have hG : G = (c : ℂ) • g (Q F) := by rw [h2, hr20, map_zero, map_zero, sub_zero]
+    have hK : (c : ℂ) ^ 2 • Q_adj (g (Q F)) - U_op F = 0 := by
+      have h10 := h1
+      rw [hr10, map_zero, hG, map_smul, smul_smul, ← sq] at h10
+      calc (c : ℂ) ^ 2 • Q_adj (g (Q F)) - U_op F
+          = -(U_op F) + (c : ℂ) ^ 2 • Q_adj (g (Q F)) := by abel
+        _ = 0 := h10.symm
+    exact ⟨hK, hG⟩
+  · intro F₀ hK₀ u₀ d₀
+    have hNu : N u₀ = F₀ := hNinvN F₀
+    have hNd : N d₀ = (c : ℂ) • g (Q F₀) := by
+      simp only [d₀, map_smul, hNinvN]
+    refine ⟨?_, ?_, hNu⟩
+    · rw [hNu, hNd, map_smul, map_smul, smul_smul, ← sq]
+      have hcomb : -(N (U_op F₀)) + (c : ℂ) ^ 2 • N (Q_adj (g (Q F₀))) =
+          N ((c : ℂ) ^ 2 • Q_adj (g (Q F₀)) - U_op F₀) := by
+        rw [map_sub, map_smul]; abel
+      rw [hcomb, hK₀, map_zero]
+    · rw [hNu, hNd, map_smul, hginvg, map_smul, sub_self]
 
 end GravRescaling
 
 /-! ### Part 5: Master Monotone Assembly for Theorems 1, 2, and 4 (`thm:levels_B`, `thm:levels_V`, `thm:levels_grav`) -/
 
 /-- Structured matching package representing the output of Olver's uniform Airy matching
-(Prop. 5 + Lemma 7) for a monotone scalar reduction `K(E) = c² Q_s† g Q_s - U` on `J = [a, b]`.
+(Prop. 8 `prop:matching` + Lemma 7) for a monotone scalar reduction `K(E) = c² Q_s† g Q_s - U` on `J = [a, b]`.
 Parameterizing by this structure keeps the entire Lean formalization 100% free of global axioms! -/
 structure MonotoneScalarMatchingData (a b ℏ C_I T_min T_up : ℝ) where
   I₁ : ℝ → ℝ
@@ -496,6 +544,7 @@ structure MonotoneScalarMatchingData (a b ℏ C_I T_min T_up : ℝ) where
   θp : ℝ → ℝ
   θm : ℝ → ℝ
   θG : ℝ → ℝ → ℝ
+  hCont₁ : ContinuousOn I₁ (Set.Icc a b)
   hContI : ContinuousOn I_hbar (Set.Icc a b)
   hApprox : ∀ E ∈ Set.Icc a b, |I_hbar E - I₁ E - Real.pi * ℏ| ≤ C_I * ℏ ^ 2
   hRateLo : ∀ E₁ ∈ Set.Icc a b, ∀ E₂ ∈ Set.Icc a b, E₁ ≤ E₂ →
@@ -511,25 +560,39 @@ structure MonotoneScalarMatchingData (a b ℏ C_I T_min T_up : ℝ) where
   /-- Strictly increasing Sturm angle difference `Δ_θ = θ_- - θ_+` (from Lemma 5 + Lemma 8) -/
   hSturmMono : StrictMonoOn (fun E => θm E - θp E) (Set.Icc a b)
 
-/-- **Master One-to-One Theorem for Theorems 1 (`thm:levels_B`), 2 (`thm:levels_V`), and 4 (`thm:levels_grav`)**:
-From any `MonotoneScalarMatchingData` with `2 δ₀ < 2π ℏ / T_up`, every Bohr--Sommerfeld solution
-`E₀ ∈ [a + δ₀, b - δ₀]` has a **UNIQUE** nearby exact eigenvalue `E_star ∈ [E₀ - δ₀, E₀ + δ₀]`! -/
+/-- **Master Two-Way One-to-One Theorem for Theorems 1 (`thm:levels_B`), 2 (`thm:levels_V`),
+and 4 (`thm:levels_grav`)**:
+From any `MonotoneScalarMatchingData` with `2 δ₀ < 2π ℏ / T_up`:
+1. Forward uniqueness: every Bohr--Sommerfeld solution `E₀ ∈ [a + δ₀, b - δ₀]` has a **UNIQUE**
+   nearby exact eigenvalue `E_star ∈ [E₀ - δ₀, E₀ + δ₀]`;
+2. Backward coverage: every quantized level `E' ∈ [a + δ₀, b - δ₀]` with `I_hbar(E') = 2π ℏ (n + 1)`
+   lies within `δ₀` of a Bohr--Sommerfeld solution `E₀` with `I₁(E₀) = 2π ℏ (n + 1/2)`! -/
 theorem thm_levels_monotone_one_to_one
     {a b ℏ C_I T_min T_up : ℝ} (hab : a ≤ b)
     (hℏ : 0 < ℏ) (hC : 0 ≤ C_I) (hT : 0 < T_min) (hTup : 0 < T_up)
     (D : MonotoneScalarMatchingData a b ℏ C_I T_min T_up)
-    (hSep : 2 * (2 * C_I * ℏ ^ 2 / T_min) < 2 * Real.pi * ℏ / T_up)
-    (n : ℤ) (E₀ : ℝ)
-    (hE₀_rule : D.I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2))
-    (hL : a ≤ E₀ - 2 * C_I * ℏ ^ 2 / T_min)
-    (hR : E₀ + 2 * C_I * ℏ ^ 2 / T_min ≤ b) :
+    (hSep : 2 * (2 * C_I * ℏ ^ 2 / T_min) < 2 * Real.pi * ℏ / T_up) :
     let δ₀ := 2 * C_I * ℏ ^ 2 / T_min
-    ∃! E_star : ℝ, E_star ∈ Set.Icc (E₀ - δ₀) (E₀ + δ₀) ∧
-      ∃ k : ℤ, D.I_hbar E_star = 2 * Real.pi * ℏ * (k : ℝ) := by
+    (∀ (n : ℤ) (E₀ : ℝ),
+      D.I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2) →
+      a ≤ E₀ - δ₀ → E₀ + δ₀ ≤ b →
+      ∃! E_star : ℝ, E_star ∈ Set.Icc (E₀ - δ₀) (E₀ + δ₀) ∧
+        ∃ k : ℤ, D.I_hbar E_star = 2 * Real.pi * ℏ * (k : ℝ)) ∧
+    (∀ (n : ℤ) (E' : ℝ),
+      D.I_hbar E' = 2 * Real.pi * ℏ * ((n : ℝ) + 1) →
+      a ≤ E' - δ₀ → E' + δ₀ ≤ b →
+      ∃ E₀ ∈ Set.Icc (E' - δ₀) (E' + δ₀),
+        D.I₁ E₀ = 2 * Real.pi * ℏ * ((n : ℝ) + 1 / 2)) := by
+  intro δ₀
   rcases lem_labels_part_b hab hℏ D.I_hbar D.θp D.θm D.θG
       D.hContI D.hContGp D.hContGm D.hStrict D.hShift D.hCong with ⟨m_L, hm_L⟩
   have hOnce := lem_labels_part_c D.I_hbar (fun E => D.θm E - D.θp E) m_L hm_L D.hSturmMono
-  exact lem_levels_action_one_to_one hℏ hC hT hTup D.I₁ D.I_hbar
-    D.hContI D.hApprox D.hRateLo D.hRateHi hOnce hSep n E₀ hE₀_rule hL hR
+  refine ⟨?_, ?_⟩
+  · intro n E₀ hE₀_rule hL hR
+    exact lem_levels_action_one_to_one hℏ hC hT hTup D.I₁ D.I_hbar
+      D.hContI D.hApprox D.hRateLo D.hRateHi hOnce hSep n E₀ hE₀_rule hL hR
+  · intro n E' hE'_quant hL hR
+    exact lem_levels_action_backward hℏ hC hT D.I₁ D.I_hbar
+      D.hCont₁ D.hApprox D.hRateLo n E' hE'_quant hL hR
 
 end SGM.Semiclassical

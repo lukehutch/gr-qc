@@ -4,10 +4,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
 # Finite-Patch Raychaudhuri Control, Fixed-Volume MVEH Equilibrium & Hubble-Sphere Horizon Bridge
-(`papers/sgm_horizons.tex` — `thm:finite_patch_clausius`, `thm:mveh_causal_diamond`,
+(`04_planck_to_hubble/sgm_horizons_full.tex` — `thm:finite_patch_clausius`, `thm:mveh_causal_diamond`,
 `thm:hubble_horizon_identities`, `thm:dual_uv_ir_holder`, `prop:conditional_em_bridge`)
 
-Formalizes Sections III and IV of `papers/sgm_horizons.tex`:
+Formalizes Sections III and IV of `04_planck_to_hubble/sgm_horizons_full.tex`:
 1. **Constant-Ricci Null Raychaudhuri Benchmark & Finite-Patch Clausius Mismatch
    (`thm:finite_patch_clausius`, `eq:raychaudhuri_exact_benchmark`, `eq:finite_patch_mismatch`)**:
    - Genuine `HasDerivAt` proof that `θ(lam) = 2 b tan(b (lam0 - lam))` satisfies the nonlinear null

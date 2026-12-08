@@ -17,13 +17,14 @@ Formalizes:
   normed algebra `A` (including `H →L[ℂ] H`) whenever `ε = (c ‖P‖ + ‖G‖ + ‖V‖)/(m c²) < 1`,
   yielding a unique fixed point `R` with `‖R‖ ≤ ε` solving the exact operator Riccati equation.
 - `eq:pure_square`: Exact commuting / free-particle Riccati solution `r = c p / (M + √(M² + c² p²))`.
-- `eq:rotation`: Exact block unitarity `U* U = I` and exact off-diagonal annihilation
-  `U H U* = diag(h_hat, h_minus)` of the Eriksen transformation, plus `Re U ≥ 1/√2`.
-- `eq:lyapunov_coercive` & `eq:lyapunov_gap` (`prop:unitary_norm`(b), App. A.8):
+- `eq:rotation`: Exact block unitarity `U* U = I`, `U U* = I`, exact off-diagonal annihilation
+  and diagonal block formulas `U H U* = diag(h_hat, h_minus)` of the Eriksen transformation, plus
+  the real-part lower bound `Re ⟨Ψ, U Ψ⟩ ≥ (1/√2) ‖Ψ‖²` when `S, T ≥ 1/√2`.
+- `eq:lyapunov_coercive` (`prop:unitary_norm`(b), App. A.8):
   **Unbounded-`P` Lyapunov coercivity**: for ANY symmetric linear operator `P : H →ₗ[ℂ] H`
   (no norm bound!), `Re ⟨β Ψ, (H - V₀) Ψ⟩ = Re ⟨u, A u⟩ + Re ⟨w, (-D) w⟩ ≥ δ (‖u‖² + ‖w‖²)`,
-  giving the spectral gap `‖(H - V₀) Ψ‖ ≥ δ ‖Ψ‖` and strict positive-energy graph contraction
-  `‖w‖ < ‖u‖` (`‖R u‖ < ‖u‖`) independent of `‖P‖`.
+  giving the spectral gap `‖(H - V₀) Ψ‖ ≥ δ ‖Ψ‖` and strict single-eigenstate positive-energy
+  graph contraction `‖w‖ < ‖u‖` independent of `‖P‖`.
 - `prop:unitary_norm`(a) (`eq:unitary_inner_product`): Exact inner-product conservation
   `d/dt ⟨χ₁(t), χ₂(t)⟩ = 0` under Hermitian generator `ω̂`.
 - `prop:causal_lapse_gap`(iv): Uniform-lapse coordinate gap scaling `2 α₀ m c²` and explicit
@@ -279,7 +280,8 @@ given `R` solving the Riccati equation and self-adjoint `S, T` satisfying
 `S (1 + R* R) S = 1`, `T (1 + R R*) T = 1`, `T R = R S`, `S R* = R* T`:
 1. `U` is fully unitary: `Uᴴ * U = 1` (all 4 blocks) AND `U * Uᴴ = 1` (all 4 blocks);
 2. `U * H_mat * Uᴴ` has identically vanishing `(1, 0)` and `(0, 1)` off-diagonal blocks
-   (exact decoupling!). -/
+   AND exact diagonal blocks `S (1 + R* R) (M + V + G + c P R) S = S⁻¹ (M + V + G + c P R) S`
+   and `T (1 + R R*) (-M + V - G - c P R*) T = T⁻¹ (-M + V - G - c P R*) T` (exact decoupling!). -/
 theorem eriksen_block_decoupling
     {A : Type*} [Ring A] [StarRing A]
     (M c : A) (P G V R S T : A)
@@ -303,7 +305,12 @@ theorem eriksen_block_decoupling
     (U * U.conjTranspose = 1) ∧
     -- (2) Both off-diagonal blocks of `U * H_mat * Uᴴ` vanish identically:
     ((U * H_mat * U.conjTranspose) 1 0 = 0) ∧
-    ((U * H_mat * U.conjTranspose) 0 1 = 0) := by
+    ((U * H_mat * U.conjTranspose) 0 1 = 0) ∧
+    -- (3) Exact diagonal blocks `h_hat` and `h_minus`:
+    ((U * H_mat * U.conjTranspose) 0 0 =
+      S * (1 + star R * R) * (M + V + G + c * P * R) * S) ∧
+    ((U * H_mat * U.conjTranspose) 1 1 =
+      T * (1 + R * star R) * (-M + V - G - c * P * star R) * T) := by
   intro U H_mat
   -- First derive the adjoint Riccati equation by taking `star` of `hRicc`
   have hRicc_star : c * P + star R * (-M + V - G) = (M + V + G + star R * (c * P)) * star R := by
@@ -316,7 +323,7 @@ theorem eriksen_block_decoupling
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [U, Matrix.conjTranspose_apply, star_neg, star_mul, hS_sa, hT_sa]
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1a) `Uᴴ * U = 1` (all 4 blocks):
     rw [hUct]
     ext i j
@@ -401,8 +408,68 @@ theorem eriksen_block_decoupling
         = S * ((H12 - H11 * star R) + star R * (-H21 * star R + H22)) * T := by noncomm_ring
       _ = S * 0 * T := by rw [hstep_star]; simp
       _ = 0 := by simp
+  · -- (3a) Diagonal `(0, 0)` block: `S (1 + R* R) (H11 + H12 R) S`
+    rw [hUct]
+    simp only [U, H_mat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+    set H11 := M + V + G
+    set H12 := c * P
+    set H21 := c * P
+    set H22 := -M + V - G
+    have hstep : H21 + H22 * R = R * (H11 + H12 * R) := by
+      simpa [H11, H12, H21, H22, mul_assoc] using hRicc
+    calc (S * H11 + S * star R * H21) * S + (S * H12 + S * star R * H22) * (R * S)
+        = S * ((H11 + H12 * R) + star R * (H21 + H22 * R)) * S := by noncomm_ring
+      _ = S * ((H11 + H12 * R) + star R * (R * (H11 + H12 * R))) * S := by rw [hstep]
+      _ = S * (1 + star R * R) * (H11 + H12 * R) * S := by noncomm_ring
+  · -- (3b) Diagonal `(1, 1)` block: `T (1 + R R*) (H22 - H12 R*) T`
+    rw [hUct]
+    simp only [U, H_mat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+    set H11 := M + V + G
+    set H12 := c * P
+    set H21 := c * P
+    set H22 := -M + V - G
+    have hstep_star : H11 * star R - H12 = star R * (H22 - H21 * star R) := by
+      have h1 : H12 + star R * H22 = H11 * star R + star R * H21 * star R := by
+        simpa [H11, H12, H21, H22, add_mul, mul_assoc] using hRicc_star
+      calc H11 * star R - H12
+          = (H11 * star R + star R * H21 * star R) - H12 - star R * H21 * star R := by abel
+        _ = (H12 + star R * H22) - H12 - star R * H21 * star R := by rw [← h1]
+        _ = star R * (H22 - H21 * star R) := by noncomm_ring
+    calc (-(T * R) * H11 + T * H21) * -(star R * T) + (-(T * R) * H12 + T * H22) * T
+        = T * (R * (H11 * star R - H12) + (H22 - H21 * star R)) * T := by noncomm_ring
+      _ = T * (R * (star R * (H22 - H21 * star R)) + (H22 - H21 * star R)) * T := by rw [hstep_star]
+      _ = T * (1 + R * star R) * (H22 - H21 * star R) * T := by noncomm_ring
 
-/-! ### Part 4: Unbounded-`P` Lyapunov Coercivity & Spectral Gap (`eq:lyapunov_coercive`, `eq:lyapunov_gap`) -/
+/-- `sgm_wavefn.tex` Eq. `eq:rotation` (`Re U ≥ 1/√2`):
+When the off-diagonal blocks of `U = !![S, B; -B*, T]` are skew-adjoint (`⟨u, B w⟩ = ⟨B* u, w⟩`)
+and the diagonal positive operators satisfy `Re ⟨u, S u⟩ ≥ (1/√2) ‖u‖²`,
+`Re ⟨w, T w⟩ ≥ (1/√2) ‖w‖²` (corresponding to `S = (1 + R* R)^{-1/2} ≥ 1/√2` for `‖R‖ ≤ 1`),
+the off-diagonal real parts cancel identically and `Re ⟨Ψ, U Ψ⟩ ≥ (1/√2) (‖u‖² + ‖w‖²)`. -/
+theorem eriksen_real_part_lower_bound
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (S T B B_adj : H →ₗ[ℂ] H)
+    (hBadj : ∀ u w : H, inner ℂ u (B w) = inner ℂ (B_adj u) w)
+    (hS_lb : ∀ u : H, (1 / Real.sqrt 2) * ‖u‖ ^ 2 ≤ (inner ℂ u (S u)).re)
+    (hT_lb : ∀ w : H, (1 / Real.sqrt 2) * ‖w‖ ^ 2 ≤ (inner ℂ w (T w)).re)
+    (u w : H) :
+    (1 / Real.sqrt 2) * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      (inner ℂ u (S u + B w) + inner ℂ w (-(B_adj u) + T w)).re := by
+  have hcancel : (inner ℂ u (B w) - inner ℂ w (B_adj u)).re = 0 := by
+    have hconj : inner ℂ w (B_adj u) = starRingEnd ℂ (inner ℂ u (B w)) := by
+      rw [hBadj u w, inner_conj_symm]
+    rw [hconj, Complex.sub_re, Complex.conj_re, sub_self]
+  have hexp :
+      (inner ℂ u (S u + B w) + inner ℂ w (-(B_adj u) + T w)).re =
+        (inner ℂ u (S u)).re + (inner ℂ w (T w)).re +
+        (inner ℂ u (B w) - inner ℂ w (B_adj u)).re := by
+    simp only [inner_add_right, inner_neg_right, Complex.add_re, Complex.sub_re, Complex.neg_re]
+    ring
+  rw [hexp, hcancel, add_zero]
+  nlinarith [hS_lb u, hT_lb w]
+
+/-! ### Part 4: Unbounded-`P` Lyapunov Coercivity & Spectral Gap (`eq:lyapunov_coercive`, `prop:unitary_norm`(b)) -/
 
 section UnboundedLyapunov
 
@@ -446,7 +513,7 @@ theorem unbounded_P_lyapunov_coercivity
   rw [hexpand, symmetric_offdiag_re_cancel P hP c u w, add_zero]
   nlinarith [hA u, hD w]
 
-/-- `sgm_wavefn.tex` App. A.8 Eq. `eq:lyapunov_gap`:
+/-- `sgm_wavefn.tex` App. A.8 (`prop:unitary_norm`(b), Lyapunov spectral gap):
 From `unbounded_P_lyapunov_coercivity`, the operator `(H - V₀)` has a uniform spectral gap
 `‖(H - V₀)(u, w)‖² ≥ δ² (‖u‖² + ‖w‖²)` completely independent of `‖P‖`! -/
 theorem unbounded_P_spectral_gap
@@ -486,11 +553,10 @@ theorem unbounded_P_spectral_gap
       lt_of_le_of_ne (by positivity) (Ne.symm hzero)
     exact le_of_mul_le_mul_right h4 hpos
 
-/-- **Unbounded-`P` Graph Contraction (`‖w‖ < ‖u‖`)**:
+/-- **Unbounded-`P` Single-Eigenstate Graph Contraction (`‖w‖ < ‖u‖`)**:
 For any nonzero eigenstate `(u, w)` of `H` with eigenvalue `E > V₀` (so `hu = (E - V₀) u`,
 `hw = (E - V₀) w`), Lyapunov coercivity forces `(E - V₀)(‖u‖² - ‖w‖²) ≥ δ(‖u‖² + ‖w‖²) > 0`,
-hence `‖w‖ < ‖u‖` (the positive-energy graph map `R : u ↦ w` is a strict contraction
-for arbitrary unbounded symmetric `P`!). -/
+hence `‖w‖ < ‖u‖` for every positive-energy eigenstate independent of `‖P‖`! -/
 theorem unbounded_P_graph_contraction
     (P A D : H →ₗ[ℂ] H)
     (hP : ∀ x y : H, inner ℂ x (P y) = inner ℂ (P x) y)

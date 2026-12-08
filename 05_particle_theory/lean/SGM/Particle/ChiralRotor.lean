@@ -1,13 +1,14 @@
 import SGM.Algebra.QuaternionSpinor
 import SGM.Algebra.WeylUniqueness
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
 /-!
 # Polar Quaternionic Chiral Rotor, Double-Frequency Frame, Yvon--Takabayasi Invariants,
 # Majorana Obstructions, and Composite Binding-Energy Equivalence (`m_g = m_i`)
-(`papers/sgm_particle.tex` — `thm:bichiral_rotor`, `thm:majorana_taxonomy`,
+(`05_particle_theory/sgm_particle_full.tex` — `thm:bichiral_rotor`, `thm:majorana_taxonomy`,
 `thm:composite_virial`)
 
 Formalizes:
@@ -233,24 +234,46 @@ theorem chiral_rotor_double_frequency (R₀ : Quat) (ω t : ℝ) :
 
 /-! ### Part 2: Chiral Mass-Oscillation Invariants & Exact Yvon--Takabayasi / Fierz Identities -/
 
-/-- **Chiral Mass-Oscillation (Zitterbewegung) Invariant Theorem**:
-For a rest-frame Dirac superposition of positive- and negative-frequency eigenstates
-`φ₊(t) = φ₊₀ * rightPhase (ω₀ t)` and `φ₋(t) = φ₋₀ * rightPhase (-ω₀ t)`, the chiral components
-`φ_R(t) = (φ₊(t) + φ₋(t)) / √2` and `φ_L(t) = (φ₊(t) - φ₋(t)) / √2` satisfy:
+/-- **Chiral Mass-Oscillation (Zitterbewegung) Invariant & Rest-ODE Theorem
+(`thm:bichiral_rotor`(iii), `eq:rest_chiral_ode`, `eq:chiral_osc_sol`, `eq:chiral_osc_dens`)**:
+In the canonical chiral convention `φ_R = ψ_R`, `φ_L = -ψ_L` (where positive-energy rest states
+obey `φ_L = -φ_R` with `S_D = +2 |φ_R|² > 0` and negative-energy rest states obey `φ_L = +φ_R`),
+a general rest-frame Dirac superposition of positive- and negative-frequency eigenstates
+`φ₊(t) = φ₊₀ * rightPhase (ω₀ t)` and `φ₋(t) = φ₋₀ * rightPhase (-ω₀ t)` has chiral components
+`φ_R(t) = (φ₊(t) + φ₋(t)) / √2` and `φ_L(t) = (φ₋(t) - φ₊(t)) / √2`, satisfying:
 1. Total probability density `|φ_R(t)|² + |φ_L(t)|² = |φ₊₀|² + |φ₋₀|²` is conserved;
-2. Chiral imbalance `|φ_R(t)|² - |φ_L(t)|²` oscillates at the exact Zitterbewegung double frequency
-   `2 ω₀`: `2 q₀ cos(2 ω₀ t) + 2 q₃ sin(2 ω₀ t)` where `q = star φ₊₀ * φ₋₀`! -/
+2. Chiral imbalance `|φ_R(t)|² - |φ_L(t)|²` oscillates at exact Zitterbewegung double frequency
+   `2 ω₀`: `2 q₀ cos(2 ω₀ t) + 2 q₃ sin(2 ω₀ t)` where `q = star φ₊₀ * φ₋₀`;
+3. Pure positive-energy rest state (`φ₋₀ = 0`) satisfies `φ_L = -φ_R` and `S_D = +2 |φ_R|²`;
+4. Pure right-chiral initial state (`φ₊₀ = φ₋₀ = φ₀ / √2`) reproduces exact `eq:chiral_osc_sol`:
+   `φ_R(t) = φ₀ cos(ω₀ t)` and `φ_L(t) = -φ₀ e₃ sin(ω₀ t)`;
+5. Componentwise `HasDerivAt` proof of the exact coupled rest-frame chiral ODE `eq:rest_chiral_ode`:
+   `∂_t φ_R = -ω₀ φ_L e₃` and `∂_t φ_L = -ω₀ φ_R e₃` for ALL `φ₊₀, φ₋₀ : Quat`! -/
 theorem chiral_mass_oscillation_invariants (φp φm : Quat) (ω₀ t : ℝ) :
     let invs2 : ℝ := (Real.sqrt 2)⁻¹
-    let φpt := φp * rightPhase (ω₀ * t)
-    let φmt := φm * rightPhase (-(ω₀ * t))
-    let φR := invs2 • (φpt + φmt)
-    let φL := invs2 • (φpt - φmt)
+    let φRFn : ℝ → Quat := fun s => invs2 • (φp * rightPhase (ω₀ * s) + φm * rightPhase (-(ω₀ * s)))
+    let φLFn : ℝ → Quat := fun s => invs2 • (φm * rightPhase (-(ω₀ * s)) - φp * rightPhase (ω₀ * s))
+    let φR := φRFn t
+    let φL := φLFn t
     let q := star φp * φm
     (qNormSq φR + qNormSq φL = qNormSq φp + qNormSq φm) ∧
     (qNormSq φR - qNormSq φL =
-      2 * q.re * Real.cos (2 * ω₀ * t) + 2 * q.imK * Real.sin (2 * ω₀ * t)) := by
-  intro invs2 φpt φmt φR φL q
+      2 * q.re * Real.cos (2 * ω₀ * t) + 2 * q.imK * Real.sin (2 * ω₀ * t)) ∧
+    (φm = 0 → φL = -φR ∧ -2 * (star φL * φR).re = 2 * qNormSq φR) ∧
+    (φp = φm →
+      let φ0 := Real.sqrt 2 • φp
+      φR = Real.cos (ω₀ * t) • φ0 ∧ φL = (-Real.sin (ω₀ * t)) • (φ0 * e3)) ∧
+    (HasDerivAt (fun s => (φRFn s).re) (-(ω₀) • (φL * e3)).re t ∧
+     HasDerivAt (fun s => (φRFn s).imI) (-(ω₀) • (φL * e3)).imI t ∧
+     HasDerivAt (fun s => (φRFn s).imJ) (-(ω₀) • (φL * e3)).imJ t ∧
+     HasDerivAt (fun s => (φRFn s).imK) (-(ω₀) • (φL * e3)).imK t ∧
+     HasDerivAt (fun s => (φLFn s).re) (-(ω₀) • (φR * e3)).re t ∧
+     HasDerivAt (fun s => (φLFn s).imI) (-(ω₀) • (φR * e3)).imI t ∧
+     HasDerivAt (fun s => (φLFn s).imJ) (-(ω₀) • (φR * e3)).imJ t ∧
+     HasDerivAt (fun s => (φLFn s).imK) (-(ω₀) • (φR * e3)).imK t) := by
+  intro invs2 φRFn φLFn φR φL q
+  set φpt : Quat := φp * rightPhase (ω₀ * t)
+  set φmt : Quat := φm * rightPhase (-(ω₀ * t))
   have hs2 : invs2 ^ 2 = 1 / 2 := by
     simp only [invs2, inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
     norm_num
@@ -259,9 +282,9 @@ theorem chiral_mass_oscillation_invariants (φp φm : Quat) (ω₀ t : ℝ) :
     rw [show 2 * ω₀ * t = 2 * (ω₀ * t) by ring, Real.cos_two_mul']
   have hsin2 : Real.sin (2 * ω₀ * t) = 2 * Real.sin (ω₀ * t) * Real.cos (ω₀ * t) := by
     rw [show 2 * ω₀ * t = 2 * (ω₀ * t) by ring, Real.sin_two_mul]
-  have hpara_sum : qNormSq (φpt + φmt) + qNormSq (φpt - φmt) = 2 * (qNormSq φpt + qNormSq φmt) := by
+  have hpara_sum : qNormSq (φpt + φmt) + qNormSq (φmt - φpt) = 2 * (qNormSq φpt + qNormSq φmt) := by
     simp [qNormSq]; ring
-  have hpara_diff : qNormSq (φpt + φmt) - qNormSq (φpt - φmt) = 4 * (star φpt * φmt).re := by
+  have hpara_diff : qNormSq (φpt + φmt) - qNormSq (φmt - φpt) = 4 * (star φpt * φmt).re := by
     simp [qNormSq]; ring
   have hnorm_p : qNormSq φpt = qNormSq φp := by
     have hrp : qNormSq (rightPhase (ω₀ * t)) = 1 := isUnitQuat_rightPhase (ω₀ * t)
@@ -269,8 +292,16 @@ theorem chiral_mass_oscillation_invariants (φp φm : Quat) (ω₀ t : ℝ) :
   have hnorm_m : qNormSq φmt = qNormSq φm := by
     have hrp : qNormSq (rightPhase (-(ω₀ * t))) = 1 := isUnitQuat_rightPhase (-(ω₀ * t))
     simp only [φmt, qNormSq_mul, hrp, mul_one]
-  refine ⟨?_, ?_⟩
-  · simp only [φR, φL, qNormSq_smul, hs2]
+  have hd_cos : HasDerivAt (fun s => Real.cos (ω₀ * s)) (-(ω₀ * Real.sin (ω₀ * t))) t := by
+    have h1 := (Real.hasDerivAt_cos (ω₀ * t)).comp t ((hasDerivAt_id' t).const_mul ω₀)
+    exact h1.congr_deriv (by ring)
+  have hd_sin : HasDerivAt (fun s => Real.sin (ω₀ * s)) (ω₀ * Real.cos (ω₀ * t)) t := by
+    have h1 := (Real.hasDerivAt_sin (ω₀ * t)).comp t ((hasDerivAt_id' t).const_mul ω₀)
+    exact h1.congr_deriv (by ring)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have hR_eq : φR = invs2 • (φpt + φmt) := rfl
+    have hL_eq : φL = invs2 • (φmt - φpt) := rfl
+    rw [hR_eq, hL_eq, qNormSq_smul, qNormSq_smul, hs2]
     linarith [hpara_sum, hnorm_p, hnorm_m]
   · have hcross : (star φpt * φmt).re =
         q.re * Real.cos (2 * ω₀ * t) + q.imK * Real.sin (2 * ω₀ * t) := by
@@ -280,8 +311,88 @@ theorem chiral_mass_oscillation_invariants (φp φm : Quat) (ω₀ t : ℝ) :
         QuaternionAlgebra.re_star, QuaternionAlgebra.imI_star,
         QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]
       ring
-    simp only [φR, φL, qNormSq_smul, hs2]
+    have hR_eq : φR = invs2 • (φpt + φmt) := rfl
+    have hL_eq : φL = invs2 • (φmt - φpt) := rfl
+    rw [hR_eq, hL_eq, qNormSq_smul, qNormSq_smul, hs2]
     linarith [hpara_diff, hcross]
+  · intro hm0
+    have hL : φL = -φR := by
+      simp only [φR, φL, φRFn, φLFn, hm0, zero_mul, add_zero, zero_sub, smul_neg]
+    refine ⟨hL, ?_⟩
+    rw [hL]
+    simp [qNormSq]; ring
+  · intro hpm
+    have hinv_s2 : invs2 * 2 = Real.sqrt 2 := by
+      have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+      have hne : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+      simp only [invs2]
+      field_simp [hne]
+      linarith
+    dsimp only
+    constructor
+    · ext
+      · simp only [φR, φRFn, hpm, rightPhase, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.re_add, QuaternionAlgebra.re_mul, smul_eq_mul]
+        linear_combination (Real.cos (ω₀ * t) * φm.re) * hinv_s2
+      · simp only [φR, φRFn, hpm, rightPhase, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_mul, smul_eq_mul]
+        linear_combination (Real.cos (ω₀ * t) * φm.imI) * hinv_s2
+      · simp only [φR, φRFn, hpm, rightPhase, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imJ_mul, smul_eq_mul]
+        linear_combination (Real.cos (ω₀ * t) * φm.imJ) * hinv_s2
+      · simp only [φR, φRFn, hpm, rightPhase, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.imK_smul, QuaternionAlgebra.imK_add, QuaternionAlgebra.imK_mul, smul_eq_mul]
+        linear_combination (Real.cos (ω₀ * t) * φm.imK) * hinv_s2
+    · ext
+      · simp only [φL, φLFn, hpm, rightPhase, e3, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.re_sub, QuaternionAlgebra.re_mul, smul_eq_mul]
+        linear_combination (Real.sin (ω₀ * t) * φm.imK) * hinv_s2
+      · simp only [φL, φLFn, hpm, rightPhase, e3, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.imI_sub, QuaternionAlgebra.imI_mul, smul_eq_mul]
+        linear_combination (-(Real.sin (ω₀ * t) * φm.imJ)) * hinv_s2
+      · simp only [φL, φLFn, hpm, rightPhase, e3, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imJ_mul, smul_eq_mul]
+        linear_combination (Real.sin (ω₀ * t) * φm.imI) * hinv_s2
+      · simp only [φL, φLFn, hpm, rightPhase, e3, Real.cos_neg, Real.sin_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.imK_sub, QuaternionAlgebra.imK_mul, smul_eq_mul]
+        linear_combination (-(Real.sin (ω₀ * t) * φm.re)) * hinv_s2
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · have h := ((hd_cos.const_mul (φp.re + φm.re)).add (hd_sin.const_mul (φm.imK - φp.imK))).const_mul invs2
+      have hfun : (fun s => (φRFn s).re) = fun s => invs2 * ((φp.re + φm.re) * Real.cos (ω₀ * s) + (φm.imK - φp.imK) * Real.sin (ω₀ * s)) := by
+        funext s; simp [φRFn, rightPhase, Real.cos_neg, Real.sin_neg]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φL, φLFn, rightPhase, e3, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imK_sub]; ring)
+    · have h := ((hd_cos.const_mul (φp.imI + φm.imI)).add (hd_sin.const_mul (φp.imJ - φm.imJ))).const_mul invs2
+      have hfun : (fun s => (φRFn s).imI) = fun s => invs2 * ((φp.imI + φm.imI) * Real.cos (ω₀ * s) + (φp.imJ - φm.imJ) * Real.sin (ω₀ * s)) := by
+        funext s; simp [φRFn, rightPhase, Real.cos_neg, Real.sin_neg]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φL, φLFn, rightPhase, e3, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imJ_sub]; ring)
+    · have h := ((hd_cos.const_mul (φp.imJ + φm.imJ)).add (hd_sin.const_mul (φm.imI - φp.imI))).const_mul invs2
+      have hfun : (fun s => (φRFn s).imJ) = fun s => invs2 * ((φp.imJ + φm.imJ) * Real.cos (ω₀ * s) + (φm.imI - φp.imI) * Real.sin (ω₀ * s)) := by
+        funext s; simp [φRFn, rightPhase, Real.cos_neg, Real.sin_neg]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φL, φLFn, rightPhase, e3, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imI_sub]; ring)
+    · have h := ((hd_cos.const_mul (φp.imK + φm.imK)).add (hd_sin.const_mul (φp.re - φm.re))).const_mul invs2
+      have hfun : (fun s => (φRFn s).imK) = fun s => invs2 * ((φp.imK + φm.imK) * Real.cos (ω₀ * s) + (φp.re - φm.re) * Real.sin (ω₀ * s)) := by
+        funext s; simp [φRFn, rightPhase, Real.cos_neg, Real.sin_neg]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φL, φLFn, rightPhase, e3, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.re_sub]; ring)
+    · have h := ((hd_cos.const_mul (φm.re - φp.re)).add (hd_sin.const_mul (φp.imK + φm.imK))).const_mul invs2
+      have hfun : (fun s => (φLFn s).re) = fun s => invs2 * ((φm.re - φp.re) * Real.cos (ω₀ * s) + (φp.imK + φm.imK) * Real.sin (ω₀ * s)) := by
+        funext s; simp only [φLFn, rightPhase, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.re_smul, QuaternionAlgebra.re_sub, QuaternionAlgebra.re_mul, smul_eq_mul]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φR, φRFn, rightPhase, e3, Real.cos_neg, Real.sin_neg]; ring)
+    · have h := ((hd_cos.const_mul (φm.imI - φp.imI)).add (hd_sin.const_mul (-(φp.imJ + φm.imJ)))).const_mul invs2
+      have hfun : (fun s => (φLFn s).imI) = fun s => invs2 * ((φm.imI - φp.imI) * Real.cos (ω₀ * s) + -(φp.imJ + φm.imJ) * Real.sin (ω₀ * s)) := by
+        funext s; simp only [φLFn, rightPhase, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_sub, QuaternionAlgebra.imI_mul, smul_eq_mul]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φR, φRFn, rightPhase, e3, Real.cos_neg, Real.sin_neg]; ring)
+    · have h := ((hd_cos.const_mul (φm.imJ - φp.imJ)).add (hd_sin.const_mul (φp.imI + φm.imI))).const_mul invs2
+      have hfun : (fun s => (φLFn s).imJ) = fun s => invs2 * ((φm.imJ - φp.imJ) * Real.cos (ω₀ * s) + (φp.imI + φm.imI) * Real.sin (ω₀ * s)) := by
+        funext s; simp only [φLFn, rightPhase, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imJ_mul, smul_eq_mul]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φR, φRFn, rightPhase, e3, Real.cos_neg, Real.sin_neg]; ring)
+    · have h := ((hd_cos.const_mul (φm.imK - φp.imK)).add (hd_sin.const_mul (-(φp.re + φm.re)))).const_mul invs2
+      have hfun : (fun s => (φLFn s).imK) = fun s => invs2 * ((φm.imK - φp.imK) * Real.cos (ω₀ * s) + -(φp.re + φm.re) * Real.sin (ω₀ * s)) := by
+        funext s; simp only [φLFn, rightPhase, Real.cos_neg, Real.sin_neg, QuaternionAlgebra.imK_smul, QuaternionAlgebra.imK_sub, QuaternionAlgebra.imK_mul, smul_eq_mul]; ring
+      rw [hfun]; exact h.congr_deriv (by simp [φR, φRFn, rightPhase, e3, Real.cos_neg, Real.sin_neg]; ring)
 
 /-- Quaternionic Dirac scalar bilinear `S_D = ψ̄ ψ = -2 Sc(star φ_L * φ_R)` in the canonical
 chiral convention `φ_R = ψ_R`, `φ_L = -ψ_L` (so positive-energy rest states `φ_L = -φ_R` have

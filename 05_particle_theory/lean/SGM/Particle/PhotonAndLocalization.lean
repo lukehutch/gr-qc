@@ -10,7 +10,7 @@ import Mathlib.Tactic
 /-!
 # Single-Photon Biquaternionic Helicity, Berry Monopole Curvature,
 # Box-Truncation Trace Distance, Eriksen `4×4` Diagonalization & Zych/Mott Decoherence
-(`papers/sgm_particle.tex` — `thm:photon_biquat`, `thm:localization_duality`(iii),
+(`05_particle_theory/sgm_particle_full.tex` — `thm:photon_biquat`, `thm:localization_duality`(iii),
 `thm:nw_eriksen_tail`(i), `thm:composite_virial`(iii), `thm:mott_tracks`)
 
 Closes `[LEAN-GAP-1]` and `[LEAN-GAP-5]` with genuine, zero-tautology formal proofs:

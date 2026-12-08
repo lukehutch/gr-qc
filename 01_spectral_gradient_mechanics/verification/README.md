@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`01_spectral_gradient_
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`1,015 / 1,015` Checks)
+## 1. Symbolic & Numerical Verification Suite (`1,026 / 1,026` Checks)
 
-Runs [`sgm_check.py`](sgm_check.py) (6,501 lines across 203 blocks covering [`../sgm_full.tex`](../sgm_full.tex) and Supplements S1–S8 in manuscript order, including mandatory negative-control mutants):
+Runs [`sgm_check.py`](sgm_check.py) (6,579 lines across 203 blocks covering [`../sgm_full.tex`](../sgm_full.tex) and Supplements S1–S8 in manuscript order, including mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_check.py
@@ -56,13 +56,13 @@ rm -f "$tmp"
 
 ## 4. Building Paper I PDFs from Source
 
-Builds `sgm_full.tex` (substitute `sgm_medium` or `sgm_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_full.tex` (substitute `sgm_medium` or `sgm_short` for the other editions) using the self-contained bibliography [`../references-sgm.bib`](../references-sgm.bib):
 
 ```bash
 mkdir -p /tmp/latex-build
-BIB="$(realpath ../../bib)"
 (
   cd ..
+  BIB="$PWD"
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_full.tex
   (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_full)
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_full.tex

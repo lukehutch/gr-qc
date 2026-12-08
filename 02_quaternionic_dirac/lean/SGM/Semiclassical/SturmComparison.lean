@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # Prüfer Angle ODE, Sturm Comparison Inequality, Riccati Tail Band Invariance,
 # and Center-Point Wronskian Phase Criterion
-(`sgm_wavefn.tex` App. B: Proposition 5(a), Lemma 5 `lem:sturm`, Lemma 7 Step (5))
+(`sgm_wavefn.tex` App. B: Proposition 8 `prop:matching`(a), Lemma 5 `lem:sturm`, Lemma 7 Step (5))
 
 Formalizes:
 - **Lemma 5 (`lem:sturm`) Prüfer angle ODE**:
@@ -17,7 +17,7 @@ Formalizes:
   Under (S1) `0 < g(E') ≤ g(E)` and `k_S(E') < k_S(E)`, proves
   `b_S ≥ ((k_S - k_S') / ℏ) sin² θ ≥ 0`, strict positivity whenever `sin θ ≠ 0`, and
   `θ' = 1 / (ℏ g) > 0` at every zero of `sin θ` (isolation of zeros).
-- **Proposition 5(a) Riccati tail-band invariance**:
+- **Proposition 8 (`prop:matching`)(a) Riccati tail-band invariance**:
   At `z = ±b_T` (`b_T = ℏ C_T ≤ (1/2) √q`, `|(√q)'| ≤ (1/2) C_T √q`), proves
   `ℏ z'|_{z=+b_T} ≥ b_T √q > 0` and `ℏ z'|_{z=-b_T} ≤ -b_T √q < 0` (backward trapping!).
 - **Lemma 7 Step (5) Wronskian phase criterion**:
@@ -111,9 +111,9 @@ theorem sturm_comparison_source_positivity
     rw [hcos2, hsin0]
     refine ⟨by ring, by positivity⟩
 
-/-! ### Part 2: Proposition 5(a) — Riccati Tail-Band Invariance -/
+/-! ### Part 2: Proposition 8 (`prop:matching`)(a) — Riccati Tail-Band Invariance -/
 
-/-- **Proposition 5(a) (`prop:matching`, Riccati tail-band invariance)**:
+/-- **Proposition 8 (`prop:matching`)(a) (Riccati tail-band invariance)**:
 For the logarithmic-derivative Riccati remainder `ℏ z' = z (2 √q - z) + ℏ s_deriv` on the
 forbidden tail `q > 0` where `|s_deriv| ≤ (1/2) C_T √q` and `b_T = ℏ C_T ≤ (1/2) √q`:
 1. At the upper boundary `z = +b_T`, `ℏ z' ≥ b_T √q > 0`;

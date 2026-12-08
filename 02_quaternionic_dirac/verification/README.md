@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`02_quaternionic_dirac
 
 ---
 
-## 1. Symbolic/Numerical Suite (`1,680 / 1,680` Checks) & Spectral Testbench
+## 1. Symbolic/Numerical Suite (`1,682 / 1,682` Checks) & Spectral Testbench
 
-Runs [`sgm_wavefn_check.py`](sgm_wavefn_check.py) (11,323 lines across 402 blocks covering [`../sgm_wavefn_full.tex`](../sgm_wavefn_full.tex) in manuscript order with mandatory negative-control mutants) and [`worked_example.py`](worked_example.py) (numerical Fourier-grid diagonalization testbench for Theorems 1, 2, and 4):
+Runs [`sgm_wavefn_check.py`](sgm_wavefn_check.py) (11,334 lines across 402 blocks covering [`../sgm_wavefn_full.tex`](../sgm_wavefn_full.tex) in manuscript order with mandatory negative-control mutants) and [`worked_example.py`](worked_example.py) (numerical Fourier-grid diagonalization testbench for Theorems 1, 2, and 4):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_wavefn_check.py
@@ -59,13 +59,13 @@ rm -f "$tmp"
 
 ## 4. Building Paper II PDFs from Source
 
-Builds `sgm_wavefn_full.tex` (substitute `sgm_wavefn_medium` or `sgm_wavefn_short` for the other editions) using the shared bibliography in [`../../bib/`](../../bib/):
+Builds `sgm_wavefn_full.tex` (substitute `sgm_wavefn_medium` or `sgm_wavefn_short` for the other editions) using the self-contained bibliography [`../references-sgm-wavefn.bib`](../references-sgm-wavefn.bib):
 
 ```bash
 mkdir -p /tmp/latex-build
-BIB="$(realpath ../../bib)"
 (
   cd ..
+  BIB="$PWD"
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_wavefn_full.tex
   (cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_wavefn_full)
   pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_wavefn_full.tex

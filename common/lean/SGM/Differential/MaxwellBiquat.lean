@@ -9,12 +9,14 @@ import Mathlib.Tactic
 Formalizes:
 - `eq:no_monopole` & `eq:faraday`: Homogeneous Maxwell equations `∇·B = 0` and `∇×E + ∂_t B = 0`
   from the Bianchi identity of an antisymmetric 4D curvature `F_{μν} = ∂_μ A_ν - ∂_ν A_μ`.
-- `sec:maxwell`: Biquaternion Maxwell operator `(∂₀ - e·∇)(E + i c B) = (ρ/ε₀, -μ₀ c J)`
-  and exact charge conservation `∂_t ρ + ∇·J = 0` from applying `(∂₀ + e·∇)`.
+- `sec:maxwell`: Biquaternion Maxwell operator `(e·∇ - (i/c) ∂_t)(E·e + i c B·e) = -ρ/ε₀ + i μ₀ c J·e`
+  (equivalent to all four Maxwell equations), exact d'Alembert factorization
+  `(e·∇ + (i/c) ∂_t)(e·∇ - (i/c) ∂_t) = -∇² + c⁻² ∂_t²`, and exact charge conservation
+  `∂_t ρ + ∇·J = 0` from the scalar part of `(e·∇ + (i/c) ∂_t)` acting on the source.
 - `prop:stone_unification` (`eq:rs_vector`, `eq:optical_maxwell_ham`, `eq:rs_maxwell_derivation`):
   - Weighted Riemann--Silberstein energy density `|F̃|² = (1/2)(E·D_el + H_mag·B)`.
-  - Algebraic congruence symmetry: if `C₀` is symmetric and `M_opt` is symmetric, then
-    `T = M_opt ∘ C₀ ∘ M_opt` is symmetric (`⟨u, T v⟩ = ⟨T u, v⟩`).
+  - Algebraic congruence symmetry on an inner-product space: if `C₀` is symmetric and `M_opt` is
+    symmetric, then `T = M_opt ∘ C₀ ∘ M_opt` is symmetric (`⟨u, T v⟩ = ⟨T u, v⟩`).
   - Pointwise divergence of curl vanishes identically (`div(curl u) = 0`), proving invariance
     of the weighted transverse subspace `∇·(√n_opt F̃) = 0`.
   - Exact Plebański factorization `i ∂_t F̃ = H_Max^(n) F̃`.
@@ -51,7 +53,203 @@ theorem faraday_from_potentials
   · rw [hPhi 2 0, hMix 2 0, hMix 0 2]; ring
   · rw [hPhi 1 0, hMix 0 1, hMix 1 0]; ring
 
-/-! ### Part 2: Biquaternion Maxwell & Charge Conservation (`sec:maxwell`) -/
+/-! ### Part 2: Biquaternion Maxwell, d'Alembert Factorization & Charge Conservation (`sec:maxwell`) -/
+
+/-- A biquaternion `q_re + i q_im ∈ ℂ ⊗_ℝ ℍ`, represented as an ordered pair of real quaternions
+`(re, im)` with commuting imaginary unit `i` (`i² = -1`, `i e_k = e_k i`). -/
+abbrev Biquat := Quat × Quat
+
+/-- Biquaternion multiplication `(a₁ + i a₂)(b₁ + i b₂) = (a₁ b₁ - a₂ b₂) + i (a₁ b₂ + a₂ b₁)`. -/
+def biqMul (a b : Biquat) : Biquat :=
+  (a.1 * b.1 - a.2 * b.2, a.1 * b.2 + a.2 * b.1)
+
+/-- Embed a 3-vector `v : Fin 3 → ℝ` as the pure-imaginary quaternion `v · e = v₀ e₁ + v₁ e₂ + v₂ e₃`. -/
+def vecQuat (v : Fin 3 → ℝ) : Quat :=
+  ⟨0, v 0, v 1, v 2⟩
+
+/-- Pointwise spatial biquaternion derivative `(e · ∇) F = ∑_{k=0}^2 (e_k, 0) * ∂_k F`. -/
+def biqGrad (dF : Fin 3 → Biquat) : Biquat :=
+  (∑ k : Fin 3, eUnit k * (dF k).1, ∑ k : Fin 3, eUnit k * (dF k).2)
+
+/-- Pointwise biquaternion Maxwell operator `(e · ∇ - (i / c) ∂_t) F` evaluated on spatial
+derivatives `dF k = ∂_k F` and time derivative `dtF = ∂_t F`. -/
+noncomputable def biqMaxwellOp (c : ℝ) (dF : Fin 3 → Biquat) (dtF : Biquat) : Biquat :=
+  let g := biqGrad dF
+  (g.1 + (1 / c) • dtF.2, g.2 - (1 / c) • dtF.1)
+
+/-- Pointwise conjugate biquaternion operator `(e · ∇ + (i / c) ∂_t) F`. -/
+noncomputable def biqMaxwellConjOp (c : ℝ) (dF : Fin 3 → Biquat) (dtF : Biquat) : Biquat :=
+  let g := biqGrad dF
+  (g.1 - (1 / c) • dtF.2, g.2 + (1 / c) • dtF.1)
+
+/-- `sgm_wavefn.tex` Sec. `sec:maxwell`:
+Exact equivalence of the single biquaternion Maxwell equation
+`(e · ∇ - (i / c) ∂_t)(E · e + i c B · e) = (-ρ / ε₀) + i (μ₀ c J · e)`
+(with `ε₀ μ₀ c² = 1`) to all four classical Maxwell equations:
+1. Gauss's law `∇ · E = ρ / ε₀`;
+2. No magnetic monopoles `∇ · B = 0`;
+3. Faraday's law `∇ × E + ∂_t B = 0`;
+4. Ampère--Maxwell law `∇ × B - (1 / c²) ∂_t E = μ₀ J`. -/
+theorem biquat_maxwell_iff_four_equations
+    {ε₀ μ₀ c ρ : ℝ} (hc : c ≠ 0) (hspeed : ε₀ * μ₀ * c ^ 2 = 1)
+    (dE dB : Fin 3 → Fin 3 → ℝ) (dtE dtB J : Fin 3 → ℝ) :
+    let dF : Fin 3 → Biquat := fun k => (vecQuat (dE k), c • vecQuat (dB k))
+    let dtF : Biquat := (vecQuat dtE, c • vecQuat dtB)
+    let src : Biquat := (⟨-(ρ / ε₀), 0, 0, 0⟩, (μ₀ * c) • vecQuat J)
+    (biqMaxwellOp c dF dtF = src) ↔
+      ((dE 0 0 + dE 1 1 + dE 2 2 = ρ / ε₀) ∧
+       (dB 0 0 + dB 1 1 + dB 2 2 = 0) ∧
+       ((dE 1 2 - dE 2 1) + dtB 0 = 0 ∧
+        (dE 2 0 - dE 0 2) + dtB 1 = 0 ∧
+        (dE 0 1 - dE 1 0) + dtB 2 = 0) ∧
+       ((dB 1 2 - dB 2 1) - dtE 0 / c ^ 2 = μ₀ * J 0 ∧
+        (dB 2 0 - dB 0 2) - dtE 1 / c ^ 2 = μ₀ * J 1 ∧
+        (dB 0 1 - dB 1 0) - dtE 2 / c ^ 2 = μ₀ * J 2)) := by
+  intro dF dtF src
+  have h1c : (1 / c) * c = 1 := one_div_mul_cancel hc
+  have hpair :
+      biqMaxwellOp c dF dtF = src ↔
+        (biqMaxwellOp c dF dtF).1 = src.1 ∧ (biqMaxwellOp c dF dtF).2 = src.2 :=
+    Prod.ext_iff
+  rw [hpair, QuaternionAlgebra.ext_iff, QuaternionAlgebra.ext_iff]
+  simp only [biqMaxwellOp, biqGrad, dF, dtF, src, vecQuat, Fin.sum_univ_three,
+    eUnit, e1, e2, e3,
+    QuaternionAlgebra.re_add, QuaternionAlgebra.imI_add,
+    QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add,
+    QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_sub,
+    QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imK_sub,
+    QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+    QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+    QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+    QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+    smul_eq_mul, mul_zero, zero_mul, add_zero, zero_add, sub_zero,
+    one_mul, neg_mul, neg_zero, neg_neg]
+  have hc_cancel : ∀ x y : ℝ, c * x - 1 / c * y = μ₀ * c * (0 : ℝ) + x * c - y / c := by
+    intro x y; ring
+  have hdiv_iff : ∀ a b r : ℝ,
+      c * a - (1 / c) * b = μ₀ * c * r ↔ a - b / c ^ 2 = μ₀ * r := by
+    intro a b r
+    constructor
+    · intro h
+      have hmul := congr_arg (· / c) h
+      field_simp [hc] at hmul ⊢
+      linarith
+    · intro h
+      have hmul := congr_arg (· * c) h
+      field_simp [hc] at hmul ⊢
+      linarith
+  have hBdiv : -(c * dB 0 0) + -(c * dB 1 1) + -(c * dB 2 2) = 0 ↔
+      dB 0 0 + dB 1 1 + dB 2 2 = 0 := by
+    have hfac : -(c * dB 0 0) + -(c * dB 1 1) + -(c * dB 2 2) =
+        (-c) * (dB 0 0 + dB 1 1 + dB 2 2) := by ring
+    rw [hfac, mul_eq_zero]
+    simp [neg_eq_zero, hc]
+  have hE1 : (1 / c) * (c * dtB 0) = dtB 0 := by field_simp [hc]
+  have hE2 : (1 / c) * (c * dtB 1) = dtB 1 := by field_simp [hc]
+  have hE3 : (1 / c) * (c * dtB 2) = dtB 2 := by field_simp [hc]
+  constructor
+  · rintro ⟨⟨hg, hf0, hf1, hf2⟩, ⟨hb, ha0, ha1, ha2⟩⟩
+    refine ⟨by linarith, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+    · have hmul : (-c) * (dB 0 0 + dB 1 1 + dB 2 2) = 0 := by linarith
+      exact (mul_eq_zero.mp hmul).resolve_left (neg_ne_zero.mpr hc)
+    · field_simp [hc] at hf0; linarith
+    · field_simp [hc] at hf1; linarith
+    · field_simp [hc] at hf2; linarith
+    · field_simp [hc] at ha0 ⊢; linarith
+    · field_simp [hc] at ha1 ⊢; linarith
+    · field_simp [hc] at ha2 ⊢; linarith
+  · rintro ⟨hg, hb, ⟨hf0, hf1, hf2⟩, ⟨ha0, ha1, ha2⟩⟩
+    refine ⟨⟨by linarith, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩
+    · field_simp [hc]; linarith
+    · field_simp [hc]; linarith
+    · field_simp [hc]; linarith
+    · linear_combination -c * hb
+    · field_simp [hc] at ha0 ⊢; linarith
+    · field_simp [hc] at ha1 ⊢; linarith
+    · field_simp [hc] at ha2 ⊢; linarith
+
+/-- `sgm_wavefn.tex` Sec. `sec:maxwell`:
+Exact biquaternion d'Alembert factorization and scalar charge conservation:
+1. For any `C²` biquaternion field `F` with symmetric mixed space-space and space-time partials,
+   `(e · ∇ + (i / c) ∂_t)(e · ∇ - (i / c) ∂_t) F = (-∇² + c⁻² ∂_t²) F` identically;
+2. When `F` is a pure-vector electromagnetic biquaternion (`(F.1).re = 0`, `(F.2).re = 0`), the
+   real and imaginary scalar parts of `(-∇² + c⁻² ∂_t²) F` vanish identically, so applying
+   `(e · ∇ + (i / c) ∂_t)` to the Maxwell source `S = (-ρ / ε₀) + i (μ₀ c J · e)` forces
+   exact charge conservation `∂_t ρ + ∇ · J = 0` from the imaginary scalar part! -/
+theorem biquat_dalembert_and_charge_conservation
+    {ε₀ μ₀ c : ℝ} (hε : ε₀ ≠ 0) (hc : c ≠ 0) (hspeed : ε₀ * μ₀ * c ^ 2 = 1)
+    (d2F : Fin 3 → Fin 3 → Biquat) (hSymSS : ∀ i j, d2F i j = d2F j i)
+    (dt_dF d_dtF : Fin 3 → Biquat) (hSymST : ∀ i, dt_dF i = d_dtF i)
+    (dt2F : Biquat)
+    (dρ : Fin 3 → ℝ) (dt_ρ : ℝ) (dJ : Fin 3 → Fin 3 → ℝ) (dt_J : Fin 3 → ℝ) :
+    let d_maxF : Fin 3 → Biquat := fun i => biqMaxwellOp c (fun j => d2F i j) (d_dtF i)
+    let dt_maxF : Biquat := biqMaxwellOp c dt_dF dt2F
+    let dalemF : Biquat :=
+      (-(d2F 0 0).1 - (d2F 1 1).1 - (d2F 2 2).1 + (1 / c ^ 2) • dt2F.1,
+       -(d2F 0 0).2 - (d2F 1 1).2 - (d2F 2 2).2 + (1 / c ^ 2) • dt2F.2)
+    let dSrc : Fin 3 → Biquat := fun i => (⟨-(dρ i / ε₀), 0, 0, 0⟩, (μ₀ * c) • vecQuat (dJ i))
+    let dtSrc : Biquat := (⟨-(dt_ρ / ε₀), 0, 0, 0⟩, (μ₀ * c) • vecQuat dt_J)
+    -- (1) Exact d'Alembert factorization `(e·∇ + (i/c) ∂_t)(e·∇ - (i/c) ∂_t) F = (-∇² + c⁻² ∂_t²) F`:
+    (biqMaxwellConjOp c d_maxF dt_maxF = dalemF) ∧
+    -- (2) Imaginary scalar part of `(e·∇ + (i/c) ∂_t) S` equals `-(1 / (ε₀ c)) (∂_t ρ + ∇ · J)`:
+    ((biqMaxwellConjOp c dSrc dtSrc).2.re = -(1 / (ε₀ * c)) * (dt_ρ + (dJ 0 0 + dJ 1 1 + dJ 2 2))) ∧
+    -- (3) Hence whenever the imaginary scalar part vanishes (e.g. `F` pure-vector), `∂_t ρ + ∇ · J = 0`:
+    ((biqMaxwellConjOp c dSrc dtSrc).2.re = 0 → dt_ρ + (dJ 0 0 + dJ 1 1 + dJ 2 2) = 0) := by
+  intro d_maxF dt_maxF dalemF dSrc dtSrc
+  have h1 : biqMaxwellConjOp c d_maxF dt_maxF = dalemF := by
+    apply Prod.ext
+    · ext
+      all_goals
+        simp only [biqMaxwellConjOp, biqMaxwellOp, biqGrad, d_maxF, dt_maxF, dalemF,
+          Fin.sum_univ_three, eUnit, e1, e2, e3, hSymSS 1 0, hSymSS 2 0, hSymSS 2 1,
+          hSymST 0, hSymST 1, hSymST 2,
+          QuaternionAlgebra.re_add, QuaternionAlgebra.imI_add,
+          QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add,
+          QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_sub,
+          QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imK_sub,
+          QuaternionAlgebra.re_neg, QuaternionAlgebra.imI_neg,
+          QuaternionAlgebra.imJ_neg, QuaternionAlgebra.imK_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+          QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+          QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, smul_eq_mul]
+        ring
+    · ext
+      all_goals
+        simp only [biqMaxwellConjOp, biqMaxwellOp, biqGrad, d_maxF, dt_maxF, dalemF,
+          Fin.sum_univ_three, eUnit, e1, e2, e3, hSymSS 1 0, hSymSS 2 0, hSymSS 2 1,
+          hSymST 0, hSymST 1, hSymST 2,
+          QuaternionAlgebra.re_add, QuaternionAlgebra.imI_add,
+          QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add,
+          QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_sub,
+          QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imK_sub,
+          QuaternionAlgebra.re_neg, QuaternionAlgebra.imI_neg,
+          QuaternionAlgebra.imJ_neg, QuaternionAlgebra.imK_neg,
+          QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+          QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+          QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+          QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, smul_eq_mul]
+        ring
+  have h2 : (biqMaxwellConjOp c dSrc dtSrc).2.re =
+      -(1 / (ε₀ * c)) * (dt_ρ + (dJ 0 0 + dJ 1 1 + dJ 2 2)) := by
+    have hμ : μ₀ * c = 1 / (ε₀ * c) := by
+      field_simp [hε, hc]
+      linarith
+    simp only [biqMaxwellConjOp, biqGrad, dSrc, dtSrc, vecQuat, Fin.sum_univ_three,
+      eUnit, e1, e2, e3,
+      QuaternionAlgebra.re_add, QuaternionAlgebra.re_smul, QuaternionAlgebra.re_mul,
+      QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+      smul_eq_mul, mul_zero, zero_mul, add_zero, zero_add, sub_zero, one_mul, neg_mul]
+    rw [hμ]
+    field_simp [hε, hc]
+    ring
+  refine ⟨h1, h2, ?_⟩
+  intro h0
+  rw [h2] at h0
+  have hne : -(1 / (ε₀ * c)) ≠ 0 := by
+    apply neg_ne_zero.mpr
+    exact one_div_ne_zero (mul_ne_zero hε hc)
+  exact (mul_eq_zero.mp h0).resolve_left hne
 
 /-- Exact charge conservation from Maxwell's equations:
 Given `∇·E = ρ/ε₀` and `∇×B - (1/c²) ∂_t E = μ₀ J` with `ε₀ μ₀ c² = 1` and `∇·(∇×B) = 0`,
@@ -156,9 +354,10 @@ theorem optical_maxwell_factorization
   · simp [c, hre]
   · simp [c, him]
 
-/-- Congruence symmetry lemma (`prop:stone_unification`, App. A.8):
-If `C₀` and `M` are symmetric linear operators on a complex inner-product space,
-then the congruence `T = M ∘ C₀ ∘ M` is symmetric (`⟨u, T v⟩ = ⟨T u, v⟩`). -/
+/-- Algebraic congruence symmetry lemma (`prop:stone_unification`, App. A.8):
+If `C₀` and `M` are symmetric linear operators on a complex inner-product space (the algebraic
+core behind weighted-subspace symmetry of `H_Max^(n)`), then the congruence `T = M ∘ C₀ ∘ M` is
+symmetric (`⟨u, T v⟩ = ⟨T u, v⟩`). -/
 theorem congruence_symmetric {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (C₀ M : H →ₗ[ℂ] H)
     (hC : ∀ u v, inner ℂ u (C₀ v) = inner ℂ (C₀ u) v)

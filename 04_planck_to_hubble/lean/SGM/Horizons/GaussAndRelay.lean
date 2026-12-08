@@ -5,10 +5,10 @@ import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Holographic Gauss--Komar Unification, Discrete Cell-Relay Uniqueness & Stretched Horizon
-(`papers/sgm_horizons.tex` — `thm:holo_gauss_unification`, `def:cell_relay`,
+(`04_planck_to_hubble/sgm_horizons_full.tex` — `thm:holo_gauss_unification`, `def:cell_relay`,
 `thm:cell_relay_uniqueness`, `tab:relay_uniqueness`)
 
-Formalizes Section II of `papers/sgm_horizons.tex`:
+Formalizes Section II of `04_planck_to_hubble/sgm_horizons_full.tex`:
 1. **Planck Scales & Minimal Kugelblitz Floor (`eq:planck_scales_recap`, `eq:kugelblitz_recap`)**:
    - Exact Planck time, energy, temperature, luminosity, energy density, and minimal kugelblitz
      horizon floor `R_{s,min} = √2 ℓ_P`, `A_min = 8π ℓ_P²`, `C_{holo,min} = 2π`, `S_min = 2π k_B`.

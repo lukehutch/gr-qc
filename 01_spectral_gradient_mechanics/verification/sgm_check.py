@@ -275,6 +275,22 @@ def part_S1():
     ov_rev = (1 - P_) - P_                         # tail phase reversed
     check("phase reversal attains 1 - |ov|^2 = 4P(1-P) at P = 0.01",
           1 - ov_rev**2, 4*P_*(1 - P_))
+    # Box-truncation trace distance (sgm_full.tex L135): psi_box = psi_core / sqrt(1 - P_tail) => d_tr(psi, psi_box) = sqrt(P_tail)
+    symcheck("box truncation: 1 - |<psi|psi_box>|^2 == P_tail => d_tr == sqrt(P_tail)",
+             sp.simplify((1 - (sp.sqrt(1 - Pt))**2) - Pt))
+    _worst_box = 0.0
+    for _ in range(100):
+        _Pb = rng.uniform(1e-6, 0.5)
+        _cb = rng.normal(size=6) + 1j*rng.normal(size=6)
+        _cb *= np.sqrt(1 - _Pb)/np.linalg.norm(_cb)
+        _tb = rng.normal(size=6) + 1j*rng.normal(size=6)
+        _tb *= np.sqrt(_Pb)/np.linalg.norm(_tb)
+        _psi_full = np.concatenate([_cb, _tb])
+        _psi_box = np.concatenate([_cb / np.sqrt(1 - _Pb), np.zeros(6)])
+        _dtr_box = np.sqrt(max(0.0, 1.0 - abs(np.vdot(_psi_full, _psi_box))**2))
+        _worst_box = max(_worst_box, abs(_dtr_box - np.sqrt(_Pb)))
+    check("box truncation d_tr(psi, psi_box) == sqrt(P_tail) (max dev over 100 samples)",
+          _worst_box, 0.0, tol=1e-13, scale=1.0)
     numutant("bound without square root, d_tr <= 2P, is violated by the reversal",
              np.sqrt(1 - ov_rev**2), 2*P_, tol=1e-3)
     boolcheck("reversal: d_tr = 0.199 exceeds 2P = 0.02, so the square root is needed",
@@ -1985,6 +2001,21 @@ def part_S2():
     symcheck("flux == 2 pi R_s", sp.simplify(fl_ex - 2*sp.pi*Rs))
     symcheck("independent of r", sp.simplify(sp.diff(fl_ex, r)))
     symcheck("with R_s = 2GM/c^2: == 4 pi G M/c^2", sp.simplify((2*sp.pi*Rs).subs(sub_GM) - 4*sp.pi*G*M/c**2))
+    # General static-slice proper weight (sgm_full.tex L543): m a_prop = alpha^{-1} sqrt(h^{jk} F_j F_k) with F_j = -m c^2 d_j alpha
+    _h11, _h22, _h33, _h12 = sp.symbols("h11_s h22_s h33_s h12_s", real=True)
+    _al_g = sp.Symbol("alpha_g", positive=True)
+    _da1, _da2, _da3 = sp.symbols("da1_g da2_g da3_g", real=True)
+    _hinv = sp.Matrix([[_h11, _h12, 0], [_h12, _h22, 0], [0, 0, _h33]])
+    _grad_al = sp.Matrix([_da1, _da2, _da3])
+    _F_cov = -m * c**2 * _grad_al
+    _aprop_sq = (c**4 / _al_g**2) * (_grad_al.T * _hinv * _grad_al)[0]
+    _w_sq = (_F_cov.T * _hinv * _F_cov)[0] / _al_g**2
+    symcheck("general static slice: (m a_prop)^2 == alpha^{-2} h^{jk} F_j F_k",
+             sp.simplify(m**2 * _aprop_sq - _w_sq))
+    # Specialize to Schwarzschild areal slice (h^{rr} = alpha^2): F_prop = |F_SGM| = G M m / (r^2 alpha)
+    _F_sgm_r = -m * c**2 * sp.diff(aRs, r)
+    symcheck("Schwarzschild specialization h^{rr} = alpha^2 recovers F_prop == |F_SGM| == G M m / (r^2 alpha)",
+             sp.simplify((aRs**(-1) * sp.sqrt(aRs**2 * _F_sgm_r**2)).subs(sub_GM) - G*M*m/(r**2*aRs.subs(sub_GM))))
     mutant("coordinate gradient: 4 pi r^2 d alpha/dr == 2 pi R_s", sp.simplify(4*sp.pi*r**2*sp.diff(aRs, r) - 2*sp.pi*Rs))
 
     # ========================================================================
@@ -3158,9 +3189,7 @@ def part_S3():
     Pv = sp.Symbol('Phi_v', real=True)
     fF = sp.Function('f')
     dd = sp.diff(w0*fF(Pv + dPh), dPh).subs(dPh, 0).doit()
-    fp = sp.solve(sp.Eq(dd, q/hb), sp.Derivative(fF(Pv), Pv)) if False else None
-    fprime = sp.Symbol('fprime')
-    sol = sp.solve(sp.Eq(w0*fprime, q/hb), fprime)[0]
+    sol = sp.solve(sp.Eq(dd, q/hb), sp.Derivative(fF(Pv), Pv))[0]
     symcheck("differentiating at dPhi = 0: f' == q/(mc^2)", sp.expand(sol - q/(m*c**2)))
     flin = lambda P: 1 + q*P/(m*c**2)
     symcheck("f = 1 + q Phi/mc^2 solves omega_0[f(Phi+dPhi) - f(Phi)] == q dPhi/hbar for all Phi, dPhi",
@@ -4141,8 +4170,23 @@ def part_S3():
     symcheck("(i/hbar)[S.Omega, S] == Omega x S", sp.Matrix(sp.BlockMatrix([prec_ok])))
     symcheck("Pauli: S.Omega_S = -(q/m) S.B gives Omega_S = -(q/m) B, twice the Larmor rate -(q/2m) B",
              sp.expand(-(q/m) - 2*(-(q/(2*m)))))
-    symcheck("spin-rotation: Omega_S = -(1/2) B_g, the same as the orbit's -(1/2) B_g (from -(1/2) B_g.L)",
-             sp.Integer(0) if True else 1)
+    _Lv = sp.Matrix(sp.symbols('Lx_g Ly_g Lz_g', real=True))
+    _H_orb_g = -sp.Rational(1, 2) * sp.Matrix(Bv3).dot(_Lv)
+    _H_spin_g = -sp.Rational(1, 2) * sp.Matrix(Bv3).dot(Sv)
+    _Om_orb_g = sp.Matrix([sp.diff(_H_orb_g, _Lv[k]) for k in range(3)])
+    _Om_spin_g = sp.Matrix([sp.diff(_H_spin_g, Sv[k]) for k in range(3)])
+    symcheck("spin-rotation: Omega_S = -(1/2) B_g equals orbital gravitomagnetic precession Omega_orb = -(1/2) B_g",
+             sp.Matrix([sp.expand(_Om_spin_g[k] - _Om_orb_g[k]) for k in range(3)]))
+    mutant("doubled gravitomagnetic g_g = 2 breaks Omega_S == Omega_orb",
+           sp.Matrix([sp.expand(2*_Om_spin_g[k] - _Om_orb_g[k]) for k in range(3)]))
+    _A2_sq = sp.Function('A2_sq')(*X3)
+    _H_diamag = (q**2 / (2*m0s)) * _A2_sq
+    symcheck("Table II row 8 diamagnetic/ponderomotive force -grad(q^2 |A|^2/(2m_0))",
+             sp.Matrix([sp.expand(-sp.diff(_H_diamag, X3[k]) + (q**2/(2*m0s))*sp.diff(_A2_sq, X3[k])) for k in range(3)]))
+    _gVsc = sp.Matrix(sp.symbols('gVsc1:4', real=True))
+    _so_sc = -Sv.dot(_gVsc.cross(pc))*epsc/(2*m0s**2)
+    symcheck("Table II row 19 Lorentz-scalar spin-orbit -(1/(2m_0^2 c^2)) S.(grad V_sc x pi) has opposite sign to electric Thomas",
+             sp.Matrix([sp.expand(sp.diff(_so_sc, Sv[k]) + _gVsc.cross(pc)[k]*epsc/(2*m0s**2)) for k in range(3)]))
     symcheck("Stern-Gerlach force: -grad[-(q/m_0) S.B] == grad[(q/m_0) S.B]",
              sp.Matrix([sp.expand(-sp.diff(-(q/m0s)*Sv.dot(sp.Matrix(As)), X3[k]) - sp.diff((q/m0s)*Sv.dot(sp.Matrix(As)), X3[k])) for k in range(3)]))
     gVs = sp.Matrix(sp.symbols('gV1:4', real=True))
@@ -5560,10 +5604,26 @@ def part_S4():
     symcheck("tr(((E^(0) + E^(1))/2)^2) == 1", (_Emix*_Emix).trace() - 1)
     _Q0q, _Omq = sp.symbols("Q0_q Om_q", positive=True)
     _pref_gw = G*_Q0q**2*_Omq**6/(10*c**5)
-    _PZ = _pref_gw * (_E0q*_E0q).trace()
+    _PZ = sp.Rational(1, 2) * (_pref_gw * (_E0q*_E0q).trace() + _pref_gw * (_E1q*_E1q).trace())
     _PX = _pref_gw * (_Emix*_Emix).trace()
     symcheck("Delta P_GW == P_GW^(Z) - P_GW^(X) == G Q_0^2 Omega_quad^6 / (10 c^5)",
              sp.simplify((_PZ - _PX) - G*_Q0q**2*_Omq**6/(10*c**5)))
+    # GW Fermi-frame response (sgm_full.tex L1360): alpha = 1 + (1/2) R_{0i0j} x_i x_j, R_{0i0j} = -h''_{ij}/(2c^2)
+    # => F_i = -m c^2 d_i alpha = (1/2) m h''_{ij} x_j => Delta x_i = (1/2) h_{ij} x_j
+    _tgw = sp.Symbol("t_fermi", real=True)
+    _xf = sp.Matrix(sp.symbols("xf1 xf2 xf3", real=True))
+    _hp_f = sp.Function("h_plus_f")(_tgw)
+    _hx_f = sp.Function("h_cross_f")(_tgw)
+    _hTT_f = sp.Matrix([[_hp_f, _hx_f, 0], [_hx_f, -_hp_f, 0], [0, 0, 0]])
+    _R0i0j_f = -sp.diff(_hTT_f, _tgw, 2) / (2 * c**2)
+    _alpha_fermi = 1 + sp.Rational(1, 2) * (_xf.T * _R0i0j_f * _xf)[0]
+    _F_fermi = sp.Matrix([-m * c**2 * sp.diff(_alpha_fermi, _xf[i]) for i in range(3)])
+    _F_fermi_tgt = sp.Rational(1, 2) * m * sp.diff(_hTT_f, _tgw, 2) * _xf
+    _dx_fermi = sp.Rational(1, 2) * _hTT_f * _xf
+    symcheck("GW Fermi-frame force -m c^2 grad(alpha) == (1/2) m h''^TT_{ij} x_j",
+             (_F_fermi - _F_fermi_tgt).applyfunc(sp.simplify))
+    symcheck("GW Fermi-frame displacement m d^2(Delta x)/dt^2 == F_fermi",
+             (m * sp.diff(_dx_fermi, _tgw, 2) - _F_fermi).applyfunc(sp.simplify))
     _Emix_bad = sp.Rational(1, 2)*(_E0q + _E0q)
     mutant("identical quadrupoles E^(1) == E^(0) give zero bias",
            sp.simplify((_PZ - _pref_gw*(_Emix_bad*_Emix_bad).trace()) - G*_Q0q**2*_Omq**6/(10*c**5)))
@@ -6470,11 +6530,29 @@ def part_S4():
     # Mutant: keeping Lagrangian minus sign gives negative frame dragging.
     # ------------------------------------------------------------------------
     eq("eq:sup_lt_drag", 2225, "dx_1^a/dt|_{p_1=0} = (G/(2 c^2 r))(7 p_{2,a} + (p_2.r_hat) r_hat^a)")
-    symcheck("transverse p_2 perp r gives dx_1/dt == +(7 G/(2 c^2 r)) p_2",
-             sp.simplify((_xdot1_tgt.subs({_rv_eih[1]: 0, _rv_eih[2]: 0, _p2v[0]: 0})[1])
+    # Explicit O(c^-2) Legendre transform from L = 1/2 m1 v1^2 + 1/2 m2 v2^2 - m1 m2 (v1^T W v2) to H = p1^2/(2m1) + p2^2/(2m2) + p1^T W p2
+    _m1e, _m2e, _eps_e = sp.symbols("m1_e m2_e eps_e", positive=True)
+    _v1e = sp.Matrix(sp.symbols("v1x_e v1y_e v1z_e", real=True))
+    _v2e = sp.Matrix(sp.symbols("v2x_e v2y_e v2z_e", real=True))
+    _W_e = _eps_e * _W_eih * c**2  # dimensionless O(eps_e) where eps_e = 1/c^2
+    _L_eih = sp.Rational(1, 2)*_m1e*_v1e.dot(_v1e) + sp.Rational(1, 2)*_m2e*_v2e.dot(_v2e) - _m1e*_m2e*(_v1e.T*_W_e*_v2e)[0]
+    # p1 = dL/dv1 = m1 v1 - m1 m2 W v2 => v1 = p1/m1 + m2 W (p2/m2) + O(eps^2) = p1/m1 + W p2 + O(eps^2)
+    _v1_of_p = _p1v/_m1e + _W_e*_p2v
+    _v2_of_p = _p2v/_m2e + _W_e*_p1v
+    _H_leg = sp.series((_p1v.dot(_v1_of_p) + _p2v.dot(_v2_of_p) - _L_eih.subs(
+        {_v1e[k]: _v1_of_p[k] for k in range(3)} | {_v2e[k]: _v2_of_p[k] for k in range(3)}
+    )), _eps_e, 0, 2).removeO().subs(_eps_e, 1/c**2)
+    _H_leg_cross = sp.simplify(_H_leg - _p1v.dot(_p1v)/(2*_m1e) - _p2v.dot(_p2v)/(2*_m2e))
+    symcheck("Legendre transform flips L_EIH^cross sign to +H_EIH^cross at O(c^-2)",
+             sp.simplify(_H_leg_cross - _H_eih_cl))
+    symcheck("transverse p_2 perp r gives computed dx_1/dt == +(7 G/(2 c^2 r)) p_2",
+             sp.simplify((_xdot1.subs({_rv_eih[1]: 0, _rv_eih[2]: 0, _p2v[0]: 0})[1])
                          - 7*G/(2*c**2*sp.Abs(_rv_eih[0]))*_p2v[1]))
+    symcheck("radial p_2 || r gives computed dx_1/dt == +(4 G/(c^2 r)) p_2",
+             sp.simplify((_xdot1.subs({_rv_eih[1]: 0, _rv_eih[2]: 0, _p2v[1]: 0, _p2v[2]: 0})[0])
+                         - 4*G/(c**2*sp.Abs(_rv_eih[0]))*_p2v[0]))
     mutant("Lagrangian minus sign flips frame-dragging direction",
-           sp.simplify((-_xdot1_tgt.subs({_rv_eih[1]: 0, _rv_eih[2]: 0, _p2v[0]: 0})[1])
+           sp.simplify((-_xdot1.subs({_rv_eih[1]: 0, _rv_eih[2]: 0, _p2v[0]: 0})[1])
                        - 7*G/(2*c**2*sp.Abs(_rv_eih[0]))*_p2v[1]))
 
     # ------------------------------------------------------------------------

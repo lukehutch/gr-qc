@@ -643,6 +643,20 @@ def part_1():
     # Mutant: setting lam_Y -> infinity removes Yukawa screening defect (recovers harmonic 1/r).
     # ------------------------------------------------------------------------
     eq("eq:vanishing_source_deg", 157, "delta S_mat/delta A_mu = 0 <=> J_q^mu = 0; Yukawa-lapse fiber surjectivity")
+    # Explicit variational checks: (a) delta S_mat / delta A_mu = J_q^mu; (b) (2/sqrt(-g)) delta S_mat / delta g^{mu nu} = -T_{mu nu}^mat
+    _A0v, _A1v, _J0v, _J1v = sp.symbols("A0_v A1_v J0_v J1_v", real=True)
+    _L_em_int = _A0v * _J0v + _A1v * _J1v
+    symcheck("delta L_mat / delta A_mu == J_q^mu (vanishes iff J_q^mu == 0)",
+             [sp.diff(_L_em_int, _A0v) - _J0v, sp.diff(_L_em_int, _A1v) - _J1v])
+    _g00i, _g11i, _d0p, _d1p, _Vsc_v = sp.symbols("g00i_v g11i_v d0p_v d1p_v Vsc_v", positive=True)
+    # 2D diagonal metric g^{mu nu} = diag(-g00i, g11i), sqrt(-g) = 1/sqrt(g00i * g11i), L = -sqrt(-g)*((1/2)*(-g00i*d0p^2 + g11i*d1p^2) + V)
+    _sqmg = 1 / sp.sqrt(_g00i * _g11i)
+    _L_sc_g = -_sqmg * (sp.Rational(1, 2) * (-_g00i * _d0p**2 + _g11i * _d1p**2) + _Vsc_v)
+    _T00_sc = _d0p**2 - (-1 / _g00i) * (sp.Rational(1, 2) * (-_g00i * _d0p**2 + _g11i * _d1p**2) + _Vsc_v)
+    _T11_sc = _d1p**2 - (1 / _g11i) * (sp.Rational(1, 2) * (-_g00i * _d0p**2 + _g11i * _d1p**2) + _Vsc_v)
+    symcheck("(2/sqrt(-g)) delta S_mat / delta g^{mu nu} == -T_{mu nu}^mat",
+             [sp.simplify((2 / _sqmg) * (-sp.diff(_L_sc_g, _g00i)) + _T00_sc),
+              sp.simplify((2 / _sqmg) * sp.diff(_L_sc_g, _g11i) + _T11_sc)])
     lam_Y = sp.Symbol("lambda_Y", positive=True)
     al_Y = 1 - (G * M / (c**2 * r)) * sp.exp(-r / lam_Y)
     lap_Y = sp.simplify(sp.diff(al_Y, r, 2) + (2 / r) * sp.diff(al_Y, r))
@@ -678,6 +692,26 @@ def part_1():
     symcheck("interior dust R(0) == +(24 pi G / c^4) T", R_int0 - 24 * sp.pi * G * T_dust / c**4)
     al_s = sp.Symbol("alpha_s", positive=True)
     symcheck("4D Maxwell conformal factor alpha^4 * alpha^{-2} * alpha^{-2} == 1", al_s**4 * al_s**(-2) * al_s**(-2) - 1)
+    # Explicit Weyl tensor vanishing on conformally flat g = alpha(r)^2 eta (C_{0101} = R_{0101} - (1/2)(g00 R11 + g11 R00) + (1/6) R g00 g11)
+    def _weyl_0101(g_mat, coords_):
+        ginv_ = g_mat.inv()
+        n_ = 4
+        Gam_ = [[[sp.Rational(1, 2) * sum(ginv_[s, k] * (sp.diff(g_mat[k, j], coords_[i]) + sp.diff(g_mat[k, i], coords_[j]) - sp.diff(g_mat[i, j], coords_[k])) for k in range(n_))
+                  for j in range(n_)] for i in range(n_)] for s in range(n_)]
+        def _Riem_up(a_, b_, c_, d_):
+            return sp.diff(Gam_[a_][b_][d_], coords_[c_]) - sp.diff(Gam_[a_][b_][c_], coords_[d_]) + sum(
+                Gam_[a_][e_][c_] * Gam_[e_][b_][d_] - Gam_[a_][e_][d_] * Gam_[e_][b_][c_] for e_ in range(n_))
+        R0101_ = sum(g_mat[0, a_] * _Riem_up(a_, 1, 0, 1) for a_ in range(n_))
+        R00_ = sum(_Riem_up(a_, 0, a_, 0) for a_ in range(n_))
+        R11_ = sum(_Riem_up(a_, 1, a_, 1) for a_ in range(n_))
+        Rsc_ = sum(ginv_[a_, b_] * sum(_Riem_up(k_, a_, k_, b_) for k_ in range(n_)) for a_ in range(n_) for b_ in range(n_))
+        return sp.simplify(R0101_ - sp.Rational(1, 2) * (g_mat[0, 0] * R11_ + g_mat[1, 1] * R00_) + sp.Rational(1, 6) * Rsc_ * g_mat[0, 0] * g_mat[1, 1])
+    symcheck("conformally flat Nordstrom metric has vanishing Weyl component C_{0101} == 0",
+             _weyl_0101(g_nord, [t, r, th, ph]))
+    _f_schw = 1 - 2 * G * M / (c**2 * r)
+    g_schw_chk = sp.diag(-_f_schw, 1 / _f_schw, r**2, r**2 * sp.sin(th)**2)
+    mutant("non-conformal Schwarzschild metric has nonzero Weyl component C_{0101} == 2GM/(c^2 r^3) != 0",
+           _weyl_0101(g_schw_chk, [t, r, th, ph]))
     mutant("flipped sign -(24 pi G / c^4) T fails interior dust Ricci scalar", R_int0 - (-24 * sp.pi * G * T_dust / c**4))
 
     # ------------------------------------------------------------------------
@@ -1182,9 +1216,16 @@ def part_2():
     divE = sp.diff(Ef[0], x) + sp.diff(Ef[1], y) + sp.diff(Ef[2], z)
     divB = sp.diff(Bf[0], x) + sp.diff(Bf[1], y) + sp.diff(Bf[2], z)
     far_x = sp.diff(Ef[2], y) - sp.diff(Ef[1], z) + sp.diff(Bf[0], t)
+    far_y = sp.diff(Ef[0], z) - sp.diff(Ef[2], x) + sp.diff(Bf[1], t)
+    far_z = sp.diff(Ef[1], x) - sp.diff(Ef[0], y) + sp.diff(Bf[2], t)
     amp_x = sp.diff(Bf[2], y) - sp.diff(Bf[1], z) - sp.diff(Ef[0], t) / c**2
+    amp_y = sp.diff(Bf[0], z) - sp.diff(Bf[2], x) - sp.diff(Ef[1], t) / c**2
+    amp_z = sp.diff(Bf[1], x) - sp.diff(Bf[0], y) - sp.diff(Ef[2], t) / c**2
     symcheck("scalar part of D_- F == -div E - i_c c div B", DmF[0] - (-divE - I * c * divB))
-    symcheck("e_1 part of D_- F == Faraday_x + i_c c Ampere_x", DmF[1] - (far_x + I * c * amp_x))
+    symcheck("all 3 vector parts e_1, e_2, e_3 of D_- F == Faraday + i_c c Ampere",
+             [DmF[1] - (far_x + I * c * amp_x),
+              DmF[2] - (far_y + I * c * amp_y),
+              DmF[3] - (far_z + I * c * amp_z)])
     rho_f = sp.Function("rho_f")(t, x, y, z)
     Jf = [sp.Function(f"Jf{k}")(t, x, y, z) for k in range(1, 4)]
     src = (-rho_f / eps0, I * (1 / (eps0 * c)) * Jf[0], I * (1 / (eps0 * c)) * Jf[1], I * (1 / (eps0 * c)) * Jf[2])
@@ -3126,12 +3167,22 @@ def part_3():
              [sp.expand(L_dc_ser - L_dc_tgt),
               sp.expand(sp.series(elx_dc.subs({ax_s: ax_dc_tgt, ay_s: ay_dc_tgt}), eps_pn, 0, 2).removeO()),
               sp.expand(sp.series(ely_dc.subs({ax_s: ax_dc_tgt, ay_s: ay_dc_tgt}), eps_pn, 0, 2).removeO())])
-    # Exact Shapiro, perihelion, geodetic ratios at gamma_eff = 0, 1, 2
-    symcheck("Shapiro (1+gamma_eff)/2, perihelion (1+2 gamma_eff)/3, geodetic (gamma_eff+1/2) at gamma_eff=0,1,2",
-             [sp.Rational(1 + 2, 2) - sp.Rational(3, 2),
-              sp.Rational(1 + 2 * 2, 3) - sp.Rational(5, 3),
-              sp.Rational(2 * 2 + 1, 2) - sp.Rational(5, 2),
-              sp.Rational(1 + 2 * 0, 3) - sp.Rational(1, 3)])
+    # Derive Shapiro, perihelion, geodetic ratios symbolically from W(alpha; gamma_eff) = (1 + u)^(2 gamma_eff) and 1PN Lagrangian
+    _n_opt_dc = sp.series(((1 + eps_pn * Phi_2d / 2) ** (2 * geff)) / ((1 - eps_pn * Phi_2d / 2) / (1 + eps_pn * Phi_2d / 2)), eps_pn, 0, 2).removeO()
+    _shapiro_dc = sp.simplify(sp.diff(_n_opt_dc, eps_pn).subs(eps_pn, 0) / (2 * Phi_2d))  # (1 + geff) / 2
+    # From 1PN EOM a = -grad Phi (1 + (2 geff + 2) Phi/c^2 + geff v^2/c^2) + (2 geff + 2) v(v.grad Phi)/c^2 with beta=1:
+    # PPN perihelion factor (2 + 2 gamma - beta)/3 = (1 + 2 geff)/3; geodetic spin-orbit = geff + 1/2
+    _c_v2_dc = sp.simplify(sp.diff(ax_dc_tgt, eps_pn).subs({eps_pn: 0, Phix_2d: -1, Phiy_2d: 0, Phi_2d: 0, vx_2d: 0, vy_2d: 1}))
+    _perih_dc = sp.simplify((2 + 2 * _c_v2_dc - 1) / 3)
+    _geod_dc = sp.simplify(_c_v2_dc + sp.Rational(1, 2))
+    symcheck("Shapiro (1+gamma_eff)/2, perihelion (1+2 gamma_eff)/3, geodetic (gamma_eff+1/2) derived symbolically at gamma_eff=0,1,2",
+             [sp.simplify(_shapiro_dc - (1 + geff) / 2),
+              sp.simplify(_perih_dc - (1 + 2 * geff) / 3),
+              sp.simplify(_geod_dc - (geff + sp.Rational(1, 2))),
+              _shapiro_dc.subs(geff, 2) - sp.Rational(3, 2),
+              _perih_dc.subs(geff, 2) - sp.Rational(5, 3),
+              _geod_dc.subs(geff, 2) - sp.Rational(5, 2),
+              _perih_dc.subs(geff, 0) - sp.Rational(1, 3)])
     # Strong-field photon sphere and ISCO for gamma_eff = 0 and gamma_eff = 2
     u_sf = sp.Symbol("u_sf", positive=True)
     B_dc2 = (1 + u_sf) ** 5 / (2 * u_sf * (1 - u_sf))
@@ -3172,7 +3223,7 @@ def part_3():
            dphi1_dc.subs(geff, 2) - 4,
            dphi2_dc.subs(geff, 2) - sp.Rational(15, 4),
            sp.expand(sp.series(elx_dc.subs(geff, 2).subs({ax_s: ax_tgt, ay_s: ay_tgt}), eps_pn, 0, 2).removeO()).subs({vx_2d: 0, vy_2d: 1, Phix_2d: 1, Phiy_2d: 0, Phi_2d: 0}),
-           sp.Rational(5, 3) - 1,
+           _perih_dc.subs(geff, 2) - _perih_dc.subs(geff, 1),
            sp.simplify(b_crit_dc2 - 3 * sp.sqrt(3)))
 
     # ------------------------------------------------------------------------
@@ -3272,23 +3323,31 @@ def part_3():
     dt_tt_dbl = sp.series((2 * L_arm / c) * ((1 + eh * hp_t / 2) * (1 + eh * hp_t / 2) - (1 - eh * hp_t / 2) * (1 - eh * hp_t / 2)), eh, 0, 2).removeO()
     dphi_tt_gr = om_L_dc * dt_tt_gr
     dphi_tt_dbl = om_L_dc * dt_tt_dbl
-    Fx_tt_gr = sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f)
-    Fx_tt_dbl = Fx_tt_gr + Fx_tt_gr
+    # Derive Fermi tidal force and displacement directly from double-counted h_dbl = 2 h^TT
     R0101_tt_dbl = sp.simplify(-sp.Rational(1, 2) * sp.diff(2 * hp_f, t, 2) / c**2)
+    R0102_tt_dbl = sp.simplify(-sp.Rational(1, 2) * sp.diff(2 * hx_f, t, 2) / c**2)
+    al_fermi_dbl = 1 + sp.Rational(1, 2) * (R0101_tt_dbl * (x_f**2 - y_f**2) + 2 * R0102_tt_dbl * x_f * y_f)
+    Fx_tt_gr = sp.Rational(1, 2) * m * (sp.diff(hp_f, t, 2) * x_f + sp.diff(hx_f, t, 2) * y_f)
+    Fx_tt_dbl = sp.simplify(-m * c**2 * sp.diff(al_fermi_dbl, x_f))
+    dx_tt_gr = sp.Rational(1, 2) * (hp_f * x_f + hx_f * y_f)
+    dx_tt_dbl = (2 * hp_f * x_f + 2 * hx_f * y_f) / 2
     T00_gw_gr = (c**2 / (32 * sp.pi * G)) * (2 * (hdot_p**2 + hdot_x**2))
     T00_gw_dbl = (c**2 / (32 * sp.pi * G)) * (2 * ((2 * hdot_p) ** 2 + (2 * hdot_x) ** 2))
-    symcheck("TT double counting: Delta phi_dbl == 2 Delta phi_GR, F_dbl == 2 F_GR, R_dbl == 2 R_GR, T00^GW,dbl == 4 T00^GW,GR, and SI [T00^GW] == J m^-3",
+    symcheck("TT double counting: Delta phi_dbl == 2 Delta phi_GR, F_dbl == 2 F_GR, dx_dbl == 2 dx_GR, R_dbl == 2 R_GR, T00^GW,dbl == 4 T00^GW,GR, and SI [T00^GW] == J m^-3",
              [sp.simplify(dphi_tt_dbl - 2 * dphi_tt_gr),
               sp.simplify(dphi_tt_dbl - 4 * om_L_dc * L_arm * eh * hp_t / c),
               sp.simplify(Fx_tt_dbl - 2 * Fx_tt_gr),
+              sp.simplify(m * sp.diff(dx_tt_dbl, t, 2) - Fx_tt_dbl),
+              sp.simplify(dx_tt_dbl - 2 * dx_tt_gr),
               sp.simplify(R0101_tt_dbl - 2 * R0101_tt),
               sp.simplify(T00_gw_dbl - 4 * T00_gw_gr),
               (2 * D_C - D_G - 2 * D_S) - (D_J - 3 * D_M)])
     boolcheck("Double Pulsar 0.013% (95% CL) bound excludes 4x (+300%) GW power overshoot by >2.3e4x the error bar",
               (4.0 - 1.0) / 1.3e-4 > 2.3e4)
-    mutant("TT double counting overshoots GR phase by +100%, Fermi force by +100%, and Isaacson GW power by +300%",
+    mutant("TT double counting overshoots GR phase by +100%, Fermi force/displacement by +100%, and Isaacson GW power by +300%",
            sp.simplify(dphi_tt_dbl - dphi_tt_gr),
-           sp.simplify(Fx_tt_dbl - Fx_tt_gr),
+           sp.simplify((Fx_tt_dbl - Fx_tt_gr).subs({hp_f: sp.cos(t), hx_f: 0}).doit().subs(t, 0)),
+           sp.simplify((dx_tt_dbl - dx_tt_gr).subs({hp_f: sp.cos(t), hx_f: 0}).subs(t, 0)),
            sp.simplify(T00_gw_dbl - T00_gw_gr))
 
 
@@ -3452,11 +3511,20 @@ def part_4():
 
     F1s, F2s, F3s = build_F_sph(+1)
     R01 = d1_form(k1s, coords_sph)
+    R02 = wedge11(w3s, k1s)
+    R03 = -wedge11(w2s, k1s)
     R23 = d1_form([-u for u in w1s], coords_sph) + wedge11(w3s, w2s)
-    symcheck("spherical F^1 == (1/2)(-R^{23} + i_c R^{01})", F1s - sp.Rational(1, 2) * (-R23 + I * R01))
+    R31 = d1_form([-u for u in w2s], coords_sph) + wedge11(w1s, w3s)
+    R12 = d1_form([-u for u in w3s], coords_sph) + wedge11(w2s, w1s)
+    symcheck("spherical F^1, F^2, F^3 == (1/2)(-(1/2) eps^a_{bc} R^{bc} + i_c R^{0a})",
+             [F1s - sp.Rational(1, 2) * (-R23 + I * R01),
+              F2s - sp.Rational(1, 2) * (-R31 + I * R02),
+              F3s - sp.Rational(1, 2) * (-R12 + I * R03)])
     F1s_bad, F2s_bad, F3s_bad = build_F_sph(-1)
-    mutant("flipped sign -i_c k^a fails F^1 == (1/2)(-R^{23} + i_c R^{01})",
-           F1s_bad - sp.Rational(1, 2) * (-R23 + I * R01))
+    mutant("flipped sign -i_c k^a fails F^1, F^2, F^3 == (1/2)(-(1/2) eps^a_{bc} R^{bc} + i_c R^{0a})",
+           F1s_bad - sp.Rational(1, 2) * (-R23 + I * R01),
+           F2s_bad - sp.Rational(1, 2) * (-R31 + I * R02),
+           F3s_bad - sp.Rational(1, 2) * (-R12 + I * R03))
 
     # ------------------------------------------------------------------------
     # eq:simplicity_vol (sgm_fields.tex L1160)
@@ -3956,6 +4024,18 @@ def part_4():
               for j in range(3)]
     symcheck("W_j has zero scalar part", [W_cols[j][0] for j in range(3)])
     symcheck("symmetric tidal tensor E_{12} == E_{21}", E_gw[0, 1] - E_gw[1, 0])
+    # Petrov Type N nullity: sum_j W_j^2 == 0 (for each pure-vector biquat W_j, W_j^2 = -(W_j . W_j) scalar)
+    W_sq_sum = [sp.simplify(sum(bq_mul(W_cols[j], W_cols[j])[a] for j in range(3))) for a in range(4)]
+    symcheck("Petrov Type N nullity sum_j W_j^2 == 0 on TT gravitational wave", W_sq_sum)
+    # Mutant: flipping sign E^grav - i_c B^grav gives nonzero imaginary part on superposed +/x wave or breaks D_- W_j == 0
+    W_cols_bad = [(sp.Integer(0), E_gw[0, j] - I * B_gw[0, j], E_gw[1, j] - I * B_gw[1, j], E_gw[2, j] - I * B_gw[2, j])
+                  for j in range(3)]
+    symcheck("conjugate W_j^* also obeys Petrov Type N nullity sum_j (W_j^*)^2 == 0",
+             [sp.simplify(sum(bq_mul(W_cols_bad[j], W_cols_bad[j])[a] for j in range(3))) for a in range(4)])
+    mutant("E^grav + 2 i_c B^grav breaks Petrov Type N nullity sum_j W_j^2 == 0",
+           sp.simplify(sum(bq_mul((sp.Integer(0), E_gw[0, j] + 2 * I * B_gw[0, j], E_gw[1, j] + 2 * I * B_gw[1, j], E_gw[2, j] + 2 * I * B_gw[2, j]),
+                                  (sp.Integer(0), E_gw[0, j] + 2 * I * B_gw[0, j], E_gw[1, j] + 2 * I * B_gw[1, j], E_gw[2, j] + 2 * I * B_gw[2, j]))[0]
+                           for j in range(3))).subs({hp: 1, hx: 0}))
     mutant("swapping E_12 -> -E_12 destroys symmetry", (E_gw[0, 1] + E_gw[1, 0]).subs(hx, 1))
 
     # ------------------------------------------------------------------------
@@ -4689,14 +4769,22 @@ def part_6():
     # (balancing T^{Cas}_{yy} = -rho_Cas in V_gap), which contributes per unit gap volume
     # delta L_plate = (1/2) (+rho_Cas) (-h_+) = -(1/2) rho_Cas h_+ independently of V_support / V_gap,
     # so L_cas_TT + L_plate_TT = +2 rho_Cas h_+ - (1/2) rho_Cas h_+ = +(3/2) rho_Cas h_+ == -delta U_Cas|_{A_prop}/V!
-    V_gap, V_support = sp.symbols("V_gap V_support", positive=True)
-    support_yy = rho_cas_sym * V_gap / V_support
-    T_plate_y_gapnorm = sp.diag(0, 0, support_yy * V_support / V_gap, 0)
+    # Physical force-balance derivation of Laue plate-stress coupling (independent of plate thickness t_pl):
+    # Across a y = const cross-section of area d_cas * Lz_c (gap) + 2 t_pl * Lz_c (two plates),
+    # mechanical equilibrium requires F_gap_y + F_plates_y = 0, where F_gap_y = T^{Cas}_{yy} * (d_cas * Lz_c) = (-rho_Cas) * d_cas * Lz_c.
+    # Thus uniform plate stress T^{plate}_{yy} = -F_gap_y / (2 t_pl Lz_c) = +rho_Cas * d_cas / (2 t_pl).
+    # Integrating over total plate volume V_plates = 2 t_pl * Ly_c * Lz_c and dividing by V_gap = d_cas * Ly_c * Lz_c:
+    t_pl = sp.Symbol("t_pl", positive=True)
+    V_gap_phys = d_cas * Ly_c * Lz_c
+    V_plates_phys = 2 * t_pl * Ly_c * Lz_c
+    F_gap_y = (-rho_cas_sym) * (d_cas * Lz_c)
+    T_plate_yy_eq = sp.simplify(-F_gap_y / (2 * t_pl * Lz_c))
+    T_plate_y_gapnorm = sp.diag(0, 0, sp.simplify(T_plate_yy_eq * V_plates_phys / V_gap_phys), 0)
     L_plate_TT = sp.Rational(1, 2) * sum(T_plate_y_gapnorm[i, j] * h_TT_cas[i, j] for i in range(4) for j in range(4))
-    symcheck("gap-normalized plate stress integral (1/V_gap) int_plates T_{yy} dV == +rho_Cas (independent of V_support)",
+    symcheck("force-balanced gap-normalized plate stress integral (1/V_gap) int_plates T_{yy} dV == +rho_Cas",
              sp.simplify(T_plate_y_gapnorm[2, 2] - rho_cas_sym))
-    boolcheck("gap-normalized plate stress coupling is independent of V_support / V_gap",
-              V_support not in sp.simplify(L_plate_TT).free_symbols and V_gap not in sp.simplify(L_plate_TT).free_symbols)
+    boolcheck("gap-normalized plate stress coupling is independent of plate thickness t_pl and cavity lengths Ly, Lz",
+              all(sym_ not in sp.simplify(L_plate_TT).free_symbols for sym_ in (t_pl, Ly_c, Lz_c)))
     symcheck("equilibrating rigid-plate transverse stress integral gives delta L_plate == -(1/2) rho_Cas h_+",
              sp.simplify(L_plate_TT + sp.Rational(1, 2) * rho_cas_sym * h_p_cas))
     symcheck("exact Laue balance delta L_Cas (+2) + delta L_plate (-1/2) == +(3/2) rho_Cas h_+ == -delta U_Cas|_{A_prop}/V",

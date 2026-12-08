@@ -1,18 +1,18 @@
-name = "SGMFields"
+name = "DynamicalFields"
 version = "0.1.0"
 packagesDir = "../../common/lean/.lake/packages"
-defaultTargets = ["SGMFields"]
+defaultTargets = ["DynamicalFields"]
 
 [[require]]
-name = "SGMCommon"
+name = "PhysicsCommon"
 path = "../../common/lean"
 
 [[lean_lib]]
-name = "SGMFields"
+name = "DynamicalFields"
 roots = [
-  "SGM.Fields",
-  "SGM.Fields.ScalarNoGoAndLovelock",
-  "SGM.Fields.SelfDualAndRadiative",
-  "SGM.Fields.BandwidthGravity",
+  "DynamicalFields",
+  "DynamicalFields.ScalarNoGoAndLovelock",
+  "DynamicalFields.SelfDualAndRadiative",
+  "DynamicalFields.BandwidthGravity",
 ]
 moreLeanArgs = ["-Dlinter.unusedVariables=true"]

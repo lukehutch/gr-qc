@@ -7,9 +7,9 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (61 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py)** — **`638 / 638`** passing symbolic/numeric checks across all 69 displays with negative-control mutants & empirical dataset reanalyses ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMHorizons`: 3 modules, **61** public theorems) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
-| **Bibliography** | [`references-sgm-horizons.bib`](references-sgm-horizons.bib) (self-contained, 132 verified citations) |
+| **Python Verification** | **[`verification/planck_to_hubble_check.py`](verification/planck_to_hubble_check.py)** — **`638 / 638`** passing symbolic/numeric checks across all 69 displays with negative-control mutants & empirical dataset reanalyses ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`PlanckToHubble`: 3 modules, **61** public theorems) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
+| **Bibliography** | [`references-planck-to-hubble.bib`](references-planck-to-hubble.bib) (self-contained, 132 verified citations) |
 
 <table width="90%">
   <thead>
@@ -21,14 +21,14 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_horizons_full.pdf"><img src="sgm_horizons_full_thumb.png" alt="Planck to Hubble Full Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_horizons_medium.pdf"><img src="sgm_horizons_medium_thumb.png" alt="Planck to Hubble Medium Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_horizons_short.pdf"><img src="sgm_horizons_short_thumb.png" alt="Planck to Hubble Short PRL Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_full.pdf"><img src="planck_to_hubble_full_thumb.png" alt="Planck to Hubble Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_medium.pdf"><img src="planck_to_hubble_medium_thumb.png" alt="Planck to Hubble Medium Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_short.pdf"><img src="planck_to_hubble_short_thumb.png" alt="Planck to Hubble Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_horizons_full.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_full.tex">LaTeX</a><br><code>sgm_horizons_full.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_horizons_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_medium.tex">LaTeX</a><br><code>sgm_horizons_medium.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_horizons_short.pdf"><strong>PDF</strong></a> · <a href="sgm_horizons_short.tex">LaTeX</a><br><code>sgm_horizons_short.pdf</code></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_full.pdf"><strong>PDF</strong></a> · <a href="planck_to_hubble_full.tex">LaTeX</a><br><code>planck_to_hubble_full.pdf</code></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_medium.pdf"><strong>PDF</strong></a> · <a href="planck_to_hubble_medium.tex">LaTeX</a><br><code>planck_to_hubble_medium.pdf</code></td>
+      <td width="33%" align="center"><a href="planck_to_hubble_short.pdf"><strong>PDF</strong></a> · <a href="planck_to_hubble_short.tex">LaTeX</a><br><code>planck_to_hubble_short.pdf</code></td>
     </tr>
   </tbody>
 </table>
@@ -133,24 +133,24 @@ What connects the smallest possible Planck-scale black hole ($`R_{s,\min} = \sqr
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 69 numbered displays, empirical dataset reanalyses, and 220-digit stretched-horizon root calculations in [`sgm_horizons_full.tex`](sgm_horizons_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+Every one of the 69 numbered displays, empirical dataset reanalyses, and 220-digit stretched-horizon root calculations in [`planck_to_hubble_full.tex`](planck_to_hubble_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 3,221 lines / 69 blocks | **645 / 645** | [`sgm_horizons_full.tex`](sgm_horizons_full.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ & 2026 CMB-SPA/H0DN/GWTC-5.0/TDCOSMO/megamaser/blinded-TRGB/asymmetric-falsifier/$`z > 0`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS & $`I_S/I_T`$ experimental differentiation boundary, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 69-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_horizons_full.tex` + reference checks on `sgm_horizons_medium.tex` and `sgm_horizons_short.tex` (`0` violations). |
+| [`verification/planck_to_hubble_check.py`](verification/planck_to_hubble_check.py) | 3,221 lines / 69 blocks | **645 / 645** | [`planck_to_hubble_full.tex`](planck_to_hubble_full.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ & 2026 CMB-SPA/H0DN/GWTC-5.0/TDCOSMO/megamaser/blinded-TRGB/asymmetric-falsifier/$`z > 0`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS & $`I_S/I_T`$ experimental differentiation boundary, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 69-block manuscript-order alignment & acyclic backward `Derived from` DAG on `planck_to_hubble_full.tex` + reference checks on `planck_to_hubble_medium.tex` and `planck_to_hubble_short.tex` (`0` violations). |
 
 ---
 
-## Lean 4 Formalization (`SGMHorizons` + `SGMFields` + `SGMCommon`)
+## Lean 4 Formalization (`PlanckToHubble` + `DynamicalFields` + `PhysicsCommon`)
 
-Paper IV's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMHorizons`) contains **3 leaf modules** (`3,382` leaf lines, **62** public theorems) and depends on [`../common/lean/`](../common/lean/) (`SGMCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`SGMFields`):
+Paper IV's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`PlanckToHubble`) contains **3 leaf modules** (`3,382` leaf lines, **62** public theorems) and depends on [`../common/lean/`](../common/lean/) (`PhysicsCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`DynamicalFields`):
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
-| [`lean/SGM/Horizons/GaussAndRelay.lean`](lean/SGM/Horizons/GaussAndRelay.lean) | 919 | 21 pub | `kugelblitz_floor_identities`, `four_way_gauss_bekenstein_unification`, `weak_gravity_accessibility_bounds`, `cell_relay_planck_area_uniqueness`, `komar_gauss_uniquely_selects_profile1`, `stretched_horizon_root_exists_unique_and_enclosed`, `stretched_horizon_tolman_temperature_identity`, `canonical_uncertainty_invariance_and_mixed_frame_bound` |
-| [`lean/SGM/Horizons/HorizonThermodynamics.lean`](lean/SGM/Horizons/HorizonThermodynamics.lean) | 1,406 | 23 pub | `hasDerivAt_raychaudhuriExpansion_ode`, `fubini_leading_raychaudhuri_and_clausius_mismatch`, `mveh_quadruple_cancellation_einstein`, `hubble_dual_saturation_and_landauer_bridge`, `hubble_planck_power_and_potential_census`, `horizon_average_marginal_equipartition_and_tperp`, `finset_holder_quarter_three_quarters`, `ckn_multiscale_subadditivity`, `conditional_em_bridge_closure`, `qci_and_fine_structure_geometric_bridge`, `qci_four_partitions_zitterbewegung_and_action_scale`, `large_numbers_and_vacuum_catastrophe_bridge`, `h1_saturation_ratio_epoch_scaling` |
-| [`lean/SGM/Horizons/CosmologyAndRadiative.lean`](lean/SGM/Horizons/CosmologyAndRadiative.lean) | 1,057 | 18 pub | `hasDerivAt_weylHubble_and_deceleration`, `weyl_deSitter_kinematics`, `weyl_momentum_redshift_and_flatness`, `weyl_propagation_deceleration_and_unruh_gh`, `weyl_period_dilation_and_disk_skew`, `temporal_accel_drift_conformal_friedmann_bl_and_relaxation`, `hasDerivAt_weyl_isentropic_and_etherington`, `weyl_is_it_invariance_and_breaking_discriminants`, `rad_erasure_to_ckn_three_quarters_rpow`, `photon_sphere_strong_field_radiative_factor`, `asymptotic_reversibility_bound`, `merged_bijection_coproduct_sbni`, `reeb_wolf_decoherence_vs_erasure_split`, `grav_backpressure_shell_test_central_and_hawking_budget`, `huygens_spherical_shell_flux_conservation`, `deterministic_local_chsh_bound_and_tsirelson_gap` |
+| [`lean/PlanckToHubble/GaussAndRelay.lean`](lean/PlanckToHubble/GaussAndRelay.lean) | 919 | 21 pub | `kugelblitz_floor_identities`, `four_way_gauss_bekenstein_unification`, `weak_gravity_accessibility_bounds`, `cell_relay_planck_area_uniqueness`, `komar_gauss_uniquely_selects_profile1`, `stretched_horizon_root_exists_unique_and_enclosed`, `stretched_horizon_tolman_temperature_identity`, `canonical_uncertainty_invariance_and_mixed_frame_bound` |
+| [`lean/PlanckToHubble/HorizonThermodynamics.lean`](lean/PlanckToHubble/HorizonThermodynamics.lean) | 1,406 | 23 pub | `hasDerivAt_raychaudhuriExpansion_ode`, `fubini_leading_raychaudhuri_and_clausius_mismatch`, `mveh_quadruple_cancellation_einstein`, `hubble_dual_saturation_and_landauer_bridge`, `hubble_planck_power_and_potential_census`, `horizon_average_marginal_equipartition_and_tperp`, `finset_holder_quarter_three_quarters`, `ckn_multiscale_subadditivity`, `conditional_em_bridge_closure`, `qci_and_fine_structure_geometric_bridge`, `qci_four_partitions_zitterbewegung_and_action_scale`, `large_numbers_and_vacuum_catastrophe_bridge`, `h1_saturation_ratio_epoch_scaling` |
+| [`lean/PlanckToHubble/CosmologyAndRadiative.lean`](lean/PlanckToHubble/CosmologyAndRadiative.lean) | 1,057 | 18 pub | `hasDerivAt_weylHubble_and_deceleration`, `weyl_deSitter_kinematics`, `weyl_momentum_redshift_and_flatness`, `weyl_propagation_deceleration_and_unruh_gh`, `weyl_period_dilation_and_disk_skew`, `temporal_accel_drift_conformal_friedmann_bl_and_relaxation`, `hasDerivAt_weyl_isentropic_and_etherington`, `weyl_is_it_invariance_and_breaking_discriminants`, `rad_erasure_to_ckn_three_quarters_rpow`, `photon_sphere_strong_field_radiative_factor`, `asymptotic_reversibility_bound`, `merged_bijection_coproduct_sbni`, `reeb_wolf_decoherence_vs_erasure_split`, `grav_backpressure_shell_test_central_and_hawking_budget`, `huygens_spherical_shell_flux_conservation`, `deterministic_local_chsh_bound_and_tsirelson_gap` |
 
 ---
 

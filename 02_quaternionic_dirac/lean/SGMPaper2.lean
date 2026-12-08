@@ -1,4 +1,4 @@
-import SGMCommon
+import PhysicsCommon
 import SGM.Differential.AbstractDerivations
 import SGM.Operators.RiccatiDecoupling
 import SGM.Semiclassical.WKBPrecession

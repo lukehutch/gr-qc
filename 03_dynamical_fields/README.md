@@ -7,9 +7,9 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (73 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_fields_check.py`](verification/sgm_fields_check.py)** — **`744 / 744`** passing SymPy/NumPy checks across all 118 numbered equations with negative-control mutants ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMFields`: 3 modules, **89** public theorems) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`) — sorry-free, standard axioms only |
-| **Bibliography** | [`references-sgm-fields.bib`](references-sgm-fields.bib) (self-contained, 184 verified citations) |
+| **Python Verification** | **[`verification/dynamical_fields_check.py`](verification/dynamical_fields_check.py)** — **`744 / 744`** passing SymPy/NumPy checks across all 118 numbered equations with negative-control mutants ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`DynamicalFields`: 3 modules, **89** public theorems) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`) — sorry-free, standard axioms only |
+| **Bibliography** | [`references-dynamical-fields.bib`](references-dynamical-fields.bib) (self-contained, 184 verified citations) |
 
 <table width="90%">
   <thead>
@@ -21,14 +21,14 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_fields_full.pdf"><img src="sgm_fields_full_thumb.png" alt="Derivation of the Dynamical Field Equations Full Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_fields_medium.pdf"><img src="sgm_fields_medium_thumb.png" alt="Derivation of the Dynamical Field Equations Medium Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_fields_short.pdf"><img src="sgm_fields_short_thumb.png" alt="Derivation of the Dynamical Field Equations Short PRL Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="dynamical_fields_full.pdf"><img src="dynamical_fields_full_thumb.png" alt="Derivation of the Dynamical Field Equations Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="dynamical_fields_medium.pdf"><img src="dynamical_fields_medium_thumb.png" alt="Derivation of the Dynamical Field Equations Medium Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="dynamical_fields_short.pdf"><img src="dynamical_fields_short_thumb.png" alt="Derivation of the Dynamical Field Equations Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_fields_full.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_full.tex">LaTeX</a><br><code>sgm_fields_full.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_fields_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_medium.tex">LaTeX</a><br><code>sgm_fields_medium.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_fields_short.pdf"><strong>PDF</strong></a> · <a href="sgm_fields_short.tex">LaTeX</a><br><code>sgm_fields_short.pdf</code></td>
+      <td width="33%" align="center"><a href="dynamical_fields_full.pdf"><strong>PDF</strong></a> · <a href="dynamical_fields_full.tex">LaTeX</a><br><code>dynamical_fields_full.pdf</code></td>
+      <td width="33%" align="center"><a href="dynamical_fields_medium.pdf"><strong>PDF</strong></a> · <a href="dynamical_fields_medium.tex">LaTeX</a><br><code>dynamical_fields_medium.pdf</code></td>
+      <td width="33%" align="center"><a href="dynamical_fields_short.pdf"><strong>PDF</strong></a> · <a href="dynamical_fields_short.tex">LaTeX</a><br><code>dynamical_fields_short.pdf</code></td>
     </tr>
   </tbody>
 </table>
@@ -142,24 +142,24 @@ Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional 
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 118 numbered equations and bounds in [`sgm_fields_full.tex`](sgm_fields_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+Every one of the 118 numbered equations and bounds in [`dynamical_fields_full.tex`](dynamical_fields_full.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 5,248 lines / 118 blocks | **751 / 751** | [`sgm_fields_full.tex`](sgm_fields_full.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, spatial-curvature & TT double-counting exclusion, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 118-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_fields_full.tex` + reference checks on `sgm_fields_medium.tex` and `sgm_fields_short.tex` (`0` violations). |
+| [`verification/dynamical_fields_check.py`](verification/dynamical_fields_check.py) | 5,248 lines / 118 blocks | **751 / 751** | [`dynamical_fields_full.tex`](dynamical_fields_full.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, spatial-curvature & TT double-counting exclusion, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 118-block manuscript-order alignment & acyclic backward `Derived from` DAG on `dynamical_fields_full.tex` + reference checks on `dynamical_fields_medium.tex` and `dynamical_fields_short.tex` (`0` violations). |
 
 ---
 
-## Lean 4 Formalization (`SGMFields` + `SGMCommon`)
+## Lean 4 Formalization (`DynamicalFields` + `PhysicsCommon`)
 
-Paper III's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMFields`) contains **3 leaf modules** (`4,922` leaf lines, **89** public theorems), depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`), and is itself imported by Papers IV and V:
+Paper III's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`DynamicalFields`) contains **3 leaf modules** (`4,922` leaf lines, **89** public theorems), depends on shared [`../common/lean/`](../common/lean/) (`PhysicsCommon`), and is itself imported by Papers IV and V:
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
-| [`lean/SGM/Fields/ScalarNoGoAndLovelock.lean`](lean/SGM/Fields/ScalarNoGoAndLovelock.lean) | 1,001 | 28 pub | `nordstrom_scalar_gravity_obstruction`, `static_lapse_only_obstruction`, `ppn_1pn_uniqueness`, `matter_only_variation_obstruction`, `lovelock_4d_uniqueness_and_higher_vanishing`, `schwarzschild_exact_nonlinear_vacuum_and_komar`, `biquat_sl2c_lorentz_invariance`, `rindler_unruh_clausius_einstein_coupling`, `null_cone_symmetric_tensor_uniqueness`, `bianchi_fixes_cosmological_constant` |
-| [`lean/SGM/Fields/SelfDualAndRadiative.lean`](lean/SGM/Fields/SelfDualAndRadiative.lean) | 1,229 | 31 pub | `quaternionic_dirac_self_adjoint_and_interaction`, `simplicity_hodge_and_maxwell_unification`, `plebanski_scalar_curvature_and_holst_bianchi`, `weyl_rs_tt_wave_equation`, `euclidean_clifford_4x4_identities`, `sm_sakharov_sign_and_kabat_audit`, `einstein_cartan_axial_torsion_and_static_weyl`, `locc_preserves_separability` (with `PosSemidef`, Peres–Horodecki PPT & `bellPhiPlus_not_separable`), `radiative_trichotomy_branch0_and_branch1`, `belenchia_wald_complementarity_bound`, `postquantum_cq_diffusion_decoherence_tradeoff` |
-| [`lean/SGM/Fields/BandwidthGravity.lean`](lean/SGM/Fields/BandwidthGravity.lean) | 2,692 | 30 pub | `planck_bandwidth_identities`, `bandwidth_balance_uniquely_fixes_einstein_tensor`, `plebanski_perfect_square_zero_birefringence`, `stationary_plebanski_perfect_square_zero_birefringence`, `tt_wave_fermi_sgm_and_spin2_necessity`, `spin0_breathing_wave_michelson_null`, `spatial_curvature_and_tt_double_counting_exclusion`, `vacuum_energy_null_horizon_decoupling`, `horizon_entropy_lambda_identity`, `casimir_gw_reciprocity_vs_bulk_vacuum`, `two_scale_acyclicity_theorem`, `flat_space_hessian_and_schwarzschild_harmonic`, `jacobi_maupertuis_all_orders_flat_geodesics`, `unwarped_planck_substrate_and_kugelblitz_floor` |
+| [`lean/DynamicalFields/ScalarNoGoAndLovelock.lean`](lean/DynamicalFields/ScalarNoGoAndLovelock.lean) | 1,001 | 28 pub | `nordstrom_scalar_gravity_obstruction`, `static_lapse_only_obstruction`, `ppn_1pn_uniqueness`, `matter_only_variation_obstruction`, `lovelock_4d_uniqueness_and_higher_vanishing`, `schwarzschild_exact_nonlinear_vacuum_and_komar`, `biquat_sl2c_lorentz_invariance`, `rindler_unruh_clausius_einstein_coupling`, `null_cone_symmetric_tensor_uniqueness`, `bianchi_fixes_cosmological_constant` |
+| [`lean/DynamicalFields/SelfDualAndRadiative.lean`](lean/DynamicalFields/SelfDualAndRadiative.lean) | 1,229 | 31 pub | `quaternionic_dirac_self_adjoint_and_interaction`, `simplicity_hodge_and_maxwell_unification`, `plebanski_scalar_curvature_and_holst_bianchi`, `weyl_rs_tt_wave_equation`, `euclidean_clifford_4x4_identities`, `sm_sakharov_sign_and_kabat_audit`, `einstein_cartan_axial_torsion_and_static_weyl`, `locc_preserves_separability` (with `PosSemidef`, Peres–Horodecki PPT & `bellPhiPlus_not_separable`), `radiative_trichotomy_branch0_and_branch1`, `belenchia_wald_complementarity_bound`, `postquantum_cq_diffusion_decoherence_tradeoff` |
+| [`lean/DynamicalFields/BandwidthGravity.lean`](lean/DynamicalFields/BandwidthGravity.lean) | 2,692 | 30 pub | `planck_bandwidth_identities`, `bandwidth_balance_uniquely_fixes_einstein_tensor`, `plebanski_perfect_square_zero_birefringence`, `stationary_plebanski_perfect_square_zero_birefringence`, `tt_wave_fermi_sgm_and_spin2_necessity`, `spin0_breathing_wave_michelson_null`, `spatial_curvature_and_tt_double_counting_exclusion`, `vacuum_energy_null_horizon_decoupling`, `horizon_entropy_lambda_identity`, `casimir_gw_reciprocity_vs_bulk_vacuum`, `two_scale_acyclicity_theorem`, `flat_space_hessian_and_schwarzschild_harmonic`, `jacobi_maupertuis_all_orders_flat_geodesics`, `unwarped_planck_substrate_and_kugelblitz_floor` |
 
 ---
 

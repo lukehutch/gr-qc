@@ -3,7 +3,7 @@
  "packages":
  [{"type": "path",
    "scope": "",
-   "name": "SGMCommon",
+   "name": "PhysicsCommon",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../../common/lean",
@@ -99,6 +99,6 @@
    "inputRev": "v4.36.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "SGMFields",
+ "name": "DynamicalFields",
  "lakeDir": ".lake",
  "fixedToolchain": false}

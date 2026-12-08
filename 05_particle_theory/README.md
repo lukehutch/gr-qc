@@ -7,9 +7,9 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (93 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`611 / 611`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: 6 modules, **96** public theorems + **263** private lemmas = **359** proofs) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
-| **Bibliography** | [`references-sgm-particle.bib`](references-sgm-particle.bib) (self-contained, 209 verified citations) |
+| **Python Verification** | **[`verification/particle_theory_check.py`](verification/particle_theory_check.py)** — **`611 / 611`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`ParticleTheory`: 6 modules, **96** public theorems + **263** private lemmas = **359** proofs) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
+| **Bibliography** | [`references-particle-theory.bib`](references-particle-theory.bib) (self-contained, 209 verified citations) |
 
 <table width="90%">
   <thead>
@@ -21,14 +21,14 @@
   </thead>
   <tbody>
     <tr>
-      <td width="33%" align="center"><a href="sgm_particle_full.pdf"><img src="sgm_particle_full_thumb.png" alt="Quaternionic-Octonionic Particle Theory Full Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_particle_medium.pdf"><img src="sgm_particle_medium_thumb.png" alt="Quaternionic-Octonionic Particle Theory Medium Paper" width="220"></a></td>
-      <td width="33%" align="center"><a href="sgm_particle_short.pdf"><img src="sgm_particle_short_thumb.png" alt="Quaternionic-Octonionic Particle Theory Short PRL Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="particle_theory_full.pdf"><img src="particle_theory_full_thumb.png" alt="Quaternionic-Octonionic Particle Theory Full Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="particle_theory_medium.pdf"><img src="particle_theory_medium_thumb.png" alt="Quaternionic-Octonionic Particle Theory Medium Paper" width="220"></a></td>
+      <td width="33%" align="center"><a href="particle_theory_short.pdf"><img src="particle_theory_short_thumb.png" alt="Quaternionic-Octonionic Particle Theory Short PRL Paper" width="220"></a></td>
     </tr>
     <tr>
-      <td width="33%" align="center"><a href="sgm_particle_full.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_full.tex">LaTeX</a><br><code>sgm_particle_full.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_particle_medium.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_medium.tex">LaTeX</a><br><code>sgm_particle_medium.pdf</code></td>
-      <td width="33%" align="center"><a href="sgm_particle_short.pdf"><strong>PDF</strong></a> · <a href="sgm_particle_short.tex">LaTeX</a><br><code>sgm_particle_short.pdf</code></td>
+      <td width="33%" align="center"><a href="particle_theory_full.pdf"><strong>PDF</strong></a> · <a href="particle_theory_full.tex">LaTeX</a><br><code>particle_theory_full.pdf</code></td>
+      <td width="33%" align="center"><a href="particle_theory_medium.pdf"><strong>PDF</strong></a> · <a href="particle_theory_medium.tex">LaTeX</a><br><code>particle_theory_medium.pdf</code></td>
+      <td width="33%" align="center"><a href="particle_theory_short.pdf"><strong>PDF</strong></a> · <a href="particle_theory_short.tex">LaTeX</a><br><code>particle_theory_short.pdf</code></td>
     </tr>
   </tbody>
 </table>
@@ -117,27 +117,27 @@ Why does nature have exactly three fermion generations, quantized electric charg
 
 ## Symbolic & Numerical Verification Suite
 
-Every one of the 70 equation blocks, CODATA 2022 / PDG 2024 flavor and RGE audits, and Bell/Sorkin data reanalyses in [`sgm_particle_full.tex`](sgm_particle_full.tex) is verified in manuscript order with mandatory negative-control mutants:
+Every one of the 70 equation blocks, CODATA 2022 / PDG 2024 flavor and RGE audits, and Bell/Sorkin data reanalyses in [`particle_theory_full.tex`](particle_theory_full.tex) is verified in manuscript order with mandatory negative-control mutants:
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 6,767 lines / 70 blocks | **611 / 611** | [`sgm_particle_full.tex`](sgm_particle_full.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons & light-cone propagation, non-Abelian $`\mathrm{SU}(3)`$ NRQCD/Wong force, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, $`\mathrm{U}(3)^5`$ flavor counting, $`6\times 6`$ 3-gen seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Freudenthal cone/Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
-| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 70 blocks + 3 editions | Enforces 70-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_particle_full.tex` + reference checks on `sgm_particle_medium.tex` and `sgm_particle_short.tex` (`0` violations). |
+| [`verification/particle_theory_check.py`](verification/particle_theory_check.py) | 6,767 lines / 70 blocks | **611 / 611** | [`particle_theory_full.tex`](particle_theory_full.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons & light-cone propagation, non-Abelian $`\mathrm{SU}(3)`$ NRQCD/Wong force, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, $`\mathrm{U}(3)^5`$ flavor counting, $`6\times 6`$ 3-gen seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Freudenthal cone/Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 70 blocks + 3 editions | Enforces 70-block manuscript-order alignment & acyclic backward `Derived from` DAG on `particle_theory_full.tex` + reference checks on `particle_theory_medium.tex` and `particle_theory_short.tex` (`0` violations). |
 
 ---
 
-## Lean 4 Formalization (`SGMParticle` + `SGMFields` + `SGMCommon`)
+## Lean 4 Formalization (`ParticleTheory` + `DynamicalFields` + `PhysicsCommon`)
 
-Paper V's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMParticle`) contains **6 leaf modules** (`10,049` leaf lines, **96** public theorems + **263** private lemmas = **359** proofs) and depends on [`../common/lean/`](../common/lean/) (`SGMCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`SGMFields`):
+Paper V's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`ParticleTheory`) contains **6 leaf modules** (`10,049` leaf lines, **96** public theorems + **263** private lemmas = **359** proofs) and depends on [`../common/lean/`](../common/lean/) (`PhysicsCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`DynamicalFields`):
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
-| [`lean/SGM/Particle/ChiralRotor.lean`](lean/SGM/Particle/ChiralRotor.lean) | 764 | 26 pub | `polar_quat_factorization`, `chiral_rotor_double_frequency` (with `HasDerivAt` rest ODE), `dirac_bilinears_match_complex_spinor`, `yvon_takabayasi_fierz_identities`, `majorana_forbids_u1_charge`, `majorana_weyl_dirac_compatibility_and_zero_moments`, `composite_dirac_coulomb_virial_equivalence` |
-| [`lean/SGM/Particle/GordonAndCloud.lean`](lean/SGM/Particle/GordonAndCloud.lean) | 1,112 | 19 pub + 9 priv | `gordon_charge_decomposition`, `gordon_current_decomposition` (exact 3-component `J_q = J_{q,conv} + ∇×M_s + ∂_t P_s` & gauge cancellation), `gordon_rest_gs_two_and_zero_edm`, `gordon_spin_current_conserved`, `eriksen_zitterbewegung_cloud_and_darwin`, `eriksen_berry_shift_and_thomas_half`, `majorana_16_bilinear_symmetry_audit`, `n_particle_pauli_exclusion`, `bell_chsh_singlet_tsirelson`, `povm_no_signaling` |
-| [`lean/SGM/Particle/FourForcesAndSM.lean`](lean/SGM/Particle/FourForcesAndSM.lean) | 2,897 | 22 pub + 98 priv | `su3_witt_generators_casimir_and_lie_algebra`, `cl6_s16_chiral_electroweak_action`, `sm_16state_b_minus_l_neutrality_split`, `qcd_color_singlet_casimirs`, `qcd_beta0_asymptotic_freedom`, `qcd_meson_singlet_wong_and_cornell_force`, `laue_trace_anomaly_grav_equivalence`, `electroweak_higgs_mass_matrix_and_rho`, `sm_16state_majorana_fixes_charge_quantization`, `seesaw_det_trace_and_product`, `cl6_one_generation_16d_module`, `chiral_su2_forbids_bare_mass`, `jarlskog_rephasing_invariant` |
-| [`lean/SGM/Particle/PhotonAndLocalization.lean`](lean/SGM/Particle/PhotonAndLocalization.lean) | 959 | 5 pub + 6 priv | `biquat_photon_helicity_energy_poynting`, `photon_berry_monopole_curvature` (direct `HasDerivAt` of spherical polarization basis), `pure_state_box_truncation_trace_distance`, `eriksen_unitary_diagonalization`, `zych_clock_visibility_and_mott_decay` |
-| [`lean/SGM/Particle/Octonionic7D.lean`](lean/SGM/Particle/Octonionic7D.lean) | 1,929 | 9 pub + 70 priv | `oct_7d_baccab_jacobi_and_malcev`, `oct_k3_trotter_moufang_defect`, `oct_transverse_associator_eq_commutator`, `gisin_signaling_and_j3o_peirce_sorkin`, `g2_derivation_stabilizer_chain`, `stochastic_j3o_born_martingale_instrument`, `oct_left_commutant_collapse`, `spin8_hopf_characteristic_classes` |
-| [`lean/SGM/Particle/SevenFrontiers.lean`](lean/SGM/Particle/SevenFrontiers.lean) | 2,388 | 15 pub + 80 priv | `albert_j3_oct_freudenthal_cubic`, `albert_j3_oct_jordan_identity`, `albert_jn_oct_jordan_obstruction` (constructive `∀ n ≥ 4`), `three_generation_bracket`, `quaternionic_axion_vafa_witten_minimum`, `vissani_seesaw_hierarchy_scaling`, `ew_sphaleron_baryon_conversion_ratio`, `mirror_free_3gen_and_cl6_weinberg`, `koide_f4_deg_lt_6_slice_obstruction_and_cone_equiv`, `u3_6_flavor_count_and_singh_koide` |
+| [`lean/ParticleTheory/ChiralRotor.lean`](lean/ParticleTheory/ChiralRotor.lean) | 764 | 26 pub | `polar_quat_factorization`, `chiral_rotor_double_frequency` (with `HasDerivAt` rest ODE), `dirac_bilinears_match_complex_spinor`, `yvon_takabayasi_fierz_identities`, `majorana_forbids_u1_charge`, `majorana_weyl_dirac_compatibility_and_zero_moments`, `composite_dirac_coulomb_virial_equivalence` |
+| [`lean/ParticleTheory/GordonAndCloud.lean`](lean/ParticleTheory/GordonAndCloud.lean) | 1,112 | 19 pub + 9 priv | `gordon_charge_decomposition`, `gordon_current_decomposition` (exact 3-component `J_q = J_{q,conv} + ∇×M_s + ∂_t P_s` & gauge cancellation), `gordon_rest_gs_two_and_zero_edm`, `gordon_spin_current_conserved`, `eriksen_zitterbewegung_cloud_and_darwin`, `eriksen_berry_shift_and_thomas_half`, `majorana_16_bilinear_symmetry_audit`, `n_particle_pauli_exclusion`, `bell_chsh_singlet_tsirelson`, `povm_no_signaling` |
+| [`lean/ParticleTheory/FourForcesAndSM.lean`](lean/ParticleTheory/FourForcesAndSM.lean) | 2,897 | 22 pub + 98 priv | `su3_witt_generators_casimir_and_lie_algebra`, `cl6_s16_chiral_electroweak_action`, `sm_16state_b_minus_l_neutrality_split`, `qcd_color_singlet_casimirs`, `qcd_beta0_asymptotic_freedom`, `qcd_meson_singlet_wong_and_cornell_force`, `laue_trace_anomaly_grav_equivalence`, `electroweak_higgs_mass_matrix_and_rho`, `sm_16state_majorana_fixes_charge_quantization`, `seesaw_det_trace_and_product`, `cl6_one_generation_16d_module`, `chiral_su2_forbids_bare_mass`, `jarlskog_rephasing_invariant` |
+| [`lean/ParticleTheory/PhotonAndLocalization.lean`](lean/ParticleTheory/PhotonAndLocalization.lean) | 959 | 5 pub + 6 priv | `biquat_photon_helicity_energy_poynting`, `photon_berry_monopole_curvature` (direct `HasDerivAt` of spherical polarization basis), `pure_state_box_truncation_trace_distance`, `eriksen_unitary_diagonalization`, `zych_clock_visibility_and_mott_decay` |
+| [`lean/ParticleTheory/Octonionic7D.lean`](lean/ParticleTheory/Octonionic7D.lean) | 1,929 | 9 pub + 70 priv | `oct_7d_baccab_jacobi_and_malcev`, `oct_k3_trotter_moufang_defect`, `oct_transverse_associator_eq_commutator`, `gisin_signaling_and_j3o_peirce_sorkin`, `g2_derivation_stabilizer_chain`, `stochastic_j3o_born_martingale_instrument`, `oct_left_commutant_collapse`, `spin8_hopf_characteristic_classes` |
+| [`lean/ParticleTheory/SevenFrontiers.lean`](lean/ParticleTheory/SevenFrontiers.lean) | 2,388 | 15 pub + 80 priv | `albert_j3_oct_freudenthal_cubic`, `albert_j3_oct_jordan_identity`, `albert_jn_oct_jordan_obstruction` (constructive `∀ n ≥ 4`), `three_generation_bracket`, `quaternionic_axion_vafa_witten_minimum`, `vissani_seesaw_hierarchy_scaling`, `ew_sphaleron_baryon_conversion_ratio`, `mirror_free_3gen_and_cl6_weinberg`, `koide_f4_deg_lt_6_slice_obstruction_and_cone_equiv`, `u3_6_flavor_count_and_singh_koide` |
 
 ---
 

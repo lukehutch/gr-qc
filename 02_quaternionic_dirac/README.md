@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (17 pp.) · 4-Page PRL Summary |
 | **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: 6 exclusive modules, **43** proofs) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: 7 modules used by Paper II) — sorry-free, standard axioms only |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: 6 exclusive modules, **43** proofs) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`: 7 modules used by Paper II) — sorry-free, standard axioms only |
 | **Bibliography** | [`references-sgm-wavefn.bib`](references-sgm-wavefn.bib) (self-contained, 127 verified citations) |
 
 <table width="90%">
@@ -122,11 +122,11 @@ Every displayed equation, operator identity, asymptotic bound, and spectral theo
 
 ---
 
-## Lean 4 Formalization (`SGMPaper2` + `SGMCommon`)
+## Lean 4 Formalization (`SGMPaper2` + `PhysicsCommon`)
 
 Paper II's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). External classical-analysis inputs (such as Olver's uniform Airy matching in the Bohr–Sommerfeld assembly) are never declared as global axioms; they are passed explicitly as typed hypothesis structures (`MonotoneScalarMatchingData` in [`lean/SGM/Semiclassical/LevelTheorems.lean`](lean/SGM/Semiclassical/LevelTheorems.lean)) so every assumption remains visible in each theorem's signature.
 
-Package [`lean/`](lean/) (`SGMPaper2`) contains Paper II's **6 exclusive modules** (`2,401` leaf lines, **44** public proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, 7 modules co-used with Papers I, III, and V):
+Package [`lean/`](lean/) (`SGMPaper2`) contains Paper II's **6 exclusive modules** (`2,401` leaf lines, **44** public proofs) and depends on shared [`../common/lean/`](../common/lean/) (`PhysicsCommon`, 7 modules co-used with Papers I, III, and V):
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
@@ -136,7 +136,7 @@ Package [`lean/`](lean/) (`SGMPaper2`) contains Paper II's **6 exclusive modules
 | [`lean/SGM/Semiclassical/ActionAndLabels.lean`](lean/SGM/Semiclassical/ActionAndLabels.lean) | 602 | 10 pub | `lem_levels_action_one_to_one`, `mod_pi_unique_continuous_rep`, `lem_phase_action`, `continuous_int_valued_const_on_Icc`, `lem_labels_part_b`, `lem_labels_part_c`, `lem_monotone_quadratic_bound` |
 | [`lean/SGM/Semiclassical/SturmComparison.lean`](lean/SGM/Semiclassical/SturmComparison.lean) | 182 | 4 pub | `prufer_angle_ode`, `sturm_comparison_source_positivity`, `riccati_tail_band_invariance`, `wronskian_vanish_iff_angle_diff` |
 | [`lean/SGM/Semiclassical/LevelTheorems.lean`](lean/SGM/Semiclassical/LevelTheorems.lean) | 598 | 6 pub | `crossed_field_boost_congruence`, `hellmann_feynman_strict_negativity`, `strictly_neg_deriv_at_zeros_at_most_one_zero`, `thm_levels_crossed_one_to_one` (full two-way `def:two_way`), `grav_unweighted_weyl_form_identity` (full kernel bijection), `thm_levels_monotone_one_to_one` (full two-way `def:two_way`) |
-| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 2,173 | 145 pub | `QuaternionSpinor` (25), `BimoduleOctonions` (79), `WeylUniqueness` (6), `MaxwellBiquat` (8), `CurvedKinematics` (14), `WeightedHilbert` (5), `CInverseSeries` (8) — see [`../common/README.md`](../common/README.md) |
+| *Shared via [`../common/lean/`](../common/lean/) (`PhysicsCommon`)* | 2,173 | 145 pub | `QuaternionSpinor` (25), `BimoduleOctonions` (79), `WeylUniqueness` (6), `MaxwellBiquat` (8), `CurvedKinematics` (14), `WeightedHilbert` (5), `CInverseSeries` (8) — see [`../common/README.md`](../common/README.md) |
 
 ---
 

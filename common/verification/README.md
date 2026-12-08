@@ -13,9 +13,9 @@ Runs [`dag_check.py`](dag_check.py) across all 6 full manuscripts (with equation
 ```bash
 python3 dag_check.py ../../01_spectral_gradient_mechanics/sgm_full.tex
 python3 dag_check.py ../../02_quaternionic_dirac/sgm_wavefn_full.tex
-python3 dag_check.py --strict ../../03_dynamical_fields/sgm_fields_full.tex ../../03_dynamical_fields/verification/sgm_fields_check.py
-python3 dag_check.py --strict ../../04_planck_to_hubble/sgm_horizons_full.tex ../../04_planck_to_hubble/verification/sgm_horizons_check.py
-python3 dag_check.py ../../05_particle_theory/sgm_particle_full.tex ../../05_particle_theory/verification/sgm_particle_check.py
+python3 dag_check.py --strict ../../03_dynamical_fields/dynamical_fields_full.tex ../../03_dynamical_fields/verification/dynamical_fields_check.py
+python3 dag_check.py --strict ../../04_planck_to_hubble/planck_to_hubble_full.tex ../../04_planck_to_hubble/verification/planck_to_hubble_check.py
+python3 dag_check.py ../../05_particle_theory/particle_theory_full.tex ../../05_particle_theory/verification/particle_theory_check.py
 python3 dag_check.py --strict ../../06_octonionic_reality/octonionic_reality_full.tex ../../06_octonionic_reality/verification/octonionic_reality_check.py
 for f in ../../0*_*/*_{medium,short}.tex; do
   python3 dag_check.py "$f"
@@ -24,23 +24,23 @@ done
 
 ---
 
-## 2. Shared Lean 4 Library Build & Kernel Axiom Audit (`SGMCommon`)
+## 2. Shared Lean 4 Library Build & Kernel Axiom Audit (`PhysicsCommon`)
 
-Builds [`../lean/`](../lean/) (`SGMCommon`, 8 shared modules, 156 public theorems) and caches Mathlib4 once into `common/lean/.lake/packages` for reuse by all six per-paper packages:
+Builds [`../lean/`](../lean/) (`PhysicsCommon`, 8 shared modules, 156 public theorems) and caches Mathlib4 once into `common/lean/.lake/packages` for reuse by all six per-paper packages:
 
 ```bash
 (cd ../lean && lake build)
 
-# Verify zero sorry / admit / custom axiom declarations across SGMCommon
-! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" ../lean/SGM
+# Verify zero sorry / admit / custom axiom declarations across PhysicsCommon
+! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" ../lean/Common
 
 # Inspect kernel axioms for representative shared theorems (strictly propext, Classical.choice, Quot.sound)
 tmp="$(mktemp /tmp/sgm_common_axioms_XXXXXX.lean)"
 cat > "$tmp" <<'EOF'
-import SGMCommon
-#print axioms SGM.Basic.no_grav_action_constant
-#print axioms SGM.Algebra.Oct.oct_not_single_elem_closed
-#print axioms SGM.Algebra.Oct.no_commuting_complex_structure
+import PhysicsCommon
+#print axioms Common.Basic.no_grav_action_constant
+#print axioms Common.Algebra.Oct.oct_not_single_elem_closed
+#print axioms Common.Algebra.Oct.no_commuting_complex_structure
 EOF
 (cd ../lean && lake lean "$tmp")
 rm -f "$tmp"
@@ -50,5 +50,5 @@ rm -f "$tmp"
 
 ## 3. Citation Verification Record & Primary-Source Archives
 
-- [`bib.md`](bib.md) (`14,293` lines): Full-text literature verification log auditing citations across Papers I–V directly against primary texts (plus 39 inherited `VERIFIED` entries cross-referenced by Paper VI's [`../../06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md)).
+- [`bib.md`](bib.md) (`14,293` lines): Full-text literature verification log auditing citations across Papers I–V directly against primary texts (plus 41 inherited `VERIFIED` entries cross-referenced by Paper VI's [`../../06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md)).
 - [`source/`](source/): 32 archived primary-source arXiv/literature packages referenced across multiple papers.

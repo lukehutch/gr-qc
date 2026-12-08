@@ -1,4 +1,4 @@
-import SGM.Algebra.QuaternionSpinor
+import Common.Algebra.QuaternionSpinor
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic
 
@@ -21,7 +21,7 @@ Formalizes:
 
 namespace SGM.Differential
 
-open SGM.Algebra
+open Common.Algebra
 
 /-- Operator commutator `[A, B] = A ∘ B - B ∘ A`. -/
 def opComm {V : Type*} [AddCommGroup V] [Module ℝ V] (A B : V →ₗ[ℝ] V) : V →ₗ[ℝ] V :=

@@ -29,7 +29,7 @@ python3 ../../common/verification/dag_check.py ../sgm_wavefn_short.tex
 
 ---
 
-## 3. Lean 4 Build & Kernel Axiom Audit (`SGMPaper2` + `SGMCommon`)
+## 3. Lean 4 Build & Kernel Axiom Audit (`SGMPaper2` + `PhysicsCommon`)
 
 On a fresh clone, building `../../common/lean` first populates the single shared Mathlib4 cache (`common/lean/.lake/packages`) reused by all paper packages:
 
@@ -38,8 +38,8 @@ On a fresh clone, building `../../common/lean` first populates the single shared
 (cd ../../common/lean && lake build)
 (cd ../lean && lake build)
 
-# Verify zero sorry / admit / custom axiom declarations across Paper II and SGMCommon
-! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" ../lean/SGM ../../common/lean/SGM
+# Verify zero sorry / admit / custom axiom declarations across Paper II and PhysicsCommon
+! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" ../lean/SGM ../../common/lean/Common
 
 # Inspect kernel axioms for flagship Paper II theorems (strictly propext, Classical.choice, Quot.sound)
 tmp="$(mktemp /tmp/sgm_p2_axioms_XXXXXX.lean)"

@@ -3,7 +3,7 @@
  "packages":
  [{"type": "path",
    "scope": "",
-   "name": "SGMFields",
+   "name": "DynamicalFields",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../../03_dynamical_fields/lean",
@@ -11,7 +11,7 @@
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
-   "name": "SGMCommon",
+   "name": "PhysicsCommon",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../../common/lean",
@@ -107,6 +107,6 @@
    "inputRev": "v4.36.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "SGMParticle",
+ "name": "ParticleTheory",
  "lakeDir": ".lake",
  "fixedToolchain": false}

@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`645 / 645` Checks)
+## 1. Symbolic & Numerical Verification Suite (`668 / 668` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,436 lines across 96 strictly ordered blocks — 77 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,744 lines across 99 strictly ordered blocks — 80 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py
@@ -18,7 +18,7 @@ python3 -IBS octonionic_reality_check.py
 
 ## 2. Backward-DAG & Equation-Order Audit
 
-Checks 96-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Checks 99-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../octonionic_reality_full.tex octonionic_reality_check.py
@@ -28,7 +28,7 @@ python3 ../../common/verification/dag_check.py ../octonionic_reality_short.tex
 
 ---
 
-## 3. Lean 4 Build & Kernel Axiom Audit (`SGMReality` + `SGMParticle` + `SGMFields` + `SGMCommon`)
+## 3. Lean 4 Build & Kernel Axiom Audit (`OctonionicReality` + `ParticleTheory` + `DynamicalFields` + `PhysicsCommon`)
 
 On a fresh clone, building `../../common/lean` first populates the single shared Mathlib4 cache (`common/lean/.lake/packages`) reused by all paper packages:
 
@@ -41,29 +41,33 @@ On a fresh clone, building `../../common/lean` first populates the single shared
 
 # Verify zero sorry / admit / custom axiom declarations across Paper VI and its dependencies
 ! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" \
-  ../lean/SGM ../../05_particle_theory/lean/SGM ../../03_dynamical_fields/lean/SGM ../../common/lean/SGM
+  ../lean/OctonionicReality ../../05_particle_theory/lean/ParticleTheory ../../03_dynamical_fields/lean/DynamicalFields ../../common/lean/Common
 
 # Inspect kernel axioms for flagship Paper VI theorems (strictly propext, Classical.choice, Quot.sound)
-tmp="$(mktemp /tmp/sgm_p6_axioms_XXXXXX.lean)"
+tmp="$(mktemp /tmp/oct_p6_axioms_XXXXXX.lean)"
 cat > "$tmp" <<'EOF'
-import SGM.Reality
-#print axioms SGM.Reality.oct_fano_associator_jacobi_and_sedenion_zd
-#print axioms SGM.Reality.oct_bell_gram_associator_tsirelson_and_hall
-#print axioms SGM.Reality.glennie_associative_universal_null
-#print axioms SGM.Reality.glennie_vandermonde_and_binary_null
-#print axioms SGM.Reality.godel_tarski_chaitin_completeness_and_censorship
-#print axioms SGM.Reality.planck_aperture_parallel_and_multishot_censorship
-#print axioms SGM.Reality.ehrenfest_first_passage_exists_and_bracket
+import OctonionicReality
+#print axioms OctonionicReality.oct_fano_associator_jacobi_and_sedenion_zd
+#print axioms OctonionicReality.cross3_cross7_metric_recovery_and_inversion
+#print axioms OctonionicReality.aut_cross3_and_bryant_7form_force_so
+#print axioms OctonionicReality.cayley_triple_locks_canonical_7frame_and_counts
+#print axioms OctonionicReality.twoform_3d_lie_vs_7d_g2_derivation
+#print axioms OctonionicReality.oct_bell_gram_associator_tsirelson_and_hall
+#print axioms OctonionicReality.glennie_associative_universal_null
+#print axioms OctonionicReality.glennie_vandermonde_and_binary_null
+#print axioms OctonionicReality.godel_tarski_chaitin_completeness_and_censorship
+#print axioms OctonionicReality.planck_aperture_parallel_and_multishot_censorship
+#print axioms OctonionicReality.ehrenfest_first_passage_exists_and_bracket
 EOF
-(cd ../lean && lake lean "$tmp")
+(cd ../lean && lake env lean "$tmp")
 rm -f "$tmp"
 ```
 
 ---
 
-## 4. Citation Verification Record (`124 / 124` Keys)
+## 4. Citation Verification Record (`126 / 126` Keys)
 
-[`bib.md`](bib.md) documents all `124` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`85` Paper VI primary-source entries + `39` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+[`bib.md`](bib.md) documents all `126` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`85` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
 
 ---
 

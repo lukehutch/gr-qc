@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Editions** | Full Reference (84 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
 | **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants ([reproduction guide](verification/README.md)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: 2 exclusive modules, **10** proofs) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: 5 modules used by Paper I) — sorry-free, standard axioms only |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: 2 exclusive modules, **10** proofs) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`: 5 modules used by Paper I) — sorry-free, standard axioms only |
 | **Bibliography** | [`references-sgm.bib`](references-sgm.bib) (self-contained, 199 verified citations) |
 
 <table width="90%">
@@ -113,15 +113,15 @@ Every displayed equation, numerical estimate, and supplement in [`sgm_full.tex`]
 
 ---
 
-## Lean 4 Formalization (`SGMPaper1` + `SGMCommon`)
+## Lean 4 Formalization (`SGMPaper1` + `PhysicsCommon`)
 
-Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMPaper1`) contains Paper I's **2 exclusive modules** (`498` leaf lines, **12** public + **1** private = **13** proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, which holds the 5 shared modules co-used with Papers II–V):
+Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMPaper1`) contains Paper I's **2 exclusive modules** (`498` leaf lines, **12** public + **1** private = **13** proofs) and depends on shared [`../common/lean/`](../common/lean/) (`PhysicsCommon`, which holds the 5 shared modules co-used with Papers II–V):
 
 | Module | Lines | Proofs | Core Theorems Formalized |
 | :--- | ---: | ---: | :--- |
 | [`lean/SGM/Basic/TraceDistance.lean`](lean/SGM/Basic/TraceDistance.lean) | 339 | 3 pub + 1 priv | `tail_phase_trace_distance`, `box_truncation_trace_distance` ($`d_\text{tr} = \sqrt{P_\text{tail}}`$), `pure_state_measurement_prob_diff_le_trace_distance` |
 | [`lean/SGM/Basic/PhaseSpace.lean`](lean/SGM/Basic/PhaseSpace.lean) | 159 | 9 pub | `route_I_force_frequency`, `route_II_convective_cancellation`, `route_II_convective_cancellation_C2` (`ContDiffAt`), `legendre_bridge`, `legendre_bridge_hasDerivAt`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law`, `spectral_third_law_hasDerivAt` |
-| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 1,375 | 63 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (8), `CurvedKinematics.lean` (14), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
+| *Shared via [`../common/lean/`](../common/lean/) (`PhysicsCommon`)* | 1,375 | 63 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (8), `CurvedKinematics.lean` (14), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
 
 ---
 

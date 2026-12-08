@@ -3103,7 +3103,7 @@ part("Section 7: Conditional necessity of the seven-dimensional octonionic regim
 # ============================================================================
 
 # chk:sparse_born_law (octonionic_reality_full.tex L1087)
-# States: Computable atomless sparse Born law nu_s preparing |+> at powers of two 1,2,4,... and |0> elsewhere (computational basis) has max cylinder mass 2^{-(1+floor(log_2 n))} -> 0 (atomless) yet supports uncomputable nu_s-MLR paths of O(log n) complexity, requiring conditional fairness or positive lower information rate to rule out sparse encodings.
+# States: Computable atomless sparse Born law nu_s preparing |+> at powers of two 1,2,4,... and |0> elsewhere (computational basis) has max cylinder mass 2^{-(1+floor(log_2 n))} -> 0 (atomless) yet supports uncomputable nu_s-MLR paths of O(log n) complexity; positive lower information rate suffices to exclude zero-rate paths, while atomlessness alone does not.
 # Derived from: eq:levin_schnorr_cylinder, chk:nonassoc_markov_born
 # Test: Single prefix martingale evaluator _D_sparse(w) = nu_s[w]/mu[w] = 2^{|w|-m(|w|)} 1{w_i = 0 at non-powers-of-2}: verify m(n) == n.bit_length() and mass 2^{-m(n)} across n = 1..4096, full martingale averaging 2 D_s(w) == D_s(w0) + D_s(w1) across all 63 prefixes of lengths 0..5, exact child split D_s(00)=1, D_s(000)=2, D_s(001)=0, and at n = 1024 the fair-coin distribution Pr_mu(D_s = 2^1013) = 2^{-1013}, Pr_mu(D_s = 0) = 1 - 2^{-1013}, E_mu[D_s] = 1 alongside the distinct matched fair-law likelihood ratio D_mu = mu/mu == 1.
 # Mutant: Both a constant-1 bettor D_const(w) == 1 (failing on 00 -> 000, 001) and an unconditional 2^{n-m(n)} bettor D_uncond(w) (failing on unsupported 001 and violating 2 D(00) == D(000) + D(001)) are rejected as models of the fixed sparse bettor D_s.
@@ -3118,10 +3118,12 @@ def _D_sparse(w):
     return Fraction(1 << (n_w - n_w.bit_length()))
 _sp_pow2_ok = True
 _sp_pcount = 0
+_sp_mass = Fraction(1)
 for _nk in range(1, 4097):
     if (_nk & (_nk - 1)) == 0:
         _sp_pcount += 1
-    if _sp_pcount != _nk.bit_length() or Fraction(1, 1 << _sp_pcount) != Fraction(1, 1 << _nk.bit_length()):
+        _sp_mass *= Fraction(1, 2)
+    if _sp_pcount != _nk.bit_length() or _sp_mass != Fraction(1, 1 << _nk.bit_length()):
         _sp_pow2_ok = False
         break
 _sp_tree_ok = all(
@@ -3561,7 +3563,7 @@ mutant("2-pass degree-4 Jordan chain in J_3(O) and 2-particle Born interference 
 # chk:storz_response (octonionic_reality_full.tex L1286)
 # States: Configuration-dependent deterministic E_6 boost response (C, A) for Storz loophole-free Bell settings, exact SI Table SV raw counts & Clopper-Pearson 0.0273451, derived 95% experimental & Sorkin bounds, exact X<->Z mirror symmetry phi <-> -phi, ultra-small-rapidity accuracy, and constructive Leggett-Garg boost violation K_3 = 621/364.
 # Derived from: chk:five_witness_blindness
-# Test: Vector-factored mirror-symmetric nearest-axis periodic reduction + math.tanh(2*lam) + centered readouts d_bv = (b . r)/2 verified on aligned Z/X at lam=+-20 and lam=1e-18, signed adjacent-float mirror pairs +-nextafter(pi/4, 0/1) and +-nextafter(3pi/4, 0) (measuring exact 2^-53 / 2^-52 rad offsets from the binary64 reference constants 0.25*math.pi and 0.75*math.pi) at lam=20 and lam=25, all four bisectors (+-0, +-pi/2, +-pi) across lam=3..100, oblique mirror +-0.3, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), polar null (0,0), SI Table SV counts, and Q(sqrt(3)) Leggett-Garg.
+# Test: Vector-factored mirror-symmetric nearest-axis periodic reduction + math.tanh(2*lam) + centered readouts d_bv = (b . r)/2 verified on aligned Z/X at lam=+-20 and lam=1e-18, signed adjacent-float mirror pairs +-nextafter(pi/4, 0/1) and +-nextafter(3pi/4, 0) (measuring exact 2^-53 / 2^-51 rad offsets from the binary64 reference constants 0.25*math.pi and 0.75*math.pi) at lam=20 and lam=25, all four bisectors (+-0, +-pi/2, +-pi) across lam=3..100, oblique mirror +-0.3, 3 nrad off-Z at lam=12, exact off-plane (2.479e-5, 4.987e-3), polar null (0,0), SI Table SV counts, and Q(sqrt(3)) Leggett-Garg.
 # Mutant: Sub-threshold |lam|=0.00941, hardware contrast eta=0.976, off-plane (lam=3, theta_B=0.01), and bisector phi=0 turnover vs aligned phi=+pi/4 monotone growth.
 eq("chk:storz_response", 1286, "Storz loophole-free boost response (mirror-symmetric evaluator, Table SV bounds, off-plane/polar checks, and boosted Leggett-Garg)")
 # Exact Storz et al. (2023) SI Table SV raw integer counts (2^20 = 1,048,576 trials) & pure-stdlib Lentz incomplete-beta Clopper-Pearson inversion (I14.4 / Codex M3):

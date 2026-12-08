@@ -322,6 +322,23 @@ _oct_bp = [[a + s * b for a, b in zip(e8(i), e8(j))]
            for i in range(1, 8) for j in range(i + 1, 8) for s in (1, -1)]
 mutant("octonions O (1<=i<j<=7) have zero basis-pair zero divisors (0 != 84)",
        sum(1 for _a in _oct_bp for _b in _oct_bp if omul(_a, _b) == O0) == 0)
+# Exact 16x16 Fraction rank/nullity of sedenion left multiplication L_{e_3+e_10} (I14.6 / Codex M5): rank 12, nullity 4 (S^3 right annihilators)
+_L_sed_m = [[smul(x_sed, e16(c))[r] for c in range(16)] for r in range(16)]
+_sed_rank = 0
+for _sc in range(16):
+    _spiv = next((r for r in range(_sed_rank, 16) if _L_sed_m[r][_sc] != 0), None)
+    if _spiv is None:
+        continue
+    _L_sed_m[_sed_rank], _L_sed_m[_spiv] = _L_sed_m[_spiv], _L_sed_m[_sed_rank]
+    _spv = _L_sed_m[_sed_rank][_sc]
+    for _sr in range(_sed_rank + 1, 16):
+        if _L_sed_m[_sr][_sc] != 0:
+            _sfac = _L_sed_m[_sr][_sc] / _spv
+            for _sj in range(_sc, 16):
+                _L_sed_m[_sr][_sj] -= _sfac * _L_sed_m[_sed_rank][_sj]
+    _sed_rank += 1
+boolcheck("sedenion left multiplication L_(e_3+e_10) has exact rank 12 and nullity 4 (11D V_2(R^7) base + S^3 fiber -> 14D pair manifold G_2)",
+          _sed_rank == 12 and (16 - _sed_rank) == 4)
 # Mutant: flip (3,6,5) -> (3,5,6) breaks left alternativity
 bad_mul = dict(MUL)
 bad_mul[(3, 5)], bad_mul[(5, 3)] = (1, 6), (-1, 6)
@@ -837,9 +854,10 @@ _lr_exp = lambda tv: (2.0 / 2.0) * math.exp(-4.0 + 4.0 * math.e * abs(tv))
 _inv_rt32 = 1.0 / math.sqrt(32.0)
 boolcheck("full 32-col inhomogeneous 5-qubit Duhamel LR bound with propagated err_c=4r+2r^2 holds at t=+-0.5 (upper & lower certified)",
           abs(_max_p05 - _max_m05) < 1e-12 and abs(_frob_p05 - _frob_m05) < 1e-12
-          and (_frob_p05 * _inv_rt32 - _errc_p05) > 1e-3 and (_frob_p05 + _errc_p05) < _lr_tail(0.5) < _lr_exp(0.5)
-          and (_frob_m05 * _inv_rt32 - _errc_m05) > 1e-3 and (_frob_m05 + _errc_m05) < _lr_tail(-0.5)
-          and _errc_p05 < 1e-13)
+          and (_frob_p05 * _inv_rt32 - _errc_p05) > 1e-3 and (_max_p05 - _errc_p05) > 1.9e-3
+          and (_frob_p05 + _errc_p05) < _lr_tail(0.5) < _lr_exp(0.5)
+          and (_frob_m05 * _inv_rt32 - _errc_m05) > 1e-3 and (_max_m05 - _errc_m05) > 1.9e-3
+          and (_frob_m05 + _errc_m05) < _lr_tail(-0.5) and _errc_p05 < 1e-13)
 boolcheck("propagated err_c=4r+2r^2 certifies non-trivial LR upper & lower inequalities at t=0.1 and t=0.05 (tail 6.94e-5)",
           (_frob_p01 * _inv_rt32 - _errc_p01) > 3e-6 and (_max_p01 - _errc_p01) > 3e-6
           and (_frob_p01 + _errc_p01) < _lr_tail(0.1) < _lr_exp(0.1) < 2.0
@@ -2780,6 +2798,34 @@ boolcheck("two-window projective M_proj (K=3,n=9): const 0.007033 < max eig 0.02
           and math.ceil(_B_proj_H) - 1 == 804 and math.ceil(_B_proj_Obs) - 1 == 811 and math.ceil(_B_proj_HN) - 1 == 1610)
 mutant("projective two-window spectral max 0.028128 exceeds single-window CS cap 0.024617 (proving 2(K+1) block bound is required)",
        _p_proj_spec_k3 > _p_cs_k3)
+# K <= 2 empty single-shot aiming set under both readouts & parallel local Dirichlet pointer sharp product bound (I14.5 / Claude M1 + Codex M4):
+_dl0_portal = math.atan(0.25)
+_X_min_K3 = 2.0 * 3.0
+_B_proj_X6 = 2.0 * math.log2(2.0 * (_X_min_K3 + 2.0) / math.pi) - 4.0
+_B_poly_X6 = 4.0 * math.log2(math.sqrt(_X_min_K3)) - 4.0
+boolcheck("K<=2 single-shot aiming set empty for n>=0 under both readouts (2(K+1)*delta_0/pi = 0.155958, 0.311917, 0.467875 < 1/2); K>=3 forces X > 6 with B_sharp^proj < B_poly",
+          all(2 * (_K + 1) * _dl0_portal / math.pi < 0.5 and (2 * _K + 1) * _dl0_portal / math.pi < 0.5 for _K in (0, 1, 2))
+          and abs(6.0 * _dl0_portal / math.pi - 0.467875) < 1e-6 and _B_proj_X6 < _B_poly_X6)
+mutant("K=3 projective trace bound 8*delta_0/pi = 0.623833 >= 1/2 (exact K<=2 emptiness threshold stops at K=2)",
+       8.0 * _dl0_portal / math.pi >= 0.5)
+# Parallel local gapped Dirichlet pointers (k_j >= 3, w in {1, 2}): p_j <= (k_j+1)/(2(K+1)) <= 2x/(3+x) <= 1 - 2^{-x} => prod(1 - p_j) >= 1/2
+def _parallel_nohit_ok(ks, w_val):
+    K_tot = sum(ks)
+    prod_nh = 1.0
+    for kj in ks:
+        x = kj / K_tot
+        pj = (2 * kj + w_val) / (2.0 * (2 * K_tot + w_val))
+        b1 = (kj + 1.0) / (2.0 * (K_tot + 1.0))
+        b2 = 2.0 * x / (3.0 + x)
+        b3 = 1.0 - (2.0 ** (-x))
+        if not (pj <= b1 + 1e-15 and b1 <= b2 + 1e-15 and b2 <= b3 + 1e-15):
+            return False, 0.0
+        prod_nh *= (1.0 - pj)
+    return (prod_nh >= 0.5 - 1e-15), prod_nh
+_ok_par_all = all(_parallel_nohit_ok(_ks, _wv)[0] for _wv in (1, 2) for _ks in ((3, 3), (3, 4), (3, 3, 3), (3, 5, 7, 11)))
+_ok_33, _nh_33 = _parallel_nohit_ok((3, 3), 2)
+boolcheck("parallel local Dirichlet pointers (k_j >= 3) obey sharp product no-hit bound >= 1/2 (k=(3,3) proj gives exact 25/49 = 0.510204)",
+          _ok_par_all and _ok_33 and abs(_nh_33 - 25.0 / 49.0) < 1e-14)
 # Exact multi-proof geometric tail sum__{n>=d} 2^n 2^{-(2n+2)} == 2^{-(d+1)} and Codex/Gemini 803-bit counterexample
 _d_ex = 803
 _p1_all_803 = Fraction(1 << _d_ex, 1 << (2 * _d_ex + 2))  # accepting all 2^803 strings of length 803 -> 2^{-805}
@@ -3168,6 +3214,15 @@ for _i in range(10):
     _rec_U_Y = jadd(_rec_U_Y, jscale(_coeff_i, _j2_projs[_i]))
 boolcheck("signed rank-1 tomography over 10-projector frame reconstructs U_{I-E_1}(Y_j) identically",
           _rec_U_Y == jU(_Pbar_E1, Y_j))
+# Full-rank unsharp coherent contraction K_s = P + s(I - P) (0 < s < 1) & 3-point interpolation U_P = 3 U_{K_{1/4}} - 3 U_{K_{1/2}} + U_{K_{3/4}} (I14.1 / Codex C1):
+_Ks_unsharp = lambda s_f: jadd(_Pbar_E1, jscale(s_f, _E1_p))
+_Y_face_c1 = jU(_Pbar_E1, Y_j)
+_unsharp_preserves = all(jU(_Ks_unsharp(_sf), _Y_face_c1) == _Y_face_c1 for _sf in (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4)))
+_U_interp_c1 = jadd(jsub(jscale(Fraction(3), jU(_Ks_unsharp(Fraction(1, 4)), Y_j)),
+                         jscale(Fraction(3), jU(_Ks_unsharp(Fraction(1, 2)), Y_j))),
+                    jU(_Ks_unsharp(Fraction(3, 4)), Y_j))
+boolcheck("full-rank unsharp filter K_s = P + s(I-P) preserves face coherence on every run and 3 U_{K_{1/4}} - 3 U_{K_{1/2}} + U_{K_{3/4}} == U_P on full 27D Y_j",
+          _unsharp_preserves and _U_interp_c1 == _Y_face_c1 and jdet(_Ks_unsharp(Fraction(1, 2))) == Fraction(1, 2))
 mutant("coherent rank-2 filter I - P does not collapse Y_j to scalar multiple of I - P",
        U_Pbar_Y != jscale(jip(Pbar_op2, Y_j) * Fraction(1, 2), Pbar_op2))
 
@@ -3235,6 +3290,83 @@ _c3_k = float(jdet(_S_oct))
 _p_eval_k = lambda t: t**3 - _c1_k * t**2 + _c2_k * t - _c3_k
 boolcheck("octonionic KCBS operator largest eigenvalue <= sqrt(5) (cubic > 0 on [sqrt(5), inf))",
           _p_eval_k(math.sqrt(5.0)) > 0.0 and 3.0 * 5.0 - 2.0 * _c1_k * math.sqrt(5.0) + _c2_k > 0.0)
+# Witness attainment hypotheses: 16 product-state CHSH vertices stay in {+-2} & qubit d=2 KCBS 5-cycle forces P_4 == P_0 (I14.7 / Codex M6):
+_chsh_prod_vals = {a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1
+                   for a0 in (-1, 1) for a1 in (-1, 1) for b0 in (-1, 1) for b1 in (-1, 1)}
+_p0_q2 = (1, 0)  # diagonal qubit rank-1 projector |0><0|; unique orthogonal rank-1 complement flips (1,0) <-> (0,1)
+_kcbs_q2 = [_p0_q2]
+for _ in range(4):
+    _kcbs_q2.append((1 - _kcbs_q2[-1][0], 1 - _kcbs_q2[-1][1]))
+boolcheck("separable product CHSH vertices take only {+-2} (<=2 < 2 sqrt 2) and qubit d=2 KCBS 5-cycle forces P_4 == P_0 (non-orthogonal)",
+          _chsh_prod_vals == {-2, 2} and _kcbs_q2[4] == _kcbs_q2[0]
+          and (_kcbs_q2[4][0] * _kcbs_q2[0][0] + _kcbs_q2[4][1] * _kcbs_q2[0][1]) == 1)
+# Exact Storz et al. (2023) SI Table SV raw integer counts (2^20 = 1,048,576 trials) & pure-stdlib Lentz incomplete-beta Clopper-Pearson inversion (I14.4 / Codex M3):
+_storz_sv_raw = {
+    (0, 0): (100529, 31780, 29926, 99965),
+    (0, 1): (30638, 101342, 96592, 33131),
+    (1, 0): (94661, 30018, 35565, 102060),
+    (1, 1): (96291, 29186, 32104, 104788),
+}
+def _betacf_std(a, b, x):
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c_v, d_v = 1.0, 1.0 - qab * x / qap
+    d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+    h_v = d_v
+    for m_i in range(1, 300):
+        m2 = 2 * m_i
+        aa = m_i * (b - m_i) * x / ((qam + m2) * (a + m2))
+        d_v = 1.0 + aa * d_v
+        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
+        h_v *= d_v * c_v
+        aa = -(a + m_i) * (qab + m_i) * x / ((a + m2) * (qap + m2))
+        d_v = 1.0 + aa * d_v
+        d_v = 1.0 / (1e-30 if abs(d_v) < 1e-30 else d_v)
+        c_v = 1.0 + aa / (1e-30 if abs(c_v) < 1e-30 else c_v)
+        dl_v = d_v * c_v
+        h_v *= dl_v
+        if abs(dl_v - 1.0) < 1e-15:
+            break
+    return h_v
+def _betainc_std(a, b, x):
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x))
+    return (bt * _betacf_std(a, b, x) / a) if x < (a + 1.0) / (a + b + 2.0) else (1.0 - bt * _betacf_std(b, a, 1.0 - x) / b)
+def _cp_max_off(k_s, n_s, alpha_2):
+    ha = alpha_2 / 2.0
+    lo, hi = 0.0, k_s / n_s
+    for _ in range(90):
+        mid = 0.5 * (lo + hi)
+        if _betainc_std(k_s, n_s - k_s + 1, mid) < ha: lo = mid
+        else: hi = mid
+    p_lo = lo
+    lo, hi = k_s / n_s, 1.0
+    for _ in range(90):
+        mid = 0.5 * (lo + hi)
+        if _betainc_std(n_s - k_s, k_s + 1, 1.0 - mid) < ha: hi = mid
+        else: lo = mid
+    p_hi = hi
+    return max(abs(p_lo - 0.5), abs(p_hi - 0.5))
+_st_raw_tot = sum(sum(v) for v in _storz_sv_raw.values())
+_st_margs_kn = [(v[0] + v[1], sum(v)) for v in _storz_sv_raw.values()] + [(v[0] + v[2], sum(v)) for v in _storz_sv_raw.values()]
+_st_max_obs_raw = max(abs(k / n - 0.5) for k, n in _st_margs_kn)
+_st_max_cp_raw = max(_cp_max_off(k, n, 0.05 / 8.0) for k, n in _st_margs_kn)
+# Exact 4 cross-setting contrasts from Table SV raw counts
+def _st_2prop(k1, n1, k2, n2):
+    p1, p2 = k1 / n1, k2 / n2
+    return abs(p1 - p2), math.sqrt(p1 * (1.0 - p1) / n1 + p2 * (1.0 - p2) / n2)
+_st_4contr = [
+    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][1], sum(_storz_sv_raw[(0, 0)]),
+              _storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][1], sum(_storz_sv_raw[(0, 1)])),
+    _st_2prop(_storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][1], sum(_storz_sv_raw[(1, 0)]),
+              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][1], sum(_storz_sv_raw[(1, 1)])),
+    _st_2prop(_storz_sv_raw[(0, 0)][0] + _storz_sv_raw[(0, 0)][2], sum(_storz_sv_raw[(0, 0)]),
+              _storz_sv_raw[(1, 0)][0] + _storz_sv_raw[(1, 0)][2], sum(_storz_sv_raw[(1, 0)])),
+    _st_2prop(_storz_sv_raw[(0, 1)][0] + _storz_sv_raw[(0, 1)][2], sum(_storz_sv_raw[(0, 1)]),
+              _storz_sv_raw[(1, 1)][0] + _storz_sv_raw[(1, 1)][2], sum(_storz_sv_raw[(1, 1)])),
+]
+_st_max_diff_raw, _st_se_raw = max(_st_4contr, key=lambda x: x[0])
 # Verify all derived 95% CL experimental bounds in Prop. five_witness_blindness(ii) & Table six_witness_handbook (aligned with Paper V)
 _z95 = NormalDist().inv_cdf(0.975)          # 1.9599639845...
 _z_bonf4 = NormalDist().inv_cdf(1.0 - 0.05 / 8.0)  # 2.497705474...
@@ -3248,6 +3380,11 @@ _kauten_cl_95 = _z95 * 3.1e-5               # 6.075888e-5 (classical illuminatio
 _kauten_sp_95 = _z95 * 0.0016               # 0.00313594 (single-photon uncertainty 0.0016)
 _pleinert_ic_95 = 0.00441 + _z95 * 0.00662  # 0.01738496 (intensity-correlation)
 _pleinert_pc_95 = 0.0173 + _z95 * 0.0695    # 0.15351750 (photon-correlation)
+boolcheck("Storz SI Table SV raw counts (2^20 trials): exact Bonferroni-8 Clopper-Pearson max |P-1/2| = 0.0273451 <= 0.02735 and nominal Wald 0.005913/0.006655",
+          _st_raw_tot == (1 << 20) and abs(_st_max_obs_raw - 0.0246775) < 1e-6
+          and abs(_st_max_cp_raw - 0.0273451) < 1e-6 and _st_max_cp_raw <= 0.02735
+          and abs(_st_max_diff_raw - 0.0032062) < 1e-6
+          and (_st_max_diff_raw + _z95 * _st_se_raw) <= 0.00592 and (_st_max_diff_raw + _z_bonf4 * _st_se_raw) <= 0.00666)
 boolcheck("derived 95% experimental bounds: Storz c_phi=1 Bonf-4 <= 0.0067 (single <= 0.00592), worst-azimuth <= 0.00942 (single <= 0.00837), Jin <= 0.0106",
           0.0066 < _storz_bonf4 <= 0.0067
           and 0.0059 < _storz_single <= 0.00592
@@ -3266,7 +3403,7 @@ _tp_d4 = _tp_k4[4] - 4 * _tp_k4[3] + 6 * _tp_k4[2] - 4 * _tp_k4[1] + _tp_k4[0]
 _tp_d5 = _tp_k4[5] - 5 * _tp_k4[4] + 10 * _tp_k4[3] - 10 * _tp_k4[2] + 5 * _tp_k4[1] - _tp_k4[0]
 boolcheck("two-particle Born interference k^4 has nonzero 3rd/4th differences (36, 24) and vanishes at 5th order I_5^(2) == 0",
           _tp_d3 == 36 and _tp_d4 == 24 and _tp_d5 == 0)
-# Exact closed-form normalized boost Bloch average & global finite-to-large Storz closure (I13.4 / Codex M2):
+# Exact closed-form normalized boost Bloch average, analytic continuum inequalities, 401-pt log scan, & hardware-contrast mutant (I13.4, I14.4):
 def _bloch_avg_boost(lam, n_ax, v_ax):
     u = sum(a * b for a, b in zip(n_ax, v_ax))
     omu2 = max(0.0, 1.0 - u * u)
@@ -3290,27 +3427,42 @@ def _bloch_avg_mat2(lam, n_ax, v_ax):
             pr = _m2(sig[k], drd)
             out[k] += 0.5 * (pr[0][0] + pr[1][1]).real / tr
     return tuple(out)
-_err_bloch_m2 = max(abs(a - b) for a, b in zip(_bloch_avg_boost(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96)),
-                                               _bloch_avg_mat2(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))))
+_r_bloch_m2 = _bloch_avg_boost(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))
+_err_bloch_m2 = max(abs(a - b) for a, b in zip(_r_bloch_m2, _bloch_avg_mat2(0.73, (0.6, 0.0, 0.8), (0.28, 0.0, 0.96))))
+_sph_diam_err = abs(sum(x * x for x in _r_bloch_m2) - math.tanh(2.0 * 0.73) * sum(a * b for a, b in zip((0.6, 0.0, 0.8), _r_bloch_m2)))
 _t_l3, _c_l3 = math.tanh(6.0), 1.0 / math.cosh(6.0)
 _f_turn_l3 = abs(_t_l3) * _c_l3 / (2.0 - _t_l3 * _t_l3)
 _s2_st = 1.0 / math.sqrt(2.0)
 _st_A = [(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)]
 _st_B = [(_s2_st, 0.0, _s2_st), (-_s2_st, 0.0, _s2_st)]
-def _storz_wing_ratios(lam_v):
+# Analytic continuum lower bounds (Codex M3): C >= |t|c/(sqrt(2)(1+c^2)) on [0.00942, 0.055], A >= |t|/(2 sqrt(2(1+c^2))) on [0.055, inf)
+_C_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (math.cosh(2.0 * lv) * math.sqrt(2.0) * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2)))
+_A_lb_an = lambda lv: abs(math.tanh(2.0 * lv)) / (2.0 * math.sqrt(2.0 * (1.0 + 1.0 / (math.cosh(2.0 * lv) ** 2))))
+_lam_split = 0.055
+_C_lb_lo = _C_lb_an(0.00942)
+_C_lb_mid = _C_lb_an(_lam_split)
+_deriv_sign_split = 3.0 - math.cosh(2.0 * _lam_split) ** 2
+_A_lb_hi = _A_lb_an(_lam_split)
+def _storz_wing_ratios(lam_v, n_ang=90):
     min_r = 1e9
-    for _kp in range(360):
-        _ph = 2.0 * math.pi * _kp / 360.0
+    for _kp in range(n_ang):
+        _ph = (0.5 * math.pi) * _kp / n_ang  # pi/2 symmetry of CHSH axes {Z,X} vs {(Z+-X)/sqrt2}
         _n = (math.sin(_ph), 0.0, math.cos(_ph))
         _ps = [[0.5 * (1.0 + sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3))) for a in _st_A] for b in _st_B]
         _cr = max(abs(p[0] - p[1]) for p in _ps)
         _ab = max(abs(v - 0.5) for p in _ps for v in p)
         min_r = min(min_r, max(_cr / 0.00666, _ab / 0.02735))
     return min_r
-_min_global_storz = min(_storz_wing_ratios(_lv) for _lv in (0.00942, 0.02, 0.055, 0.1, 0.5, 1.0, 3.0, 10.0))
+_min_global_storz = min(_storz_wing_ratios(0.00942 * ((10.0 / 0.00942) ** (_jl / 400.0))) for _jl in range(401))
+_sub_thresh_storz = _storz_wing_ratios(0.00941)
 _asymp_storz_ratio = (0.5 * _s2_st) / 0.02735
-boolcheck("closed-form boost Bloch average matches 2x2 matrix (<1e-14) and Storz cross+marginal envelope closes ALL in-plane |lam| >= 0.00942 (> 12.9x as |lam|->inf)",
-          _err_bloch_m2 < 1e-14 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
+_hw_eta_shift = 0.976 * math.tanh(2.0 * 0.0095) / (2.0 * math.sqrt(2.0))
+boolcheck("analytic continuum bounds C_lb(0.00942)=0.0066602>0.00666 & A_lb(0.055)=0.027472>0.02735, sphere |r|^2=t(n.r), and 401-pt log scan close ALL ideal in-plane |lam| >= 0.00942",
+          _err_bloch_m2 < 1e-14 and _sph_diam_err < 1e-15
+          and _C_lb_mid > _C_lb_lo > 0.00666 and _deriv_sign_split > 0.0
+          and _A_lb_hi > 0.02735 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
+mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1) and hardware contrast eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666",
+       _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666)
 mutant("cross-setting boost contrast f(lam)=|t|c/(2-t^2) turns over to 0.004957 < 0.00666 at lam=3 (mandating absolute-marginal closure)",
        abs(_f_turn_l3 - 0.004957) < 1e-5 and _f_turn_l3 < 0.00666 and _storz_wing_ratios(3.0) > 14.0)
 mutant("downward-truncated 0.00941 is strictly below worst-azimuth simultaneous bound sqrt(2)*Bonf-4 = 0.009418",
@@ -3705,24 +3857,43 @@ check("two-particle single-traversal Born 3-path Sorkin I_3^(2) == 4/9 (mandatin
       _two_part_sorkin(3), Fraction(4, 9))
 check("two-particle single-traversal Born 4-path Sorkin I_4^(2) == 3/32", _two_part_sorkin(4), Fraction(3, 32))
 check("two-particle single-traversal Born 5-path Sorkin I_5^(2) == 0 identically", _two_part_sorkin(5), Fraction(0))
-# Fixed linear Kraus filter K = diag(k, k^{-1}, 1)/k: inclusive I_3 == 0 vs post-selected conditional I'_3 == -90677800/41638586246230701 (I13.3 / Codex M1):
+# Fixed-path 2-particle preparation p(S) = 1_{0 in S} gives I_3 = I_4 = I_5 = 0; single-particle 2-pass via |+><+| reproduces exact quartic (|S|/M)^4 (I14.2 / Codex M1):
+def _sorkin_M_alt(M_paths, p_fn):
+    acc = Fraction(0)
+    for mask in range(1, 1 << M_paths):
+        S = tuple(i for i in range(M_paths) if (mask >> i) & 1)
+        sign = 1 if ((M_paths - len(S)) % 2 == 0) else -1
+        acc += sign * p_fn(S)
+    return acc
+_fp_sorkin = lambda M: _sorkin_M_alt(M, lambda S: Fraction(1) if 0 in S else Fraction(0))
+# Single particle passing M-path mask twice with intermediate contraction |+><+| has amplitude <+|P_S|+><+|P_S|+> = (|S|/M)^2 -> prob (|S|/M)^4
+_p2pass_sorkin = lambda M: _sorkin_M_alt(M, lambda S: (Fraction(len(S), M) ** 2) ** 2)
+boolcheck("fixed-path 2-particle Born gives I_3=I_4=I_5=0 while single-particle 2-pass via |+><+| attains exact 4/9, 3/32, 0",
+          _fp_sorkin(3) == 0 and _fp_sorkin(4) == 0 and _fp_sorkin(5) == 0
+          and _p2pass_sorkin(3) == Fraction(4, 9) and _p2pass_sorkin(4) == Fraction(3, 32) and _p2pass_sorkin(5) == 0)
+# Fixed linear Kraus filter K = diag(k, k^{-1}, 1)/k: compare all three experimental denominators (I13.3, I14.3 / Codex M2 + Gemini M2):
 _K_kraus = [Fraction(1), Fraction(1) / (_k_r92 * _k_r92), Fraction(1) / _k_r92]
 def _kraus_inc(S):
-    # Inclusive per-incident-trial prob: |<phi| K P_S |psi>|^2 = (1/9) (sum_{i in S} K_i)^2 / 1 (since |psi>=|phi>=(1,1,1)/sqrt(3))
+    # Inclusive per-incident-trial probability a_S = |<phi| K P_S |psi>|^2 = (1/9)(sum_{i in S} K_i)^2 (P(empty) == 0)
     return (sum(_K_kraus[i] for i in S) ** 2) / Fraction(9)
-def _kraus_cond(S):
-    # Post-selected conditional prob: |<phi| K P_S |psi>|^2 / ||K P_S |psi>||^2 * (|S|/3) -> wait: match conditional on passing K after mask P_S
-    # State after mask P_S and filter K is (sum_{i in S} K_i |i>)/sqrt(3); success prob ||K P_S |psi>||^2 = (1/3) sum_{i in S} K_i^2;
-    # normalized conditional state |chi_S> = (sum_{i in S} K_i |i>) / sqrt(sum K_i^2); detector prob |<phi|chi_S>|^2 = (1/3)(sum K_i)^2 / sum K_i^2,
-    # weighted by open-slit fraction |S|/3 gives (|S|/9)(sum K_i)^2 / sum K_i^2 (identical to _sorkin_boost_I3!)
-    return Fraction(len(S), 9) * (sum(_K_kraus[i] for i in S) ** 2) / sum(_K_kraus[i] ** 2 for i in S)
-_I3_kraus_inc = (_kraus_inc((0, 1, 2)) - _kraus_inc((0, 1)) - _kraus_inc((0, 2)) - _kraus_inc((1, 2))
-                 + _kraus_inc((0,)) + _kraus_inc((1,)) + _kraus_inc((2,)))
-_I3_kraus_cond = (_kraus_cond((0, 1, 2)) - _kraus_cond((0, 1)) - _kraus_cond((0, 2)) - _kraus_cond((1, 2))
-                  + _kraus_cond((0,)) + _kraus_cond((1,)) + _kraus_cond((2,)))
+def _kraus_succ(S):
+    # Joint probability of mask transmission and filter success s_S = ||K P_S |psi>||^2 = (1/3) sum_{i in S} K_i^2
+    return sum(_K_kraus[i] ** 2 for i in S) / Fraction(3)
+def _kraus_ord_cond(S):
+    # Ordinary filter-conditioned probability a_S / s_S (per successful filtered trial, blocked background P(empty) == 0)
+    return _kraus_inc(S) / _kraus_succ(S)
+def _kraus_staged(S):
+    # Staged filter-conditioned probability reweighted by open-slit mask transmission (|S|/3) * a_S / s_S
+    return Fraction(len(S), 3) * _kraus_inc(S) / _kraus_succ(S)
+_I3_kraus_inc = _sorkin_M_alt(3, _kraus_inc)
+_I3_kraus_ord = _sorkin_M_alt(3, _kraus_ord_cond)
+_I3_kraus_staged = _sorkin_M_alt(3, _kraus_staged)
 check("fixed linear Kraus filter K=diag(k,k^{-1},1)/k obeys exact inclusive Sorkin I_3 == 0", _I3_kraus_inc, Fraction(0))
-mutant("post-selected conditional normalization on linear Kraus filter mimics nonzero I'_3 == -90677800/41638586246230701 inside O5 box",
-       _I3_kraus_cond == Fraction(-90677800, 41638586246230701) and _O5_I3_strict[0] <= float(_I3_kraus_cond) <= _O5_I3_strict[1])
+check("ordinary filter-conditioned linear Kraus Sorkin I_3^cond == +4121816110501/124915758738692103 (+3.30e-5, positive)",
+      _I3_kraus_ord, Fraction(4121816110501, 124915758738692103))
+mutant("staged mask-reweighted linear Kraus normalization mimics negative I_3^staged == -90677800/41638586246230701 inside O5 box (opposite sign to ordinary +3.30e-5)",
+       _I3_kraus_staged == Fraction(-90677800, 41638586246230701) and _I3_kraus_ord > 0
+       and _O5_I3_strict[0] <= float(_I3_kraus_staged) <= _O5_I3_strict[1])
 # Positive-slope tilted region |y - 10x| <= 1e-4 excludes single point (q0, 0) while intersecting Row 10 at v=1, sin^2(phi) = 11139/11264;
 # reversed-slope |y + 10x| <= 1e-4 passes both marginal projections yet forces q >= q0 + 0.00099 > q0 on c=0, giving genuine V_10 == empty! (I12.3, I13.12)
 _q0_m1 = Fraction(1408, 15625)

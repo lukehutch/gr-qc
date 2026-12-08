@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`668 / 668` Checks)
+## 1. Symbolic & Numerical Verification Suite (`682 / 682` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,744 lines across 99 strictly ordered blocks — 80 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,845 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py
@@ -18,7 +18,7 @@ python3 -IBS octonionic_reality_check.py
 
 ## 2. Backward-DAG & Equation-Order Audit
 
-Checks 99-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Checks 101-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../octonionic_reality_full.tex octonionic_reality_check.py
@@ -56,6 +56,10 @@ import OctonionicReality
 #print axioms OctonionicReality.glennie_associative_universal_null
 #print axioms OctonionicReality.glennie_vandermonde_and_binary_null
 #print axioms OctonionicReality.godel_tarski_chaitin_completeness_and_censorship
+#print axioms OctonionicReality.no_zeno_supertask_step_cap
+#print axioms OctonionicReality.probabilistic_majority_cylinder_uniqueness
+#print axioms OctonionicReality.computable_schedule_infinitely_many_blinded_and_kraft_below
+#print axioms OctonionicReality.malament_hogarth_blueshift_horizon_collapse
 #print axioms OctonionicReality.planck_aperture_parallel_and_multishot_censorship
 #print axioms OctonionicReality.ehrenfest_first_passage_exists_and_bracket
 EOF
@@ -65,9 +69,9 @@ rm -f "$tmp"
 
 ---
 
-## 4. Citation Verification Record (`126 / 126` Keys)
+## 4. Citation Verification Record (`128 / 128` Keys)
 
-[`bib.md`](bib.md) documents all `126` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`85` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+[`bib.md`](bib.md) documents all `128` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`87` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
 
 ---
 

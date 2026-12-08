@@ -1,12 +1,12 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **126**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **126**
+- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **128**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **128**
 - Missing keys: **[]**
 - Unused keys: **[]**
 - Ledger breakdown (`STANDARDS.md` §7 schema, zero `METADATA ONLY` entries):
   - **`41` inherited `VERIFIED`** from `common/verification/bib.md` (all `41/41` full-text verified with dedicated `###` entries in `common/verification/bib.md` — including `Eckmann1943Stetige` and `Gray1969Vector` added for binary cross-product uniqueness in Proposition 1, `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
-  - **`85` Paper VI primary-source entries documented below:** **`61` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, and `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14), **`19` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
+  - **`87` Paper VI primary-source entries documented below:** **`62` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, and `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14), **`20` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles, including `Hogarth1994NonTuring`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
@@ -21,7 +21,7 @@ All citation discrepancies identified across the initial primary-source audit an
 8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
 9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
-## Complete 126-Key Citation Ledger
+## Complete 128-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -151,10 +151,12 @@ All citation discrepancies identified across the initial primary-source audit an
 | `MoralesRuizSimon2009Meromorphic` | 2009 | Morales-Ruiz, Juan J. and Simon, Sergi | On the meromorphic non-integrability of some $N$-body problems | DOI `10.3934/dcds.2009.24.1225` | `VERIFIED` (documented below) |
 | `Eckmann1943Stetige` | 1943 | Eckmann, Beno | Stetige L\"osungen linearer Gleichungssysteme | DOI `10.1007/BF02565648` | `VERIFIED` (inherited from `common/verification/bib.md`) |
 | `Gray1969Vector` | 1969 | Gray, Alfred | Vector Cross Products on Manifolds | DOI `10.1090/S0002-9947-1969-0243469-5` | `VERIFIED` (inherited from `common/verification/bib.md`) |
+| `EarmanNorton1993Forever` | 1993 | Earman, John and Norton, John D. | Forever Is a Day: Supertasks in Pitowsky and Malament-Hogarth Spacetimes | DOI `10.1086/289716` | `VERIFIED` (documented below) |
+| `Hogarth1994NonTuring` | 1994 | Hogarth, Mark | Non-Turing Computers and Non-Turing Computability | DOI `10.1086/psaprocbienmeetp.1994.1.193018` | `ABSTRACT-ONLY` (documented below) |
 
 ---
 
-## Paper VI Primary-Source Verification Entries (85 Entries)
+## Paper VI Primary-Source Verification Entries (87 Entries)
 
 ### Baez2002Octonions
 - **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
@@ -1990,6 +1992,28 @@ doi:10.1145/3618260.3649664.
 - **Contexts**:
   - `[octonionic_reality_full.tex: thm:three_body_capture_sbni L1559, proof L1583]` Claim: For the general positive-mass gravitational $3$-body problem $H_{123}$ in any spatial dimension $d \ge 2$, there exists no additional independent meromorphic first integral on the complexified phase space beyond the classical invariants.
     - Evidence: `"For every d \ge 2, there is no additional meromorphic first integral for X_{\mathcal{H}_{3,d}} with arbitrary positive masses which is independent with the classical first integrals."` (Section 3, Theorem 3.1, PDF p. 14; 26 words).
+    - Verdict: **SUPPORTED**.
+
+---
+
+### EarmanNorton1993Forever
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:no_3d_hypercomputation` L1156, proof L1164, `tab:no_3d_hypercomputation` L1187
+- **Metadata and index**: John Earman and John D. Norton, "Forever Is a Day: Supertasks in Pitowsky and Malament-Hogarth Spacetimes," *Philosophy of Science* **60**(1), 22--42 (1993), DOI `10.1086/289716`. Verified via Crossref, OpenAlex, and author's official University of Pittsburgh copy of the JSTOR publication (`https://sites.pitt.edu/~jdnorton/papers/Forever.pdf`, pp. 22--42).
+- **Access and status**: Full published JSTOR PDF visually verified on rendered page scans (pp. 27, 28, 30, 32, 36, 37, 38) + Crossref/OpenAlex metadata verified in-session. Status: **VERIFIED**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex: thm:no_3d_hypercomputation(iv), proof, tab:no_3d_hypercomputation]` Claim: No globally hyperbolic spacetime contains a Malament--Hogarth point (Lemma 1), every M-H point lies on or beyond the Cauchy horizon $H^+(S)$ of any spacelike slice $S$ to the past of $\gamma_1$ (Lemma 3), and causally well-behaved M-H spacetimes are physically characterized by divergent photon blueshifts approaching $H^+(S)$.
+    - Evidence: `"LEMMA 3. Suppose that p \in M is a M-H point [...] Choose any connected spacelike hypersurface S \subset M such that \gamma_1 \subset I^+(S). Then p is on or beyond H^+(S)."` (Section 7, p. 37; 32 words); `"We saw that M-H spacetimes are not globally hyperbolic. [...] the M-H spacetimes are physically characterized by divergent blueshifts."` (Section 5, p. 30; 19 words).
+    - Verdict: **SUPPORTED**.
+
+---
+
+### Hogarth1994NonTuring
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:no_3d_hypercomputation` L1156
+- **Metadata and index**: Mark Hogarth, "Non-Turing Computers and Non-Turing Computability," *PSA: Proceedings of the Biennial Meeting of the Philosophy of Science Association* **1994**(1), 126--138 (1994), DOI `10.1086/psaprocbienmeetp.1994.1.193018`. Verified via Crossref and OpenAlex publisher abstract.
+- **Access and status**: Crossref metadata + OpenAlex verbatim publisher opening abstract verified in-session (`"Building on an idea by Pitowsky (1990), David Malament (private communications), Hogarth (1992) and Earman and Norton (1993) have shown how it is possible to perform computational supertasks—that is, an infinite number of computational steps in a finite span of time—in a kind of relativistic spacetime that Earman and Norton (1993) have dubbed a Malament-Hogarth spacetime."`). Status: **`ABSTRACT-ONLY`**.
+- **Contexts**:
+  - `[octonionic_reality_full.tex: thm:no_3d_hypercomputation(iv)]` Claim: Canonical relativistic hypercomputation proposal executing bifurcated computational supertasks in Malament--Hogarth spacetimes.
+    - Evidence: Verbatim OpenAlex abstract quoted above confirming Malament--Hogarth spacetime supertask construction.
     - Verdict: **SUPPORTED**.
 
 ---

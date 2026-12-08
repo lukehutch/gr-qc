@@ -1194,4 +1194,249 @@ theorem godel_tarski_chaitin_completeness_and_censorship :
       exact lt_of_le_of_lt hpow hlo
   · exact hubble_multishot_enclosure
 
+/-! ### Impossibility of 3+1D physical hypercomputation (`thm:no_3d_hypercomputation`) -/
+
+/-- Exact enumeration of all binary strings of fixed length `k`. -/
+def boolListsOfLen : ℕ → List (List Bool)
+  | 0 => [[]]
+  | k + 1 =>
+    (boolListsOfLen k).map (fun xs => false :: xs) ++
+    (boolListsOfLen k).map (fun xs => true :: xs)
+
+/-- Exact finite enumeration of all binary strings strictly shorter than `D`. -/
+def boolListsLt : ℕ → List (List Bool)
+  | 0 => []
+  | D + 1 => boolListsLt D ++ boolListsOfLen D
+
+private lemma mem_boolListsOfLen (k : ℕ) (xs : List Bool) :
+    xs ∈ boolListsOfLen k ↔ xs.length = k := by
+  induction k generalizing xs with
+  | zero =>
+    simp [boolListsOfLen]
+  | succ k ih =>
+    cases xs with
+    | nil =>
+      simp [boolListsOfLen]
+    | cons b ys =>
+      cases b <;> simp [boolListsOfLen, ih]
+
+private lemma mem_boolListsLt (D : ℕ) (xs : List Bool) :
+    xs ∈ boolListsLt D ↔ xs.length < D := by
+  induction D with
+  | zero =>
+    simp [boolListsLt]
+  | succ D ih =>
+    rw [boolListsLt, List.mem_append, ih, mem_boolListsOfLen, Nat.lt_succ_iff, le_iff_lt_or_eq]
+
+/-- **Channel 1 — No Zeno / accelerating-Turing supertasks (`eq:no_zeno_supertask`).**
+Inside any non-collapsed region (`2 G E / (c^4 R) < 1`) of radius `R > 0` over finite proper time
+`T ≥ 0` with `ℏ = (c^2 / G) Φ_vac`, the Margolus--Levitin orthogonal step count
+`N_steps = 1 + ⌊2 E T / (π ℏ)⌋₊` is strictly finite, obeys
+`N_steps ≤ 1 + c^2 R T / (π Φ_vac)` (strict `<` for every `T > 0`, exact `1` at `T = 0`),
+and attempting to push the clock rate to or past `c^2 R / (π Φ_vac)` forces horizon collapse
+`2 G E / (c^4 R) ≥ 1`. -/
+theorem no_zeno_supertask_step_cap
+    {c G Φvac R E T ℏ : ℝ}
+    (hc : 0 < c) (hG : 0 < G) (hΦ : 0 < Φvac) (hR : 0 < R)
+    (hE : 0 ≤ E) (hT : 0 ≤ T)
+    (hℏ : ℏ = (c ^ 2 / G) * Φvac) :
+    let u : ℝ := 2 * G * E / (c ^ 4 * R)
+    let Nsteps : ℕ := 1 + Nat.floor (2 * E * T / (Real.pi * ℏ))
+    (u < 1 →
+      ((Nsteps : ℝ) ≤ 1 + c ^ 2 * R * T / (Real.pi * Φvac)) ∧
+      (0 < T → (Nsteps : ℝ) < 1 + c ^ 2 * R * T / (Real.pi * Φvac)) ∧
+      (T = 0 → Nsteps = 1)) ∧
+    (c ^ 2 * R / (Real.pi * Φvac) ≤ 2 * E / (Real.pi * ℏ) → 1 ≤ u) := by
+  intro u Nsteps
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hℏ_pos : 0 < ℏ := by rw [hℏ]; positivity
+  have hrate_eq : 2 * E / (Real.pi * ℏ) = u * (c ^ 2 * R / (Real.pi * Φvac)) := by
+    dsimp only [u]
+    rw [hℏ]
+    field_simp [hc.ne', hG.ne', hΦ.ne', hR.ne', hpi.ne']
+  have harg_eq : 2 * E * T / (Real.pi * ℏ) = u * (c ^ 2 * R * T / (Real.pi * Φvac)) := by
+    calc 2 * E * T / (Real.pi * ℏ)
+        = (2 * E / (Real.pi * ℏ)) * T := by ring
+      _ = u * (c ^ 2 * R / (Real.pi * Φvac)) * T := by rw [hrate_eq]
+      _ = u * (c ^ 2 * R * T / (Real.pi * Φvac)) := by ring
+  have harg_nn : 0 ≤ 2 * E * T / (Real.pi * ℏ) := by positivity
+  constructor
+  · intro hu
+    have hfl : (Nat.floor (2 * E * T / (Real.pi * ℏ)) : ℝ) ≤ 2 * E * T / (Real.pi * ℏ) :=
+      Nat.floor_le harg_nn
+    have hcap_le : 2 * E * T / (Real.pi * ℏ) ≤ c ^ 2 * R * T / (Real.pi * Φvac) := by
+      rw [harg_eq]
+      have hterm_nn : 0 ≤ c ^ 2 * R * T / (Real.pi * Φvac) := by positivity
+      nlinarith
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [Nsteps]
+      push_cast
+      linarith
+    · intro hTpos
+      have hterm_pos : 0 < c ^ 2 * R * T / (Real.pi * Φvac) := by positivity
+      have hcap_lt : 2 * E * T / (Real.pi * ℏ) < c ^ 2 * R * T / (Real.pi * Φvac) := by
+        rw [harg_eq]
+        nlinarith
+      dsimp only [Nsteps]
+      push_cast
+      linarith
+    · intro hT0
+      dsimp only [Nsteps]
+      simp [hT0]
+  · intro hrate_ge
+    rw [hrate_eq] at hrate_ge
+    have hcoeff_pos : 0 < c ^ 2 * R / (Real.pi * Φvac) := by positivity
+    nlinarith
+
+/-- **Channel 2(a) — Majority-cylinder determinism (no probabilistic hypercomputation).**
+For any stage-monotone disjoint prefix-free halting cylinder measures `μ₀, μ₁ : ℕ → ℝ`
+(`0 ≤ μ₀ s`, `0 ≤ μ₁ s`, `μ₀ s + μ₁ s ≤ 1`), if the true answer `A : Bool` crosses `1 / 2`
+at some finite stage `s*`, then the wrong bit strictly stays below `1 / 2` at EVERY stage `s`,
+and at any stage where either measure exceeds `1 / 2`, the crossing bit equals `A` uniquely. -/
+theorem probabilistic_majority_cylinder_uniqueness
+    (μ₀ μ₁ : ℕ → ℝ) (A : Bool)
+    (hmono₀ : Monotone μ₀) (hmono₁ : Monotone μ₁)
+    (hdisj : ∀ s : ℕ, μ₀ s + μ₁ s ≤ 1)
+    (hcross : ∃ sStar : ℕ, (if A then μ₁ sStar else μ₀ sStar) > 1 / 2) :
+    (∀ s : ℕ, (if A then μ₀ s else μ₁ s) < 1 / 2) ∧
+    (∀ s : ℕ, (μ₀ s > 1 / 2 ∨ μ₁ s > 1 / 2) →
+      ((A = true ↔ μ₁ s > 1 / 2) ∧ (A = false ↔ μ₀ s > 1 / 2))) := by
+  rcases hcross with ⟨sStar, hsStar⟩
+  have hwrong : ∀ s : ℕ, (if A then μ₀ s else μ₁ s) < 1 / 2 := by
+    intro s
+    set t := max s sStar
+    have hst : s ≤ t := le_max_left s sStar
+    have hsStart : sStar ≤ t := le_max_right s sStar
+    have hsum_t := hdisj t
+    cases A with
+    | true =>
+      simp only [↓reduceIte] at hsStar ⊢
+      have h1 : μ₁ sStar ≤ μ₁ t := hmono₁ hsStart
+      have h0 : μ₀ s ≤ μ₀ t := hmono₀ hst
+      linarith
+    | false =>
+      simp only [Bool.false_eq_true, ↓reduceIte] at hsStar ⊢
+      have h0 : μ₀ sStar ≤ μ₀ t := hmono₀ hsStart
+      have h1 : μ₁ s ≤ μ₁ t := hmono₁ hst
+      linarith
+  refine ⟨hwrong, ?_⟩
+  intro s hor
+  have hw := hwrong s
+  cases A with
+  | true =>
+    simp only [↓reduceIte] at hw
+    have h1 : μ₁ s > 1 / 2 := by
+      rcases hor with h0 | h1
+      · linarith
+      · exact h1
+    exact ⟨⟨fun _ => h1, fun _ => rfl⟩, ⟨fun h => Bool.noConfusion h, fun h => (not_lt.mpr hw.le h).elim⟩⟩
+  | false =>
+    simp only [Bool.false_eq_true, ↓reduceIte] at hw
+    have h0 : μ₀ s > 1 / 2 := by
+      rcases hor with h0 | h1
+      · exact h0
+      · linarith
+    exact ⟨⟨fun h => Bool.noConfusion h, fun h => (not_lt.mpr hw.le h).elim⟩, ⟨fun _ => h0, fun _ => rfl⟩⟩
+
+/-- **Channel 3(b) — Infinite escape from any computable schedule and Kraft blinding (`eq:hypercomp_schedule_cap`).**
+Let `V : ℕ → List Bool → Bool` be a proof verifier (`Provable m := ∃ pi, V m pi = true`) and
+`D : ℕ → ℕ` any ceiling schedule.
+1. If all provable `m ≥ M₀` admitted proofs shorter than `D m`, then `Provable m` would coincide
+   with finite exhaustive search over `boolListsLt (D m)` for all `m ≥ M₀`.
+2. Contrapositively, whenever no finite cutoff `M₀` collapses `Provable` to bounded `< D m` search
+   (as holds for every undecidable `Σ⁰₁` theorem set under every computable schedule `D`), there
+   exist infinitely many provable `m` (`∀ M₀, ∃ m ≥ M₀, ...`) whose every valid proof obeys
+   `D m ≤ pi.length`.
+3. For every real gravitational ceiling `B : ℝ` (with integer schedule cap `D = ⌊B⌋.toNat`) and
+   every escaped query `m` whose valid proofs all satisfy `D ≤ pi.length`, the aggregate 7D Kraft
+   proof weight strictly drops below `2^(-B)`:
+   `kraftProofWeightInf (fun pi => V m pi = true) ≤ (1 / 2)^(D + 1) < (2 : ℝ)^(-B)`. -/
+theorem computable_schedule_infinitely_many_blinded_and_kraft_below
+    (V : ℕ → List Bool → Bool) (D : ℕ → ℕ) :
+    (∀ M₀ : ℕ,
+      (∀ m : ℕ, M₀ ≤ m → (∃ pi, V m pi = true) → ∃ pi, pi.length < D m ∧ V m pi = true) →
+      ∀ m : ℕ, M₀ ≤ m →
+        ((∃ pi, V m pi = true) ↔ ∃ pi ∈ boolListsLt (D m), V m pi = true)) ∧
+    ((¬ ∃ M₀ : ℕ, ∀ m : ℕ, M₀ ≤ m →
+        ((∃ pi, V m pi = true) ↔ ∃ pi ∈ boolListsLt (D m), V m pi = true)) →
+      ∀ M₀ : ℕ, ∃ m : ℕ, M₀ ≤ m ∧ (∃ pi, V m pi = true) ∧
+        ∀ pi : List Bool, V m pi = true → D m ≤ pi.length) ∧
+    (∀ (B : ℝ) (m : ℕ),
+      (∀ pi : List Bool, V m pi = true → (Int.floor B).toNat ≤ pi.length) →
+      kraftProofWeightInf (fun pi => V m pi = true) ≤ ((1 : ℝ) / 2) ^ ((Int.floor B).toNat + 1) ∧
+      ((1 : ℝ) / 2) ^ ((Int.floor B).toNat + 1) < (2 : ℝ) ^ (-B)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro M₀ hcov m hm
+    constructor
+    · intro hprov
+      rcases hcov m hm hprov with ⟨pi, hlen, hok⟩
+      exact ⟨pi, (mem_boolListsLt (D m) pi).2 hlen, hok⟩
+    · rintro ⟨pi, _, hok⟩
+      exact ⟨pi, hok⟩
+  · intro hno M₀
+    by_contra hall
+    push Not at hall
+    apply hno
+    refine ⟨M₀, fun m hm => ?_⟩
+    constructor
+    · intro hprov
+      rcases hall m hm hprov with ⟨pi, hok, hlt⟩
+      exact ⟨pi, (mem_boolListsLt (D m) pi).2 hlt, hok⟩
+    · rintro ⟨pi, _, hok⟩
+      exact ⟨pi, hok⟩
+  · intro B m hmin
+    have hkraft : kraftProofWeightInf (fun pi => V m pi = true) ≤
+        ((1 : ℝ) / 2) ^ ((Int.floor B).toNat + 1) :=
+      kraftProofWeightInf_le_pow_half_succ (fun pi => V m pi = true) (Int.floor B).toNat hmin
+    have hBlt : B < ((Int.floor B).toNat : ℝ) + 1 := by
+      have hfl : B < (Int.floor B : ℝ) + 1 := Int.lt_floor_add_one B
+      by_cases hnonneg : 0 ≤ Int.floor B
+      · have hcast : ((Int.floor B).toNat : ℝ) = (Int.floor B : ℝ) := by
+          exact_mod_cast Int.toNat_of_nonneg hnonneg
+        linarith
+      · have hneg : Int.floor B ≤ -1 := by omega
+        have hfl_le : (Int.floor B : ℝ) ≤ -1 := by exact_mod_cast hneg
+        have hzero : (Int.floor B).toNat = 0 := Int.toNat_eq_zero.mpr (by omega)
+        rw [hzero]
+        norm_num
+        linarith
+    have hpow_lt : (2 : ℝ) ^ B < (2 : ℝ) ^ (((Int.floor B).toNat : ℝ) + 1) :=
+      Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) hBlt
+    have hpos1 : (0 : ℝ) < (2 : ℝ) ^ B := Real.rpow_pos_of_pos (by norm_num) B
+    have hinv : ((2 : ℝ) ^ (((Int.floor B).toNat : ℝ) + 1))⁻¹ < ((2 : ℝ) ^ B)⁻¹ :=
+      inv_strictAnti₀ hpos1 hpow_lt
+    have hlhs : ((1 : ℝ) / 2) ^ ((Int.floor B).toNat + 1) =
+        ((2 : ℝ) ^ (((Int.floor B).toNat : ℝ) + 1))⁻¹ := by
+      rw [one_div, inv_pow]
+      congr 1
+      rw [← Real.rpow_natCast]
+      push_cast
+      rfl
+    have hrhs : ((2 : ℝ) ^ B)⁻¹ = (2 : ℝ) ^ (-B) := (Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2) B).symm
+    have hstrict : ((1 : ℝ) / 2) ^ ((Int.floor B).toNat + 1) < (2 : ℝ) ^ (-B) := by
+      rw [hlhs, ← hrhs]
+      exact hinv
+    exact ⟨hkraft, hstrict⟩
+
+/-- **Channel 4 — Malament--Hogarth blueshift horizon collapse.**
+Any late-time photon/signal emitted with energy `E_emit > 0` that undergoes blueshift factor
+`β ≥ c^4 R / (2 G E_emit)` approaching a Cauchy horizon drives the receiver's gravitational load
+`u = 2 G (β E_emit) / (c^4 R) ≥ 1`, exhausting local vacuum bandwidth (`1 - u ≤ 0`) into a
+kugelblitz horizon before an infinite-step supertask readout can cross. -/
+theorem malament_hogarth_blueshift_horizon_collapse
+    {c G R Eemit β : ℝ}
+    (hc : 0 < c) (hG : 0 < G) (hR : 0 < R) (hE : 0 < Eemit)
+    (hβ : c ^ 4 * R / (2 * G * Eemit) ≤ β) :
+    let u : ℝ := 2 * G * (β * Eemit) / (c ^ 4 * R)
+    1 ≤ u ∧ 1 - u ≤ 0 := by
+  intro u
+  have hden : 0 < c ^ 4 * R := by positivity
+  have hfac : 0 < 2 * G * Eemit := by positivity
+  have hmul : c ^ 4 * R ≤ β * (2 * G * Eemit) := (div_le_iff₀ hfac).mp hβ
+  have hu : 1 ≤ u := by
+    dsimp only [u]
+    rw [one_le_div hden]
+    linarith
+  exact ⟨hu, by linarith⟩
+
 end OctonionicReality

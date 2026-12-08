@@ -1413,21 +1413,30 @@ _dSB_sw_disc = H_vn([1.0 - _p_bf_sw, _p_bf_sw]) - H_vn([1.0 - _p_bi_sw, _p_bi_sw
 _DKL_sw_disc = DKL([1.0 - _p_bf_sw, _p_bf_sw], [1.0 - _p_bi_sw, _p_bi_sw])
 check("discrete classical 2-bit SWAP obeys beta Q_B = ln(2)/6 == Delta S_B + D_KL without continuous Stone flow",
       _Q_sw_disc, _dSB_sw_disc + _DKL_sw_disc, rel_tol=1e-13)
-# Correlated initial-Gibbs-marginal counterexample (I16.3 / Codex M3): rho_i = (1/3)|00><00| + (2/3)|v><v| rotated energy-conservingly to (sqrt(3)|01>+|10>)/2
-# gives initial Gibbs marginal (2/3, 1/3) on B, Delta S_B > 0, and beta Q_B = ln(2)/6 = -Delta S_A + I_f - I_i + D_KL < -Delta S_A!
-_S_joint_corr = H_vn([1.0 / 3.0, 2.0 / 3.0])
-_S_Ai_corr = H_vn([2.0 / 3.0, 1.0 / 3.0])
-_S_Af_corr = H_vn([5.0 / 6.0, 1.0 / 6.0])
-_S_Bi_corr = H_vn([2.0 / 3.0, 1.0 / 3.0])
-_S_Bf_corr = H_vn([0.5, 0.5])
+# Correlated initial-Gibbs-marginal counterexample (I16.3 / Codex M3 / Claude m4): derive marginals directly from rho_i = w0|00><00| + w1|v><v|
+# with one-excitation energy-conserving rotation (1/2, 1/2) -> (3/4, 1/4) on {|01>, |10>} (beta*E = ln 2):
+_w0_c, _w1_c = Fraction(1, 3), Fraction(2, 3)
+_c01_i, _c10_i = Fraction(1, 2), Fraction(1, 2)
+_c01_f, _c10_f = Fraction(3, 4), Fraction(1, 4)
+_pAi_c = _w1_c * _c10_i
+_pBi_c = _w1_c * _c01_i
+_pAf_c = _w1_c * _c10_f
+_pBf_c = _w1_c * _c01_f
+_S_joint_corr = H_vn([float(_w0_c), float(_w1_c)])
+_S_Ai_corr = H_vn([float(1 - _pAi_c), float(_pAi_c)])
+_S_Af_corr = H_vn([float(1 - _pAf_c), float(_pAf_c)])
+_S_Bi_corr = H_vn([float(1 - _pBi_c), float(_pBi_c)])
+_S_Bf_corr = H_vn([float(1 - _pBf_c), float(_pBf_c)])
 _I_i_corr = _S_Ai_corr + _S_Bi_corr - _S_joint_corr
 _I_f_corr = _S_Af_corr + _S_Bf_corr - _S_joint_corr
 _dSA_corr = _S_Af_corr - _S_Ai_corr
 _dSB_corr = _S_Bf_corr - _S_Bi_corr
-_DKL_corr = DKL([0.5, 0.5], [2.0 / 3.0, 1.0 / 3.0])
-_Q_corr = _bE_sw * (0.5 - 1.0 / 3.0)
-boolcheck("correlated initial-Gibbs-marginal counterexample obeys exact balance beta Q_B = -Delta S_A + I_f - I_i + D_KL while violating bare beta Q_B >= -Delta S_A",
-          abs(_Q_corr - (_dSB_corr + _DKL_corr)) < 1e-14
+_DKL_corr = DKL([float(1 - _pBf_c), float(_pBf_c)], [float(1 - _pBi_c), float(_pBi_c)])
+_Q_corr = _bE_sw * float(_pBf_c - _pBi_c)
+boolcheck("correlated initial-Gibbs-marginal counterexample (derived from state amplitudes) obeys beta Q_B = -Delta S_A + I_f - I_i + D_KL while violating bare beta Q_B >= -Delta S_A",
+          _w0_c + _w1_c == 1 and _c01_i + _c10_i == 1 and _c01_f + _c10_f == 1
+          and _pBi_c / (1 - _pBi_c) == Fraction(1, 2) and _pAf_c == Fraction(1, 6) and _pBf_c == Fraction(1, 2)
+          and abs(_Q_corr - (_dSB_corr + _DKL_corr)) < 1e-14
           and abs(_Q_corr - (-_dSA_corr + _I_f_corr - _I_i_corr + _DKL_corr)) < 1e-14
           and _dSB_corr > 0.0 and _I_i_corr > 0.0 and _Q_corr < -_dSA_corr - 0.07)
 # Direct-sum J_3(O)^{+2} automorphism (permutes simple summands via pi=(1,0) and applies F_4 automorphisms on each block) leaves flag marginal strictly independent of rho
@@ -3494,16 +3503,26 @@ _tp_d4 = _tp_k4[4] - 4 * _tp_k4[3] + 6 * _tp_k4[2] - 4 * _tp_k4[1] + _tp_k4[0]
 _tp_d5 = _tp_k4[5] - 5 * _tp_k4[4] + 10 * _tp_k4[3] - 10 * _tp_k4[2] + 5 * _tp_k4[1] - _tp_k4[0]
 boolcheck("two-particle Born interference k^4 has nonzero 3rd/4th differences (36, 24) and vanishes at 5th order I_5^(2) == 0",
           _tp_d3 == 36 and _tp_d4 == 24 and _tp_d5 == 0)
-# Exact closed-form normalized boost Bloch average, analytic continuum inequalities, 401-pt log scan, & hardware-contrast mutant (I13.4, I14.4):
+# Exact closed-form normalized boost Bloch average (cancellation- and overflow-free via n x v, hypot, and d = exp(-2|lam|); I17.1 / Codex M1):
 def _bloch_avg_boost(lam, n_ax, v_ax):
-    u = sum(a * b for a, b in zip(n_ax, v_ax))
-    omu2 = max(0.0, 1.0 - u * u)
-    t = math.tanh(2.0 * lam)
-    c = 1.0 / math.cosh(2.0 * lam)
-    den = omu2 + (c * u) ** 2
-    if den == 0.0:
+    u = n_ax[0] * v_ax[0] + n_ax[1] * v_ax[1] + n_ax[2] * v_ax[2]
+    cx = (n_ax[1] * v_ax[2] - n_ax[2] * v_ax[1],
+          n_ax[2] * v_ax[0] - n_ax[0] * v_ax[2],
+          n_ax[0] * v_ax[1] - n_ax[1] * v_ax[0])
+    s = math.hypot(cx[0], cx[1], cx[2])
+    if s == 0.0:
         return (0.0, 0.0, 0.0)
-    return tuple(t * (omu2 * ni - c * u * (vi - u * ni)) / den for ni, vi in zip(n_ax, v_ax))
+    w = ((cx[1] * n_ax[2] - cx[2] * n_ax[1]) / s,
+         (cx[2] * n_ax[0] - cx[0] * n_ax[2]) / s,
+         (cx[0] * n_ax[1] - cx[1] * n_ax[0]) / s)
+    d = math.exp(-2.0 * abs(lam))
+    den_d = 1.0 + d * d
+    c = (2.0 * d) / den_d
+    t = math.copysign((1.0 - d * d) / den_d, lam) if lam != 0.0 else 0.0
+    h = math.hypot(s, c * u)
+    a = s / h
+    b = (c * u) / h
+    return tuple(t * (a * a * n_ax[k] - a * b * w[k]) for k in range(3))
 def _bloch_avg_mat2(lam, n_ax, v_ax):
     sig = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
     def _m2(A, B): return [[A[i][0] * B[0][j] + A[i][1] * B[1][j] for j in range(2)] for i in range(2)]
@@ -3534,14 +3553,29 @@ _C_lb_lo = _C_lb_an(0.00942)
 _C_lb_mid = _C_lb_an(_lam_split)
 _deriv_sign_split = 3.0 - math.cosh(2.0 * _lam_split) ** 2
 _A_lb_hi = _A_lb_an(_lam_split)
-# Unified manuscript azimuth routine: phi measured from Bob's axis B0=(Z+X)/sqrt(2), theta_B polar from Y (I16.1 / Codex C1 / Gemini M1 / Claude F4)
+# Unified manuscript azimuth routine with exact quadrantal reduction: phi from Bob's B0=(Z+X)/sqrt(2), theta_B from Y (I16.1, I17.1 / Codex M1)
+def _sin_cos_quad(ang):
+    q = round(ang / (0.5 * math.pi))
+    rem = ang - q * (0.5 * math.pi)
+    s, c = math.sin(rem), math.cos(rem)
+    qm = q % 4
+    if qm == 0:
+        return s, c
+    if qm == 1:
+        return c, -s
+    if qm == 2:
+        return -s, -c
+    return -c, s
 def _storz_axis(phi, theta_B=0.5 * math.pi):
-    return (math.sin(theta_B) * (math.cos(phi) * _st_B[0][0] + math.sin(phi) * _st_B[1][0]),
-            math.cos(theta_B),
-            math.sin(theta_B) * (math.cos(phi) * _st_B[0][2] + math.sin(phi) * _st_B[1][2]))
+    # cos(phi)*B0 + sin(phi)*B1 = (sin(pi/4 - phi), 0, cos(pi/4 - phi)); exact Z at phi=+pi/4, X at phi=-pi/4, B0 at phi=0
+    sa, ca = _sin_cos_quad(0.25 * math.pi - phi)
+    st, ct = _sin_cos_quad(theta_B)
+    return (st * sa, ct, st * ca)
 def _storz_C_A(lam_v, phi, theta_B=0.5 * math.pi):
     _n = _storz_axis(phi, theta_B)
     _ps = [[0.5 * (1.0 + sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3))) for a in _st_A] for b in _st_B]
+    if not all(0.0 <= v <= 1.0 for row in _ps for v in row):
+        raise AssertionError("unphysical probability outside [0, 1]")
     return max(abs(p[0] - p[1]) for p in _ps), max(abs(v - 0.5) for p in _ps for v in p)
 def _storz_wing_ratios(lam_v, n_ang=90):
     min_r = 1e9
@@ -3554,22 +3588,35 @@ _sub_thresh_storz = _storz_wing_ratios(0.00941)
 _asymp_storz_ratio = (0.5 * _s2_st) / 0.02735
 _hw_eta_shift = 0.976 * math.tanh(2.0 * 0.0095) / (2.0 * math.sqrt(2.0))
 _C_bis_l3, _A_bis_l3 = _storz_C_A(3.0, 0.0)                  # phi=0 -> bisector (Z+X)/sqrt(2)
-_C_Z_l3, _A_Z_l3 = _storz_C_A(3.0, 0.25 * math.pi)           # phi=+pi/4 -> steering axis Z
+_C_Z_l3, _A_Z_l3 = _storz_C_A(3.0, 0.25 * math.pi)           # phi=+pi/4 -> exact steering axis Z
+_C_Z_l20, _A_Z_l20 = _storz_C_A(20.0, 0.25 * math.pi)        # large rapidity aligned Z (+20)
+_C_Z_m20, _A_Z_m20 = _storz_C_A(-20.0, 0.25 * math.pi)       # large rapidity aligned Z (-20)
+_C_X_l20, _A_X_l20 = _storz_C_A(20.0, -0.25 * math.pi)       # large rapidity aligned X (+20)
+_C_nearZ_l12, _A_nearZ_l12 = _storz_C_A(12.0, 0.25 * math.pi - 3.0e-9)  # 3 nrad off Z at lam=12 (Codex M1 stress test)
 _n_Z_check = _storz_axis(0.25 * math.pi)
 _lam_off_v, _th_off_v = 3.0, 0.01
-_C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)  # off-plane theta_B=0.01 rad, lam=3: |lam|sin(th)=0.0300 yet passes both ceilings!
+_C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)  # off-plane theta_B=0.01 rad, lam=3: exact nonzero (2.479e-5, 4.987e-3)
+_C_pol_l3, _A_pol_l3 = _storz_C_A(_lam_off_v, 0.0, 0.0)        # polar blind spot theta_B=0: exact (0, 0)
 _off_prod_l3 = abs(_lam_off_v) * math.sin(_th_off_v)
 boolcheck("analytic continuum bounds C_lb(0.00942)=0.0066602>0.00666 & A_lb(0.055)=0.027472>0.02735, sphere |r|^2=t(n.r), and 401-pt log scan close ALL ideal in-plane |lam| >= 0.00942",
           _err_bloch_m2 < 1e-14 and _sph_diam_err < 1e-15
           and _C_lb_mid > _C_lb_lo > 0.00666 and _deriv_sign_split > 0.0
           and _A_lb_hi > 0.02735 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
-mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1), hardware eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666, and off-plane (lam=3,th=0.01,phi=0) passes both ceilings",
+boolcheck("stable Storz evaluator preserves aligned Z/X at lam=+-20 (0.353553), 3 nrad off-Z at lam=12 (C=0.00911625, A=0.362222), exact off-plane (2.479e-5, 4.987e-3), and polar null (0,0)",
+          abs(_C_Z_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_l20 - 0.5 * _s2_st) < 1e-14
+          and abs(_C_Z_m20 - 0.5 * _s2_st) < 1e-14 and abs(_A_Z_m20 - 0.5 * _s2_st) < 1e-14
+          and abs(_C_X_l20 - 0.5 * _s2_st) < 1e-14 and abs(_A_X_l20 - 0.5 * _s2_st) < 1e-14
+          and abs(_C_nearZ_l12 - 0.0091162461) < 1e-9 and abs(_A_nearZ_l12 - 0.3622220354) < 1e-9
+          and 0.0 < _C_off_l3 < 0.00666 and abs(_C_off_l3 - 2.47878911e-5) < 1e-10
+          and 0.0 < _A_off_l3 < 0.02735 and abs(_A_off_l3 - 4.98746251e-3) < 1e-9
+          and _C_pol_l3 == 0.0 and _A_pol_l3 == 0.0)
+mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1), hardware eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666, and off-plane (lam=3,th=0.01,phi=0) is nonzero yet passes both ceilings",
        _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666
-       and _off_prod_l3 > 0.0299 and _C_off_l3 < 0.00666 and _A_off_l3 < 0.02735)
-mutant("unified azimuth routine: bisector phi=0 turns over to 0.004957 < 0.00666 at lam=3 (A->0.5), whereas steering axis phi=+pi/4 (n=Z) rises monotonically to 0.35355",
+       and _off_prod_l3 > 0.0299 and 2.4e-5 < _C_off_l3 < 0.00666 and 4.9e-3 < _A_off_l3 < 0.02735)
+mutant("unified azimuth routine: bisector phi=0 turns over to 0.004957 < 0.00666 at lam=3 (A->0.5), whereas steering axis phi=+pi/4 (exact n=Z) rises monotonically to 0.35355",
        abs(_C_bis_l3 - _f_turn_l3) < 1e-14 and abs(_C_bis_l3 - 0.00495729) < 1e-7 and _C_bis_l3 < 0.00666 and _A_bis_l3 > 0.4999
-       and abs(_n_Z_check[2] - 1.0) < 1e-15 and abs(_C_Z_l3 - 0.353549046) < 1e-7 and abs(_C_Z_l3 - _A_Z_l3) < 1e-10
-       and abs(_C_Z_l3 - abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0))) < 1e-10 and _storz_wing_ratios(3.0) > 14.0)
+       and _n_Z_check == (0.0, 0.0, 1.0) and abs(_C_Z_l3 - 0.353549046) < 1e-9 and abs(_C_Z_l3 - _A_Z_l3) < 1e-15
+       and abs(_C_Z_l3 - abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0))) < 1e-15 and _storz_wing_ratios(3.0) > 14.0)
 # Constructive Leggett-Garg boost breach K_3 = 621/364 > 3/2 vs commuting Z control K_3 = 1 via branch-weighted conditional transitions |<b|D|a>|^2/||D|a>||^2 (I15.3 / I16.1):
 def _lg_branch_K3_from_states(k_sq, basis_list):
     # Exact rational arithmetic in Q(sqrt(3)): represent each real vector as ((a0, a3), (b0, b3)) meaning (a0 + a3*sqrt3, b0 + b3*sqrt3)
@@ -4099,8 +4146,9 @@ boolcheck("binary first or second Glennie argument annihilates entire vector G_8
           _G8_bin_AB_zero and _affine_P_zero
           and _pair_E1 == Fraction(352, 15625) and _pair_E2 == Fraction(-96, 15625) and _pair_E3 == Fraction(-256, 15625)
           and (_pair_E1 + _pair_E2 + _pair_E3) == 0)
-mutant("moving binary element R_+ from first/second slot into third slot leaves ||G_8(A,B,R_+)||^2 nonzero (13755392/2197265625)",
-       _normsq_binP != 0 and _pair_E1 != 0)
+_G8_swap_PBA = _j3_G8_p(Rp, B_op, A_op)
+mutant("slot-swapped G_8(R_+,B,A) vanishes identically while G_8(A,B,R_+) stays nonzero (||G_8||^2 = 13755392/2197265625)",
+       jip(_G8_swap_PBA, _G8_swap_PBA) == 0 and _normsq_binP != 0)
 # Positive-slope tilted region |y - 10x| <= 1e-4 excludes single point (q0, 0) while intersecting Row 10 at v=1, sin^2(phi) = 11139/11264;
 # reversed-slope |y + 10x| <= 1e-4 passes both marginal projections yet forces q >= q0 + 0.00099 > q0 on c=0, giving genuine V_10 == empty! (I12.3, I13.12)
 _q0_m1 = Fraction(1408, 15625)

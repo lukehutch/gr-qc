@@ -900,20 +900,21 @@ _, _, _, _maxsq_m05, _frobsq_m05, _ec_m05 = _lr_exact_comm_cert(-1, 2)
 _, _, _, _maxsq_p01, _frobsq_p01, _ec_p01 = _lr_exact_comm_cert(1, 10)
 _, _, _, _maxsq_p005, _frobsq_p005, _ec_p005 = _lr_exact_comm_cert(1, 20)
 _lr_tail_rat = lambda tn, td: sum((4 * Fraction(abs(tn), td)) ** _n / math.factorial(_n) for _n in range(4, 28))
-_lr_exp = lambda tv: math.exp(-4.0 + 4.0 * math.e * abs(tv))
 _T27_p05, _T27_p01, _T27_p005 = _lr_tail_rat(1, 2), _lr_tail_rat(1, 10), _lr_tail_rat(1, 20)
+# Pure-rational upper bounds on T_27 vs exp(-4 + 4 e |t|) using exact rational 5/2 < e < 3 (163/60 > 5/2 => exp(-4+2e) > e > 2; exp(-4+2e/5) > exp(-4) > 3^{-4} = 1/81):
+_e_lo_rat = sum(Fraction(1, math.factorial(_k)) for _k in range(6))  # 163/60 > 5/2
 boolcheck("exact integer Taylor certificate certifies 5-qubit Duhamel LR upper & lower bounds at t=+-0.5 (zero binary64 roundoff)",
           _maxsq_p05 == _maxsq_m05 and _frobsq_p05 == _frobsq_m05
           and _frobsq_p05 > 32 * ((Fraction(1, 1000) + _ec_p05) ** 2)
           and _maxsq_p05 > ((Fraction(19, 10000) + _ec_p05) ** 2)
-          and _frobsq_p05 < ((_T27_p05 - _ec_p05) ** 2) and float(_T27_p05) < _lr_exp(0.5)
+          and _frobsq_p05 < ((_T27_p05 - _ec_p05) ** 2) and _e_lo_rat > Fraction(5, 2) and _T27_p05 < Fraction(2)
           and _frobsq_m05 > 32 * ((Fraction(1, 1000) + _ec_m05) ** 2)
           and _maxsq_m05 > ((Fraction(19, 10000) + _ec_m05) ** 2)
           and _frobsq_m05 < ((_T27_p05 - _ec_m05) ** 2) and _ec_p05 < Fraction(1, 10**13))
 boolcheck("exact integer Taylor certificate certifies LR upper & lower inequalities at t=0.1 and t=0.05 (tail 6.94e-5)",
           _frobsq_p01 > 32 * ((Fraction(3, 10**6) + _ec_p01) ** 2)
           and _maxsq_p01 > ((Fraction(3, 10**6) + _ec_p01) ** 2)
-          and _frobsq_p01 < ((_T27_p01 - _ec_p01) ** 2) and float(_T27_p01) < _lr_exp(0.1) < 2.0
+          and _frobsq_p01 < ((_T27_p01 - _ec_p01) ** 2) and _T27_p01 < Fraction(1, 81)
           and _frobsq_p005 > 32 * ((Fraction(19, 10**8) + _ec_p005) ** 2)
           and _maxsq_p005 > ((Fraction(19, 10**8) + _ec_p005) ** 2)
           and _frobsq_p005 < ((_T27_p005 - _ec_p005) ** 2) and _T27_p005 < Fraction(7, 10**5))
@@ -1412,6 +1413,23 @@ _dSB_sw_disc = H_vn([1.0 - _p_bf_sw, _p_bf_sw]) - H_vn([1.0 - _p_bi_sw, _p_bi_sw
 _DKL_sw_disc = DKL([1.0 - _p_bf_sw, _p_bf_sw], [1.0 - _p_bi_sw, _p_bi_sw])
 check("discrete classical 2-bit SWAP obeys beta Q_B = ln(2)/6 == Delta S_B + D_KL without continuous Stone flow",
       _Q_sw_disc, _dSB_sw_disc + _DKL_sw_disc, rel_tol=1e-13)
+# Correlated initial-Gibbs-marginal counterexample (I16.3 / Codex M3): rho_i = (1/3)|00><00| + (2/3)|v><v| rotated energy-conservingly to (sqrt(3)|01>+|10>)/2
+# gives initial Gibbs marginal (2/3, 1/3) on B, Delta S_B > 0, and beta Q_B = ln(2)/6 = -Delta S_A + I_f - I_i + D_KL < -Delta S_A!
+_S_joint_corr = H_vn([1.0 / 3.0, 2.0 / 3.0])
+_S_Ai_corr = H_vn([2.0 / 3.0, 1.0 / 3.0])
+_S_Af_corr = H_vn([5.0 / 6.0, 1.0 / 6.0])
+_S_Bi_corr = H_vn([2.0 / 3.0, 1.0 / 3.0])
+_S_Bf_corr = H_vn([0.5, 0.5])
+_I_i_corr = _S_Ai_corr + _S_Bi_corr - _S_joint_corr
+_I_f_corr = _S_Af_corr + _S_Bf_corr - _S_joint_corr
+_dSA_corr = _S_Af_corr - _S_Ai_corr
+_dSB_corr = _S_Bf_corr - _S_Bi_corr
+_DKL_corr = DKL([0.5, 0.5], [2.0 / 3.0, 1.0 / 3.0])
+_Q_corr = _bE_sw * (0.5 - 1.0 / 3.0)
+boolcheck("correlated initial-Gibbs-marginal counterexample obeys exact balance beta Q_B = -Delta S_A + I_f - I_i + D_KL while violating bare beta Q_B >= -Delta S_A",
+          abs(_Q_corr - (_dSB_corr + _DKL_corr)) < 1e-14
+          and abs(_Q_corr - (-_dSA_corr + _I_f_corr - _I_i_corr + _DKL_corr)) < 1e-14
+          and _dSB_corr > 0.0 and _I_i_corr > 0.0 and _Q_corr < -_dSA_corr - 0.07)
 # Direct-sum J_3(O)^{+2} automorphism (permutes simple summands via pi=(1,0) and applies F_4 automorphisms on each block) leaves flag marginal strictly independent of rho
 _rho_j3_1, _rho_j3_2 = jmake(1, 0, 0, O0, O0, O0), jmake(0, 1, 0, O0, O0, O0)
 _p_flags_in = (Fraction(2, 3), Fraction(1, 3))
@@ -3516,50 +3534,79 @@ _C_lb_lo = _C_lb_an(0.00942)
 _C_lb_mid = _C_lb_an(_lam_split)
 _deriv_sign_split = 3.0 - math.cosh(2.0 * _lam_split) ** 2
 _A_lb_hi = _A_lb_an(_lam_split)
+# Unified manuscript azimuth routine: phi measured from Bob's axis B0=(Z+X)/sqrt(2), theta_B polar from Y (I16.1 / Codex C1 / Gemini M1 / Claude F4)
+def _storz_axis(phi, theta_B=0.5 * math.pi):
+    return (math.sin(theta_B) * (math.cos(phi) * _st_B[0][0] + math.sin(phi) * _st_B[1][0]),
+            math.cos(theta_B),
+            math.sin(theta_B) * (math.cos(phi) * _st_B[0][2] + math.sin(phi) * _st_B[1][2]))
+def _storz_C_A(lam_v, phi, theta_B=0.5 * math.pi):
+    _n = _storz_axis(phi, theta_B)
+    _ps = [[0.5 * (1.0 + sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3))) for a in _st_A] for b in _st_B]
+    return max(abs(p[0] - p[1]) for p in _ps), max(abs(v - 0.5) for p in _ps for v in p)
 def _storz_wing_ratios(lam_v, n_ang=90):
     min_r = 1e9
     for _kp in range(n_ang):
-        _ph = (0.5 * math.pi) * _kp / n_ang  # pi/2 symmetry of CHSH axes {Z,X} vs {(Z+-X)/sqrt2}
-        _n = (math.sin(_ph), 0.0, math.cos(_ph))
-        _ps = [[0.5 * (1.0 + sum(_bloch_avg_boost(lam_v, _n, a)[k] * b[k] for k in range(3))) for a in _st_A] for b in _st_B]
-        _cr = max(abs(p[0] - p[1]) for p in _ps)
-        _ab = max(abs(v - 0.5) for p in _ps for v in p)
+        _cr, _ab = _storz_C_A(lam_v, (0.5 * math.pi) * _kp / n_ang)
         min_r = min(min_r, max(_cr / 0.00666, _ab / 0.02735))
     return min_r
 _min_global_storz = min(_storz_wing_ratios(0.00942 * ((10.0 / 0.00942) ** (_jl / 400.0))) for _jl in range(401))
 _sub_thresh_storz = _storz_wing_ratios(0.00941)
 _asymp_storz_ratio = (0.5 * _s2_st) / 0.02735
 _hw_eta_shift = 0.976 * math.tanh(2.0 * 0.0095) / (2.0 * math.sqrt(2.0))
+_C_bis_l3, _A_bis_l3 = _storz_C_A(3.0, 0.0)                  # phi=0 -> bisector (Z+X)/sqrt(2)
+_C_Z_l3, _A_Z_l3 = _storz_C_A(3.0, 0.25 * math.pi)           # phi=+pi/4 -> steering axis Z
+_n_Z_check = _storz_axis(0.25 * math.pi)
+_lam_off_v, _th_off_v = 3.0, 0.01
+_C_off_l3, _A_off_l3 = _storz_C_A(_lam_off_v, 0.0, _th_off_v)  # off-plane theta_B=0.01 rad, lam=3: |lam|sin(th)=0.0300 yet passes both ceilings!
+_off_prod_l3 = abs(_lam_off_v) * math.sin(_th_off_v)
 boolcheck("analytic continuum bounds C_lb(0.00942)=0.0066602>0.00666 & A_lb(0.055)=0.027472>0.02735, sphere |r|^2=t(n.r), and 401-pt log scan close ALL ideal in-plane |lam| >= 0.00942",
           _err_bloch_m2 < 1e-14 and _sph_diam_err < 1e-15
           and _C_lb_mid > _C_lb_lo > 0.00666 and _deriv_sign_split > 0.0
           and _A_lb_hi > 0.02735 and _min_global_storz >= 1.0 and _asymp_storz_ratio > 12.92)
-mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1) and hardware contrast eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666",
-       _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666)
-mutant("cross-setting boost contrast f(lam)=|t|c/(2-t^2) turns over to 0.004957 < 0.00666 at lam=3 on bisector, whereas aligned Z-axis rises monotonically to 0.35355",
-       abs(_f_turn_l3 - 0.004957) < 1e-5 and _f_turn_l3 < 0.00666 and _storz_wing_ratios(3.0) > 14.0
-       and abs(abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0)) - 0.353549046) < 1e-7)
-# Constructive Leggett-Garg boost breach K_3 = 621/364 > 3/2 (spinor axes 0, pi/6, pi/3, k=sqrt(2)) vs weak k=101/100, zero boost 3/2, and commuting Z control K_3=1 (I15.3 / Codex M2):
-def _lg_boost_K3_rat(k_sq):
-    # Exact rational evaluation for spinor axes (0, pi/6, pi/3): cos^2(pi/6)=3/4, sin^2(pi/6)=1/4, cos^2(pi/3)=1/4, sin^2(pi/3)=3/4
-    # Boost D = diag(1/k, k) maps (c, s) -> (c/k, s*k); ratio (c^2/k^2, s^2*k^2) = (c^2, s^2*k^4)
-    # Wait: for <+a3| D |+a2>^2 / ||D|+a2>||^2: a2 = pi/6 (c=sqrt3/2, s=1/2), a3 = pi/3 (c3=1/2, s3=sqrt3/2)
-    # D|+a2> ~ (sqrt3/2, k^2/2); <+a3|D|+a2> = sqrt3/4 + sqrt3*k^2/4 = (sqrt3/4)(1 + k^2); <-a3|D|+a2> = (-3/4 + k^2/4) = (k^2 - 3)/4
-    # Norm^2 = 3/4 + k^4/4 = (3 + k^4)/4 -> m_+ = (3(1+k^2)^2 - (k^2-3)^2) / (4*(3 + k^4)) = (2k^4 + 12k^2 - 6) / (4*(3+k^4)) = (k^4 + 6k^2 - 3)/(2*(3+k^4))
-    # D|-a2> ~ (-1/2, sqrt3*k^2/2); <+a3|D|-a2> = -1/4 + 3k^2/4 = (3k^2 - 1)/4; <-a3|D|-a2> = sqrt3/4 + sqrt3*k^2/4 = (sqrt3/4)(1+k^2)
-    # Norm^2 = (1 + 3k^4)/4 -> m_- = ((3k^2 - 1)^2 - 3(1+k^2)^2) / (4*(1 + 3k^4)) = (6k^4 - 12k^2 - 2)/(4*(1+3k^4)) = (3k^4 - 6k^2 - 1)/(2*(1+3k^4))
-    C12 = Fraction(1, 2)
-    C13 = Fraction(-1, 2)
-    mp = (k_sq * k_sq + 6 * k_sq - 3) / (2 * (3 + k_sq * k_sq))
-    mm = (3 * k_sq * k_sq - 6 * k_sq - 1) / (2 * (1 + 3 * k_sq * k_sq))
-    C23 = Fraction(3, 4) * mp - Fraction(1, 4) * mm
+mutant("sub-threshold |lam|=0.00941 falls below ideal envelope (<1), hardware eta=0.976 reduces |lam|=0.0095 to 0.006556 < 0.00666, and off-plane (lam=3,th=0.01,phi=0) passes both ceilings",
+       _sub_thresh_storz < 1.0 and abs(_hw_eta_shift - 0.00655551) < 1e-6 and _hw_eta_shift < 0.00666
+       and _off_prod_l3 > 0.0299 and _C_off_l3 < 0.00666 and _A_off_l3 < 0.02735)
+mutant("unified azimuth routine: bisector phi=0 turns over to 0.004957 < 0.00666 at lam=3 (A->0.5), whereas steering axis phi=+pi/4 (n=Z) rises monotonically to 0.35355",
+       abs(_C_bis_l3 - _f_turn_l3) < 1e-14 and abs(_C_bis_l3 - 0.00495729) < 1e-7 and _C_bis_l3 < 0.00666 and _A_bis_l3 > 0.4999
+       and abs(_n_Z_check[2] - 1.0) < 1e-15 and abs(_C_Z_l3 - 0.353549046) < 1e-7 and abs(_C_Z_l3 - _A_Z_l3) < 1e-10
+       and abs(_C_Z_l3 - abs(math.tanh(6.0)) / (2.0 * math.sqrt(2.0))) < 1e-10 and _storz_wing_ratios(3.0) > 14.0)
+# Constructive Leggett-Garg boost breach K_3 = 621/364 > 3/2 vs commuting Z control K_3 = 1 via branch-weighted conditional transitions |<b|D|a>|^2/||D|a>||^2 (I15.3 / I16.1):
+def _lg_branch_K3_from_states(k_sq, basis_list):
+    # Exact rational arithmetic in Q(sqrt(3)): represent each real vector as ((a0, a3), (b0, b3)) meaning (a0 + a3*sqrt3, b0 + b3*sqrt3)
+    def _q3_add(x, y): return (x[0] + y[0], x[1] + y[1])
+    def _q3_mul(x, y): return (x[0]*y[0] + 3*x[1]*y[1], x[0]*y[1] + x[1]*y[0])
+    def _q3_sq_rat(x):
+        assert x[0] == 0 or x[1] == 0  # pure rational or pure sqrt(3) on all (0, pi/6, pi/3) inner products
+        return x[0]*x[0] + 3*x[1]*x[1]
+    def _boost(v): return (v[0], (k_sq * v[1][0], k_sq * v[1][1]))  # proportional to D = diag(1/k, k) up to scalar k
+    def _trans_prob(v_in, v_out):
+        bv = _boost(v_in)
+        ip = _q3_add(_q3_mul(bv[0], v_out[0]), _q3_mul(bv[1], v_out[1]))
+        n2 = _q3_sq_rat(bv[0]) + _q3_sq_rat(bv[1])
+        return _q3_sq_rat(ip) / n2
+    def _corr(bA, bB, psi0):
+        # Measure bA on psi0, boost, then measure bB; return C_AB and branch means (m_+, m_-)
+        pA = [_trans_prob(psi0, bA[0]), _trans_prob(psi0, bA[1])]
+        ms = []
+        for s_idx in (0, 1):
+            pBp = _trans_prob(bA[s_idx], bB[0])
+            pBm = _trans_prob(bA[s_idx], bB[1])
+            ms.append(pBp - pBm)
+        return pA[0] * ms[0] - pA[1] * ms[1], ms[0], ms[1]
+    psi0 = basis_list[0][0]
+    C12, _, _ = _corr(basis_list[0], basis_list[1], psi0)
+    C23, mp, mm = _corr(basis_list[1], basis_list[2], psi0)
+    C13, _, _ = _corr(basis_list[0], basis_list[2], psi0)
     return C12 + C23 - C13, mp, mm
-_K3_lg_sqrt2, _mp_lg2, _mm_lg2 = _lg_boost_K3_rat(Fraction(2))
-_K3_lg_zero, _, _ = _lg_boost_K3_rat(Fraction(1))
-_K3_lg_weak, _, _ = _lg_boost_K3_rat(Fraction(101, 100) ** 2)
-# Commuting Z-eigenstate control: |0> is fixed by diag(1/k, k) up to scalar, giving C12=C23=C13=1 => K_3 == 1
-_K3_lg_comm = Fraction(1) + Fraction(1) - Fraction(1)
-boolcheck("boosted Leggett-Garg attains exact K_3 = 621/364 > 3/2 (k=sqrt(2)), 1.50746 (k=101/100), and 3/2 (k=1), while commuting Z control stays K_3=1",
+_F0, _F1, _Fh = Fraction(0), Fraction(1), Fraction(1, 2)
+_B_z = (((_F1, _F0), (_F0, _F0)), ((_F0, _F0), (_F1, _F0)))
+_B_p6 = (((_F0, _Fh), (_Fh, _F0)), ((-_Fh, _F0), (_F0, _Fh)))
+_B_p3 = (((_Fh, _F0), (_F0, _Fh)), ((_F0, -_Fh), (_Fh, _F0)))
+_K3_lg_sqrt2, _mp_lg2, _mm_lg2 = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_p6, _B_p3))
+_K3_lg_zero, _, _ = _lg_branch_K3_from_states(Fraction(1), (_B_z, _B_p6, _B_p3))
+_K3_lg_weak, _, _ = _lg_branch_K3_from_states(Fraction(101, 100) ** 2, (_B_z, _B_p6, _B_p3))
+_K3_lg_comm, _, _ = _lg_branch_K3_from_states(Fraction(2), (_B_z, _B_z, _B_z))
+boolcheck("boosted Leggett-Garg branch-weighted transitions attain exact K_3 = 621/364 > 3/2 (k=sqrt(2)), 1.50746 (k=101/100), and 3/2 (k=1), while commuting Z control stays K_3=1",
           _K3_lg_sqrt2 == Fraction(621, 364) and _mp_lg2 == Fraction(13, 14) and _mm_lg2 == Fraction(-1, 26)
           and _K3_lg_zero == Fraction(3, 2) and abs(float(_K3_lg_weak) - 1.5074617483) < 1e-9 and _K3_lg_comm == Fraction(1))
 mutant("downward-truncated 0.00941 is strictly below worst-azimuth simultaneous bound sqrt(2)*Bonf-4 = 0.009418",
@@ -4033,8 +4080,27 @@ _W_pol_assoc = (_mtr(_mm(_Rr3[2], _T_ab_a3(_U3(_Rr3[0], _R_ab_a3))))
 boolcheck("binary projector P=R_+ gives self-paired Q(A,B,P)==0 yet polarized <G_8(A,B,P),R_-> == W == -704/15625 (||G_8||^2 = 13755392/2197265625) and associative W_assoc == 0",
           _Q_binP == 0 and _pair_binP_D == Fraction(-704, 15625) and _normsq_binP == Fraction(13755392, 2197265625)
           and _W_pol_t1 == 0 and _W_pol_t2 == Fraction(-704, 15625) and (_W_pol_t1 + _W_pol_t2) == _pair_binP_D and _W_pol_assoc == 0)
-mutant("dropping rank-2 sum filter U_{P+D} in polarized binary Glennie witness collapses W to 0 instead of -704/15625",
-       (_W_pol_t1 - jip(Rp, _T_ab_pol(jadd(jU(Rp, _R_ab_pol), jU(Rm, _R_ab_pol))))) != _pair_binP_D)
+_W_pol_drop = _W_pol_t1 - jip(Rp, _T_ab_pol(jadd(jU(Rp, _R_ab_pol), jU(Rm, _R_ab_pol))))
+mutant("dropping rank-2 sum filter U_{P+D} in polarized binary Glennie witness collapses W to exact 0 instead of -704/15625",
+       _W_pol_drop == 0 and _W_pol_drop != _pair_binP_D)
+# Slot-resolved binary-argument theorem (I16.2 / Claude F2 / Codex M2): binary A or B annihilates entire vector G_8, affine-in-P probes give 0, incompatible binary probe E_1 gives +352/15625
+_J3_I_p = jmake(1, 1, 1, O0, O0, O0)
+_bin_forms_p = (Rp, jsub(_J3_I_p, Rp), jsub(jscale(Fraction(2), Rp), _J3_I_p), jadd(jscale(Fraction(3), Rp), jscale(Fraction(2), _J3_I_p)))
+_G8_bin_AB_zero = all(jip(_j3_G8_p(_Xb, B_op, C_op), _j3_G8_p(_Xb, B_op, C_op)) == 0
+                      and jip(_j3_G8_p(A_op, _Xb, C_op), _j3_G8_p(A_op, _Xb, C_op)) == 0 for _Xb in _bin_forms_p)
+_E1_p = jmake(1, 0, 0, O0, O0, O0)
+_E2_p = jmake(0, 1, 0, O0, O0, O0)
+_E3_p = jmake(0, 0, 1, O0, O0, O0)
+_pair_E1 = jip(_G8_binP, _E1_p)
+_pair_E2 = jip(_G8_binP, _E2_p)
+_pair_E3 = jip(_G8_binP, _E3_p)
+_affine_P_zero = all(jip(_G8_binP, _Xb) == 0 for _Xb in _bin_forms_p)
+boolcheck("binary first or second Glennie argument annihilates entire vector G_8 (4 binary forms); affine-in-P probes give 0; incompatible binary probes (E1,E2,E3) give (352,-96,-256)/15625",
+          _G8_bin_AB_zero and _affine_P_zero
+          and _pair_E1 == Fraction(352, 15625) and _pair_E2 == Fraction(-96, 15625) and _pair_E3 == Fraction(-256, 15625)
+          and (_pair_E1 + _pair_E2 + _pair_E3) == 0)
+mutant("moving binary element R_+ from first/second slot into third slot leaves ||G_8(A,B,R_+)||^2 nonzero (13755392/2197265625)",
+       _normsq_binP != 0 and _pair_E1 != 0)
 # Positive-slope tilted region |y - 10x| <= 1e-4 excludes single point (q0, 0) while intersecting Row 10 at v=1, sin^2(phi) = 11139/11264;
 # reversed-slope |y + 10x| <= 1e-4 passes both marginal projections yet forces q >= q0 + 0.00099 > q0 on c=0, giving genuine V_10 == empty! (I12.3, I13.12)
 _q0_m1 = Fraction(1408, 15625)

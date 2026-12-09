@@ -2566,6 +2566,16 @@ boolcheck("boundary-shifted g(s)=3s^2-2s^3 preserves complementarity g(1-s)==1-g
 _E_bshift_q = 2 * _g_bshift(_s_quarter) - 1
 mutant("boundary-shifted g(s)=3s^2-2s^3 gives E(s=1/4) == -11/16 != -1/2 (discriminated by absolute Dirichlet baseline D2)",
        _E_bshift_q == Fraction(-11, 16) and _E_bshift_q != (2 * _s_quarter - 1))
+# Coarse-graining noncontextuality test of D3 (comparing two separate measurements: two quarter-weight channels vs merged half-weight projector)
+# and Tsirelson breach |S_CHSH(g)| = 5*sqrt(2)/2 ~ 3.5355 > 2*sqrt(2):
+_g_fine_sum = _g_bshift(Fraction(1, 4)) + _g_bshift(Fraction(1, 4))
+_g_coarse = _g_bshift(Fraction(1, 2))
+mutant("coarse-graining additivity D3 separates fine-grained g(1/4)+g(1/4)==5/16 from merged half-weight g(1/2)==1/2",
+       _g_fine_sum == Fraction(5, 16) and _g_coarse == Fraction(1, 2) and _g_fine_sum != _g_coarse)
+_E_g_pi4 = -(3.0 * math.cos(math.pi / 4.0) - math.cos(math.pi / 4.0) ** 3) / 2.0
+_S_g_chsh = abs(3.0 * _E_g_pi4 - (-(3.0 * math.cos(3.0 * math.pi / 4.0) - math.cos(3.0 * math.pi / 4.0) ** 3) / 2.0))
+check("boundary-shifted g(s)=3s^2-2s^3 gives exact |S_CHSH| == 5*sqrt(2)/2 > 2*sqrt(2)",
+      _S_g_chsh, 5.0 * math.sqrt(2.0) / 2.0, rel_tol=1e-12)
 # Mutant at theta=0 (a=b): anti-aligned singlet has S_7^min = 0, flipped sign gives S_7 = 1 > 0
 psi_a0 = oconj(omul(a_u, L_u))
 mutant("flipped boundary sign gives nonzero action 1 != 0 for anti-aligned singlet at theta=0",
@@ -5121,6 +5131,29 @@ _u_mix_35 = oadd(oscale(Fraction(4, 5), e8(3)), oscale(Fraction(3, 5), e8(4)))
 _C_mix_35 = jadd(jadd(jscale(c1, F23(_u_mix_35)), jscale(c2, F31(e8(2)))), jscale(c3, F12(e8(0))))
 mutant("linear sin(phi) scaling disagrees with exact J_3(O) witness at sin(phi)=3/5",
        q_op_eval(A_op, B_op, _C_mix_35) != Fraction(1408, 15625) * Fraction(3, 5))
+# Exact Cayley-Dickson Z_2 parity involution tau(a + b e_4) = a - b e_4 in Stab_{G_2}(H_0) and lift tau_hat in F_4:
+# proves H_3(H_0) decoupling closure (no pure H_0/EM interaction can generate sin(phi_perp) != 0) and evenness Q(-phi_perp) == Q(phi_perp)
+def _otau(u):
+    return [u[0], u[1], u[2], u[3], -u[4], -u[5], -u[6], -u[7]]
+def _jtau(X):
+    return [[_otau(X[i][j]) for j in range(3)] for i in range(3)]
+_u_tau1 = [Fraction(1), Fraction(2), Fraction(-1), Fraction(3), Fraction(1), Fraction(-2), Fraction(4), Fraction(1)]
+_u_tau2 = [Fraction(-2), Fraction(1), Fraction(3), Fraction(-1), Fraction(2), Fraction(1), Fraction(-3), Fraction(2)]
+boolcheck("Cayley-Dickson Z_2 parity tau(u*v) == tau(u)*tau(v) is exact G_2 automorphism",
+          _otau(omul(_u_tau1, _u_tau2)) == omul(_otau(_u_tau1), _otau(_u_tau2)))
+_C_assoc_e3 = jadd(jadd(jscale(c1, F23(e8(3))), jscale(c2, F31(e8(2)))), jscale(c3, F12(e8(0))))
+_chain_even = jU(B_op, jU(A_op, jU(_C_assoc_e3, jcirc(A_op, B_op))))
+boolcheck("Z_2 lift tau_hat in F_4 preserves Jordan product, U_X, and closes H_3(H_0) strictly (sin phi_perp == 0 preserved)",
+          _jtau(jcirc(A_op, _C_mix_35)) == jcirc(_jtau(A_op), _jtau(_C_mix_35))
+          and _jtau(jU(_C_mix_35, A_op)) == jU(_jtau(_C_mix_35), _jtau(A_op))
+          and _jtau(A_op) == A_op and _jtau(B_op) == B_op and _jtau(_C_assoc_e3) == _C_assoc_e3
+          and _jtau(_chain_even) == _chain_even)
+check("Z_2 parity invariance forces Q_GL^op(A, B, tau_hat(C)) == Q_GL^op(A, B, C) (even in phi_perp)",
+      q_op_eval(A_op, B_op, _jtau(_C_mix_35)), q_op_eval(A_op, B_op, _C_mix_35))
+_E_opt_J = 1.602176634e-19  # 1 eV optical transition
+_E_P_J = m_P_SI * c_SI * c_SI
+check("conditional Planck-suppressed benchmark (1 eV / E_P)^2 < 1e-55 (unreachable in table-top EM labs)",
+      1.0 if (_E_opt_J / _E_P_J) ** 2 < 1e-55 else 0.0, 1.0)
 
 # eq:glennie_triple_vandermonde (octonionic_reality_full.tex L1520)
 # States: Shift invariance, GL(3,R) weight-(det M)^3 / total S_3-antisymmetry, and triple-Vandermonde factorization Q_GL^op(A,B,C) = Delta(alpha) Delta(beta) Delta(gamma) I_frame.

@@ -48,6 +48,12 @@ Paper VI's order-2 to order-3 phase transition and order-3 laboratory test:
    Universal 81-variable `U_A` self-adjointness, universal rank-1 vanishing `Q_GL^op(A, B, P) = 0`,
    and universal homogeneous cubic Vandermonde factorization `f(λ₁,λ₂,λ₃) = -(1/2) f(1,0,-1) Δ(λ₁,λ₂,λ₃)`
    (binary-spectrum vanishing).
+9. **`cayley_dickson_z2_parity_decoupling` (`thm:glennie_operational_protocol`(iii), `rem:glennie_empirical_scope`)**:
+   Exact Cayley--Dickson `ℤ₂` parity involution `τ(a + b e₄) = a - b e₄ ∈ Stab_{G₂}(ℍ₀)` and its
+   entrywise lift `τ̂ ∈ F₄ = Aut(J₃(𝕆))`: proves universally that `τ̂` preserves `∘`, `U_X`, `⟨·,·⟩`,
+   and `Q_GL^op`, closes the `τ̂`-even associative subalgebra `H₃(ℍ₀)` identically under all Jordan
+   products and Lüders--Peirce filters (proving Axioms O1--O4 alone cannot force `sin φ_⊥ > 0` for
+   purely `ℍ₀`/EM qutrits without a `τ̂`-odd coupling), and enforces evenness `Q_GL^op(-φ_⊥) = Q_GL^op(φ_⊥)`.
 -/
 
 namespace OctonionicReality
@@ -1534,5 +1540,92 @@ theorem glennie_vandermonde_and_binary_null :
     have hc201 : c201 = -c210 := by linarith
     simp only [f, vander3, hc300, hc030, hc003, hc111, hc120, hc012, hc021, hc102, hc201]
     ring
+
+/-! ### Part 8: Cayley--Dickson `ℤ₂` Parity Involution, Exact `H₃(ℍ₀)` Decoupling, & Even `sin² φ_⊥` Protection -/
+
+/-- Cayley--Dickson `ℤ₂` parity involution `τ(a + b e₄) = a - b e₄ ∈ Stab_{G₂}(ℍ₀)`:
+fixes `ℍ₀ = span{1, e₁, e₂, e₃}` pointwise (`+1`) and flips `ℍ₀^⊥ = span{e₄, e₅, e₆, e₇}` (`-1`). -/
+def octTau (u : Oct) : Oct :=
+  ⟨u.c0, u.c1, u.c2, u.c3, -u.c4, -u.c5, -u.c6, -u.c7⟩
+
+/-- Entrywise lift `τ̂ ∈ F₄ = Aut(J₃(𝕆))` fixing `H₃(ℍ₀)` (`+1`) and flipping `V_⊥` (`-1`). -/
+def j3Tau (X : J3Oct) : J3Oct :=
+  ⟨X.d1, X.d2, X.d3, octTau X.x1, octTau X.x2, octTau X.x3⟩
+
+/-- **Exact Cayley--Dickson `ℤ₂` Parity Automorphism, `H₃(ℍ₀)` Decoupling Selection Rule, &
+Evenness of `Q_GL^op`** (`thm:glennie_operational_protocol`(iii), `rem:glennie_empirical_scope`):
+1. `octTau` is an exact `ℤ₂` octonion automorphism (`τ(τ u) = u`, `τ(u v) = τ(u) τ(v)`).
+2. `j3Tau` is an exact `ℤ₂` Jordan automorphism in `F₄` preserving `∘`, `U_X`, `⟨·,·⟩_{J₃}`,
+   and `Q_GL^op(τ̂ A, τ̂ B, τ̂ C) = Q_GL^op(A, B, C)` universally across all 81 real variables.
+3. **Exact `H₃(ℍ₀)` decoupling closure:** Whenever `X, Y` lie in the `τ̂`-even associative slice
+   `H₃(ℍ₀)` (`τ̂ X = X`, `τ̂ Y = Y`), both `X ∘ Y` and every Lüders--Peirce filter `U_X(Y)` remain
+   strictly inside `H₃(ℍ₀)` (`sin φ_⊥ ≡ 0`), proving that Axioms O1--O4 alone cannot force a
+   positive lower bound on `sin φ_⊥` for purely `ℍ₀`/electromagnetic qutrits absent a `τ̂`-odd coupling. -/
+theorem cayley_dickson_z2_parity_decoupling (u v : Oct) (X Y A B C : J3Oct) :
+    (octTau (octTau u) = u ∧ octTau (u * v) = octTau u * octTau v) ∧
+    (j3Tau (j3Tau X) = X ∧
+      j3Tau (J3Oct.jMul X Y) = J3Oct.jMul (j3Tau X) (j3Tau Y) ∧
+      j3Tau (jQuadRep X Y) = jQuadRep (j3Tau X) (j3Tau Y) ∧
+      jIP (j3Tau X) (j3Tau Y) = jIP X Y) ∧
+    (jQop (j3Tau A) (j3Tau B) (j3Tau C) = jQop A B C) ∧
+    (j3Tau X = X → j3Tau Y = Y →
+      j3Tau (J3Oct.jMul X Y) = J3Oct.jMul X Y ∧
+      j3Tau (jQuadRep X Y) = jQuadRep X Y) := by
+  have ho_inv : ∀ w : Oct, octTau (octTau w) = w := fun w => by
+    ext <;> simp [octTau]
+  have ho_mul : ∀ p q : Oct, octTau (p * q) = octTau p * octTau q := fun p q => by
+    ext <;> simp [octTau, Oct.mul_c0, Oct.mul_c1, Oct.mul_c2, Oct.mul_c3,
+      Oct.mul_c4, Oct.mul_c5, Oct.mul_c6, Oct.mul_c7] <;> ring
+  have ho_conj : ∀ w : Oct, octTau (octConj w) = octConj (octTau w) := fun w => by
+    ext <;> simp [octTau, octConj]
+  have ho_add : ∀ p q : Oct, octTau (p + q) = octTau p + octTau q := fun p q => by
+    ext <;> simp [octTau] <;> ring
+  have ho_smul : ∀ (r : ℝ) (w : Oct), octTau (r • w) = r • octTau w := fun r w => by
+    ext <;> simp [octTau]
+  have ho_dot : ∀ p q : Oct, octDot (octTau p) (octTau q) = octDot p q := fun p q => by
+    unfold octDot octTau; simp
+  have hj_inv : ∀ Z : J3Oct, j3Tau (j3Tau Z) = Z := fun Z => by
+    cases Z; simp [j3Tau, ho_inv]
+  have hj_sub : ∀ P Q : J3Oct, j3Tau (P - Q) = j3Tau P - j3Tau Q := fun P Q => by
+    apply J3Oct.ext
+    · simp [j3Tau]
+    · simp [j3Tau]
+    · simp [j3Tau]
+    · ext <;> simp [j3Tau, octTau] <;> ring
+    · ext <;> simp [j3Tau, octTau] <;> ring
+    · ext <;> simp [j3Tau, octTau] <;> ring
+  have hj_smul : ∀ (r : ℝ) (Z : J3Oct), j3Tau (r • Z) = r • j3Tau Z := fun r Z => by
+    apply J3Oct.ext
+    · simp [j3Tau]
+    · simp [j3Tau]
+    · simp [j3Tau]
+    · ext <;> simp [j3Tau, octTau]
+    · ext <;> simp [j3Tau, octTau]
+    · ext <;> simp [j3Tau, octTau]
+  have hj_mul : ∀ P Q : J3Oct, j3Tau (J3Oct.jMul P Q) = J3Oct.jMul (j3Tau P) (j3Tau Q) := by
+    intro P Q
+    apply J3Oct.ext
+    · simp [j3Tau, J3Oct.jMul, ho_dot]
+    · simp [j3Tau, J3Oct.jMul, ho_dot]
+    · simp [j3Tau, J3Oct.jMul, ho_dot]
+    · simp [j3Tau, J3Oct.jMul, ho_add, ho_smul, ho_mul, ho_conj]
+    · simp [j3Tau, J3Oct.jMul, ho_add, ho_smul, ho_mul, ho_conj]
+    · simp [j3Tau, J3Oct.jMul, ho_add, ho_smul, ho_mul, ho_conj]
+  have hj_quad : ∀ P Q : J3Oct, j3Tau (jQuadRep P Q) = jQuadRep (j3Tau P) (j3Tau Q) := by
+    intro P Q
+    unfold jQuadRep
+    rw [hj_sub, hj_smul, hj_mul, hj_mul, ← j3_mul_self P, hj_mul, hj_mul, j3_mul_self (j3Tau P)]
+  have hj_ip : ∀ P Q : J3Oct, jIP (j3Tau P) (j3Tau Q) = jIP P Q := by
+    intro P Q
+    unfold jIP
+    rw [← hj_mul]
+    simp [J3Oct.tr, j3Tau]
+  have hj_qop : jQop (j3Tau A) (j3Tau B) (j3Tau C) = jQop A B C := by
+    unfold jQop
+    dsimp only
+    rw [← hj_mul, ← hj_quad, ← hj_quad, ← hj_quad, ← hj_quad, ← hj_quad, ← hj_sub, hj_ip]
+  refine ⟨⟨ho_inv u, ho_mul u v⟩, ⟨hj_inv X, hj_mul X Y, hj_quad X Y, hj_ip X Y⟩, hj_qop, ?_⟩
+  intro hX hY
+  exact ⟨by rw [hj_mul, hX, hY], by rw [hj_quad, hX, hY]⟩
 
 end OctonionicReality

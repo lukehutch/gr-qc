@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`682 / 682` Checks)
+## 1. Symbolic & Numerical Verification Suite (`688 / 688` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,845 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,878 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie and Cayley–Dickson $`\mathbb{Z}_2`$ decoupling evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py
@@ -55,6 +55,7 @@ import OctonionicReality
 #print axioms OctonionicReality.oct_bell_gram_associator_tsirelson_and_hall
 #print axioms OctonionicReality.glennie_associative_universal_null
 #print axioms OctonionicReality.glennie_vandermonde_and_binary_null
+#print axioms OctonionicReality.cayley_dickson_z2_parity_decoupling
 #print axioms OctonionicReality.godel_tarski_chaitin_completeness_and_censorship
 #print axioms OctonionicReality.no_zeno_supertask_step_cap
 #print axioms OctonionicReality.probabilistic_majority_cylinder_uniqueness

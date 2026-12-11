@@ -36,54 +36,30 @@ $$
 
 —showing that Newtonian/exact Schwarzschild gravity and Rindler inertia both spring from $`-mc^2\nabla\alpha`$ ($`m_g = m_i`$, $`\hbar`$ canceling identically on a prescribed metric). It organizes all 19 non-nuclear forces, compresses Maxwell's equations into one biquaternion law, shows unitary static/1PN gravity generates Bose–Marletto–Vedral (BMV) entanglement without virtual gravitons, and rules out nonlinear mean-field gravity (Schrödinger–Newton and radiative) via finite-time orthogonalization and superluminal Bell signaling.
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/01_spectral_gradient_mechanics/sgm_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="01_spectral_gradient_mechanics/sgm_infographic.svg" alt="Paper I Infographic — Spectral Gradient Mechanics" width="96%"></a>
-</p>
-
 ### 2. [Quaternionic Reformulation of the Dirac Equation](02_quaternionic_dirac/)
 *Deriving force laws from a quaternionic reformulation of the Dirac equation* — Full (94 pp.) · Medium (17 pp.) · PRL (4 pp.) · **[Open Paper II Directory →](02_quaternionic_dirac/)** · [Reproduce Checks](02_quaternionic_dirac/verification/README.md)
 
 Turns the curved-spacetime minimally coupled Dirac equation (under simultaneous electromagnetic, Lorentz-scalar, and stationary gravitational fields) into one second-order quaternionic wave equation separating left-acting spacetime rotations from commuting right-acting gauge couplings, while compressing Maxwell's equations into a single biquaternion law. Exact operator Riccati decoupling—proved uniquely for both bounded and unbounded momentum operators—derives gravitational rest-frequency dilation ($`\hbar\omega = V + mc^2\alpha`$) directly from Dirac theory, produces a convergent $`1/c^2`$ catalog of all 19 non-nuclear forces from a single dressed operator product, proves four one-to-one $`O(\hbar^2)`$ relativistic Bohr–Sommerfeld quantization theorems (predicting testable non-perturbative Landau breakdown in Bismuth above $`0.30\,\mathrm{T}`$ and an $`O(\hbar)`$ shift in strained gapped graphene), proves Hurwitz uniqueness of quaternions $`\mathbb{H}`$ over octonions $`\mathbb{O}`$ for continuous-time unitary dynamics, and unifies curved Dirac and optical-gravity Maxwell evolution via Stone's theorem.
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/02_quaternionic_dirac/sgm_wavefn_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="02_quaternionic_dirac/sgm_wavefn_infographic.svg" alt="Paper II Infographic — Quaternionic Reformulation of the Dirac Equation" width="96%"></a>
-</p>
 
 ### 3. [Dynamical Field Equations from Vacuum Bandwidth](03_dynamical_fields/)
 *Derivation of the dynamical field equations from the vacuum information bandwidth limit* — Full (73 pp.) · Medium (18 pp.) · PRL (4 pp.) · **[Open Paper III Directory →](03_dynamical_fields/)** · [Reproduce Checks](03_dynamical_fields/verification/README.md)
 
 Proves why matter kinematics alone cannot source fields and why pure scalar-lapse gravity fails fivefold across relativistic tests, then derives coupled single-biquaternion Maxwell–Dirac electrodynamics and the full nonlinear Einstein equations $`G_{\mu\nu} + \Lambda g_{\mu\nu} = (8\pi G/c^4)T_{\mu\nu}`$ from three Planck-scale holographic bandwidth axioms—resolving *"time dilation causes gravity"* into a non-circular two-scale hierarchy ($`\ell_P \ll \bar{\lambda}_C`$). Shows uniform quantum vacuum energy decouples identically from horizons and gravitational waves while confined Casimir cavities still gravitate, proves exact flat-coordinate Plebański optics (zero classical birefringence, atomic Bohr-ruler contraction resolving Einstein's 1911–1915 factor of two, and a unified exclusion of spatial-curvature double counting), fixes a minimal Planck kugelblitz floor ($`R_{s,\min} = \sqrt{2}\,\ell_P`$), unifies spin-$`\tfrac{1}{2}, 1, 2`$ via self-dual biquaternionic gravity, and establishes an exhaustive radiative graviton trichotomy with six low-energy falsifiable tests.
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/03_dynamical_fields/dynamical_fields_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="03_dynamical_fields/dynamical_fields_infographic.svg" alt="Paper III Infographic — Dynamical Field Equations from Vacuum Bandwidth" width="96%"></a>
-</p>
-
 ### 4. [Planck to Hubble: Horizons, Gauss's Law, and the Radiative Boundary](04_planck_to_hubble/)
 *Planck to Hubble: holographic horizons, Gauss's law, and the radiative boundary* — Full (61 pp.) · Medium (19 pp.) · PRL (4 pp.) · **[Open Paper IV Directory →](04_planck_to_hubble/)** · [Reproduce Checks](04_planck_to_hubble/verification/README.md)
 
 Bridges 61 orders of magnitude from the minimal Planck black-hole cell to the cosmological Hubble sphere while enforcing a strict boundary between unconditional theorems and a separate conditional hypothesis. Unconditionally unifies Gauss's law, Komar flux, and Bekenstein–Hawking horizon saturation without quantized gravitons, uniquely selects exact Schwarzschild gravity ($`\beta_\text{PPN} = 1`$) and the $`2\ell_P`$ stretched horizon from discrete relay rules, closes Einstein's equations locally without shear-free null assumptions, proves seven parameter-free Planck-to-Hubble laws, reconciles cosmic holographic cutoffs with $`14\,\mathrm{TeV}`$ colliders, formulates an all-orders flat-space **temporal-acceleration cosmology ($`I_T`$)** with its exact observational boundary against spatial expansion ($`I_S`$), and proves Stefan–Boltzmann export ceilings forcing large fast systems toward asymptotic logical reversibility. Separately audits conditional Hypothesis H1 ($`r_e^3 = \frac{2}{\pi}\ell_P^2 R_H^* \implies H_0^* = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$, geometric $`\alpha_\text{fs}`$, and the $`10^{40}/10^{80}/10^{122}`$ ladder).
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/04_planck_to_hubble/planck_to_hubble_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="04_planck_to_hubble/planck_to_hubble_infographic.svg" alt="Paper IV Infographic — Planck to Hubble" width="96%"></a>
-</p>
 
 ### 5. [Quaternionic–Octonionic Particle Theory](05_particle_theory/)
 *Quaternionic–octonionic particle theory: validation and completion of the Standard Model* — Full (93 pp.) · Medium (18 pp.) · PRL (4 pp.) · **[Open Paper V Directory →](05_particle_theory/)** · [Reproduce Checks](05_particle_theory/verification/README.md)
 
 Couples associative quaternions $`\mathbb{H}`$ ($`3+1`$D spacetime/spin) to atemporal 7D octonions $`\mathrm{Im}\,\mathbb{O}`$ under four axioms, accounting for all **17 known Standard Model species** across three coupling slots and a four-spin tower ($`s = 0, \tfrac{1}{2}, 1, 2`$). Builds the 16-state $`\mathrm{Cl}(6)`$ generation module, proves exact electric-charge quantization, Higgs necessity, exact gravitational equivalence ($`M_g = M_i`$) of the $`91\text{--}99\%`$ non-perturbative QCD proton mass, and the mirror-free three-generation bracket ($`N_g = 3`$), while proving flavor obstructions leaving Yukawa parameters as open UV inputs. Structurally requires **three sterile Majorana neutrinos** ($`N_1, N_2, N_3`$: locking exact neutron neutrality $`Q_n = -Q_\nu = 0`$, Type-I seesaw $`0\nu\beta\beta`$, low-scale leptogenesis, keV warm dark matter), offers **one optional QCD axion** ($`a`$, $`6\,\mu\mathrm{eV}\text{--}6\,\mathrm{meV}`$ cold dark matter), and explicitly excludes five hypothetical classes (4th chiral generation, static/1PN gravitons, scalar gravitational waves, 3D solitons, and dynamical $`J_3(\mathbb{O})/E_{6(-26)}`$ collapse).
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/05_particle_theory/particle_theory_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="05_particle_theory/particle_theory_infographic.svg" alt="Paper V Infographic — Quaternionic–Octonionic Particle Theory" width="96%"></a>
-</p>
-
 ### 6. [Octonionic Reality](06_octonionic_reality/)
 *Octonionic reality: associative quaternionic time, atemporal seven-dimensional projection, quantum foundations, and an operational qutrit test* — Full (103 pp.) · Medium (18 pp.) · PRL (4 pp.) · **[Open Paper VI Directory →](06_octonionic_reality/)** · [Reproduce Checks](06_octonionic_reality/verification/README.md)
 
 Characterizes the unique Euclidean cross-product dimensions $`d \in \{3, 7\}`$ ($`\mathrm{Im}\,\mathbb{H}_0 \subset \mathrm{Im}\,\mathbb{O}`$; restricting bilinear cross products and Hurwitz imaginary sectors, not general $`n`$-dimensional gauge curvature or GR)—where a binary cross product alone reconstructs both metric and orientation, locks all ordered signed axes logarithmically from $`\log_2(d+1)`$ generators while preserving isotropy ($`480\times`$ discrete 7D collapse), and splits lossless 3D rotations, three-vector chirality, and complete vector Maxwell electrodynamics from 7D elliptic $`G_2`$ geometry—and traces reversible $`3+1`$D unitary dynamics versus irreversible Born outcomes, Bell violations up to $`2\sqrt{2}`$, and algorithmically incompressible bit strings to $`\mathbb{H}_0 \subset \mathbb{O}`$. From four axioms on $`\mathbb{H}_0 \subset \mathbb{O}`$ and the finite vacuum Planck aperture $`\Phi_{\mathrm{vac}} = \ell_{\mathrm{P}}^2 c > 0`$, proves constructive Church–Turing–Deutsch equivalence in $`\mathbb{H}_0`$ versus five obstructions forbidding an intrinsic $`\mathbb{O}_L`$-commuting or $`G_2`$-equivariant 7D time flow (including signature-independent commutant collapse and Lorentzian $`(1,7)`$ obstructions) and intrinsic 7D thermal baths; reparameterizes Planck's constant via one dimensional capacity scale ($`\hbar = (c^2/G)\Phi_{\mathrm{vac}}`$, setting continuum Heisenberg uncertainty), conditionally derives Born's quadratic rule (from an elliptic 7D Dirichlet variational action under isotropy and detector calibration), saturates single-world Tsirelson correlations at zero signaling, generates non-computational Haar-typical Martin-Löf randomness, proves the group-to-monoid Second Law, establishes double portal censorship against harvesting 7D truth oracles (with the $`1611`$-bit aiming cap following solely from standard Schwarzschild collapse, cavity floors, and Margolus–Levitin), and proves a four-channel impossibility theorem forbidding $`3+1`$D physical hypercomputation (closing Newton/Hamilton, Maxwell, and Schrödinger/Dirac dynamics plus Zeno clocks, unsteered Born randomness, steered finite-patch or growing computable-schedule oracle aiming, and Malament–Hogarth spacetimes); formally excludes eight rival quantum frameworks under five closure principles while separating Einstein's realism ($`\psi`$-ontic disjoint PBR fibers in $`\mathbb{H}_0^\perp`$) from $`3+1`$D separability; and specifies a calibrated, BGW-compatible **64-setting single-qutrit sequential Lüders–Peirce Glennie $`G_8`$ protocol** vanishing on all associative Hilbert spaces ($`\mathbb{R},\mathbb{C},\mathbb{H}`$) and reaching $`4/27`$ in $`J_3(\mathbb{O})_+`$ (polarized binary-projector witness $`-704/15625`$) to either reveal exceptional holonomy or bound accessible mixing $`\sin\phi_\perp`$, paired with 3-body chaos, orbital capture, and gravitational throttling of the Lyapunov–Ehrenfest horizon.
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/06_octonionic_reality/octonionic_reality_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="06_octonionic_reality/octonionic_reality_infographic.svg" alt="Paper VI Infographic — Octonionic Reality" width="96%"></a>
-</p>
 
 ---
 
@@ -185,14 +161,13 @@ Because the unconditional Planck-bandwidth axioms recover **exact** 4D Einstein 
 ```text
 gr-qc/
 ├── README.md                              # Top-level overview, paper briefs & global scope summary
-├── 01_spectral_gradient_mechanics/        # Paper I: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (SGMPaper1)
-├── 02_quaternionic_dirac/                 # Paper II: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (SGMPaper2)
-├── 03_dynamical_fields/                   # Paper III: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (DynamicalFields)
-├── 04_planck_to_hubble/                   # Paper IV: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (PlanckToHubble)
-├── 05_particle_theory/                    # Paper V: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (ParticleTheory)
-├── 06_octonionic_reality/                 # Paper VI: README, .tex/.pdf/thumbs, infographic SVG, src/, .bib, verification/, lean/ (OctonionicReality)
+├── 01_spectral_gradient_mechanics/        # Paper I: README, .tex/.pdf/thumbs, .bib, verification/ (with README), lean/ (SGMPaper1)
+├── 02_quaternionic_dirac/                 # Paper II: README, .tex/.pdf/thumbs, .bib, verification/ (with README), lean/ (SGMPaper2)
+├── 03_dynamical_fields/                   # Paper III: README, .tex/.pdf/thumbs, .bib, verification/ (with README), lean/ (DynamicalFields)
+├── 04_planck_to_hubble/                   # Paper IV: README, .tex/.pdf/thumbs, .bib, verification/ (with README), lean/ (PlanckToHubble)
+├── 05_particle_theory/                    # Paper V: README, .tex/.pdf/thumbs, .bib, verification/ (with README), lean/ (ParticleTheory)
+├── 06_octonionic_reality/                 # Paper VI: README, .tex/.pdf/thumbs, .bib, verification/ (with README & bib.md), lean/ (OctonionicReality)
 └── common/                                # Shared infrastructure used by >1 paper (see common/README.md)
-    ├── src/                               # Shared 4:3 SVG infographic design kit (infographic_kit.py)
     ├── verification/                      # README, dag_check.py, bib.md (14,293 lines), primary-source archives
     └── lean/                              # PhysicsCommon (8 shared Lean 4 modules + shared Mathlib4 cache)
 ```

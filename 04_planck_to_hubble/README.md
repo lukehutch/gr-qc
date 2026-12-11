@@ -7,7 +7,7 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (61 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/planck_to_hubble_check.py`](verification/planck_to_hubble_check.py)** — **`638 / 638`** passing symbolic/numeric checks across all 69 displays with negative-control mutants & empirical dataset reanalyses ([reproduction guide](verification/README.md)) |
+| **Python Verification** | **[`verification/planck_to_hubble_check.py`](verification/planck_to_hubble_check.py)** — **`645 / 645`** passing symbolic/numeric checks across all 69 displays with negative-control mutants & empirical dataset reanalyses ([reproduction guide](verification/README.md)) |
 | **Lean 4 Formalization** | **[`lean/`](lean/)** (`PlanckToHubble`: 3 modules, **61** public theorems) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
 | **Bibliography** | [`references-planck-to-hubble.bib`](references-planck-to-hubble.bib) (self-contained, 132 verified citations) |
 

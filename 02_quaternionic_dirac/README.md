@@ -7,7 +7,7 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (17 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) ([reproduction guide](verification/README.md)) |
+| **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,682 / 1,682`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) ([reproduction guide](verification/README.md)) |
 | **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: 6 exclusive modules, **43** proofs) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`: 7 modules used by Paper II) — sorry-free, standard axioms only |
 | **Bibliography** | [`references-sgm-wavefn.bib`](references-sgm-wavefn.bib) (self-contained, 127 verified citations) |
 

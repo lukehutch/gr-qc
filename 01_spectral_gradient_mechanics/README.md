@@ -7,7 +7,7 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (84 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants ([reproduction guide](verification/README.md)) |
+| **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,026 / 1,026`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants ([reproduction guide](verification/README.md)) |
 | **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: 2 exclusive modules, **10** proofs) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`: 5 modules used by Paper I) — sorry-free, standard axioms only |
 | **Bibliography** | [`references-sgm.bib`](references-sgm.bib) (self-contained, 199 verified citations) |
 

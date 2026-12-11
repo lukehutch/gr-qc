@@ -138,6 +138,8 @@ Package [`lean/`](lean/) (`SGMPaper2`) contains Paper II's **6 exclusive modules
 | [`lean/SGM/Semiclassical/LevelTheorems.lean`](lean/SGM/Semiclassical/LevelTheorems.lean) | 598 | 6 pub | `crossed_field_boost_congruence`, `hellmann_feynman_strict_negativity`, `strictly_neg_deriv_at_zeros_at_most_one_zero`, `thm_levels_crossed_one_to_one` (full two-way `def:two_way`), `grav_unweighted_weyl_form_identity` (full kernel bijection), `thm_levels_monotone_one_to_one` (full two-way `def:two_way`) |
 | *Shared via [`../common/lean/`](../common/lean/) (`PhysicsCommon`)* | 2,173 | 145 pub | `QuaternionSpinor` (25), `BimoduleOctonions` (79), `WeylUniqueness` (6), `MaxwellBiquat` (8), `CurvedKinematics` (14), `WeightedHilbert` (5), `CInverseSeries` (8) — see [`../common/README.md`](../common/README.md) |
 
+**Certificate scope:** Paper II's Lean proofs (`SGMPaper2`) establish exact symbolic/operator-theoretic bounds (`unbounded_P_spectral_gap`, `eriksen_real_part_lower_bound`, `lem_monotone_quadratic_bound`, `W_binomial_ball_bound`, and two-way Bohr–Sommerfeld transfer) with zero floating-point reliance, paired with the independent Fourier-grid numerical spectral diagonalization bench ([`verification/worked_example.py`](verification/worked_example.py)) and 1,682-check symbolic/mutant suite ([`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)).
+
 ---
 
 ## Reproducing Checks & Building from Source

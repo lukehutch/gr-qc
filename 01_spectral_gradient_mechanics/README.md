@@ -123,6 +123,8 @@ Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f
 | [`lean/SGM/Basic/PhaseSpace.lean`](lean/SGM/Basic/PhaseSpace.lean) | 159 | 9 pub | `route_I_force_frequency`, `route_II_convective_cancellation`, `route_II_convective_cancellation_C2` (`ContDiffAt`), `legendre_bridge`, `legendre_bridge_hasDerivAt`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law`, `spectral_third_law_hasDerivAt` |
 | *Shared via [`../common/lean/`](../common/lean/) (`PhysicsCommon`)* | 1,375 | 63 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (8), `CurvedKinematics.lean` (14), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
 
+**Certificate scope:** Paper I's Lean proofs (`SGMPaper1` + `PhysicsCommon`) are exact symbolic/analytic derivations (including exact rational dimensional-matrix inversion `dimMatrix_det` / `dimMatrix_mul_inv` in `PhysicsCommon`), while CODATA/experimental numerical benchmarks and negative-control mutants are checked in [`verification/sgm_check.py`](verification/sgm_check.py).
+
 ---
 
 ## Reproducing Checks & Building from Source

@@ -34,6 +34,8 @@ Compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, 
 
 All six per-paper Lean packages (`01_spectral_gradient_mechanics/lean`, `02_quaternionic_dirac/lean`, `03_dynamical_fields/lean`, `04_planck_to_hubble/lean`, `05_particle_theory/lean`, `06_octonionic_reality/lean`) depend on `PhysicsCommon` via `path = "../../common/lean"` (with Papers IV–VI also depending on Paper III's `DynamicalFields` via `path = "../../03_dynamical_fields/lean"`, and Paper VI additionally depending on Paper V's `ParticleTheory` via `path = "../../05_particle_theory/lean"`).
 
+**Exact rational & symbolic certificates in `PhysicsCommon`:** Shared theorems are proved symbolically over `ℝ`/`ℚ` with exact rational matrix and series bounds where concrete numbers enter (e.g., `dimMatrix_det` $`\det = 2`$ and `dimMatrix_mul_inv` in `Dimensions.lean`, `W_binomial_ball_bound` and `app_a6_shift_counterexample` in `CInverseSeries.lean`, and exact Fano multiplication/elliptic symbol certificates in `BimoduleOctonions.lean`).
+
 ---
 
 ## Reproducing Shared Checks

@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Summary
+
+<p align="center">
+  <a href="dynamical_fields_infographic.svg"><img src="dynamical_fields_infographic.svg" alt="Paper III Infographic — Dynamical Field Equations from Vacuum Bandwidth" width="100%"></a>
+</p>
+
+*Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*
+
+---
+
 ## Overview
 
 Can the full nonlinear equations of electromagnetism and general relativity emerge from a finite information-processing capacity of the quantum vacuum? [Papers I](../01_spectral_gradient_mechanics/) and [II](../02_quaternionic_dirac/) derived particle motion on prescribed fields; **Paper III** closes the reverse arrow—how matter generates the electromagnetic and gravitational fields themselves—delivering five headline breakthroughs:

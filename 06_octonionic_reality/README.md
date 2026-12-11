@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Summary
+
+<p align="center">
+  <a href="octonionic_reality_infographic.svg"><img src="octonionic_reality_infographic.svg" alt="Paper VI Infographic — Octonionic Reality" width="100%"></a>
+</p>
+
+*Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*
+
+---
+
 ## Overview
 
 Isolated quantum systems in $`3+1`$ dimensions evolve reversibly and unitarily under associative dynamics, yet measuring incompatible observables yields irreversible single outcomes obeying Born's quadratic rule, nonlocal Bell correlations up to Tsirelson's bound ($`2\sqrt{2}`$), and algorithmically incompressible bit strings. **Paper VI** traces both sides of this divide to embedding associative real quaternions $`\mathbb{H}_0`$ ($`3+1`$D spacetime and spin) inside the non-associative octonions $`\mathbb{O} = \mathbb{H}_0 \oplus \mathbb{H}_0^\perp`$, whose imaginary sectors $`\mathrm{Im}\,\mathbb{H}_0 \cong \mathbb{R}^3`$ and $`\mathrm{Im}\,\mathbb{O} \cong \mathbb{R}^7`$ (unit sphere $`S^6`$) are the unique nontrivial Euclidean dimensions supporting a binary vector cross product:

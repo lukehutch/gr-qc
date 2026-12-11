@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="Paper III Infographic — Dynamical Field Equations from Vacuum Bandwidth">
+  <title>Paper III Infographic — Dynamical Field Equations from Vacuum Bandwidth</title>
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F1D36"/>
+      <stop offset="65%" stop-color="#1B3156"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="eqGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+      <feOffset in="blur" dx="0" dy="2" result="offsetBlur"/>
+      <feComponentTransfer in="offsetBlur" result="softShadow">
+        <feFuncA type="linear" slope="0.08"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="softShadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrowPrimary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowSecondary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arrowHighlight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#C2410C"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowDanger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#BE123C"/>
+    </marker>
+    <marker id="arrowOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#047857"/>
+    </marker>
+    <pattern id="subtleGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E8EEF6" stroke-width="0.7"/>
+    </pattern>
+
+  </defs>
+  <rect x="0" y="0" width="1600" height="1200" fill="#F7F9FC"/>
+  <rect x="0" y="136" width="1600" height="1064" fill="url(#subtleGrid)" opacity="0.45"/>
+  <rect x="0.5" y="0.5" width="1599" height="1199" fill="none" stroke="#D6DFEA" stroke-width="1"/>
+  <rect x="0" y="0" width="1600" height="136" fill="url(#hdrGrad)"/>
+  <rect x="0" y="132" width="1600" height="4" fill="#5EEAD4"/>
+  <g opacity="0.09" fill="none" stroke="#FFFFFF" stroke-width="1.5"><circle cx="1540" cy="68" r="92"/><circle cx="1540" cy="68" r="140"/><circle cx="1540" cy="68" r="188"/></g>
+  <rect x="34" y="18" width="223.7" height="24" rx="12" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
+  <circle cx="48" cy="30" r="4.2" fill="#5EEAD4"/>
+  <text x="60.0" y="34.5" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.0" font-weight="700" fill="#FFFFFF" letter-spacing="0.8">GR–QC SERIES · PAPER III OF VI</text>
+  <text x="34.0" y="80.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="31.0" font-weight="800" fill="#FFFFFF">Dynamical Field Equations from Vacuum Bandwidth</text>
+  <text x="34.0" y="110.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.3" font-weight="400" fill="#DCE7F7">Deriving nonlinear Einstein gravity &amp; coupled Maxwell electrodynamics from a Planck-scale vacuum information capacity limit</text>
+  <rect x="1458.0" y="22" width="108.0" height="52" rx="8" fill="rgba(15,29,54,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+  <text x="1512.0" y="45.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.0" font-weight="800" fill="#FFFFFF">0 sorry</text>
+  <text x="1512.0" y="63.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#CBD5E1">Std. Axioms</text>
+  <rect x="1339.7" y="22" width="108.3" height="52" rx="8" fill="rgba(15,29,54,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+  <text x="1393.9" y="45.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.0" font-weight="800" fill="#FFFFFF">89 + 156</text>
+  <text x="1393.9" y="63.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#CBD5E1">Lean 4 (+shared)</text>
+  <rect x="1221.7" y="22" width="108.0" height="52" rx="8" fill="rgba(15,29,54,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+  <text x="1275.7" y="45.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.0" font-weight="800" fill="#FFFFFF">751</text>
+  <text x="1275.7" y="63.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#CBD5E1">Python Checks</text>
+  <rect x="34" y="150.0" width="740" height="114.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="34" y="150.0" width="6" height="114.0" rx="3" fill="#C2410C"/>
+  <text x="54.0" y="173.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="800" fill="#C2410C" letter-spacing="0.7">THE OPEN PUZZLE TEXTBOOKS MISS</text>
+  <text x="54.0" y="193.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="400" fill="#111827">Papers I–II took curved spacetime and EM fields as prescribed backgrounds. Trying to make gravity from a</text>
+  <text x="54.0" y="210.8" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="400" fill="#111827">pure scalar clock rate α(x) fails fivefold across relativistic tests (light bending, shadows, GWs), while saying</text>
+  <text x="54.0" y="228.6" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="400" fill="#111827">&#x27;time dilation causes gravity&#x27; sounds circular unless micro- and macro-scales separate cleanly.</text>
+  <rect x="792.0" y="150.0" width="774.0" height="114.0" rx="8" fill="url(#eqGrad)" stroke="#0F766E" stroke-width="1.4"/>
+  <rect x="792.0" y="150.0" width="5" height="114.0" rx="2.5" fill="#0F766E"/>
+  <text x="807.0" y="168.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#0F766E" letter-spacing="0.6">PAPER III BREAKTHROUGH · THREE BANDWIDTH AXIOMS → EINSTEIN&#x27;S EQUATIONS</text>
+  <text x="1181.0" y="211.0" text-anchor="middle" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="15.8" font-weight="700" fill="#0F1D36">η = 1/(4ℓ<tspan dy="3.8" font-size="11.4">P</tspan><tspan dy="-3.8" font-size="15.8">&#8203;</tspan><tspan dy="-5.1" font-size="11.4">2</tspan><tspan dy="5.1" font-size="15.8">&#8203;</tspan>)  +  Null Horizon Balance  +  ∇<tspan dy="-5.1" font-size="11.4">μ</tspan><tspan dy="5.1" font-size="15.8">&#8203;</tspan>T<tspan dy="3.8" font-size="11.4">μν</tspan><tspan dy="-3.8" font-size="15.8">&#8203;</tspan> = 0   ⇒   G<tspan dy="3.8" font-size="11.4">μν</tspan><tspan dy="-3.8" font-size="15.8">&#8203;</tspan> + Λg<tspan dy="3.8" font-size="11.4">μν</tspan><tspan dy="-3.8" font-size="15.8">&#8203;</tspan> = (8πG/c<tspan dy="-5.1" font-size="11.4">4</tspan><tspan dy="5.1" font-size="15.8">&#8203;</tspan>)T<tspan dy="3.8" font-size="11.4">μν</tspan><tspan dy="-3.8" font-size="15.8">&#8203;</tspan></text>
+  <text x="1181.0" y="253.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.2" font-weight="500" fill="#475569">Resolves &#x27;time dilation causes gravity&#x27; into an acyclic two-scale hierarchy (ℓ<tspan dy="2.7" font-size="8.1">P</tspan><tspan dy="-2.7" font-size="11.2">&#8203;</tspan> ≪ λ̄<tspan dy="2.7" font-size="8.1">C</tspan><tspan dy="-2.7" font-size="11.2">&#8203;</tspan>) with zero scalar-lapse failure</text>
+  <rect x="34.0" y="280.0" width="758.0" height="346.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <path d="M 44.0 280.0 H 782.0 Q 792.0 280.0 792.0 285.0 H 34.0 Q 34.0 280.0 44.0 280.0 Z" fill="#0F766E"/>
+  <text x="52.0" y="309.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.0" font-weight="800" fill="#111827">1. Acyclic Two-Scale Hierarchy &amp; Einstein&#x27;s 1911→1915 Factor of Two</text>
+  <rect x="631.8" y="293.0" width="144.2" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="0.9"/>
+  <text x="703.9" y="306.8" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F766E">NON-CIRCULAR BRIDGE</text>
+  <line x1="50.0" y1="319.0" x2="776.0" y2="319.0" stroke="#E8EEF6" stroke-width="1"/>
+  <rect x="54" y="344" width="206" height="136" rx="9" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="157.0" y="366.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="800" fill="#0F766E">UV · PLANCK SCALE (ℓ<tspan dy="2.5" font-size="7.4">P</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>)</text>
+  <text x="157.0" y="384.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="800" fill="#111827">Vacuum Bandwidth Axioms</text>
+  <circle cx="70.0" cy="401.8" r="3.1" fill="#0F766E"/>
+  <text x="81.0" y="406.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Capacity η = 1/(4ℓ<tspan dy="2.6" font-size="7.8">P</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan><tspan dy="-3.5" font-size="7.8">2</tspan><tspan dy="3.5" font-size="10.8">&#8203;</tspan>)</text>
+  <circle cx="70.0" cy="420.8" r="3.1" fill="#0F766E"/>
+  <text x="81.0" y="425.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Lossless null-horizon flux</text>
+  <circle cx="70.0" cy="439.8" r="3.1" fill="#0F766E"/>
+  <text x="81.0" y="444.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Local ∇<tspan dy="-3.5" font-size="7.8">μ</tspan><tspan dy="3.5" font-size="10.8">&#8203;</tspan>T<tspan dy="2.6" font-size="7.8">μν</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan> = 0</text>
+  <line x1="260" y1="412" x2="290" y2="412" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrowPrimary)"/>
+  <text x="277.0" y="402.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F766E">fixes</text>
+  <rect x="294" y="344" width="218" height="136" rx="9" fill="#0F1D36" stroke="#5EEAD4" stroke-width="1.8"/>
+  <text x="403.0" y="368.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="800" fill="#5EEAD4">NONLINEAR METRIC g<tspan dy="2.5" font-size="7.4">μν</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan></text>
+  <text x="403.0" y="400.0" text-anchor="middle" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="15.5" font-weight="700" fill="#FFFFFF">G<tspan dy="3.7" font-size="11.2">μν</tspan><tspan dy="-3.7" font-size="15.5">&#8203;</tspan> + Λg<tspan dy="3.7" font-size="11.2">μν</tspan><tspan dy="-3.7" font-size="15.5">&#8203;</tspan> = κT<tspan dy="3.7" font-size="11.2">μν</tspan><tspan dy="-3.7" font-size="15.5">&#8203;</tspan></text>
+  <text x="403.0" y="428.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Lovelock 4D unique tensor</text>
+  <text x="403.0" y="447.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Sets α(x), W(x), A<tspan dy="2.6" font-size="7.8">g</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan>(x)</text>
+  <text x="403.0" y="466.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#5EEAD4">Pure +/× spin-2 TT waves</text>
+  <line x1="512" y1="412" x2="544" y2="412" stroke="#0369A1" stroke-width="2.2" marker-end="url(#arrowSecondary)"/>
+  <text x="529.0" y="402.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0369A1">steers</text>
+  <rect x="548" y="344" width="224" height="136" rx="9" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.5"/>
+  <text x="660.0" y="366.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="800" fill="#0369A1">IR · COMPTON SCALE (λ̄<tspan dy="2.5" font-size="7.4">C</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>)</text>
+  <text x="660.0" y="384.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="800" fill="#111827">Matter Waves &amp; Clocks</text>
+  <circle cx="564.0" cy="401.8" r="3.1" fill="#0369A1"/>
+  <text x="575.0" y="406.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Refraction F = −mc<tspan dy="-3.5" font-size="7.8">2</tspan><tspan dy="3.5" font-size="10.8">&#8203;</tspan>∇α</text>
+  <circle cx="564.0" cy="420.8" r="3.1" fill="#0369A1"/>
+  <text x="575.0" y="425.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Bohr rulers contract ∝ 1/W</text>
+  <circle cx="564.0" cy="439.8" r="3.1" fill="#0369A1"/>
+  <text x="575.0" y="444.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#111827">Local light speed v<tspan dy="2.6" font-size="7.8">loc</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan> ≡ c</text>
+  <rect x="54" y="498" width="720" height="110" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <circle cx="72.0" cy="515.8" r="3.1" fill="#0F766E"/>
+  <text x="83.0" y="520.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.6" font-weight="400" fill="#111827"><tspan font-weight="700">Why Einstein 1911 got half (0.875″) &amp; GR 1915 doubled it (1.75″):</tspan> Solving curved Schrödinger/Gauss atoms</text>
+  <text x="83.0" y="536.2" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.6" font-weight="400" fill="#111827">proves Bohr radii shrink as a<tspan dy="2.8" font-size="8.4">B,coord</tspan><tspan dy="-2.8" font-size="11.6">&#8203;</tspan> = a<tspan dy="2.8" font-size="8.4">B</tspan><tspan dy="-2.8" font-size="11.6">&#8203;</tspan>/W. Setting W = 1 (1911) already gives Z = Z<tspan dy="2.8" font-size="8.4">0</tspan><tspan dy="-2.8" font-size="11.6">&#8203;</tspan> and 0.875″; GR&#x27;s exact ruler</text>
+  <text x="83.0" y="552.4" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.6" font-weight="400" fill="#111827">contraction <tspan font-weight="700">W</tspan><tspan font-weight="700" dy="2.8" font-size="8.4">Schw</tspan><tspan font-weight="700" dy="-2.8" font-size="11.6">&#8203;</tspan><tspan font-weight="700"> = 4/(1+α)</tspan><tspan font-weight="700" dy="-3.7" font-size="8.4">2</tspan><tspan font-weight="700" dy="3.7" font-size="11.6">&#8203;</tspan> doubles deflection to 1.75″ via optical index n = W/α.</text>
+  <circle cx="72.0" cy="570.4" r="3.1" fill="#0F766E"/>
+  <text x="83.0" y="574.6" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.6" font-weight="400" fill="#111827"><tspan font-weight="700">Exact zero classical birefringence:</tspan> Plebański&#x27;s constitutive map obeys ε<tspan dy="-3.7" font-size="8.4">ij</tspan><tspan dy="3.7" font-size="11.6">&#8203;</tspan>/ε<tspan dy="2.8" font-size="8.4">0</tspan><tspan dy="-2.8" font-size="11.6">&#8203;</tspan> ≡ μ<tspan dy="-3.7" font-size="8.4">ij</tspan><tspan dy="3.7" font-size="11.6">&#8203;</tspan>/μ<tspan dy="2.8" font-size="8.4">0</tspan><tspan dy="-2.8" font-size="11.6">&#8203;</tspan> identically—ruling out</text>
+  <text x="83.0" y="590.8" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.6" font-weight="400" fill="#111827">O(λ<tspan dy="-3.7" font-size="8.4">0</tspan><tspan dy="3.7" font-size="11.6">&#8203;</tspan>) gravitational polarization splitting while preserving post-eikonal spin-Hall &amp; QED effects.</text>
+  <rect x="808.0" y="280.0" width="758.0" height="346.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <path d="M 818.0 280.0 H 1556.0 Q 1566.0 280.0 1566.0 285.0 H 808.0 Q 808.0 280.0 818.0 280.0 Z" fill="#0F766E"/>
+  <text x="826.0" y="309.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.0" font-weight="800" fill="#111827">2. Strong-Field Shadows &amp; Excluding Scalar / Double-Counting Rivals</text>
+  <rect x="1414.4" y="293.0" width="135.6" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="0.9"/>
+  <text x="1482.2" y="306.8" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F766E">QUANTITATIVE CHART</text>
+  <line x1="824.0" y1="319.0" x2="1550.0" y2="319.0" stroke="#E8EEF6" stroke-width="1"/>
+  <rect x="1024" y="346" width="488" height="148" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="1048.4" y1="346" x2="1048.4" y2="494" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1048.4" y="508.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.0" font-weight="400" fill="#475569">4.5 r<tspan dy="2.4" font-size="7.2">g</tspan><tspan dy="-2.4" font-size="10.0">&#8203;</tspan></text>
+  <line x1="1170.4" y1="346" x2="1170.4" y2="494" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1170.4" y="508.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.0" font-weight="400" fill="#475569">5.0 r<tspan dy="2.4" font-size="7.2">g</tspan><tspan dy="-2.4" font-size="10.0">&#8203;</tspan></text>
+  <line x1="1292.4" y1="346" x2="1292.4" y2="494" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1292.4" y="508.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.0" font-weight="400" fill="#475569">5.5 r<tspan dy="2.4" font-size="7.2">g</tspan><tspan dy="-2.4" font-size="10.0">&#8203;</tspan></text>
+  <line x1="1414.4" y1="346" x2="1414.4" y2="494" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1414.4" y="508.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.0" font-weight="400" fill="#475569">6.0 r<tspan dy="2.4" font-size="7.2">g</tspan><tspan dy="-2.4" font-size="10.0">&#8203;</tspan></text>
+  <line x1="1218.2" y1="346" x2="1218.2" y2="494" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="1014.0" y="372.0" text-anchor="end" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#111827">Vacuum Bandwidth / GR</text>
+  <rect x="1024" y="358" width="194.2" height="20" rx="4" fill="#0F766E" opacity="0.88"/>
+  <text x="1226.2" y="372.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="700" fill="#0F766E">3√3 = 5.196 r<tspan dy="2.5" font-size="7.4">g</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>  (ISCO 6.0 r<tspan dy="2.5" font-size="7.4">g</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>)</text>
+  <text x="1014.0" y="406.0" text-anchor="end" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#111827">Puthoff PV (exponential)</text>
+  <rect x="1024" y="392" width="253.0" height="20" rx="4" fill="#C2410C" opacity="0.88"/>
+  <text x="1285.0" y="406.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="700" fill="#C2410C">2e = 5.437 r<tspan dy="2.5" font-size="7.4">g</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>  (+4.6%, wormhole)</text>
+  <text x="1014.0" y="440.0" text-anchor="end" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#111827">Scalar K = α<tspan dy="-3.5" font-size="7.8">−2</tspan><tspan dy="3.5" font-size="10.8">&#8203;</tspan> model</text>
+  <rect x="1024" y="426" width="279.4" height="20" rx="4" fill="#D97706" opacity="0.88"/>
+  <text x="1311.4" y="440.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="700" fill="#D97706">5.545 r<tspan dy="2.5" font-size="7.4">g</tspan><tspan dy="-2.5" font-size="10.3">&#8203;</tspan>  (+6.7%, fails 2PN)</text>
+  <text x="1014.0" y="474.0" text-anchor="end" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#111827">Double-counted metric</text>
+  <rect x="1024" y="460" width="439.2" height="20" rx="4" fill="#BE123C" opacity="0.88"/>
+  <text x="1034.0" y="474.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" font-weight="800" fill="#FFFFFF">+50–72% deflection, 4× GW power ✗</text>
+  <text x="1268.0" y="523.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#111827">Black-Hole Shadow Critical Impact Parameter  b<tspan dy="2.6" font-size="7.8">crit</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan> / r<tspan dy="2.6" font-size="7.8">g</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan></text>
+  <circle cx="832.0" cy="535.8" r="3.1" fill="#0F766E"/>
+  <text x="843.0" y="540.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.7" font-weight="400" fill="#111827"><tspan font-weight="700">Fivefold scalar-lapse failure:</tspan> Pure α(x) gravity without spatial metric W(x) &amp; spin-2 TT modes fails light bending,</text>
+  <text x="843.0" y="556.3" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.7" font-weight="400" fill="#111827">Shapiro delay, Mercury perihelion, black-hole shadows, and gravitational waves.</text>
+  <circle cx="832.0" cy="574.4" r="3.1" fill="#0F766E"/>
+  <text x="843.0" y="578.6" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.7" font-weight="400" fill="#111827"><tspan font-weight="700">Spatial-curvature double-counting excluded:</tspan> Treating curved metric &amp; refractive index simultaneously</text>
+  <text x="843.0" y="594.9" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.7" font-weight="400" fill="#111827">overshoots deflections by +50–72% and GW quadrupole power by 4×—exact flat-coordinate duality holds</text>
+  <text x="843.0" y="611.2" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.7" font-weight="400" fill="#111827"><tspan font-weight="700">instead of</tspan> summing both.</text>
+  <rect x="34.0" y="642.0" width="758.0" height="320.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <path d="M 44.0 642.0 H 782.0 Q 792.0 642.0 792.0 647.0 H 34.0 Q 34.0 642.0 44.0 642.0 Z" fill="#0F766E"/>
+  <text x="52.0" y="671.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.0" font-weight="800" fill="#111827">3. Vacuum Energy Decoupling, Casimir Weight &amp; Kugelblitz Floor</text>
+  <rect x="611.2" y="655.0" width="164.8" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="0.9"/>
+  <text x="693.6" y="668.8" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F766E">COSMOLOGICAL CONSTANT</text>
+  <line x1="50.0" y1="681.0" x2="776.0" y2="681.0" stroke="#E8EEF6" stroke-width="1"/>
+  <rect x="54" y="704" width="352" height="238" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="66" y="712" width="328" height="106" rx="7" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="78.0" y="731.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#0F766E">UNIFORM QUANTUM VACUUM  (T<tspan dy="-3.3" font-size="7.3">vac</tspan><tspan dy="3.3" font-size="10.2">&#8203;</tspan><tspan dy="2.4" font-size="7.3">μν</tspan><tspan dy="-2.4" font-size="10.2">&#8203;</tspan> = −ρ<tspan dy="2.4" font-size="7.3">vac</tspan><tspan dy="-2.4" font-size="10.2">&#8203;</tspan> g<tspan dy="2.4" font-size="7.3">μν</tspan><tspan dy="-2.4" font-size="10.2">&#8203;</tspan>)</text>
+  <text x="78.0" y="751.0" text-anchor="start" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="11.2" font-weight="700" fill="#0F1D36">Null-horizon flux:  T<tspan dy="-3.6" font-size="8.1">vac</tspan><tspan dy="3.6" font-size="11.2">&#8203;</tspan><tspan dy="2.7" font-size="8.1">μν</tspan><tspan dy="-2.7" font-size="11.2">&#8203;</tspan> k<tspan dy="-3.6" font-size="8.1">μ</tspan><tspan dy="3.6" font-size="11.2">&#8203;</tspan> k<tspan dy="-3.6" font-size="8.1">ν</tspan><tspan dy="3.6" font-size="11.2">&#8203;</tspan> ≡ 0   (k<tspan dy="-3.6" font-size="8.1">2</tspan><tspan dy="3.6" font-size="11.2">&#8203;</tspan> = 0)</text>
+  <text x="78.0" y="769.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">Decouples identically from local horizons &amp; TT GWs</text>
+  <text x="78.0" y="783.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">(T<tspan dy="-3.3" font-size="7.5">vac</tspan><tspan dy="3.3" font-size="10.4">&#8203;</tspan><tspan dy="2.5" font-size="7.5">μν</tspan><tspan dy="-2.5" font-size="10.4">&#8203;</tspan>h<tspan dy="-3.3" font-size="7.5">μν,TT</tspan><tspan dy="3.3" font-size="10.4">&#8203;</tspan> ≡ 0), removing the naive 10<tspan dy="-3.3" font-size="7.5">122</tspan><tspan dy="3.3" font-size="10.4">&#8203;</tspan> ΔΛ shift; Λ</text>
+  <text x="78.0" y="797.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">enters only as an integration constant.</text>
+  <rect x="66" y="826" width="328" height="106" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.2"/>
+  <text x="78.0" y="845.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#C2410C">CONFINED CASIMIR CAVITY  (ANISOTROPIC STRESS)</text>
+  <text x="78.0" y="865.0" text-anchor="start" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="11.0" font-weight="700" fill="#0F1D36">Null flux: 4ρ<tspan dy="2.6" font-size="7.9">Cas</tspan><tspan dy="-2.6" font-size="11.0">&#8203;</tspan>cos<tspan dy="-3.5" font-size="7.9">2</tspan><tspan dy="3.5" font-size="11.0">&#8203;</tspan>θ ≠ 0  ·  Weight = E<tspan dy="2.6" font-size="7.9">Cas</tspan><tspan dy="-2.6" font-size="11.0">&#8203;</tspan>/c<tspan dy="-3.5" font-size="7.9">2</tspan><tspan dy="3.5" font-size="11.0">&#8203;</tspan></text>
+  <text x="78.0" y="883.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">Boundary plates break Lorentz invariance, restoring exact 1×</text>
+  <text x="78.0" y="897.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">isotropic WEP weight &amp; +2ρ<tspan dy="2.5" font-size="7.5">Cas</tspan><tspan dy="-2.5" font-size="10.4">&#8203;</tspan>h<tspan dy="2.5" font-size="7.5">+</tspan><tspan dy="-2.5" font-size="10.4">&#8203;</tspan> GW coupling (testable in</text>
+  <text x="78.0" y="911.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#475569">Archimedes cavity balances).</text>
+  <rect x="420" y="704" width="354" height="238" rx="8" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.3"/>
+  <text x="436.0" y="728.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="800" fill="#0369A1">MINIMAL PLANCK KUGELBLITZ FLOOR</text>
+  <circle cx="504" cy="806" r="46" fill="#0F1D36" stroke="#5EEAD4" stroke-width="2.5"/>
+  <circle cx="504" cy="806" r="58" fill="none" stroke="#0369A1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="504.0" y="802.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="800" fill="#FFFFFF">R<tspan dy="2.6" font-size="7.8">s,min</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan> = √2 ℓ<tspan dy="2.6" font-size="7.8">P</tspan><tspan dy="-2.6" font-size="10.8">&#8203;</tspan></text>
+  <text x="504.0" y="819.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#5EEAD4">S<tspan dy="2.4" font-size="7.3">min</tspan><tspan dy="-2.4" font-size="10.2">&#8203;</tspan> = 2π k<tspan dy="2.4" font-size="7.3">B</tspan><tspan dy="-2.4" font-size="10.2">&#8203;</tspan></text>
+  <circle cx="578.0" cy="755.8" r="3.1" fill="#0369A1"/>
+  <text x="589.0" y="760.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827"><tspan font-weight="700">Mass floor:</tspan> m<tspan dy="2.6" font-size="7.9">min</tspan><tspan dy="-2.6" font-size="11.0">&#8203;</tspan> = m<tspan dy="2.6" font-size="7.9">P</tspan><tspan dy="-2.6" font-size="11.0">&#8203;</tspan>/√2</text>
+  <text x="589.0" y="775.4" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827">(Compton meets horizon).</text>
+  <circle cx="578.0" cy="793.6" r="3.1" fill="#0369A1"/>
+  <text x="589.0" y="797.8" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827"><tspan font-weight="700">Proper LPI:</tspan> W<tspan dy="2.6" font-size="7.9">Planck,prop</tspan><tspan dy="-2.6" font-size="11.0">&#8203;</tspan> ≡ 1</text>
+  <text x="589.0" y="813.2" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827">keeps local Planck cells</text>
+  <text x="589.0" y="828.6" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827">invariant outside horizons.</text>
+  <circle cx="578.0" cy="846.8" r="3.1" fill="#0369A1"/>
+  <text x="589.0" y="851.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827"><tspan font-weight="700">Self-dual spin tower:</tspan> Unifies</text>
+  <text x="589.0" y="866.4" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827">spin-½, 1, 2 via biquaternionic</text>
+  <text x="589.0" y="881.8" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#111827">gravity.</text>
+  <rect x="434" y="892" width="326" height="38" rx="5" fill="#E0F2FE"/>
+  <text x="597.0" y="915.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0369A1">Seeds Paper IV&#x27;s 7 Planck-to-Hubble laws &amp; Paper VI&#x27;s portal</text>
+  <rect x="808.0" y="642.0" width="758.0" height="320.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <path d="M 818.0 642.0 H 1556.0 Q 1566.0 642.0 1566.0 647.0 H 808.0 Q 808.0 642.0 818.0 642.0 Z" fill="#0F766E"/>
+  <text x="826.0" y="671.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.0" font-weight="800" fill="#111827">4. Exhaustive Radiative Graviton Trichotomy (Propagating GWs)</text>
+  <rect x="1398.9" y="655.0" width="151.1" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="0.9"/>
+  <text x="1474.5" y="668.8" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F766E">QUANTUM GRAVITY MAP</text>
+  <line x1="824.0" y1="681.0" x2="1550.0" y2="681.0" stroke="#E8EEF6" stroke-width="1"/>
+  <rect x="826" y="704" width="722" height="73" rx="8" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.3"/>
+  <rect x="826" y="704" width="6" height="73" rx="3" fill="#BE123C"/>
+  <text x="842.0" y="724.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="800" fill="#BE123C">BRANCH 0 · MEAN-FIELD CLASSICAL</text>
+  <text x="1106.0" y="724.0" text-anchor="start" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="11.2" font-weight="700" fill="#111827">h<tspan dy="2.7" font-size="8.1">ij</tspan><tspan dy="-2.7" font-size="11.2">&#8203;</tspan><tspan dy="-3.6" font-size="8.1">TT</tspan><tspan dy="3.6" font-size="11.2">&#8203;</tspan>[⟨T<tspan dy="2.7" font-size="8.1">μν</tspan><tspan dy="-2.7" font-size="11.2">&#8203;</tspan>⟩]  (deterministic)</text>
+  <rect x="1368" y="712" width="172" height="20" rx="10" fill="#FFFFFF" stroke="#BE123C" stroke-width="0.9"/>
+  <text x="1454.0" y="725.5" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" font-weight="800" fill="#BE123C">✗ EXCLUDED</text>
+  <text x="842.0" y="744.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#111827">Breaks quantum linearity; allows superluminal Bell signaling &amp; finite-time collapse.</text>
+  <rect x="826" y="786" width="722" height="73" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.3"/>
+  <rect x="826" y="786" width="6" height="73" rx="3" fill="#0F766E"/>
+  <text x="842.0" y="806.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="800" fill="#0F766E">BRANCH I · UNITARY QUANTUM TT EFT</text>
+  <text x="1106.0" y="806.0" text-anchor="start" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="11.2" font-weight="700" fill="#111827">Linearized spin-2 +/× gravitons</text>
+  <rect x="1368" y="794" width="172" height="20" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="0.9"/>
+  <text x="1454.0" y="807.5" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" font-weight="800" fill="#0F766E">✓ VIABLE (BMV &gt; 0)</text>
+  <text x="842.0" y="826.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#111827">Produces coherent BMV entanglement (Tr ρ<tspan dy="2.7" font-size="8.2">1</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan><tspan dy="-3.6" font-size="8.2">2</tspan><tspan dy="3.6" font-size="11.4">&#8203;</tspan> &lt; 1) with near-zero spontaneous diffusion D<tspan dy="2.7" font-size="8.2">diff</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> ≈ 0.</text>
+  <rect x="826" y="868" width="722" height="73" rx="8" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.3"/>
+  <rect x="826" y="868" width="6" height="73" rx="3" fill="#C2410C"/>
+  <text x="842.0" y="888.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="800" fill="#C2410C">BRANCH II · STOCHASTIC CQ GRAVITY</text>
+  <text x="1106.0" y="888.0" text-anchor="start" xml:space="preserve" font-family="'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif" font-size="11.2" font-weight="700" fill="#111827">Classical metric + mandatory noise</text>
+  <rect x="1368" y="876" width="172" height="20" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="0.9"/>
+  <text x="1454.0" y="889.5" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" font-weight="800" fill="#C2410C">SQUEEZED 15–25 DECADES</text>
+  <text x="842.0" y="908.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#111827">Zero BMV entanglement; exact causality forces 4 D<tspan dy="2.7" font-size="8.2">diff</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> D<tspan dy="2.7" font-size="8.2">dec</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> ≥ ℏ<tspan dy="-3.6" font-size="8.2">2</tspan><tspan dy="3.6" font-size="11.4">&#8203;</tspan>—already tightly boxed in by lab noise bounds.</text>
+  <rect x="34" y="978.0" width="1532" height="176.0" rx="10" fill="#FFFFFF" stroke="#D6DFEA" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <path d="M 44 978.0 H 1556 Q 1566 978.0 1566 983.0 H 34 Q 34 978.0 44 978.0 Z" fill="#0F1D36"/>
+  <text x="52.0" y="1005.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0F1D36" letter-spacing="0.6">WHY IT MATTERS: CONCRETE EXPERIMENTAL &amp; OBSERVATIONAL FALSIFIERS</text>
+  <rect x="1305.4" y="989.0" width="244.6" height="21" rx="10.5" fill="#ECFDF5" stroke="#047857" stroke-width="0.9"/>
+  <text x="1427.7" y="1003.0" text-anchor="middle" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#047857">DIRECTLY TESTABLE · TRANSPARENT SCOPE</text>
+  <rect x="50.0" y="1018.0" width="490.7" height="92.0" rx="7" fill="#F0FDFA" stroke="#0F766E" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="62.0" y="1037.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#0F766E" letter-spacing="0.5">FALSIFIER 1 · OPTICS &amp; SHADOWS</text>
+  <text x="62.0" y="1055.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="800" fill="#111827">Zero Birefringence &amp; 5.196 r<tspan dy="3.1" font-size="9.2">g</tspan><tspan dy="-3.1" font-size="12.8">&#8203;</tspan> Shadow</text>
+  <text x="62.0" y="1073.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">Any classical O(λ<tspan dy="-3.6" font-size="8.2">0</tspan><tspan dy="3.6" font-size="11.4">&#8203;</tspan>) gravitational polarization splitting (Δc<tspan dy="2.7" font-size="8.2">pol</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan>/c ≠ 0) or ngEHT/BHEX</text>
+  <text x="62.0" y="1088.5" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">shadow excess ≳ 4.6% refutes vacuum-bandwidth optics.</text>
+  <rect x="554.7" y="1018.0" width="490.7" height="92.0" rx="7" fill="#E0F2FE" stroke="#0369A1" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="566.7" y="1037.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#0369A1" letter-spacing="0.5">FALSIFIER 2 · VACUUM &amp; POLARIZATIONS</text>
+  <text x="566.7" y="1055.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="800" fill="#111827">Casimir Weight &amp; Zero Breathing GWs</text>
+  <text x="566.7" y="1073.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">Predicts 1× E<tspan dy="2.7" font-size="8.2">Cas</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan>/c<tspan dy="-3.6" font-size="8.2">2</tspan><tspan dy="3.6" font-size="11.4">&#8203;</tspan> isotropic weight in Archimedes balances &amp; strictly zero scalar</text>
+  <text x="566.7" y="1088.5" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">breathing GW polarizations (h<tspan dy="2.7" font-size="8.2">b</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> = 0) in LVK / ET / PTAs.</text>
+  <rect x="1059.3" y="1018.0" width="490.7" height="92.0" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="1071.3" y="1037.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" font-weight="800" fill="#C2410C" letter-spacing="0.5">FALSIFIER 3 · QUANTUM GRAVITY</text>
+  <text x="1071.3" y="1055.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.8" font-weight="800" fill="#111827">BMV vs. Stochastic Noise Floor</text>
+  <text x="1071.3" y="1073.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">Separates Branch I (coherent BMV entanglement) from Branch II (4 D<tspan dy="2.7" font-size="8.2">diff</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> D<tspan dy="2.7" font-size="8.2">dec</tspan><tspan dy="-2.7" font-size="11.4">&#8203;</tspan> ≥ ℏ<tspan dy="-3.6" font-size="8.2">2</tspan><tspan dy="3.6" font-size="11.4">&#8203;</tspan>)</text>
+  <text x="1071.3" y="1088.5" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="400" fill="#475569">while deductively excluding Branch 0 mean-field gravity.</text>
+  <rect x="50" y="1119.0" width="1500.0" height="25" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="62.0" y="1135.5" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.0" font-weight="400" fill="#475569"><tspan font-weight="700">Declared Open Boundaries:</tspan> Microscopic UV counting of e<tspan dy="-3.5" font-size="7.9">A/(4ℓ_P²)</tspan><tspan dy="3.5" font-size="11.0">&#8203;</tspan> microstates (Axiom B1), the numerical value of Λ, and non-perturbative UV graviton loops remain open UV inputs.</text>
+  <text x="36.0" y="1181.0" text-anchor="start" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.2" font-weight="600" fill="#64748B">Luke Hutchison · github.com/lukehutch/gr-qc/tree/main/03_dynamical_fields</text>
+  <text x="1564.0" y="1181.0" text-anchor="end" xml:space="preserve" font-family="'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.2" font-weight="600" fill="#64748B">Editions: Full (73 pp.) · Medium (18 pp.) · PRL (4 pp.)  |  751 Python Checks · 245 Lean 4 Proofs (0 sorry)</text>
+</svg>

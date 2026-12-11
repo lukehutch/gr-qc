@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Summary
+
+<p align="center">
+  <a href="sgm_infographic.svg"><img src="sgm_infographic.svg" alt="Paper I Infographic — Spectral Gradient Mechanics" width="100%"></a>
+</p>
+
+*Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*
+
+---
+
 ## Overview
 
 Why does gravity pull every object with the exact same acceleration regardless of mass or composition, and how does curved-spacetime relativity fit together with quantum wave mechanics? Textbook flat-spacetime quantum mechanics discards a particle's rest-mass oscillation frequency $`\omega_0 = mc^2/\hbar`$ as an unobservable constant. General relativity forbids that simplification: clocks run slower deeper in a gravitational well ($`\alpha(\mathbf{x}) = d\tau/dt`$), turning the rest frequency $`\omega_0\alpha(\mathbf{x})`$ into a spatially varying field across every wave function.

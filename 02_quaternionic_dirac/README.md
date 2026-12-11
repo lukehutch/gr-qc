@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Summary
+
+<p align="center">
+  <a href="sgm_wavefn_infographic.svg"><img src="sgm_wavefn_infographic.svg" alt="Paper II Infographic — Quaternionic Reformulation of the Dirac Equation" width="100%"></a>
+</p>
+
+*Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*
+
+---
+
 ## Overview
 
 Every force in relativistic quantum mechanics flows from a particle's energy-frequency operator $`\hat{\omega} = \hat{H}/\hbar`$, yet separating positive-energy states from antiparticle states in the curved-spacetime Dirac equation normally relies on tedious perturbative Foldy–Wouthuysen expansions that break down in strong fields.

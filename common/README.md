@@ -14,6 +14,7 @@ Shared tooling, citation audits, primary-source literature archives, and foundat
 | [`verification/dag_check.py`](verification/dag_check.py) | 561-line automated backward-DAG, `\label`/`\ref`, manuscript-order equation alignment, and `--strict` coverage linter enforced across all 18 `.tex` manuscripts (`0` violations). |
 | [`verification/bib.md`](verification/bib.md) | 14,293-line full-text citation verification record grounding references across Papers I–V directly against primary literature (plus 41 inherited `VERIFIED` keys cross-referenced by Paper VI's [`06_octonionic_reality/verification/bib.md`](../06_octonionic_reality/verification/bib.md)). |
 | [`verification/source/`](verification/source/) | 32 archived primary-source arXiv/literature packages referenced across multiple papers. |
+| [`src/infographic_kit.py`](src/infographic_kit.py) | Shared 4:3 (`1600×1200`) pure SVG 1.1 editorial layout & typography kit imported by each paper's `src/generate_infographic.py` script. |
 
 ---
 

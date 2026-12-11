@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Summary
+
+<p align="center">
+  <a href="particle_theory_infographic.svg"><img src="particle_theory_infographic.svg" alt="Paper V Infographic — Quaternionic–Octonionic Particle Theory" width="100%"></a>
+</p>
+
+*Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*
+
+---
+
 ## Overview
 
 Why does nature have exactly three fermion generations, quantized electric charges, chiral weak interactions, and the Standard Model gauge group—and what minimal new particles are required to complete the picture? **Paper V** derives and validates the structural architecture of particle physics from four explicit axioms coupling associative quaternions $`\mathbb{H}`$ ($`3+1`$D spacetime and spin) to atemporal 7D imaginary octonions $`\mathrm{Im}\,\mathbb{O}`$ (internal symmetry and generation structure):

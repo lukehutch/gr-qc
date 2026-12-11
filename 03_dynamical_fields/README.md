@@ -56,11 +56,9 @@ The derivation resolves the apparent circularity of saying "time dilation causes
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
+## Paradoxes and questions resolved
 
-Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional core forbids classical low-energy anomalies (MOND, Lorentz-violating dispersion, scalar gravitational waves) while resolving six foundational paradoxes and providing six sharp low-energy ($`E \ll m_P c^2`$) falsifiable tests:
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional core forbids classical low-energy anomalies (MOND, Lorentz-violating dispersion, scalar gravitational waves) while resolving six foundational paradoxes:
 
 - **Why pure scalar gravity fails and dynamical spin-2 geometry is unavoidable** *(Unconditional; Lean 4 verified)*: Matter kinematics alone cannot determine field sources, and pure scalar-lapse gravity fails five independent relativistic tests (light bending and Shapiro delay, geodetic precession, Mercury's perihelion, frame dragging, and gravitational radiation).
 - **"Time dilation causes gravity" circularity** *(Unconditional under B1–B3; Lean 4 verified)*: Resolved into an acyclic two-scale hierarchy ($`\ell_P \ll \bar{\lambda}_C`$) in which Planck-scale horizon-capacity balance fixes the nonlinear metric $`g_{\mu\nu}`$, which then steers macroscopic Compton-scale matter through smooth clock-rate gradients $`\nabla\alpha`$.
@@ -69,7 +67,9 @@ Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional 
 - **Sub-Planckian kugelblitz paradox** *(Unconditional under B1–B3; Lean 4 verified)*: Proper Planck-aperture Local Position Invariance ($`W_{\text{Planck,prop}} \equiv 1`$) combined with center-of-momentum Compton localization imposes an observer-independent minimal Schwarzschild floor ($`M_{\min} = m_P/\sqrt{2}`$, $`R_{s,\min} = \sqrt{2}\,\ell_P`$), closing sub-Planckian collapse below QED's Schwinger regime.
 - **Belenchia–Wald radiative causality-complementarity paradox & graviton trichotomy** *(Unconditional; Lean 4 verified)*: Quantifies why spacelike tidal sensing requires graviton emission that decoheres the source superposition, deductively excludes deterministic mean-field gravitational waves without relying on Eppley–Hannah, and isolates the exact experimental boundary between quantized spin-2 EFT gravitons and stochastic classical–quantum gravity.
 
-### Falsifiable Hypotheses & Experimental Discriminants
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 | Experimental Test | Present Prediction | Falsifying Outcome | Distinguished Rival |
 | :--- | :--- | :--- | :--- |

@@ -55,9 +55,7 @@ The paper shows why continuous unitary time and quantum computation live strictl
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+## Paradoxes and questions resolved
 
 - **Why physical space has 3 dimensions (and internal space 7) with intrinsic orientation and chirality** *(Unconditional for binary cross-product algebras; Lean 4 verified)*: Nontrivial binary vector cross products exist uniquely in dimensions $`d \in \{3, 7\}`$ ($`\mathrm{Im}\,\mathbb{H}_0 \subset \mathrm{Im}\,\mathbb{O}`$), where the cross product alone reconstructs both Euclidean metric and handedness, locks all ordered signed axes from $`\log_2(d+1)`$ relational generators while preserving isotropy, and separates lossless 3D rotations and complete vector Maxwell electrodynamics from 7D elliptic $`G_2`$ geometry.
 - **EPR paradox, Bell's theorem, Jarrett decomposition, and PBR $`\psi`$-onticity (Locality vs. Separability)** *(Under Axioms O1–O4 + conditional elliptic calibration; Lean 4 verified)*: Splits Einstein's hidden-variable realism cleanly from $`3+1`$D separability across $`\mathbb{O} = \mathbb{H}_0 \oplus \mathbb{H}_0^\perp`$. Definite $`\psi`$-ontic hidden variables live in unit-less atemporal $`\mathbb{H}_0^\perp`$ with strictly disjoint PBR fibers, saturating Tsirelson's $`2\sqrt{2}`$ bound with exact operational no-signaling, zero superdeterministic tuning ($`D_\mathrm{TV} = 0`$), and foliation-free Lorentz covariance.
@@ -68,7 +66,9 @@ The paper shows why continuous unitary time and quantum computation live strictl
 - **Why standard quantum-foundations tests cannot see octonionic QM (and how to test it despite BGW no-tensoring)** *(Unconditional algebraic theorem; Lean 4 verified)*: Explains why qubits and five standard linear witnesses (Bell–CHSH, Sorkin $`I_3`$, KCBS, Leggett–Garg, and Gisin) are identically blind to linear $`J_3(\mathbb{O})_+`$, resolves Barnum–Graydon–Wilce no-tensoring via single-system filters and classical registers, and supplies a 64-setting qutrit Glennie $`G_8`$ witness ($`0`$ in all associative Hilbert spaces vs. up to $`4/27`$ in $`J_3(\mathbb{O})_+`$).
 - **Why two-body gravity is integrable while three-body gravity is chaotic (and how horizons throttle chaos)** *(Unconditional; Lean 4 verified)*: Mirrors the order-$`2 \to 3`$ algebraic cliff classically—integrable two-body Kepler $`\mathrm{SO}(4)`$ symmetry (zero unbound capture) breaks at three bodies into chaos, continuum orbital capture, and a finite-aperture Lyapunov–Ehrenfest horizon that throttles smoothly as $`\sqrt{1 - u(r)} \to 0`$ near gravitational horizons.
 
-### Falsifiable Hypotheses & Experimental Discriminants
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 - **64-setting single-qutrit Glennie $`G_8`$ witness:** Vanishes identically in every associative Hilbert space ($`\mathbb{R}, \mathbb{C}, \mathbb{H}`$) of any dimension—including ideal sequential Lüders measurement disturbance—while attaining $`\mathcal{Q}_{\mathrm{GL}}^{\mathrm{op}} = \frac{1408}{15625}\sin^2\phi_\perp`$ (global maximum $`4/27`$; polarized binary-projector witness $`-704/15625`$) in $`J_3(\mathbb{O})_+`$ ($`2.7\text{--}10.1\times 10^6`$ shots, rank-2 dephasing $`\gamma \ll 10^{-2}`$, four internal calibration controls; testable on 3-rail photonics, trapped ions, NV spin-1 triplets, or transmons). A control-passing nonzero signal falsifies all associative quantum mechanics simultaneously; a clean electromagnetic null bounds accessible mixing ($`\sin\phi_\perp \le 2.599\sqrt{U_\alpha}`$) and directs searches toward three-generation flavor or color qutrits.
 - **Nonlinear $`E_{6(-26)}`$ boosts & detector calibration (D3):** Direct reanalysis of Storz et al.'s $`2^{20}`$-trial Bell data excludes ideal in-plane nonlinear $`E_{6(-26)}`$ boosts across $`|\lambda| \ge 0.00942`$, while an independent three-outcome coarse-graining test ($`5/16`$ vs. $`1/2`$) directly probes the operational additivity assumption D3.

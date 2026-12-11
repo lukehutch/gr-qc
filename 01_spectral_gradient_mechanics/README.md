@@ -60,9 +60,7 @@ On a prescribed spacetime metric, both gravitational attraction and inertial rea
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+## Paradoxes and questions resolved
 
 - **Why gravitational mass equals inertial mass ($`m_g = m_i`$) and free fall is universal** *(Unconditional on a prescribed metric; Lean 4 verified)*: Both static gravitational attraction and Rindler inertial reaction arise from the exact same spatial gradient of the time-dilated rest frequency ($`-mc^2\nabla\alpha`$) with the identical rest-frequency prefactor $`\omega_0 = mc^2/\hbar`$, making universal free fall an identity at first order while distinguishing curved gravity from acceleration via second-order tidal curvature.
 - **Why classical gravity is independent of $`\hbar`$ despite arising from quantum phase** *(Unconditional; Lean 4 verified)*: Rest frequency scales as $`1/\hbar`$ while canonical momentum scales as $`\hbar`$, so $`\hbar`$ cancels identically from $`-mc^2\nabla\alpha`$; dimensional analysis further proves that no combination of $`G`$ and $`c`$ alone carries the dimensions of action.
@@ -70,7 +68,9 @@ On a prescribed spacetime metric, both gravitational attraction and inertial rea
 - **Semiclassical mean-field gravity and superluminal signaling paradox (Schrödinger–Newton & radiative)** *(Unconditional; Lean 4 verified)*: Sourcing gravity deterministically from quantum expectation values—whether statically or via radiative quadrupoles—drives initially non-orthogonal states to exact orthogonality in finite time and enables superluminal Bell signaling, deductively excluding nonlinear mean-field gravity.
 - **Aharonov–Bohm zero-force holonomy vs. rotational Sagnac phase, and unbounded wave-function tails** *(Unconditional; Lean 4 verified)*: Separates flat-connection electromagnetic holonomy (zero local force or arrival-time shift) from gravitomagnetic Sagnac rotation, and proves that truncating an unbounded wave function to a finite region alters any single-instant measurement probability by at most $`\sqrt{P_\text{tail}}`$.
 
-### Falsifiable Hypotheses & Experimental Discriminants
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 - **BMV entanglement & mean-field exclusions:** Screened superposition interferometry separates unitary configuration-space pair gravity ($`\mathrm{tr}(\hat{\rho}_1(\tau)^2) = 1 - \frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$, $`S_\text{CHSH} \le 2\sqrt{2}`$, **falsifiable by a calibrated coherent BMV null**) from strictly classical–quantum gravity (zero BMV entanglement) and deterministic nonlinear mean-field gravity (excluded via finite-time orthogonalization and superluminal Bell signaling).
 - **Weak Equivalence Principle & nuclear vs. optical clock universality:** Predicts exact $`m_g = m_i`$ (consistent with MICROSCOPE $`10^{-15}`$ and ALPHA-g) and zero differential gravitational redshift between $`^{229\text{m}}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$ (**falsifiable by any composition-dependent redshift violation**).

@@ -54,9 +54,7 @@ Throughout, the paper enforces a strict boundary between **unconditional theorem
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+## Paradoxes and questions resolved
 
 - **Jacobson (1995) shear-free loophole in thermodynamic gravity** *(Unconditional; Lean 4 verified)*: Closes the null Codazzi obstruction forbidding identically shear-free curved patches via finite-patch Raychaudhuri remainder bounds and fixed-volume causal-diamond equilibrium, recovering Einstein's equations without assuming shear-free null congruences.
 - **Origin of Gauss's law, the inverse-square law, $`\beta_\text{PPN} = 1`$, and mixed-frame uncertainty redshift** *(Unconditional on static spheres; Lean 4 verified)*: Flux conservation across discrete concentric horizon cells uniquely selects exact Schwarzschild gravity ($`\beta_\text{PPN} = 1`$), fixes cell area $`4\ell_P^2`$ and the $`2\ell_P`$ stretched horizon, and proves that same-chart Heisenberg bounds remain unredshifted while gravitational redshift enters strictly in mixed-frame pairings.
@@ -66,7 +64,9 @@ Throughout, the paper enforces a strict boundary between **unconditional theorem
 - **Big-Bang singularity, growing dark-energy volume, and $`I_T`$ vs. $`I_S`$ equivalence** *(Unconditional on flat $`k = 0`$ histories; Lean 4 verified)*: On spatially flat backgrounds, accelerating proper clocks ($`I_T`$) match every kinematic observable of spatial expansion ($`I_S`$) while keeping coordinate volume static, conserving coordinate photon energy, and remapping $`a \to 0`$ to a regular clock-rate zero—with confirmed spatial curvature ($`\Omega_k \neq 0`$) separating the two asymmetrically.
 - **Origin of the fine-structure constant ($`\alpha_\text{fs}`$), the Hubble scale ($`H_0^*`$), and Weyl–Eddington–Dirac $`10^{40}/10^{80}/10^{122}`$ large-number coincidences** *(Conditional — Hypothesis H1 only; Lean 4 verified)*: Under the separate conditional postulate that real-space electron Thomson cells saturate Hubble-horizon entropy ($`r_e^3 = \frac{2}{\pi}\ell_P^2 R_H^*`$), $`\alpha_\text{fs}`$ arises geometrically as a $`2:1`$ weighted geometric mean of Planck-to-electron and Hubble-to-electron length ratios, algebraically equivalent to $`H_0^* = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$ and organizing the $`10^{40}/10^{80}/10^{122}`$ ratios onto half-integer powers of one holographic number $`N_\text{holo}`$ (audited transparently for $`248\times`$ convention sensitivity and open $`z > 0`$ dynamics).
 
-### Falsifiable Hypotheses & Experimental Discriminants
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 | Test | Present Prediction | Falsifying Observation | Scope |
 | :--- | :--- | :--- | :--- |

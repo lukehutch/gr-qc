@@ -54,9 +54,7 @@ The framework predicts **three structurally required sterile Majorana neutrinos*
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+## Paradoxes and questions resolved
 
 - **Why electric charge is quantized and neutrons are electrically neutral ($`Q_p + Q_e = 0`$, $`Q_n = 0`$)** *(Under Axioms P1–P4; Lean 4 verified)*: Local and global chiral anomalies lock exact hydrogen neutrality ($`Q_p + Q_e = 0`$), while the gauge-allowed Majorana mass of the 16th-slot sterile neutrino ($`\nu_R`$) eliminates the residual $`B - L`$ ambiguity and forces exact neutron and neutrino neutrality ($`|Q_n| < 10^{-21}e`$).
 - **Why there are exactly three fermion generations without mirror copies ($`N_g = 3`$)** *(Under Axioms P1–P4; Lean 4 verified)*: Brackets $`N_g = 3`$ uniquely between Kobayashi–Maskawa quark $`CP`$ violation ($`N_g \ge 3`$) and Albert's octonionic Jordan ceiling ($`N_g \le 3`$, since higher-rank octonionic Hermitian matrices fail power-associativity), yielding 48 mirror-free chiral states while avoiding $`E_8`$ mirror anti-generations.
@@ -65,7 +63,9 @@ The framework predicts **three structurally required sterile Majorana neutrinos*
 - **Adler's quaternionic tensor-product obstruction & why static octonionic algebra cannot fix Yukawa masses** *(Unconditional; Lean 4 verified)*: Tensoring multi-particle states over the shared right complex subalgebra $`\mathbb{C}_{e_3}`$ bypasses Adler's quaternionic composite obstruction to secure Pauli exclusion and Tsirelson entanglement, while proved $`F_4`$ and $`\mathrm{U}(3)^6`$ invariance obstructions show rigorously why individual Yukawa masses and CKM/PMNS angles remain open ultraviolet inputs.
 - **Higgs naturalness vs. leptogenesis tension, Strong $`CP`$ problem, and dark-matter candidates** *(Under Axioms P1–P4; axion Optional; Lean 4 verified)*: Avoiding naive $`O(M_P^2)`$ graviton loops shifts Higgs naturalness to physical Vissani heavy-neutrino thresholds ($`M_R c^2 \le 7.21\times 10^6\text{--}2.88\times 10^7\,\mathrm{GeV}`$), reconciled with $`B = \tfrac{28}{79}(B-L)`$ leptogenesis via GeV/TeV sterile neutrinos (plus keV $`N_1`$ warm dark matter), while an optional right-$`e_3`$ Peccei–Quinn phase relaxes $`\theta_\text{eff} \to 0`$ and supplies cold axion dark matter.
 
-### Falsifiable Hypotheses & Complete Particle Census
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 | Category | Species & Deductive Status | Key Properties & Energy / Mass Scales | Primary Experimental Tests & Falsifiers |
 | :--- | :--- | :--- | :--- |

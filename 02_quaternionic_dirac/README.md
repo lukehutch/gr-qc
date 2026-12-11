@@ -55,9 +55,7 @@ This formulation collapses the Dirac dynamics into a single second-order quatern
 
 ---
 
-## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
-
-### Concrete Paradoxes Resolved & Long-Standing Questions Answered
+## Paradoxes and questions resolved
 
 - **Why spacetime spin rotations commute with internal gauge phases** *(Unconditional; Lean 4 verified)*: Quaternionic associativity, $`(q\cdot\psi)\cdot g = q\cdot(\psi\cdot g)`$, automatically separates left-acting spacetime rotations and gravity from right-acting internal gauge phases without extra postulates.
 - **Why continuous unitary time evolution requires quaternions ($`\mathbb{H}`$) rather than octonions ($`\mathbb{O}`$)** *(Unconditional among Hurwitz algebras; Lean 4 verified)*: Strongly continuous unitary time evolution via Stone's theorem requires an associative division algebra supplying a commuting complex structure; over non-associative octonions, the left commutant collapses to scalars, Jacobi closure fails, and the 7D Dirac operator is strictly elliptic with no light cones.
@@ -65,7 +63,9 @@ This formulation collapses the Dirac dynamics into a single second-order quatern
 - **Origin of the Thomas $`\tfrac{1}{2}`$ factor, electric-only Darwin Weyl symbol, and geodetic precession on flat Painlevé–Gullstrand slices** *(Unconditional; Lean 4 verified)*: A single dressed operator product generates Darwin, Thomas, nuclear scalar, and Fokker–de Sitter couplings simultaneously, showing why spatially flat Painlevé–Gullstrand coordinates still reproduce full GR geodetic precession (through symmetric shift strain) and why gravitational, curvature, and scalar Darwin terms cancel identically in the $`O(c^{-2})`$ Weyl symbol.
 - **Exact correspondence between Bohr–Sommerfeld quantization and relativistic Dirac spectra, and the horizon Zitterbewegung floor** *(Unconditional for stated 1D classes; Lean 4 verified)*: Four exact two-way $`O(\hbar^2)`$ theorems guarantee one-to-one level matching with zero missing or doubled states, while near an event horizon the slowed Zitterbewegung frequency meets the Tolman–Unruh temperature where single-particle decoupling gives way to pair creation.
 
-### Falsifiable Hypotheses & Experimental Discriminants
+---
+
+## Falsifiable hypotheses and proposed lab tests
 
 - **Nonperturbative Dirac–Landau breakdown in Bismuth ($`B_c = 0.30\,\mathrm{T}`$):** The $`1/c^2`$ Pauli expansion breaks down whenever $`B > m^2 c^2/(2q\hbar)`$ ($`2.2\times 10^9\,\mathrm{T}`$ for free electrons, dropping to $`0.30\,\mathrm{T}`$ in Bismuth $`L`$-point carriers with $`\Delta_\text{gap} = 7\,\mathrm{meV}`$, $`m_c = 0.01 m_e`$), separating the exact square-root/SUSY Dirac–Landau spectrum from truncated $`1/c^2`$ approximations (**falsifiable by magneto-optical / Shubnikov–de Haas Landau-level spectroscopy in Bismuth above $`0.30\,\mathrm{T}`$**).
 - **Strained gapped-graphene & static-gravity $`O(\hbar)`$ commutator shift:** Predicts the exact leading discrepancy $`E_\text{root} - E_\text{full} = -s\hbar\Theta_W/(2T) + O(\hbar^2)`$ between the full Dirac quantization rule and naive square-root quantization in gapped 2D Dirac materials with spatially varying Fermi velocity $`v_\text{F}(x) = c/W(x)`$.

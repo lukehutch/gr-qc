@@ -60,7 +60,7 @@ On a prescribed spacetime metric, both gravitational attraction and inertial rea
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 - **Why gravitational mass equals inertial mass ($`m_g = m_i`$) and free fall is universal** *(Unconditional on a prescribed metric; Lean 4 verified)*: Both static gravitational attraction and Rindler inertial reaction arise from the exact same spatial gradient of the time-dilated rest frequency ($`-mc^2\nabla\alpha`$) with the identical rest-frequency prefactor $`\omega_0 = mc^2/\hbar`$, making universal free fall an identity at first order while distinguishing curved gravity from acceleration via second-order tidal curvature.
 - **Why classical gravity is independent of $`\hbar`$ despite arising from quantum phase** *(Unconditional; Lean 4 verified)*: Rest frequency scales as $`1/\hbar`$ while canonical momentum scales as $`\hbar`$, so $`\hbar`$ cancels identically from $`-mc^2\nabla\alpha`$; dimensional analysis further proves that no combination of $`G`$ and $`c`$ alone carries the dimensions of action.

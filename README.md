@@ -127,7 +127,7 @@ Treating all six papers as one connected system sharply separates **where furthe
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 Because the unconditional Planck-bandwidth axioms recover **exact** 4D Einstein gravity ($`G_{\mu\nu} + \Lambda g_{\mu\nu} = (8\pi G/c^4) T_{\mu\nu}`$), the unconditional core forbids classical low-energy deviations from GR such as MOND-like wide-binary anomalies, Lorentz-violating dispersion, or spin-0 gravitational waves. Instead, across Papers I–VI, the series resolves concrete paradoxes and answers long-standing foundational questions—mostly with machine-checked Lean 4 proofs and strict separation between unconditional theorems, axiom-dependent results, and conditional hypotheses.
 

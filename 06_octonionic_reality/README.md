@@ -55,7 +55,7 @@ The paper shows why continuous unitary time and quantum computation live strictl
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 - **Why physical space has 3 dimensions (and internal space 7) with intrinsic orientation and chirality** *(Unconditional for binary cross-product algebras; Lean 4 verified)*: Nontrivial binary vector cross products exist uniquely in dimensions $`d \in \{3, 7\}`$ ($`\mathrm{Im}\,\mathbb{H}_0 \subset \mathrm{Im}\,\mathbb{O}`$), where the cross product alone reconstructs both Euclidean metric and handedness, locks all ordered signed axes from $`\log_2(d+1)`$ relational generators while preserving isotropy, and separates lossless 3D rotations and complete vector Maxwell electrodynamics from 7D elliptic $`G_2`$ geometry.
 - **EPR paradox, Bell's theorem, Jarrett decomposition, and PBR $`\psi`$-onticity (Locality vs. Separability)** *(Under Axioms O1–O4 + conditional elliptic calibration; Lean 4 verified)*: Splits Einstein's hidden-variable realism cleanly from $`3+1`$D separability across $`\mathbb{O} = \mathbb{H}_0 \oplus \mathbb{H}_0^\perp`$. Definite $`\psi`$-ontic hidden variables live in unit-less atemporal $`\mathbb{H}_0^\perp`$ with strictly disjoint PBR fibers, saturating Tsirelson's $`2\sqrt{2}`$ bound with exact operational no-signaling, zero superdeterministic tuning ($`D_\mathrm{TV} = 0`$), and foliation-free Lorentz covariance.

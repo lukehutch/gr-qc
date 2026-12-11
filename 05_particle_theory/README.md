@@ -54,7 +54,7 @@ The framework predicts **three structurally required sterile Majorana neutrinos*
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 - **Why electric charge is quantized and neutrons are electrically neutral ($`Q_p + Q_e = 0`$, $`Q_n = 0`$)** *(Under Axioms P1–P4; Lean 4 verified)*: Local and global chiral anomalies lock exact hydrogen neutrality ($`Q_p + Q_e = 0`$), while the gauge-allowed Majorana mass of the 16th-slot sterile neutrino ($`\nu_R`$) eliminates the residual $`B - L`$ ambiguity and forces exact neutron and neutrino neutrality ($`|Q_n| < 10^{-21}e`$).
 - **Why there are exactly three fermion generations without mirror copies ($`N_g = 3`$)** *(Under Axioms P1–P4; Lean 4 verified)*: Brackets $`N_g = 3`$ uniquely between Kobayashi–Maskawa quark $`CP`$ violation ($`N_g \ge 3`$) and Albert's octonionic Jordan ceiling ($`N_g \le 3`$, since higher-rank octonionic Hermitian matrices fail power-associativity), yielding 48 mirror-free chiral states while avoiding $`E_8`$ mirror anti-generations.

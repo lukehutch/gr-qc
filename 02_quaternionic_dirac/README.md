@@ -55,7 +55,7 @@ This formulation collapses the Dirac dynamics into a single second-order quatern
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 - **Why spacetime spin rotations commute with internal gauge phases** *(Unconditional; Lean 4 verified)*: Quaternionic associativity, $`(q\cdot\psi)\cdot g = q\cdot(\psi\cdot g)`$, automatically separates left-acting spacetime rotations and gravity from right-acting internal gauge phases without extra postulates.
 - **Why continuous unitary time evolution requires quaternions ($`\mathbb{H}`$) rather than octonions ($`\mathbb{O}`$)** *(Unconditional among Hurwitz algebras; Lean 4 verified)*: Strongly continuous unitary time evolution via Stone's theorem requires an associative division algebra supplying a commuting complex structure; over non-associative octonions, the left commutant collapses to scalars, Jacobi closure fails, and the 7D Dirac operator is strictly elliptic with no light cones.

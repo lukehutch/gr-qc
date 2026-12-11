@@ -56,7 +56,7 @@ The derivation resolves the apparent circularity of saying "time dilation causes
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional core forbids classical low-energy anomalies (MOND, Lorentz-violating dispersion, scalar gravitational waves) while resolving six foundational paradoxes:
 

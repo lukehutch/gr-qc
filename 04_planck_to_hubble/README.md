@@ -54,7 +54,7 @@ Throughout, the paper enforces a strict boundary between **unconditional theorem
 
 ---
 
-## Paradoxes and questions resolved
+## Resolved long-standing questions
 
 - **Jacobson (1995) shear-free loophole in thermodynamic gravity** *(Unconditional; Lean 4 verified)*: Closes the null Codazzi obstruction forbidding identically shear-free curved patches via finite-patch Raychaudhuri remainder bounds and fixed-volume causal-diamond equilibrium, recovering Einstein's equations without assuming shear-free null congruences.
 - **Origin of Gauss's law, the inverse-square law, $`\beta_\text{PPN} = 1`$, and mixed-frame uncertainty redshift** *(Unconditional on static spheres; Lean 4 verified)*: Flux conservation across discrete concentric horizon cells uniquely selects exact Schwarzschild gravity ($`\beta_\text{PPN} = 1`$), fixes cell area $`4\ell_P^2`$ and the $`2\ell_P`$ stretched horizon, and proves that same-chart Heisenberg bounds remain unredshifted while gravitational redshift enters strictly in mixed-frame pairings.

@@ -56,17 +56,20 @@ The derivation resolves the apparent circularity of saying "time dilation causes
 
 ---
 
-## Paradoxes Resolved & Six Falsifiable Hypotheses (Proposition 5, Table VII)
+## Paradoxes Resolved, Long-Standing Questions Answered, & Falsifiable Hypotheses
 
-Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional closure forbids classical low-energy anomalies (MOND, LIV dispersion, scalar GWs) while resolving four concrete foundational paradoxes and providing six sharp low-energy ($`E \ll m_P c^2`$) falsifiable tests:
+Because Axioms B1–B3 recover **exact** 4D Einstein gravity, the unconditional core forbids classical low-energy anomalies (MOND, Lorentz-violating dispersion, scalar gravitational waves) while resolving six foundational paradoxes and providing six sharp low-energy ($`E \ll m_P c^2`$) falsifiable tests:
 
-### Concrete Paradoxes Resolved
-- **Bulk QFT vacuum energy vs. gravitating Casimir cavities (Corollary 4 & Proposition 5(iv)):** Uniform $`T^\text{vac}_{\mu\nu} = -\rho_\text{vac} g_{\mu\nu}`$ yields identically zero null-horizon flux ($`T^\text{vac}_{kk} \equiv 0`$) and zero linear TT-GW coupling, demoting $`\Lambda`$ to a Bianchi integration constant without fine-tuning, while boundary-confined Casimir cavities produce nonzero anisotropic null flux ($`4\rho_\text{Cas}\cos^2\theta`$) and isotropic $`1\times (E_\text{Cas}/c^2)\mathbf{g}`$ passive weight once spacer compression is included.
-- **Sub-Planckian kugelblitz paradox (Theorem 9(ii),(iv)):** Proper Planck-aperture Local Position Invariance ($`W_{\text{Planck,prop}} \equiv 1`$) plus center-of-momentum Compton localization imposes a Lorentz-invariant Schwarzschild floor ($`M_{\min} = m_P/\sqrt{2}`$, $`R_{s,\min} = \sqrt{2}\,\ell_P`$, $`A_{\min} = 8\pi\ell_P^2`$), closing sub-Planckian collapse below QED's Schwinger window.
-- **"Time dilation causes gravity" circularity (Corollary 5):** Resolved into an acyclic two-scale hierarchy ($`\ell_P \ll \bar{\lambda}_C`$, $`u_\text{self}(e^-) = 3.50\times 10^{-45}`$, voxel smoothness across $`10^{57}\text{--}10^{67}`$ Planck cells).
-- **Spatial-curvature & TT-metric double counting (Theorems 6–10 & Corollary 6):** Proves exact duality between curved space and flat-coordinate optical/Bohr-ruler contraction ($`W_\text{Schw}(\alpha) = 4/(1+\alpha)^2`$), quantifying why adding spatial curvature onto flat refraction overshoots every observable ($`2 \to 4 \to 6\,r_g/b`$, $`5/3\times`$ perihelion/geodetic, $`R^{(3)}_\text{dbl} < 0`$, $`M_\text{ADM} = 2M`$, $`2\times`$ TT strain / $`4\times`$ GW power).
+### Concrete Paradoxes Resolved & Long-Standing Questions Answered
 
-### Six Low-Energy Falsifiable Hypotheses (Proposition 5 & Table VII)
+- **Why pure scalar gravity fails and dynamical spin-2 geometry is unavoidable** *(Unconditional; Lean 4 verified)*: Matter kinematics alone cannot determine field sources, and pure scalar-lapse gravity fails five independent relativistic tests (light bending and Shapiro delay, geodetic precession, Mercury's perihelion, frame dragging, and gravitational radiation).
+- **"Time dilation causes gravity" circularity** *(Unconditional under B1–B3; Lean 4 verified)*: Resolved into an acyclic two-scale hierarchy ($`\ell_P \ll \bar{\lambda}_C`$) in which Planck-scale horizon-capacity balance fixes the nonlinear metric $`g_{\mu\nu}`$, which then steers macroscopic Compton-scale matter through smooth clock-rate gradients $`\nabla\alpha`$.
+- **Bulk quantum vacuum energy ($`10^{120}`$) vs. gravitating Casimir cavities** *(Unconditional under B1–B3; Lean 4 verified)*: Uniform Lorentz-invariant vacuum stress contributes zero null-horizon flux and zero linear coupling to gravitational waves—demoting $`\Lambda`$ to a cosmological boundary constant without fine-tuning—whereas boundary-confined Casimir cavities produce nonzero anisotropic null flux, exact isotropic passive weight $`E_\text{Cas}/c^2`$, and direct gravitational-wave coupling (phase-transition vacuum shifts and the numerical value of $`\Lambda`$ remain open).
+- **Einstein's 1911–1915 factor of two & spatial-curvature / gravitational-wave double counting** *(Unconditional; Lean 4 verified)*: Exact Plebański constitutive duality proves zero classical gravitational birefringence and atomic Bohr-ruler contraction ($`a_{B,\text{coord}} = a_B/W`$), doubling $`0.875''`$ to $`1.75''`$ while proving that adding curved geometry on top of flat-coordinate refraction overshoots orbits by $`+50\text{--}72\%`$ and quadruples gravitational-wave power.
+- **Sub-Planckian kugelblitz paradox** *(Unconditional under B1–B3; Lean 4 verified)*: Proper Planck-aperture Local Position Invariance ($`W_{\text{Planck,prop}} \equiv 1`$) combined with center-of-momentum Compton localization imposes an observer-independent minimal Schwarzschild floor ($`M_{\min} = m_P/\sqrt{2}`$, $`R_{s,\min} = \sqrt{2}\,\ell_P`$), closing sub-Planckian collapse below QED's Schwinger regime.
+- **Belenchia–Wald radiative causality-complementarity paradox & graviton trichotomy** *(Unconditional; Lean 4 verified)*: Quantifies why spacelike tidal sensing requires graviton emission that decoheres the source superposition, deductively excludes deterministic mean-field gravitational waves without relying on Eppley–Hannah, and isolates the exact experimental boundary between quantized spin-2 EFT gravitons and stochastic classical–quantum gravity.
+
+### Falsifiable Hypotheses & Experimental Discriminants
 
 | Experimental Test | Present Prediction | Falsifying Outcome | Distinguished Rival |
 | :--- | :--- | :--- | :--- |

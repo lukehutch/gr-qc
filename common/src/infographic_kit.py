@@ -618,6 +618,7 @@ class EditorialCanvas:
         svg = (
             f'<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+            f'preserveAspectRatio="xMidYMid meet" style="background-color:{self.theme.bg}" '
             f'role="img" aria-label="{escape(self.title)}">\n'
             f'  <title>{escape(self.title)}</title>\n'
             f'  <defs>{defs_str}\n  </defs>\n'

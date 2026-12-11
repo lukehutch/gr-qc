@@ -68,23 +68,33 @@ def build() -> EditorialCanvas:
 
     # ── PLATE 01: Minimalist Wavefront Refraction in Schwarzschild Gradient ─
     px0, py0, pw, ph = COL_L + 16, y + 4, COL_W - 32, 232
-    c.add_def(f'<clipPath id="p1Clip"><rect x="{px0}" y="{py0}" width="{pw}" height="{ph}"/></clipPath>')
-    c.add('<g clip-path="url(#p1Clip)">')
+    y_bot = py0 + ph
 
-    # Gentle planetary/stellar surface arc so chord comfortably encloses the label
-    mcx, mcy = px0 + pw * 0.50, py0 + ph + 174
-    # Iso-alpha contours (thin dashed arcs)
-    for r_arc in (248, 294, 344):
+    # Exact bounded arcs strictly inside [px0, px0+pw] x [py0, y_bot] (no off-canvas circles!)
+    mcx, mcy = px0 + pw * 0.50, y_bot + 174.0
+
+    def bounded_arc_path(r: float, closed_bottom: bool = False) -> str:
+        dy = mcy - y_bot
+        dx = math.sqrt(max(0.0, r * r - dy * dy))
+        # Clamp horizontal span inside plate margins
+        dx_max = min(dx, pw * 0.48)
+        x_l, x_r = mcx - dx_max, mcx + dx_max
+        y_end = mcy - math.sqrt(max(0.0, r * r - dx_max * dx_max))
+        d = f"M {x_l:.2f} {y_end:.2f} A {r:.2f} {r:.2f} 0 0 1 {x_r:.2f} {y_end:.2f}"
+        if closed_bottom:
+            d += f" L {x_r:.2f} {y_bot:.2f} L {x_l:.2f} {y_bot:.2f} Z"
+        return d
+
+    # Iso-alpha contours (thin dashed arcs strictly inside plate)
+    for r_arc in (248.0, 294.0, 344.0):
         c.add(
-            f'<circle cx="{mcx:.1f}" cy="{mcy:.1f}" r="{r_arc}" fill="none" '
+            f'<path d="{bounded_arc_path(r_arc)}" fill="none" '
             f'stroke="{t.accent_mid}" stroke-width="0.95" stroke-dasharray="4,4" opacity="0.72"/>'
         )
-    # Gravitating body surface arc (chord at py0+ph-12 is ~236px wide)
-    c.add(
-        f'<circle cx="{mcx:.1f}" cy="{mcy:.1f}" r="212" fill="{t.tint}" '
-        f'stroke="{t.accent}" stroke-width="1.5"/>'
-    )
-    c.text(mcx, py0 + ph - 12, "Gravitating mass `M`  (smaller `α`)", size=12.2, color=t.accent, anchor="middle")
+    # Gravitating body surface arc (chord at y_bot-12 is ~236px wide)
+    c.add(f'<path d="{bounded_arc_path(212.0, closed_bottom=True)}" fill="{t.tint}" stroke="none"/>')
+    c.add(f'<path d="{bounded_arc_path(212.0)}" fill="none" stroke="{t.accent}" stroke-width="1.5"/>')
+    c.text(mcx, y_bot - 12, "Gravitating mass `M`  (smaller `α`)", size=12.2, color=t.accent, anchor="middle")
 
     # Curved matter-wave ray with perpendicular wavefront segments
     ray_pts = []
@@ -119,7 +129,6 @@ def build() -> EditorialCanvas:
     c.text(px0 + pw - 10, py0 + 20, "`α` → 1  (faster clocks)", size=12.0, color=t.subtle, italic=True, anchor="end")
     c.text(px0 + pw - 10, py0 + 132, "`α`(`r`) = √(1 − `R`_{s}/`r`)", size=12.2, color=t.accent, anchor="end")
     c.text(px0 + 444, py0 + 166, "`F` = −`mc`^{2} ∇`α`", size=13.2, color=t.contrast, anchor="start")
-    c.add("</g>")
 
     y = c.plate_caption(
         COL_L,

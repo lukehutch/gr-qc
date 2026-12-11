@@ -38,7 +38,7 @@
 ## Visual Summary
 
 <p align="center">
-  <a href="sgm_infographic.svg" target="_blank"><img src="sgm_infographic.svg" alt="Paper I Infographic — Spectral Gradient Mechanics" width="100%"></a>
+  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/01_spectral_gradient_mechanics/sgm_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="sgm_infographic.svg" alt="Paper I Infographic — Spectral Gradient Mechanics" width="100%"></a>
 </p>
 
 *Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*

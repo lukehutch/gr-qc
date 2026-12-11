@@ -38,7 +38,7 @@
 ## Visual Summary
 
 <p align="center">
-  <a href="sgm_wavefn_infographic.svg" target="_blank"><img src="sgm_wavefn_infographic.svg" alt="Paper II Infographic — Quaternionic Reformulation of the Dirac Equation" width="100%"></a>
+  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/02_quaternionic_dirac/sgm_wavefn_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="sgm_wavefn_infographic.svg" alt="Paper II Infographic — Quaternionic Reformulation of the Dirac Equation" width="100%"></a>
 </p>
 
 *Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*

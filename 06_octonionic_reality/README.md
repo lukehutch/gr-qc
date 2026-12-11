@@ -38,7 +38,7 @@
 ## Visual Summary
 
 <p align="center">
-  <a href="octonionic_reality_infographic.svg" target="_blank"><img src="octonionic_reality_infographic.svg" alt="Paper VI Infographic — Octonionic Reality" width="100%"></a>
+  <a href="https://raw.githubusercontent.com/lukehutch/gr-qc/main/06_octonionic_reality/octonionic_reality_infographic.svg" target="_blank" rel="noopener noreferrer"><img src="octonionic_reality_infographic.svg" alt="Paper VI Infographic — Octonionic Reality" width="100%"></a>
 </p>
 
 *Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*

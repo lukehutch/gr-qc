@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 4:3 SVG infographic for Paper VI: Octonionic Reality."""
+"""Generate the 4:3 visual-proof SVG infographic for Paper VI: Octonionic Reality."""
 
 from __future__ import annotations
 
@@ -10,271 +10,296 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "common" / "src"))
 
-from infographic_kit import SVGCanvas, THEMES
+from infographic_kit import (
+    BODY_TOP,
+    COL_L,
+    COL_R,
+    COL_W,
+    EditorialCanvas,
+    THEMES,
+)
 
 
-def build() -> SVGCanvas:
-    t = THEMES["violet"]
-    c = SVGCanvas(t, "Paper VI Infographic — Octonionic Reality")
-    c.background()
+def build() -> EditorialCanvas:
+    t = THEMES["indigo"]
+    c = EditorialCanvas(t, "Paper VI — Octonionic Reality: Time, Foundations & Qutrit Test")
 
-    # ── ZONE 1: HEADER ──────────────────────────────────────────────────────
-    c.header(
-        "GR–QC SERIES · PAPER VI OF VI",
-        "Octonionic Reality: Time, Foundations & an Operational Qutrit Test",
-        "Why 3+1D time is unitary while 7D 𝕆 is atemporal, why hypercomputing fails, and a 64-setting qutrit test of J_{3}(𝕆)_{+}",
-        [
-            ("688", "Python Checks"),
-            ("147 + 604", "Lean 4 (+shared)"),
-            ("0 sorry", "Std. Axioms"),
-        ],
+    c.page_header(
+        "OCTONIONIC REALITY  /  06  /  TIME, FOUNDATIONS & QUTRIT TEST",
+        "Octonionic Reality: Time, Computability, and a Qutrit Test",
+        "Why 3+1D evolution is unitary while 7D 𝕆 is atemporal, why hypercomputing fails, and a 64-setting protocol realizing Glennie's identity.",
     )
 
-    # ── ZONE 2: PUZZLE & BREAKTHROUGH ───────────────────────────────────────
-    c.puzzle_and_breakthrough(
-        "The Open Puzzle Textbooks Miss",
-        "Isolated 3+1D quantum systems evolve reversibly and computably, yet measurements yield irreversible single outcomes, Bell violations up to 2√2, and algorithmically incompressible bits. Worse, every standard foundations test (Bell–CHSH, Sorkin I_{3}, KCBS, Leggett–Garg, Gisin) is algebraically blind to linear exceptional Jordan theory J_{3}(𝕆)_{+}!",
-        "Paper VI Breakthrough · Operational Glennie G_{8} Single-Qutrit Witness",
-        "Q_{GL}^{op}(A,B,C) = ⟨C, (U_{B}U_{A} − U_{A}U_{B}) U_{C}(A ∘ B)⟩  ≡  0  (ℝ,ℂ,ℍ)   vs.   ≤ 4/27  (J_{3}(𝕆)_{+})",
-        "Dimension-independent associative null across every H_{n}(ℝ/ℂ/ℍ) vs. exact 4/27 signal using 64 single-system QND qutrit settings",
-        eq_size=15.6,
+    # ═══════════════════════════════════════════════════════════════════════
+    # LEFT COLUMN
+    # ═══════════════════════════════════════════════════════════════════════
+    y = BODY_TOP
+    y = c.section_head(COL_L, y, COL_W, "Associative ℍ₀ time & the order-3 cliff", "theorem")
+    y = c.prose(
+        COL_L,
+        y,
+        "Binary cross-product rigidity restricts nontrivial vector cross products to `d` ∈ {3, 7}. "
+        "Inside Im 𝕆, single-parameter evolution on an associative slice ℍ_{0} = span{1,`e`_{1},`e`_{2},`e`_{3}} "
+        "yields Stone unitarity and constructive equivalence with reversible quantum circuits, "
+        "whereas five obstructions (Euclidean `D`_{7}^{2} = −Δ_{7}`I`_{8}, commutant collapse "
+        "End_{𝕆L}(𝕆) = ℝ`I`_{8}, no Lorentzian (1,7) mass or `J`) bar intrinsic 7D time flow, "
+        "leaving an acyclic Event DAG. By Artin's theorem any two octonions associate—so qubit "
+        "spaces (`J`_{2}(𝕆) ↪ Sym_{16}(ℝ)) and all five standard foundations tests (CHSH, Sorkin "
+        "`I`_{3}, KCBS, Leggett–Garg, Gisin) are algebraically blind to linear `J`_{3}(𝕆)_{+} "
+        "(mirrored classically by integrable 2-body Kepler `SO`(4) vs. 3-body chaos).",
+        COL_W,
+        para_gap=10.0,
     )
 
-    lw, rw = 758, 758
-    rx = 34 + lw + 16
-
-    # ── CARD 1 (Top-Left): Vector Fano Plane & 3D vs 7D Split ───────────────
-    y1 = c.card(34, 280, lw, 346, "1. Embedding ℍ_{0} ⊂ 𝕆: Fano Plane, Cross-Product Rigidity & Atemporal 7D", badge="ALGEBRA & TIME")
-
-    # Custom precision Fano plane diagram on left (cx=184, cy=488, R=102)
-    fcx, fcy, R = 186, 488, 98
-    c.add(f'<rect x="52" y="{y1+6}" width="268" height="272" rx="8" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>')
-    c.text(186, y1 + 25, "Fano Plane of Im 𝕆  (e_{1} … e_{7})", size=11.0, color=t.dark, weight=800, anchor="middle")
-    # Equilateral triangle vertices:
-    # Top = e4, Bottom-left = e1, Bottom-right = e2
-    # Midpoints: bottom (e1,e2) = e3 [associative H0 line!], left (e1,e4) = e5, right (e2,e4) = e6, center = e7
-    # Verify canonical Fano triples: (1,2,3), (1,4,5), (2,4,6), (3,4,7), (1,7,6), (2,5,7), (3,6,5)!
-    # ALL 7 EXACT CANONICAL TRIPLES MATCH THIS EXACT GEOMETRY!!
-    # Check: bottom=(1,2,3), left=(1,4,5), right=(2,4,6), vertical altitude=(3,4,7),
-    #        altitude from 1=(1,7,6), altitude from 2=(2,5,7), inscribed circle=(3,5,6)=(3,6,5)!
-    p4 = (fcx, fcy - R)  # top
-    p1 = (fcx - R * math.sin(math.pi / 3), fcy + R * 0.5)  # bottom-left
-    p2 = (fcx + R * math.sin(math.pi / 3), fcy + R * 0.5)  # bottom-right
-    p3 = ((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)        # bottom mid
-    p5 = ((p1[0] + p4[0]) / 2, (p1[1] + p4[1]) / 2)        # left mid
-    p6 = ((p2[0] + p4[0]) / 2, (p2[1] + p4[1]) / 2)        # right mid
-    p7 = (fcx, fcy)                                         # center
-    r_in = R * 0.5
+    # ── PLATE 01: Minimalist Fano Plane of Im O (thin Tufte line art) ─────
+    # Canonical Fano triples: (1,2,3), (1,4,5), (2,4,6), (3,4,7), (1,7,6), (2,5,7), (3,6,5)
+    py0 = y + 4
+    fcx, fcy, R = COL_L + 168, py0 + 114, 88.0
+    p4 = (fcx, fcy - R)                                     # top
+    p1 = (fcx - R * math.sin(math.pi / 3), fcy + R * 0.5)   # bottom-left
+    p2 = (fcx + R * math.sin(math.pi / 3), fcy + R * 0.5)   # bottom-right
+    p3 = ((p1[0] + p2[0]) / 2.0, (p1[1] + p2[1]) / 2.0)     # bottom mid
+    p5 = ((p1[0] + p4[0]) / 2.0, (p1[1] + p4[1]) / 2.0)     # left mid
+    p6 = ((p2[0] + p4[0]) / 2.0, (p2[1] + p4[1]) / 2.0)     # right mid
+    p7 = (fcx, fcy)                                          # center
 
     # Inscribed circle (3,6,5)
-    c.add(f'<circle cx="{fcx}" cy="{fcy}" r="{r_in:.1f}" fill="none" stroke="{t.primary_mid}" stroke-width="2"/>')
-    # Triangle sides: left (1,4,5), right (2,4,6), and highlighted associative bottom (1,2,3)!
-    c.add(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p4[0]:.1f}" y2="{p4[1]:.1f}" stroke="#94A3B8" stroke-width="1.8"/>')
-    c.add(f'<line x1="{p2[0]:.1f}" y1="{p2[1]:.1f}" x2="{p4[0]:.1f}" y2="{p4[1]:.1f}" stroke="#94A3B8" stroke-width="1.8"/>')
-    # Altitudes: (3,4,7), (1,7,6), (2,5,7)
-    c.add(f'<line x1="{p3[0]:.1f}" y1="{p3[1]:.1f}" x2="{p4[0]:.1f}" y2="{p4[1]:.1f}" stroke="#CBD5E1" stroke-width="1.5"/>')
-    c.add(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p6[0]:.1f}" y2="{p6[1]:.1f}" stroke="#CBD5E1" stroke-width="1.5"/>')
-    c.add(f'<line x1="{p2[0]:.1f}" y1="{p2[1]:.1f}" x2="{p5[0]:.1f}" y2="{p5[1]:.1f}" stroke="#CBD5E1" stroke-width="1.5"/>')
+    c.add(f'<circle cx="{fcx:.1f}" cy="{fcy:.1f}" r="{R*0.5:.1f}" fill="none" stroke="{t.accent_mid}" stroke-width="1.2" stroke-dasharray="4,3"/>')
+    # Triangle sides (1,4,5), (2,4,6) and altitudes (3,4,7), (1,7,6), (2,5,7)
+    for a, b, dash in [(p1, p4, False), (p2, p4, False), (p3, p4, True), (p1, p6, True), (p2, p5, True)]:
+        da = ' stroke-dasharray="3,3"' if dash else ""
+        c.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{t.accent_mid}" stroke-width="1.15"{da}/>')
     # Highlighted associative H0 base line (1,2,3)
-    c.add(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#1D4ED8" stroke-width="4.2"/>')
+    c.add(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="{t.accent}" stroke-width="2.4"/>')
 
-    # Draw nodes
-    nodes = [
-        (p1, "e_{1}", "#1D4ED8"),
-        (p2, "e_{2}", "#1D4ED8"),
-        (p3, "e_{3}", "#1D4ED8"),
-        (p4, "e_{4}", t.primary),
-        (p5, "e_{5}", t.primary),
-        (p6, "e_{6}", t.primary),
-        (p7, "e_{7}", t.highlight),
+    # Crisp Tufte vertices (filled dark/accent dots + clean offset labels)
+    vspecs = [
+        (p1, "`e`_{1}", t.accent, -16, 15),
+        (p2, "`e`_{2}", t.accent, 16, 15),
+        (p3, "`e`_{3}", t.accent, 0, 20),
+        (p4, "`e`_{4}", t.contrast, 0, -13),
+        (p5, "`e`_{5}", t.contrast, -18, -3),
+        (p6, "`e`_{6}", t.contrast, 18, -3),
+        (p7, "`e`_{7}", t.ink, 14, -9),
     ]
-    for (nx, ny), nlbl, ncol in nodes:
-        c.add(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="14" fill="{ncol}" stroke="#FFFFFF" stroke-width="2"/>')
-        c.text(nx, ny + 4.2, nlbl, size=11.0, color="#FFFFFF", family="serif", weight=700, anchor="middle")
+    for (vx, vy), vlbl, vcol, dx, dy in vspecs:
+        r_v = 5.2 if vcol != t.ink else 4.8
+        c.add(f'<circle cx="{vx:.1f}" cy="{vy:.1f}" r="{r_v}" fill="{vcol}" stroke="#FFFFFF" stroke-width="1.2"/>')
+        if vcol == t.ink:
+            c.add(f'<rect x="{vx+dx-11:.1f}" y="{vy+dy-11:.1f}" width="22" height="15" rx="3" fill="#FFFFFF" fill-opacity="0.90"/>')
+        c.text(vx + dx, vy + dy, vlbl, size=12.4, color=vcol, weight=700, anchor="middle")
 
-    # Legend under Fano plane
-    c.add('<circle cx="72" cy="576" r="5" fill="#1D4ED8"/>')
-    c.text(82, 580, "Associative ℍ_{0} (3+1D time)", size=10.2, color="#1D4ED8", weight=700)
-    c.add(f'<circle cx="72" cy="596" r="5" fill="{t.primary}"/>')
-    c.text(82, 600, "Transverse ℍ_{0}^{⊥} (atemporal 7D)", size=10.2, color=t.primary, weight=700)
-
-    # Right text panel of Card 1
-    c.bullets(
-        334, y1 + 10,
-        [
-            "**Binary cross-product rigidity (d ∈ {3, 7} only):** A nontrivial bilinear cross product self-generates metric & orientation, locks all d axes from log_{2}(d+1) generators (480× 7D collapse) while preserving isotropy, and splits lossless 3D rotations & Maxwell from 7D elliptic G_{2} geometry.",
-            "**Associative ℍ_{0} time & CTD equivalence:** Single real time on ℍ_{0} yields Stone unitary evolution & constructive bidirectional equivalence with reversible quantum circuits.",
-            "**Five obstructions to intrinsic 7D time flow:** Beyond Euclidean signature (D_{7}^{2} = −Δ_{7}I_{8}), non-associativity collapses End_{𝕆L}(𝕆) = ℝI_{8} and bars Lorentzian (1,7) mass/J—leaving an acyclic **Event DAG** and zero intrinsic 7D thermal baths.",
-        ],
-        440, size=11.5, line_height=16.0, gap=7,
+    # Right side of Plate 01: concise Order-2 vs Order-3 algebraic contrast
+    tx = COL_L + 332
+    tw = COL_W - 332
+    c.text(tx, py0 + 26, "Order-2  (associative · blind)", size=13.2, color=t.accent, weight=700)
+    c.prose(
+        tx,
+        py0 + 46,
+        "Any pair lies in ℍ (`e`_{1},`e`_{2},`e`_{3} line); rank-1 Peirce renewal erases "
+        "associators; CHSH, `I`_{3}, KCBS, LG, and Gisin all match standard ℂ-QM.",
+        tw,
+        size=12.6,
+        lh=18.0,
+        color=t.muted,
+        para_gap=8.0,
+    )
+    c.text(tx, py0 + 114, "Order-3  (exceptional · testable)", size=13.2, color=t.contrast, weight=700)
+    c.prose(
+        tx,
+        py0 + 134,
+        "168/512 triples obey [`u`,`v`,`w`] ≠ 0 (crossing into `e`_{4}…`e`_{7}); qutrit `J`_{3}(𝕆)_{+} "
+        "with coherent rank-2 Lüders filters unlocks Glennie `G`_{8} up to 4/27.",
+        tw,
+        size=12.6,
+        lh=18.0,
+        color=t.muted,
+        para_gap=4.0,
     )
 
-    # ── CARD 2 (Top-Right): Order-2 Blindness vs Order-3 Cliff Table ────────
-    y2 = c.card(rx, 280, rw, 346, "2. The Order-2 → Order-3 Cliff: Why Five Standard Tests Are Blind", badge="KEY DISCOVERY")
-
-    # Clean visual comparison table (5 rows)
-    c.add(f'<rect x="{rx+18}" y="{y2+4}" width="118" height="26" rx="4" fill="#E2E8F0"/>')
-    c.add(f'<rect x="{rx+140}" y="{y2+4}" width="286" height="26" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.9"/>')
-    c.add(f'<rect x="{rx+432}" y="{y2+4}" width="308" height="26" rx="4" fill="{t.primary}" />')
-    c.text(rx + 77, y2 + 21, "AXIS", size=10.2, color=t.dark, weight=800, anchor="middle")
-    c.text(rx + 283, y2 + 21, "ORDER-2 (ASSOCIATIVE · BLIND)", size=10.2, color=t.muted, weight=800, anchor="middle")
-    c.text(rx + 586, y2 + 21, "ORDER-3 (EXCEPTIONAL / CHAOTIC)", size=10.2, color="#FFFFFF", weight=800, anchor="middle")
-
-    cliff_rows = [
-        ("Algebra", "Any 2 elements lie in ℍ (Artin)", "168/512 triples obey [u,v,w] ≠ 0"),
-        ("State Space", "Qubit J_{2}(𝕆) ↪ Sym_{16}(ℝ) via Cl(9,0)", "Qutrit J_{3}(𝕆) (H_{n≥4} fails Jordan law)"),
-        ("Witnesses", "All 5 blind: CHSH, I_{3}=0, KCBS, LG, Gisin", "Glennie G_{8}: up to 4/27 (pol. −704/15625)"),
-        ("Sharp Filters", "Rank-1 Peirce renewal erases associators", "Coherent rank-2 Lüders U_{I−Πk} preserves it"),
-        ("Gravity Mirror", "2-body Kepler SO(4): integrable, 0 capture", "3-body chaos, continuum capture c, t_{Ehr}"),
-    ]
-    ry = y2 + 36
-    for idx, (ax_l, o2, o3) in enumerate(cliff_rows):
-        bg = "#FAFBFD" if idx % 2 == 0 else "#FFFFFF"
-        c.add(f'<rect x="{rx+18}" y="{ry}" width="{rw-36}" height="38" rx="5" fill="{bg}" stroke="#E2E8F0" stroke-width="0.9"/>')
-        c.text(rx + 28, ry + 23, ax_l, size=11.0, color=t.dark, weight=800)
-        c.text(rx + 146, ry + 23, o2, size=11.0, color=t.muted)
-        c.add(f'<rect x="{rx+432}" y="{ry+4}" width="302" height="30" rx="4" fill="{t.primary_soft}"/>')
-        c.text(rx + 442, ry + 23, o3, size=11.0, color=t.primary, weight=700)
-        ry += 42
-
-    c.text_block(
-        rx + 20, y2 + 258,
-        "**Triple-Vandermonde necessity:** Q_{GL}^{op} = Δ(α)Δ(β)Δ(γ) I_{frame} proves binary A or B kills G_{8} identically; only 3-outcome observables & rank-2 filters (or 3-point unsharp interpolation) unlock exceptional holonomy.",
-        720, size=11.4, line_height=15.6, color=t.ink,
+    y = c.plate_caption(
+        COL_L,
+        py0 + 198,
+        COL_W,
+        1,
+        "Fano plane of Im 𝕆. The solid base line (`e`_{1}, `e`_{2}, `e`_{3}) spans associative "
+        "3+1D time ℍ_{0}; transverse points `e`_{4}…`e`_{7} drive non-associative triple products.",
     )
 
-    # ── CARD 3 (Bottom-Left): Quantitative Glennie Signal Curve & Circuit ───
-    y3 = c.card(34, 642, lw, 320, "3. Calibrated 64-Setting Qutrit Signal & ℤ_{2} Parity Selection Rule", badge="QUANTITATIVE PLOT")
+    y = c.section_head(COL_L, y + 8, COL_W, "Planck portal, hypercomputing & eight exclusions", "conditional")
+    y = c.prose(
+        COL_L,
+        y,
+        "Reparameterizing ℏ = (`c`^{2}/`G`)`Φ`_{vac} ties Heisenberg uncertainty to one aperture "
+        "scale. Born's rule and single-world Tsirelson `S`_{CHSH} ≤ 2√2 follow conditionally from "
+        "an elliptic 7D Dirichlet action, preparation isotropy, and calibration laws D1–D4, while "
+        "Haar-typical readouts generate non-computational Martin-Löf randomness.",
+        COL_W,
+        size=14.1,
+        lh=20.6,
+        para_gap=8.0,
+    )
+    y = c.prose(
+        COL_L,
+        y,
+        "**Four-channel impossibility of 3+1D hypercomputing:** (1) Margolus–Levitin step caps "
+        "bar Zeno supertasks; (2) unsteered Born randomness hits Sacks measure-0; (3) steered 7D "
+        "oracle aiming hits Schwarzschild/cavity caps (≤ 1,611 bits per Hubble age; infinitely many "
+        "blinded past any growing schedule `D`(`m`)); (4) Malament–Hogarth Cauchy horizons collapse "
+        "under blueshift. Under five closure principles, eight rival frameworks (Copenhagen/QBism, "
+        "MWI, Bohmian, Superdeterminism via Hall `D`_{TV} ≥ (|`S`|−2)/6, Retrocausality, GRW/CSL, "
+        "local/ℝ/ℍ-QM, and nonlinear ℂ/PR/𝕊_{16}) are excluded.",
+        COL_W,
+        size=13.9,
+        lh=20.3,
+    )
 
-    # Plot: Q_GL^op vs phi_perp in [-90, +90] deg (x=96..464, y=706..856)
-    gx0, gy0, gw, gh = 96, 706, 368, 150
-    c.add(f'<rect x="{gx0}" y="{gy0}" width="{gw}" height="{gh}" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>')
+    # ═══════════════════════════════════════════════════════════════════════
+    # RIGHT COLUMN
+    # ═══════════════════════════════════════════════════════════════════════
+    y = BODY_TOP
+    y = c.section_head(COL_R, y, COL_W, "Operational Glennie G_{8} single-qutrit witness", "exact")
+    y = c.prose(
+        COL_R,
+        y,
+        "Because Barnum–Graydon–Wilce rules out nonclassical tensor products for `J`_{3}(𝕆), an "
+        "experimental discriminator must act on a single 3-level system coupled only to classical "
+        "registers `J`_{3}(𝕆)^{⊕d}. Probing one qutrit with three non-commuting observables "
+        "(`A`, `B`, `C`) via coherent rank-2 Lüders filters `U`_{I−Πk} realizes Glennie's degree-8 "
+        "Jordan identity:",
+        COL_W,
+    )
+    y = c.display_eq(
+        COL_R,
+        y - 6,
+        COL_W,
+        "`Q`_{GL}^{op}(`A`,`B`,`C`) = ⟨`C`, (`U`_{B}`U`_{A} − `U`_{A}`U`_{B}) `U`_{C}(`A` ∘ `B`)⟩",
+        size=15.8,
+        note="Identically 0 in every associative H_{n}(ℝ, ℂ, ℍ) of any dimension; reaches 4/27 ≈ 0.1481 in J_{3}(𝕆)_{+}.",
+    )
+    y = c.prose(
+        COL_R,
+        y + 2,
+        "The triple-Vandermonde factorization `Q`_{GL}^{op} = Δ(`α`)Δ(`β`)Δ(`γ`) `I`_{frame} proves "
+        "binary observables kill `G`_{8} identically; three-outcome observables and rank-2 filters "
+        "are structurally necessary.",
+        COL_W,
+        size=14.1,
+        lh=20.6,
+        para_gap=8.0,
+    )
+
+    # ── PLATE 02: Minimalist Quantitative Glennie Signal Curve + QND Line ─
+    gx0, gy0, gw, gh = COL_R + 68, y + 8, COL_W - 100, 192
 
     def px_ang(deg: float) -> float:
         return gx0 + ((deg + 90.0) / 180.0) * gw
 
     def py_sig(val: float) -> float:
-        return gy0 + gh - ((val + 0.015) / (0.175 + 0.015)) * gh
+        return gy0 + gh - ((val + 0.012) / (0.172 + 0.012)) * gh
+
+    # Axes
+    c.add(f'<line x1="{gx0}" y1="{gy0}" x2="{gx0}" y2="{gy0+gh}" stroke="{t.ink}" stroke-width="1.0"/>')
+    c.add(f'<line x1="{gx0}" y1="{gy0+gh}" x2="{gx0+gw}" y2="{gy0+gh}" stroke="{t.ink}" stroke-width="1.0"/>')
 
     for v in (0.0, 0.05, 0.10, 0.15):
         yy = py_sig(v)
-        c.add(f'<line x1="{gx0}" y1="{yy:.1f}" x2="{gx0+gw}" y2="{yy:.1f}" stroke="#E2E8F0" stroke-width="0.9"/>')
-        c.text(gx0 - 7, yy + 3.5, f"{v:.2f}", size=9.8, color=t.muted, anchor="end")
+        c.add(f'<line x1="{gx0-5}" y1="{yy:.1f}" x2="{gx0}" y2="{yy:.1f}" stroke="{t.ink}" stroke-width="0.9"/>')
+        c.add(f'<line x1="{gx0}" y1="{yy:.1f}" x2="{gx0+gw}" y2="{yy:.1f}" stroke="{t.rule}" stroke-width="0.6"/>')
+        c.text(gx0 - 10, yy + 4, f"{v:.2f}", size=11.3, color=t.muted, anchor="end")
+
     for deg in (-90, -45, 0, 45, 90):
         xx = px_ang(deg)
-        c.add(f'<line x1="{xx:.1f}" y1="{gy0}" x2="{xx:.1f}" y2="{gy0+gh}" stroke="#E2E8F0" stroke-width="0.9"/>')
-        c.text(xx, gy0 + gh + 14, f"{deg}°", size=9.8, color=t.muted, anchor="middle")
+        c.add(f'<line x1="{xx:.1f}" y1="{gy0+gh}" x2="{xx:.1f}" y2="{gy0+gh+5}" stroke="{t.ink}" stroke-width="0.9"/>')
+        c.text(xx, gy0 + gh + 18, f"{deg}°", size=11.3, color=t.muted, anchor="middle")
 
-    # Global max 4/27 = 0.14815 dashed teal line
+    # Optimized global ceiling 4/27 = 0.14815
     y_max = py_sig(4.0 / 27.0)
-    c.add(f'<line x1="{gx0}" y1="{y_max:.1f}" x2="{gx0+gw}" y2="{y_max:.1f}" stroke="{t.secondary}" stroke-width="1.6" stroke-dasharray="5,3"/>')
-    c.text(gx0 + gw / 2, y_max - 5, "Optimized Family Max = 4/27 ≈ 0.1481", size=9.6, color=t.secondary, weight=800, anchor="middle")
+    c.add(f'<line x1="{gx0}" y1="{y_max:.1f}" x2="{gx0+gw}" y2="{y_max:.1f}" stroke="{t.accent_mid}" stroke-width="1.2" stroke-dasharray="5,3"/>')
+    c.text(gx0 + gw / 2.0, y_max - 6, "Optimized family maximum = 4/27 ≈ 0.1481", size=11.2, color=t.accent, italic=True, anchor="middle")
 
-    # Associative null line at y = 0
+    # Associative null line y = 0
     y_zero = py_sig(0.0)
-    c.add(f'<line x1="{gx0}" y1="{y_zero:.1f}" x2="{gx0+gw}" y2="{y_zero:.1f}" stroke="{t.danger}" stroke-width="2.2" stroke-dasharray="6,3"/>')
+    c.add(f'<line x1="{gx0}" y1="{y_zero:.1f}" x2="{gx0+gw}" y2="{y_zero:.1f}" stroke="{t.contrast}" stroke-width="1.6" stroke-dasharray="6,4"/>')
 
-    # Rational witness sin^2(phi) curve: (1408/15625) sin^2(phi)
-    pts = []
-    for k in range(121):
-        deg = -90.0 + 180.0 * k / 120.0
-        val = (1408.0 / 15625.0) * (math.sin(math.radians(deg)) ** 2)
-        pts.append((px_ang(deg), py_sig(val)))
-    fill_p = [(gx0, y_zero)] + pts + [(gx0 + gw, y_zero)]
-    c.add(f'<path d="{c.polyline_path(fill_p)} Z" fill="{t.primary}" opacity="0.11"/>')
-    c.add(f'<path d="{c.polyline_path(pts)}" fill="none" stroke="{t.primary}" stroke-width="2.8"/>')
+    # Rational witness curve: (1408/15625) sin^2(phi)
+    pts = [(px_ang(-90.0 + 180.0 * k / 120.0), py_sig((1408.0 / 15625.0) * (math.sin(math.radians(-90.0 + 180.0 * k / 120.0)) ** 2))) for k in range(121)]
+    c.add(f'<path d="{c.polyline_path(pts)}" fill="none" stroke="{t.accent}" stroke-width="2.2"/>')
 
-    # Mark symmetric even peaks & zero at phi=0 cleanly with zero curve overlap
-    c.add(f'<circle cx="{px_ang(0):.1f}" cy="{y_zero:.1f}" r="4.5" fill="{t.danger}" stroke="#FFFFFF" stroke-width="1.2"/>')
-    c.add(f'<rect x="{px_ang(0)-76:.1f}" y="{y_zero-58:.1f}" width="152" height="19" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="{t.danger}" stroke-opacity="0.45" stroke-width="0.9"/>')
-    c.text(px_ang(0), y_zero - 45, "Associative H_{n}(ℝ/ℂ/ℍ) ≡ 0", size=9.5, color=t.danger, weight=800, anchor="middle")
-    c.add(f'<line x1="{px_ang(0):.1f}" y1="{y_zero-39:.1f}" x2="{px_ang(0):.1f}" y2="{y_zero-6:.1f}" stroke="{t.danger}" stroke-width="1.2" marker-end="url(#arrowDanger)"/>')
-    c.text(px_ang(54), py_sig(0.114), "1408/15625 · sin^{2}φ_{⊥}", size=9.6, color=t.primary, weight=800, anchor="middle")
+    # Mark associative origin cleanly
+    c.add(f'<circle cx="{px_ang(0):.1f}" cy="{y_zero:.1f}" r="4.0" fill="{t.contrast}"/>')
+    c.text(px_ang(0), y_zero - 36, "Every associative `H`_{n}(ℝ, ℂ, ℍ) ≡ 0", size=11.2, color=t.contrast, anchor="middle")
+    c.add(f'<line x1="{px_ang(0):.1f}" y1="{y_zero-30:.1f}" x2="{px_ang(0):.1f}" y2="{y_zero-6:.1f}" stroke="{t.contrast}" stroke-width="1.0" marker-end="url(#arrContrast)"/>')
+    c.text(px_ang(60), py_sig(0.106), "(1408/15625) sin^{2}φ_{⊥}", size=11.4, color=t.accent, anchor="middle")
 
-    c.text(gx0 + gw / 2, gy0 + gh + 28, "Transverse Mixing Angle  φ_{⊥}  (ℤ_{2}-even under τ̂ ∈ F_{4})", size=10.2, color=t.ink, weight=700, anchor="middle")
-    c.text(50, gy0 + gh / 2, "Witness  Q_{GL}^{op}", size=10.5, color=t.ink, weight=700, anchor="middle", rotate=-90)
+    c.text(gx0 + gw / 2.0, gy0 + gh + 37, "Transverse mixing angle  φ_{⊥}  (ℤ_{2}-even under `τ̂` ∈ `F`_{4})", size=12.0, color=t.ink, anchor="middle")
+    c.text(COL_R + 18, gy0 + gh / 2.0, "Witness  `Q`_{GL}^{op}", size=12.2, color=t.ink, anchor="middle", rotate=-90)
 
-    # Mini 4-stage QND circuit diagram under plot (y = 896..944)
-    c.add(f'<rect x="54" y="896" width="414" height="50" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>')
-    stages = [
-        ("Prep ρ_{±}", "#1D4ED8"),
-        ("Filter L_{A}, U_{C}", t.primary),
-        ("U_{B}U_{A} − U_{A}U_{B}", t.highlight),
-        ("Read C", t.secondary),
-    ]
-    sx = 64
-    for idx, (stxt, scol) in enumerate(stages):
-        sw_s = 84 if idx != 2 else 104
-        c.add(f'<rect x="{sx}" y="908" width="{sw_s}" height="26" rx="5" fill="#FFFFFF" stroke="{scol}" stroke-width="1.3"/>')
-        c.text(sx + sw_s / 2, 925, stxt, size=9.6, color=scol, weight=800, anchor="middle")
+    # Compact minimalist 4-stage QND filter sequence right under x-axis
+    sy = gy0 + gh + 56
+    stages = ["Prep `ρ`_{±}", "Filter `L`_{A}, `U`_{C}", "`U`_{B}`U`_{A} − `U`_{A}`U`_{B}", "Read `C`"]
+    widths = [118, 134, 166, 102]
+    gap_s = 32
+    tot_w = sum(widths) + gap_s * 3
+    sx = COL_R + (COL_W - tot_w) / 2.0
+    for idx, (stxt, sw_s) in enumerate(zip(stages, widths)):
+        col_b = t.contrast if idx == 2 else t.accent
+        c.add(f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{sw_s}" height="24" fill="{t.tint if idx == 2 else "#FFFFFF"}" stroke="{col_b}" stroke-width="1.0"/>')
+        c.text(sx + sw_s / 2.0, sy + 16, stxt, size=11.2, color=col_b, anchor="middle")
         if idx < 3:
-            c.add(f'<line x1="{sx+sw_s}" y1="921" x2="{sx+sw_s+11}" y2="921" stroke="{t.muted}" stroke-width="1.4" marker-end="url(#arrowMuted)"/>')
-        sx += sw_s + 14
+            c.add(f'<line x1="{sx+sw_s+2:.1f}" y1="{sy+12:.1f}" x2="{sx+sw_s+gap_s-4:.1f}" y2="{sy+12:.1f}" stroke="{t.subtle}" stroke-width="1.1" marker-end="url(#arrMuted)"/>')
+        sx += sw_s + gap_s
 
-    # Right column of Card 3
-    c.bullets(
-        482, y3 + 6,
-        [
-            "**BGW-compatible readout:** Uses only single-system filters & classical registers J_{3}(𝕆)^{⊕d} (no forbidden nonclassical tensoring).",
-            "**Lab specs:** 2.69–10.1×10^{6} grouped 5σ shots (V_{64}^{max} = 36466/729), rank-2 dephasing γ ≪ 10^{−2}, 4 internal null controls (ideal associative Lüders disturbance = 0!).",
-            "**Exact ℤ_{2} decoupling theorem (Lean 4):** τ̂ ∈ F_{4} (τ(a+be_{4}) = a−be_{4}) closes H_{3}(ℍ_{0}) identically—explaining sin^{2}φ_{⊥} evenness & why O1–O4 alone cannot force an EM lower bound.",
-        ],
-        292, size=11.4, line_height=15.8, gap=6,
+    y = c.plate_caption(
+        COL_R,
+        sy + 34,
+        COL_W,
+        2,
+        "Predicted Glennie witness vs. transverse mixing φ_{⊥} and its 4-stage sequential QND "
+        "protocol (`V`_{64}^{max} = 36,466/729). Ideal associative Lüders disturbance cancels to zero.",
     )
 
-    # ── CARD 4 (Bottom-Right): Portal, No Hypercomputing & 8 Rivals Excluded
-    y4 = c.card(rx, 642, rw, 320, "4. Planck Portal, No 3+1D Hypercomputing & Eight Rivals Excluded", badge="FOUNDATIONS & LOGIC")
-
-    pillars = [
-        (
-            "PLANCK APERTURE, BORN & MARTIN-LÖF RANDOMNESS",
-            t.primary, t.primary_soft,
-            "Reparameterizes ℏ = (c^{2}/G)Φ_{vac} (one scale) setting Heisenberg uncertainty; conditionally derives Born's rule (elliptic 7D Dirichlet action + isotropy + D1–D4) & single-world Tsirelson 2√2 without signaling or foliation; Haar-typical 7D readouts generate non-computational Martin-Löf randomness.",
-        ),
-        (
-            "FOUR-CHANNEL IMPOSSIBILITY OF 3+1D HYPERCOMPUTATION",
-            t.secondary, t.secondary_soft,
-            "(1) Closed CTD dynamics + Margolus–Levitin step caps bar Zeno supertasks; (2) unsteered Born randomness hits Sacks measure-0; (3) steered 7D oracle aiming hits Schwarzschild/cavity caps (≤1,611 bits/Hubble age; infinitely many blinded past any growing schedule D(m)); (4) Malament–Hogarth horizons collapse via blueshift.",
-        ),
-        (
-            "EIGHT RIVAL QUANTUM FRAMEWORKS FORMALLY EXCLUDED",
-            t.highlight, t.highlight_soft,
-            "Under 5 closure principles, excludes Copenhagen/QBism, Many-Worlds (3-body associator + BGW), Bohmian pilot waves, Superdeterminism (Hall floor D_{TV} ≥ (|S|−2)/6), Retrocausality, GRW/CSL collapse, local/ℝ/ℍ-QM, and nonlinear ℂ-QM/PR/𝕊_{16}—preserving Einstein realism with disjoint PBR fibers.",
-        ),
-    ]
-    py4 = y4 + 4
-    for ptitle, pcol, psft, pdesc in pillars:
-        c.add(f'<rect x="{rx+18}" y="{py4}" width="{rw-36}" height="77" rx="7" fill="{psft}" stroke="{pcol}" stroke-width="1.1"/>')
-        c.add(f'<rect x="{rx+18}" y="{py4}" width="5" height="77" rx="2.5" fill="{pcol}"/>')
-        c.text(rx + 32, py4 + 17, ptitle, size=10.2, color=pcol, weight=800)
-        c.text_block(rx + 32, py4 + 33, pdesc, rw - 62, size=10.6, line_height=14.1, color=t.ink)
-        py4 += 83
-
-    # ── ZONE 4: FALSIFIERS & OPEN BOUNDARIES ────────────────────────────────
-    c.bottom_falsifiers(
-        [
-            (
-                "Falsifier 1 · Single-Qutrit Lab Test",
-                "64-Setting Glennie G_{8} Protocol",
-                "Testable on 3-rail photonics, trapped ions, NV spin-1 triplets, or transmons: a control-passing nonzero signal falsifies ALL associative ℝ/ℂ/ℍ QM simultaneously.",
-            ),
-            (
-                "Falsifier 2 · Null Bound & Calibration",
-                "Mixing Cap & 3-Outcome D3 Test",
-                "Clean EM null bounds accessible mixing sin φ_{⊥} ≤ 2.599√U_{α} (redirecting searches to 3-gen flavor/color); coarse-graining (5/16 vs. 1/2) independently tests D3.",
-            ),
-            (
-                "Falsifier 3 · Nonlinear E_{6} Boosts",
-                "Storz Bell Data & Internal Controls",
-                "2^{20}-trial Storz Bell counts exclude ideal in-plane E_{6(-26)} boosts for |λ| ≥ 0.00942; 4 internal controls & Δt → 0 separate genuine G_{8} from dephasing.",
-            ),
-        ],
-        "Deriving the numerical value of Φ_{vac}, microscopic preparation isotropy & detector calibration (D1–D4), an external τ̂-odd EM coupling for sin φ_{⊥}, and positive Liouville entropy for 3-body gravity remain explicitly open.",
+    y = c.section_head(COL_R, y + 8, COL_W, "ℤ_{2} decoupling, lab specs & falsifiers", "empirical")
+    y = c.prose(
+        COL_R,
+        y,
+        "A Lean-proved `F`_{4} involution `τ̂` (`τ`(`a`+`be`_{4}) = `a`−`be`_{4}) closes `H`_{3}(ℍ_{0}) "
+        "identically, explaining why `Q`_{GL}^{op} ∝ sin^{2}φ_{⊥} is even and why Axioms O1–O4 "
+        "alone impose no low-energy EM lower bound on φ_{⊥}.",
+        COL_W,
+        size=14.1,
+        lh=20.4,
+        para_gap=8.0,
     )
 
-    c.footer(
-        "Luke Hutchison · github.com/lukehutch/gr-qc/tree/main/06_octonionic_reality",
-        "Editions: Full (103 pp.) · Medium (18 pp.) · PRL (4 pp.)  |  688 Python Checks · 751 Lean 4 Proofs (0 sorry)",
+    y = c.summary_strip(
+        COL_R,
+        y,
+        COL_W,
+        ["64 QND settings", "2.7–10.1×10^{6} shots", "`γ` ≪ 10^{−2}", "4 null controls"],
+        h=35.0,
+        size=13.8,
+    )
+
+    y = c.prose(
+        COL_R,
+        y - 2,
+        "**Falsifiers & open scope.** A control-passing nonzero `G`_{8} on 3-rail photonics, "
+        "trapped ions, NV spin-1 triplets, or transmons refutes all associative ℝ/ℂ/ℍ quantum "
+        "mechanics; a clean EM null sets sin φ_{⊥} ≤ 2.599√`U`_{α} (redirecting searches to "
+        "3-generation flavor/color). Storz's 2^{20}-trial Bell data exclude in-plane `E`_{6(−26)} "
+        "boosts for |λ| ≥ 0.00942; 3-outcome coarse-graining (5/16 vs. 1/2) tests D3. `Φ`_{vac}, "
+        "isotropy/D1–D4, an external `τ̂`-odd coupling, and 3-body Liouville entropy remain open.",
+        COL_W,
+        size=13.6,
+        lh=19.8,
+    )
+
+    c.page_footer(
+        "Standard qubit tests cannot see exceptional J_{3}(𝕆)_{+}; only a single-qutrit degree-8 Glennie witness resolves associativity from non-associativity.",
+        "Luke Hutchison  /  Paper VI: Octonionic Reality  /  github.com/lukehutch/gr-qc",
+        "Full 103 pp. · Medium 18 pp. · PRL 4 pp.  |  688 Python checks · 751 Lean 4 proofs (0 sorry)",
+        "6 / 6",
     )
     return c
 

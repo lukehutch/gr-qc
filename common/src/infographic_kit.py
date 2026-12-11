@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Shared 4:3 editorial SVG design kit for the six-paper gr-qc infographic series.
+"""Shared 4:3 Tufte / visual-proof SVG design kit for the six-paper gr-qc series.
 
-Design goals:
-- Strictly 4:3 aspect ratio (viewBox 0 0 1600 1200), pure SVG 1.1.
-- Zero <foreignObject>, zero <script>, zero SVG-2-only filters so GitHub's
-  strict SVG <img> CSP and Inkscape render identically.
-- Exact FreeType/Pillow text-width measurement on local Noto Sans / CMU Serif
-  fonts with cross-platform safety buffer so text never clips or overlaps.
-- Automatic XML well-formedness check inside SVGCanvas.save().
+Design principles:
+- Pure white monograph page (1600 x 1200, exact 4:3), generous margins, two-column
+  layout, zero PowerPoint chrome (no dark banners, drop shadows, pill badges, or
+  boxed cards around paragraphs).
+- Scholarly CMU Serif typography paired with spaced DejaVu Sans Mono kickers and
+  PLATE captions, hairline rules, and restrained two-ink scientific palettes.
+- Pure SVG 1.1 (zero <foreignObject>, zero <script>) for identical rendering in
+  GitHub's strict SVG <img> sandbox and Inkscape.
+- Exact FreeType/Pillow text measurement on local CMU Serif (regular/bold/italic)
+  and DejaVu Sans Mono fonts, plus automatic XML well-formedness verification.
 """
 
 from __future__ import annotations
@@ -27,48 +30,73 @@ except ImportError:  # pragma: no cover
 W = 1600
 H = 1200
 
-SANS_STACK = "'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, sans-serif"
+# Two-column book-spread geometry
+M_X = 72.0
+CONTENT_W = W - 2 * M_X  # 1456.0
+GUTTER = 64.0
+COL_W = (CONTENT_W - GUTTER) / 2.0  # 696.0
+COL_L = M_X  # 72.0
+COL_R = M_X + COL_W + GUTTER  # 832.0
+BODY_TOP = 198.0
+FOOTER_RULE_Y = 1096.0
+
 SERIF_STACK = "'CMU Serif', 'STIX Two Text', 'Noto Sans Math', 'DejaVu Serif', Georgia, serif"
 MONO_STACK = "'DejaVu Sans Mono', 'Liberation Mono', monospace"
+SANS_STACK = "'Noto Sans', 'Liberation Sans', Arial, sans-serif"
 
 _FONT_PATHS = {
-    ("sans", False): "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
-    ("sans", True): "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
-    ("serif", False): "/home/luke/.local/share/fonts/cmunrm.otf",
-    ("serif", True): "/home/luke/.local/share/fonts/cmunbx.otf",
-    ("mono", False): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf",
-    ("mono", True): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono-Bold.ttf",
+    ("serif", False, False): "/home/luke/.local/share/fonts/cmunrm.otf",
+    ("serif", True, False): "/home/luke/.local/share/fonts/cmunbx.otf",
+    ("serif", False, True): "/home/luke/.local/share/fonts/cmunti.otf",
+    ("serif", True, True): "/home/luke/.local/share/fonts/cmunbi.otf",
+    ("mono", False, False): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf",
+    ("mono", True, False): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono-Bold.ttf",
+    ("mono", False, True): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf",
+    ("mono", True, True): "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono-Bold.ttf",
+    ("sans", False, False): "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+    ("sans", True, False): "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
+    ("sans", False, True): "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+    ("sans", True, True): "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
 }
-_FONT_CACHE: dict[tuple[str, bool, int], object] = {}
+_FONT_CACHE: dict[tuple[str, bool, bool, int], object] = {}
 
 
-def _get_font(family: str, bold: bool, size: float):
+def _get_font(family: str, bold: bool, italic: bool, size: float):
     if ImageFont is None:
         return None
-    key = (family, bold, max(6, int(round(size))))
+    key = (family, bold, italic, max(6, int(round(size))))
     if key not in _FONT_CACHE:
-        p = _FONT_PATHS.get((family, bold))
+        p = _FONT_PATHS.get((family, bold, italic))
         if p and Path(p).exists():
-            _FONT_CACHE[key] = ImageFont.truetype(p, key[2])
+            _FONT_CACHE[key] = ImageFont.truetype(p, key[3])
         else:
             _FONT_CACHE[key] = None
     return _FONT_CACHE[key]
 
 
-def measure_text(text: str, size: float, *, family: str = "sans", bold: bool = False) -> float:
-    """Measure pixel width of plain text with a 6% cross-platform safety buffer."""
-    fnt = _get_font(family, bold, size)
+def measure_text(
+    text: str,
+    size: float,
+    *,
+    family: str = "serif",
+    bold: bool = False,
+    italic: bool = False,
+    letter_spacing: float = 0.0,
+) -> float:
+    """Measure pixel width of plain text with a small cross-platform safety margin."""
+    fnt = _get_font(family, bold, italic, size)
+    extra = max(0, len(text) - 1) * letter_spacing
     if fnt is not None:
-        return float(fnt.getlength(text)) * 1.06
-    factor = 0.56 if family == "sans" else (0.52 if family == "serif" else 0.61)
+        return float(fnt.getlength(text)) * 1.045 + extra
+    factor = 0.49 if family == "serif" else (0.60 if family == "mono" else 0.54)
     if bold:
-        factor *= 1.07
-    return len(text) * size * factor
+        factor *= 1.06
+    return len(text) * size * factor + extra
 
 
 def strip_markup(text: str) -> str:
-    """Strip inline **bold**, _{sub}, ^{sup} markup for width estimation."""
-    s = text.replace("**", "")
+    """Strip inline **bold**, `italic`, _{sub}, ^{sup} markup for width estimation."""
+    s = text.replace("**", "").replace("`", "")
     out: list[str] = []
     i = 0
     while i < len(s):
@@ -83,21 +111,31 @@ def strip_markup(text: str) -> str:
     return "".join(out)
 
 
-def _render_sub_sup(segment: str, base_size: float, *, bold: bool = False) -> str:
-    """Render _{sub} and ^{sup} runs inside a plain or bold segment."""
+def _render_sub_sup(
+    segment: str,
+    base_size: float,
+    *,
+    bold: bool = False,
+    italic: bool = False,
+) -> str:
+    """Render _{sub} and ^{sup} inside a plain, bold, or italic segment."""
     out: list[str] = []
     i = 0
     n = len(segment)
     sub_sz = f"{base_size * 0.72:.1f}"
-    fw_attr = ' font-weight="700"' if bold else ""
+    attrs = ""
+    if bold:
+        attrs += ' font-weight="700"'
+    if italic:
+        attrs += ' font-style="italic"'
     while i < n:
         if segment[i : i + 2] == "_{":
             j = segment.find("}", i + 2)
             if j != -1:
                 content = escape(segment[i + 2 : j])
                 out.append(
-                    f'<tspan{fw_attr} dy="{base_size*0.24:.1f}" font-size="{sub_sz}">{content}</tspan>'
-                    f'<tspan{fw_attr} dy="{-base_size*0.24:.1f}" font-size="{base_size:.1f}">&#8203;</tspan>'
+                    f'<tspan{attrs} dy="{base_size*0.24:.1f}" font-size="{sub_sz}">{content}</tspan>'
+                    f'<tspan{attrs} dy="{-base_size*0.24:.1f}" font-size="{base_size:.1f}">&#8203;</tspan>'
                 )
                 i = j + 1
                 continue
@@ -106,8 +144,8 @@ def _render_sub_sup(segment: str, base_size: float, *, bold: bool = False) -> st
             if j != -1:
                 content = escape(segment[i + 2 : j])
                 out.append(
-                    f'<tspan{fw_attr} dy="{-base_size*0.32:.1f}" font-size="{sub_sz}">{content}</tspan>'
-                    f'<tspan{fw_attr} dy="{base_size*0.32:.1f}" font-size="{base_size:.1f}">&#8203;</tspan>'
+                    f'<tspan{attrs} dy="{-base_size*0.32:.1f}" font-size="{sub_sz}">{content}</tspan>'
+                    f'<tspan{attrs} dy="{base_size*0.32:.1f}" font-size="{base_size:.1f}">&#8203;</tspan>'
                 )
                 i = j + 1
                 continue
@@ -122,74 +160,82 @@ def _render_sub_sup(segment: str, base_size: float, *, bold: bool = False) -> st
         else:
             chunk = escape(segment[i:next_pos])
             i = next_pos
-        if bold:
-            out.append(f'<tspan font-weight="700">{chunk}</tspan>')
+        if attrs:
+            out.append(f"<tspan{attrs}>{chunk}</tspan>")
         else:
             out.append(chunk)
     return "".join(out)
 
 
-def rich_tspans(text: str, base_size: float) -> str:
-    """Convert **bold**, _{sub}, ^{sup} (including sub/sup inside bold!) into SVG tspans."""
-    out: list[str] = []
+def _parse_style_runs(text: str) -> list[tuple[str, bool, bool]]:
+    """Split text into (segment, is_bold, is_italic) runs for **bold** and `italic`."""
+    runs: list[tuple[str, bool, bool]] = []
     i = 0
     n = len(text)
     while i < n:
-        p = text.find("**", i)
-        if p == -1:
-            out.append(_render_sub_sup(text[i:], base_size, bold=False))
+        p_b = text.find("**", i)
+        p_i = text.find("`", i)
+        candidates = [(p, "b") for p in (p_b,) if p != -1] + [(p, "i") for p in (p_i,) if p != -1]
+        if not candidates:
+            runs.append((text[i:], False, False))
             break
+        p, kind = min(candidates, key=lambda x: x[0])
         if p > i:
-            out.append(_render_sub_sup(text[i:p], base_size, bold=False))
-        q = text.find("**", p + 2)
-        if q == -1:
-            out.append(_render_sub_sup(text[p + 2 :], base_size, bold=True))
-            break
-        out.append(_render_sub_sup(text[p + 2 : q], base_size, bold=True))
-        i = q + 2
+            runs.append((text[i:p], False, False))
+        if kind == "b":
+            q = text.find("**", p + 2)
+            if q == -1:
+                runs.append((text[p + 2 :], True, False))
+                break
+            runs.append((text[p + 2 : q], True, False))
+            i = q + 2
+        else:
+            q = text.find("`", p + 1)
+            if q == -1:
+                runs.append((text[p + 1 :], False, True))
+                break
+            runs.append((text[p + 1 : q], False, True))
+            i = q + 1
+    return runs
+
+
+def rich_tspans(text: str, base_size: float) -> str:
+    """Convert **bold**, `italic`, _{sub}, ^{sup} into safe SVG <tspan> markup."""
+    out: list[str] = []
+    for seg, is_b, is_i in _parse_style_runs(text):
+        if seg:
+            out.append(_render_sub_sup(seg, base_size, bold=is_b, italic=is_i))
     return "".join(out)
 
 
-def _tokenize_bold_words(text: str) -> list[tuple[str, bool]]:
-    """Split text into (word, is_bold) pairs cleanly even when ** spans multiple words."""
-    # Parse into alternating plain/bold chunks first
-    chunks: list[tuple[str, bool]] = []
-    i = 0
-    n = len(text)
-    while i < n:
-        p = text.find("**", i)
-        if p == -1:
-            chunks.append((text[i:], False))
-            break
-        if p > i:
-            chunks.append((text[i:p], False))
-        q = text.find("**", p + 2)
-        if q == -1:
-            chunks.append((text[p + 2 :], True))
-            break
-        chunks.append((text[p + 2 : q], True))
-        i = q + 2
-
-    # Split chunks on whitespace while gluing punctuation attached across a bold boundary
-    # e.g., "**bold**:" stays one atomic word!
-    words: list[tuple[str, bool]] = []
-    # Build raw pieces separated by spaces
-    cur_pieces: list[tuple[str, bool]] = []
+def _tokenize_rich_words(text: str) -> list[tuple[str, bool, bool]]:
+    """Split rich text into whitespace-separated tokens while keeping glued punctuation intact."""
+    runs = _parse_style_runs(text)
+    words: list[tuple[str, bool, bool]] = []
+    cur_pieces: list[tuple[str, bool, bool]] = []
 
     def flush():
         if not cur_pieces:
             return
-        # Re-encode as inline rich string for this single whitespace-free token
-        parts = []
-        for seg, is_b in cur_pieces:
+        parts: list[str] = []
+        any_b = False
+        any_i = False
+        for seg, is_b, is_i in cur_pieces:
             if not seg:
                 continue
-            parts.append(f"**{seg}**" if is_b else seg)
+            any_b = any_b or is_b
+            any_i = any_i or is_i
+            if is_b:
+                parts.append(f"**{seg}**")
+            elif is_i:
+                parts.append(f"`{seg}`")
+            else:
+                parts.append(seg)
         if parts:
-            words.append(("".join(parts), any(b for _, b in cur_pieces)))
+            words.append(("".join(parts), any_b, any_i))
         cur_pieces.clear()
 
-    for seg, is_b in chunks:
+    for seg, is_b, is_i in runs:
         if not seg:
             continue
         sub = seg.split(" ")
@@ -197,17 +243,18 @@ def _tokenize_bold_words(text: str) -> list[tuple[str, bool]]:
             if idx > 0:
                 flush()
             if piece:
-                cur_pieces.append((piece, is_b))
+                cur_pieces.append((piece, is_b, is_i))
     flush()
     return words
 
 
-def _merge_adjacent_bold(line_tokens: list[str]) -> str:
-    """Join tokens with single spaces and coalesce adjacent **a** **b** into **a b**
-    so Inkscape/Pango never collapses inter-tspan spaces."""
+def _merge_adjacent_runs(line_tokens: list[str]) -> str:
+    """Coalesce adjacent **a** **b** or `a` `b` runs so Pango/Inkscape never drops spaces."""
     joined = " ".join(line_tokens)
     while "** **" in joined:
         joined = joined.replace("** **", " ")
+    while "` `" in joined:
+        joined = joined.replace("` `", " ")
     return joined
 
 
@@ -216,108 +263,90 @@ def wrap_rich(
     max_width: float,
     size: float,
     *,
-    family: str = "sans",
+    family: str = "serif",
     bold: bool = False,
+    italic: bool = False,
 ) -> list[str]:
-    """Word-wrap text containing **bold** / _{sub} / ^{sup} strictly inside max_width."""
-    tok_pairs = _tokenize_bold_words(text)
-    if not tok_pairs:
+    """Word-wrap rich text strictly inside max_width."""
+    toks = _tokenize_rich_words(text)
+    if not toks:
         return []
     lines: list[str] = []
-    cur: list[str] = [tok_pairs[0][0]]
-    cur_has_bold = tok_pairs[0][1]
-    for tok, is_b in tok_pairs[1:]:
-        cand_list = cur + [tok]
-        cand_str = _merge_adjacent_bold(cand_list)
+    cur: list[str] = [toks[0][0]]
+    cur_b = toks[0][1]
+    cur_i = toks[0][2]
+    for tok, is_b, is_i in toks[1:]:
+        cand = _merge_adjacent_runs(cur + [tok])
         w = measure_text(
-            strip_markup(cand_str),
+            strip_markup(cand),
             size,
             family=family,
-            bold=(bold or cur_has_bold or is_b),
+            bold=(bold or cur_b or is_b),
+            italic=(italic or cur_i or is_i),
         )
         if w <= max_width:
             cur.append(tok)
-            cur_has_bold = cur_has_bold or is_b
+            cur_b = cur_b or is_b
+            cur_i = cur_i or is_i
         else:
-            lines.append(_merge_adjacent_bold(cur))
+            lines.append(_merge_adjacent_runs(cur))
             cur = [tok]
-            cur_has_bold = is_b
-    lines.append(_merge_adjacent_bold(cur))
+            cur_b = is_b
+            cur_i = is_i
+    lines.append(_merge_adjacent_runs(cur))
     return lines
 
 
 @dataclass(frozen=True)
-class Theme:
+class EditorialTheme:
     name: str
-    primary: str
-    primary_soft: str
-    primary_mid: str
-    secondary: str
-    secondary_soft: str
-    highlight: str
-    highlight_soft: str
-    dark: str = "#0F1D36"
-    dark_mid: str = "#1B3156"
-    ink: str = "#111827"
+    accent: str        # Primary scholarly ink (headings, rules, primary curves)
+    contrast: str      # Secondary contrast ink (marked vertices, falsifiers, reference curves)
+    tint: str          # Quiet borderless strip / soft plot highlight fill
+    accent_mid: str    # Lighter structural strokes (dashed iso-lines, thin edges)
+    ink: str = "#1A2028"
     muted: str = "#475569"
-    subtle: str = "#64748B"
-    bg: str = "#F7F9FC"
-    card: str = "#FFFFFF"
-    border: str = "#D6DFEA"
-    danger: str = "#BE123C"
-    danger_soft: str = "#FFF1F2"
-    ok: str = "#047857"
-    ok_soft: str = "#ECFDF5"
+    subtle: str = "#6B7685"
+    rule: str = "#D7DFE8"
+    bg: str = "#FFFFFF"
 
 
 THEMES = {
-    "cobalt": Theme(
-        name="cobalt",
-        primary="#1D4ED8",
-        primary_soft="#EFF6FF",
-        primary_mid="#93C5FD",
-        secondary="#0284C7",
-        secondary_soft="#E0F2FE",
-        highlight="#B45309",
-        highlight_soft="#FFFBEB",
+    "slate": EditorialTheme(
+        name="slate",
+        accent="#1B4D6B",
+        contrast="#A63D24",
+        tint="#EDF3F8",
+        accent_mid="#6B93AD",
     ),
-    "teal": Theme(
+    "teal": EditorialTheme(
         name="teal",
-        primary="#0F766E",
-        primary_soft="#F0FDFA",
-        primary_mid="#5EEAD4",
-        secondary="#0369A1",
-        secondary_soft="#E0F2FE",
-        highlight="#C2410C",
-        highlight_soft="#FFF7ED",
+        accent="#13645D",
+        contrast="#A64B23",
+        tint="#EAF4F2",
+        accent_mid="#67A49E",
     ),
-    "amber": Theme(
-        name="amber",
-        primary="#B45309",
-        primary_soft="#FFFBEB",
-        primary_mid="#FCD34D",
-        secondary="#1D4ED8",
-        secondary_soft="#EFF6FF",
-        highlight="#BE123C",
-        highlight_soft="#FFF1F2",
+    "bronze": EditorialTheme(
+        name="bronze",
+        accent="#7A4B1A",
+        contrast="#1D4F7A",
+        tint="#F6F1EA",
+        accent_mid="#B58E63",
     ),
-    "violet": Theme(
-        name="violet",
-        primary="#5B21B6",
-        primary_soft="#F5F3FF",
-        primary_mid="#C4B5FD",
-        secondary="#0F766E",
-        secondary_soft="#F0FDFA",
-        highlight="#BE185D",
-        highlight_soft="#FDF2F8",
+    "indigo": EditorialTheme(
+        name="indigo",
+        accent="#363078",
+        contrast="#A63D24",
+        tint="#F0EFF8",
+        accent_mid="#7F7BB3",
     ),
 }
 
 
-class SVGCanvas:
-    """High-precision SVG 1.1 builder for 1600x1200 scientific infographics."""
+class EditorialCanvas:
+    """Tufte / LaTeX visual-proof SVG 1.1 builder (1600 x 1200, 4:3)."""
 
-    def __init__(self, theme: Theme, title: str):
+    def __init__(self, theme: EditorialTheme, title: str):
         self.theme = theme
         self.title = title
         self.defs: list[str] = []
@@ -328,47 +357,18 @@ class SVGCanvas:
         t = self.theme
         self.defs.append(
             f"""
-    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t.dark}"/>
-      <stop offset="65%" stop-color="{t.dark_mid}"/>
-      <stop offset="100%" stop-color="{t.primary}"/>
-    </linearGradient>
-    <linearGradient id="eqGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t.primary_soft}"/>
-      <stop offset="100%" stop-color="#FFFFFF"/>
-    </linearGradient>
-    <filter id="cardShadow" x="-3%" y="-3%" width="106%" height="108%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
-      <feOffset in="blur" dx="0" dy="2" result="offsetBlur"/>
-      <feComponentTransfer in="offsetBlur" result="softShadow">
-        <feFuncA type="linear" slope="0.08"/>
-      </feComponentTransfer>
-      <feMerge>
-        <feMergeNode in="softShadow"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <marker id="arrowPrimary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.primary}"/>
+    <marker id="arrAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="{t.accent}"/>
     </marker>
-    <marker id="arrowSecondary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.secondary}"/>
+    <marker id="arrContrast" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="{t.contrast}"/>
     </marker>
-    <marker id="arrowHighlight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.highlight}"/>
+    <marker id="arrInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="{t.ink}"/>
     </marker>
-    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.muted}"/>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="{t.subtle}"/>
     </marker>
-    <marker id="arrowDanger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.danger}"/>
-    </marker>
-    <marker id="arrowOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="{t.ok}"/>
-    </marker>
-    <pattern id="subtleGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E8EEF6" stroke-width="0.7"/>
-    </pattern>
 """
         )
 
@@ -384,131 +384,74 @@ class SVGCanvas:
         y: float,
         content: str,
         *,
-        size: float = 12.0,
+        size: float = 14.5,
         color: str | None = None,
-        family: str = "sans",
+        family: str = "serif",
         weight: str | int = "400",
+        italic: bool = False,
         anchor: str = "start",
         letter_spacing: float = 0.0,
         rotate: float = 0.0,
     ) -> None:
-        """Render a single rich SVG <text> element with safe XML escaping & sub/sup."""
         col = color or self.theme.ink
-        ff = SANS_STACK if family == "sans" else (SERIF_STACK if family == "serif" else MONO_STACK)
+        ff = SERIF_STACK if family == "serif" else (MONO_STACK if family == "mono" else SANS_STACK)
         ls = f' letter-spacing="{letter_spacing}"' if letter_spacing else ""
+        fs = ' font-style="italic"' if italic else ""
         tr = f' transform="rotate({rotate:.1f} {x:.1f} {y:.1f})"' if rotate else ""
         self.add(
-            f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" xml:space="preserve" font-family="{ff}" '
-            f'font-size="{size:.1f}" font-weight="{weight}" fill="{col}"{ls}{tr}>'
+            f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" xml:space="preserve" '
+            f'font-family="{ff}" font-size="{size:.1f}" font-weight="{weight}"{fs} fill="{col}"{ls}{tr}>'
             f'{rich_tspans(content, size)}</text>'
         )
 
-    def background(self) -> None:
+    def rule(
+        self,
+        x1: float,
+        y: float,
+        x2: float,
+        *,
+        color: str | None = None,
+        width: float = 1.0,
+        dashed: bool = False,
+    ) -> None:
+        col = color or self.theme.rule
+        da = ' stroke-dasharray="4,3"' if dashed else ""
+        self.add(f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="{width}"{da}/>')
+
+    def page_header(self, kicker: str, title: str, subtitle: str) -> None:
+        """Pure white monograph header with mono kicker, serif title, subtitle, and thin rule."""
         t = self.theme
         self.add(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{t.bg}"/>')
-        self.add(f'<rect x="0" y="136" width="{W}" height="{H-136}" fill="url(#subtleGrid)" opacity="0.45"/>')
-        self.add(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" fill="none" stroke="{t.border}" stroke-width="1"/>')
+        self.text(M_X, 66, kicker, size=12.5, color=t.accent, family="mono", weight=400, letter_spacing=1.3)
+        self.text(M_X, 114, title, size=34.5, color=t.ink, family="serif", weight=700)
+        self.text(M_X, 147, subtitle, size=15.8, color=t.muted, family="serif", weight=400)
+        self.rule(M_X, 168, W - M_X, color=t.accent, width=1.2)
 
-    def header(
-        self,
-        paper_badge: str,
-        title: str,
-        subtitle: str,
-        stats: Sequence[tuple[str, str]],
-    ) -> None:
-        """Draw unified top header band (y = 0..136)."""
+    def section_head(self, x: float, y: float, w: float, title: str, tag: str = "") -> float:
+        """Clean editorial section heading with optional right-aligned italic status tag."""
         t = self.theme
-        self.add(f'<rect x="0" y="0" width="{W}" height="136" fill="url(#hdrGrad)"/>')
-        self.add(f'<rect x="0" y="132" width="{W}" height="4" fill="{t.primary_mid}"/>')
+        self.text(x, y, title, size=19.2, color=t.accent, family="serif", weight=700)
+        if tag:
+            self.text(x + w, y, tag, size=13.4, color=t.subtle, family="serif", italic=True, anchor="end")
+        return y + 27.0
 
-        self.add(
-            '<g opacity="0.09" fill="none" stroke="#FFFFFF" stroke-width="1.5">'
-            '<circle cx="1540" cy="68" r="92"/>'
-            '<circle cx="1540" cy="68" r="140"/>'
-            '<circle cx="1540" cy="68" r="188"/>'
-            '</g>'
-        )
-
-        bw = max(180.0, measure_text(paper_badge, 12.0, bold=True) + 32)
-        self.add(f'<rect x="34" y="18" width="{bw:.1f}" height="24" rx="12" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>')
-        self.add(f'<circle cx="48" cy="30" r="4.2" fill="{t.primary_mid}"/>')
-        self.text(60, 34.5, paper_badge, size=12, color="#FFFFFF", weight=700, letter_spacing=0.8)
-
-        self.text(34, 80, title, size=31, color="#FFFFFF", weight=800)
-        self.text(34, 110, subtitle, size=15.3, color="#DCE7F7", weight=400)
-
-        rx = W - 34
-        for val, lbl in reversed(stats):
-            tw = max(measure_text(val, 16, bold=True), measure_text(lbl, 10.5)) + 26
-            tw = max(tw, 108.0)
-            rx -= tw
-            self.add(
-                f'<rect x="{rx:.1f}" y="22" width="{tw:.1f}" height="52" rx="8" '
-                f'fill="rgba(15,29,54,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>'
-            )
-            cx = rx + tw / 2
-            self.text(cx, 45, val, size=16, color="#FFFFFF", weight=800, anchor="middle")
-            self.text(cx, 63, lbl, size=10.5, color="#CBD5E1", weight=600, anchor="middle")
-            rx -= 10
-
-    def card(
-        self,
-        x: float,
-        y: float,
-        w: float,
-        h: float,
-        title: str = "",
-        *,
-        accent: str | None = None,
-        fill: str | None = None,
-        badge: str = "",
-        title_size: float = 15.0,
-    ) -> float:
-        t = self.theme
-        acc = accent or t.primary
-        bg = fill or t.card
-        self.add(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" '
-            f'fill="{bg}" stroke="{t.border}" stroke-width="1.2" filter="url(#cardShadow)"/>'
-        )
-        self.add(
-            f'<path d="M {x+10:.1f} {y:.1f} H {x+w-10:.1f} Q {x+w:.1f} {y:.1f} {x+w:.1f} {y+5:.1f} '
-            f'H {x:.1f} Q {x:.1f} {y:.1f} {x+10:.1f} {y:.1f} Z" fill="{acc}"/>'
-        )
-        if not title:
-            return y + 14
-        self.text(x + 18, y + 29, title, size=title_size, color=t.ink, weight=800)
-        if badge:
-            bw = measure_text(badge, 10.2, bold=True) + 20
-            bx = x + w - 16 - bw
-            self.add(
-                f'<rect x="{bx:.1f}" y="{y+13:.1f}" width="{bw:.1f}" height="20" rx="10" '
-                f'fill="{t.primary_soft}" stroke="{acc}" stroke-width="0.9"/>'
-            )
-            self.text(bx + bw / 2, y + 26.8, badge, size=10.2, color=acc, weight=700, anchor="middle")
-        self.add(
-            f'<line x1="{x+16:.1f}" y1="{y+39:.1f}" x2="{x+w-16:.1f}" y2="{y+39:.1f}" '
-            f'stroke="#E8EEF6" stroke-width="1"/>'
-        )
-        return y + 54
-
-    def text_block(
+    def prose(
         self,
         x: float,
         y: float,
         text: str,
-        max_width: float,
+        w: float,
         *,
-        size: float = 13.0,
-        line_height: float | None = None,
+        size: float = 15.1,
+        lh: float = 22.6,
         color: str | None = None,
-        family: str = "sans",
         bold: bool = False,
-        anchor: str = "start",
+        italic: bool = False,
+        para_gap: float = 11.0,
     ) -> float:
-        lh = line_height or (size * 1.38)
-        col = color or self.theme.muted
-        lines = wrap_rich(text, max_width, size, family=family, bold=bold)
+        """Render clean wrapped CMU Serif prose paragraph and return next baseline y."""
+        col = color or self.theme.ink
+        lines = wrap_rich(text, w, size, family="serif", bold=bold, italic=italic)
         cy = y
         for ln in lines:
             self.text(
@@ -517,174 +460,154 @@ class SVGCanvas:
                 ln,
                 size=size,
                 color=col,
-                family=family,
+                family="serif",
                 weight=("700" if bold else "400"),
-                anchor=anchor,
+                italic=italic,
             )
             cy += lh
-        return cy
+        return cy + para_gap
 
-    def bullets(
-        self,
-        x: float,
-        y: float,
-        items: Sequence[str],
-        max_width: float,
-        *,
-        size: float = 12.6,
-        line_height: float = 17.5,
-        gap: float = 6.0,
-        bullet_color: str | None = None,
-        text_color: str | None = None,
-    ) -> float:
-        bcol = bullet_color or self.theme.primary
-        tcol = text_color or self.theme.ink
-        cy = y
-        for item in items:
-            self.add(f'<circle cx="{x+4:.1f}" cy="{cy-4.2:.1f}" r="3.1" fill="{bcol}"/>')
-            cy = self.text_block(
-                x + 15,
-                cy,
-                item,
-                max_width - 15,
-                size=size,
-                line_height=line_height,
-                color=tcol,
-            )
-            cy += gap
-        return cy
-
-    def equation_box(
+    def display_eq(
         self,
         x: float,
         y: float,
         w: float,
-        h: float,
-        eq_text: str,
+        eq: str,
         *,
-        label: str = "",
-        eq_size: float = 20.0,
-        accent: str | None = None,
-        subtext: str = "",
-    ) -> None:
+        size: float = 17.5,
+        note: str = "",
+        pad_top: float = 6.0,
+        pad_bottom: float = 16.0,
+    ) -> float:
+        """Centered displayed equation on open white space (no border box)."""
         t = self.theme
-        acc = accent or t.primary
-        self.add(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8" '
-            f'fill="url(#eqGrad)" stroke="{acc}" stroke-width="1.4"/>'
-        )
-        self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="5" height="{h:.1f}" rx="2.5" fill="{acc}"/>')
-        if label:
-            self.text(x + 15, y + 18, label, size=10.2, color=acc, weight=800, letter_spacing=0.6)
-        eq_y = y + (h * 0.57 if not subtext else h * 0.50) + (4 if label else 2)
-        self.text(x + w / 2 + 2, eq_y, eq_text, size=eq_size, color=t.dark, family="serif", weight=700, anchor="middle")
-        if subtext:
-            self.text(x + w / 2 + 2, y + h - 11, subtext, size=11.2, color=t.muted, weight=500, anchor="middle")
+        ey = y + pad_top + size * 0.45
+        self.text(x + w / 2.0, ey, eq, size=size, color=t.ink, family="serif", weight=400, anchor="middle")
+        ny = ey + pad_bottom
+        if note:
+            self.text(x + w / 2.0, ey + 19.5, note, size=12.4, color=t.subtle, family="serif", italic=True, anchor="middle")
+            ny = ey + 36.0
+        return ny
 
-    def puzzle_and_breakthrough(
+    def plate_caption(self, x: float, y: float, w: float, num: int, caption: str) -> float:
+        """Hairline rule + mono PLATE NN + concise serif caption (directly echoing ref1)."""
+        t = self.theme
+        self.rule(x, y, x + w, color=t.rule, width=0.85)
+        tag = f"PLATE {num:02d}"
+        cy = y + 19.0
+        tag_w = measure_text(tag, 11.2, family="mono", letter_spacing=0.7) + 10.0
+        self.text(x, cy, tag, size=11.2, color=t.subtle, family="mono", letter_spacing=0.7)
+
+        # Wrap first line in remaining width, subsequent lines across full w
+        first_w = w - tag_w
+        toks = _tokenize_rich_words(caption)
+        if not toks:
+            return cy + 16.0
+
+        # Build first line
+        line1: list[str] = []
+        b1 = i1 = False
+        idx = 0
+        while idx < len(toks):
+            tok, tb, ti = toks[idx]
+            cand = _merge_adjacent_runs(line1 + [tok])
+            mw = measure_text(strip_markup(cand), 12.8, family="serif", bold=(b1 or tb), italic=(i1 or ti))
+            if mw <= first_w or not line1:
+                line1.append(tok)
+                b1 = b1 or tb
+                i1 = i1 or ti
+                idx += 1
+            else:
+                break
+        self.text(x + tag_w, cy, _merge_adjacent_runs(line1), size=12.8, color=t.muted, family="serif")
+        cy += 18.0
+
+        if idx < len(toks):
+            rest_toks = toks[idx:]
+            cur = [rest_toks[0][0]]
+            cb, ci = rest_toks[0][1], rest_toks[0][2]
+            for tok, tb, ti in rest_toks[1:]:
+                cand = _merge_adjacent_runs(cur + [tok])
+                mw = measure_text(strip_markup(cand), 12.8, family="serif", bold=(cb or tb), italic=(ci or ti))
+                if mw <= w:
+                    cur.append(tok)
+                    cb = cb or tb
+                    ci = ci or ti
+                else:
+                    self.text(x, cy, _merge_adjacent_runs(cur), size=12.8, color=t.muted, family="serif")
+                    cy += 18.0
+                    cur = [tok]
+                    cb, ci = tb, ti
+            self.text(x, cy, _merge_adjacent_runs(cur), size=12.8, color=t.muted, family="serif")
+            cy += 18.0
+        return cy + 10.0
+
+    def summary_strip(
         self,
-        puzzle_title: str,
-        puzzle_text: str,
-        breakthrough_title: str,
-        master_eq: str,
-        eq_subtext: str,
+        x: float,
+        y: float,
+        w: float,
+        items: Sequence[str],
         *,
-        eq_size: float = 20.5,
-        y: float = 150.0,
-        h: float = 114.0,
-    ) -> None:
+        h: float = 36.0,
+        size: float = 14.5,
+    ) -> float:
+        """Single quiet borderless pale-tint invariant strip (mirroring ref3)."""
         t = self.theme
-        gap = 18
-        lw = 740
-        rw = W - 68 - gap - lw
+        self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{t.tint}"/>')
+        n = len(items)
+        if n > 0:
+            step = w / n
+            for idx, it in enumerate(items):
+                cx = x + step * (idx + 0.5)
+                self.text(cx, y + h * 0.64, it, size=size, color=t.ink, family="serif", weight=700, anchor="middle")
+        return y + h + 16.0
 
-        self.add(
-            f'<rect x="34" y="{y:.1f}" width="{lw}" height="{h:.1f}" rx="10" '
-            f'fill="#FFFFFF" stroke="{t.border}" stroke-width="1.2" filter="url(#cardShadow)"/>'
-        )
-        self.add(f'<rect x="34" y="{y:.1f}" width="6" height="{h:.1f}" rx="3" fill="{t.highlight}"/>')
-        self.text(54, y + 23, puzzle_title.upper(), size=11.5, color=t.highlight, weight=800, letter_spacing=0.7)
-        self.text_block(54, y + 43, puzzle_text, lw - 34, size=12.8, line_height=17.8, color=t.ink)
-
-        rx = 34 + lw + gap
-        self.equation_box(
-            rx,
-            y,
-            rw,
-            h,
-            master_eq,
-            label=breakthrough_title.upper(),
-            eq_size=eq_size,
-            accent=t.primary,
-            subtext=eq_subtext,
-        )
-
-    def bottom_falsifiers(
+    def booktabs_table(
         self,
-        tests: Sequence[tuple[str, str, str]],
-        open_boundary: str,
+        x: float,
+        y: float,
+        w: float,
+        headers: Sequence[str],
+        rows: Sequence[Sequence[str]],
+        col_fracs: Sequence[float],
         *,
-        y: float = 978.0,
-        h: float = 176.0,
-    ) -> None:
+        row_h: float = 24.5,
+        font_size: float = 12.6,
+        accent_col: int | None = None,
+    ) -> float:
+        """Minimalist LaTeX booktabs table (top, mid, bottom rules; zero vertical lines)."""
         t = self.theme
-        self.add(
-            f'<rect x="34" y="{y:.1f}" width="{W-68}" height="{h:.1f}" rx="10" '
-            f'fill="#FFFFFF" stroke="{t.border}" stroke-width="1.2" filter="url(#cardShadow)"/>'
-        )
-        self.add(
-            f'<path d="M 44 {y:.1f} H {W-44} Q {W-34} {y:.1f} {W-34} {y+5:.1f} '
-            f'H 34 Q 34 {y:.1f} 44 {y:.1f} Z" fill="{t.dark}"/>'
-        )
-        self.text(
-            52,
-            y + 27,
-            "WHY IT MATTERS: CONCRETE EXPERIMENTAL & OBSERVATIONAL FALSIFIERS",
-            size=13.5,
-            color=t.dark,
-            weight=800,
-            letter_spacing=0.6,
-        )
-        btxt = "DIRECTLY TESTABLE · TRANSPARENT SCOPE"
-        bw = measure_text(btxt, 10.0, bold=True) + 22
-        bx = W - 50 - bw
-        self.add(
-            f'<rect x="{bx:.1f}" y="{y+11:.1f}" width="{bw:.1f}" height="21" rx="10.5" '
-            f'fill="{t.ok_soft}" stroke="{t.ok}" stroke-width="0.9"/>'
-        )
-        self.text(bx + bw / 2, y + 25, btxt, size=10.0, color=t.ok, weight=700, anchor="middle")
+        xs = [x]
+        for f in col_fracs[:-1]:
+            xs.append(xs[-1] + f * w)
 
-        n = len(tests)
-        gap = 14
-        inner_w = (W - 68) - 32
-        cw = (inner_w - gap * (n - 1)) / n
-        cy = y + 40
-        ch = 92
-        colors = [t.primary, t.secondary, t.highlight]
-        softs = [t.primary_soft, t.secondary_soft, t.highlight_soft]
-        for idx, (tag, headline, detail) in enumerate(tests):
-            cx = 50 + idx * (cw + gap)
-            col = colors[idx % len(colors)]
-            sft = softs[idx % len(softs)]
-            self.add(
-                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="7" '
-                f'fill="{sft}" stroke="{col}" stroke-opacity="0.35" stroke-width="1"/>'
-            )
-            self.text(cx + 12, cy + 19, tag.upper(), size=10.2, color=col, weight=800, letter_spacing=0.5)
-            self.text(cx + 12, cy + 37, headline, size=12.8, color=t.ink, weight=800)
-            self.text_block(cx + 12, cy + 55, detail, cw - 24, size=11.4, line_height=15.5, color=t.muted)
+        self.rule(x, y, x + w, color=t.ink, width=1.1)
+        hy = y + 17.5
+        for cx, htxt in zip(xs, headers):
+            self.text(cx + 2, hy, htxt, size=font_size - 0.3, color=t.accent, family="serif", weight=700)
+        self.rule(x, y + 24.0, x + w, color=t.rule, width=0.9)
 
-        oy = y + 141
-        self.add(
-            f'<rect x="50" y="{oy:.1f}" width="{inner_w:.1f}" height="25" rx="5" '
-            f'fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>'
-        )
-        self.text(62, oy + 16.5, "**Declared Open Boundaries:** " + open_boundary, size=11.0, color=t.muted)
+        ry = y + 41.5
+        for r_idx, row in enumerate(rows):
+            for c_idx, (cx, cell) in enumerate(zip(xs, row)):
+                col = t.accent if (accent_col is not None and c_idx == accent_col) else (t.ink if c_idx == 0 else t.muted)
+                wt = 700 if c_idx == 0 else 400
+                self.text(cx + 2, ry, cell, size=font_size, color=col, family="serif", weight=wt)
+            ry += row_h
 
-    def footer(self, left_text: str, right_text: str) -> None:
+        bot_y = ry - row_h + 8.5
+        self.rule(x, bot_y, x + w, color=t.ink, width=1.1)
+        return bot_y + 18.0
+
+    def page_footer(self, thesis: str, left_colophon: str, right_meta: str, page_str: str) -> None:
+        """Thin hairline, centered italic thesis sentence, and quiet colophon line."""
         t = self.theme
-        self.text(36, 1181, left_text, size=11.2, color=t.subtle, weight=600)
-        self.text(W - 36, 1181, right_text, size=11.2, color=t.subtle, weight=600, anchor="end")
+        self.rule(M_X, FOOTER_RULE_Y, W - M_X, color=t.rule, width=0.9)
+        self.text(W / 2.0, FOOTER_RULE_Y + 30.0, thesis, size=14.6, color=t.ink, family="serif", italic=True, anchor="middle")
+        self.text(M_X, 1166.0, left_colophon, size=12.4, color=t.subtle, family="serif")
+        self.text(W - M_X - 58.0, 1166.0, right_meta, size=12.2, color=t.subtle, family="serif", anchor="end")
+        self.text(W - M_X, 1166.0, page_str, size=12.6, color=t.subtle, family="serif", anchor="end")
 
     def polyline_path(self, pts: Sequence[tuple[float, float]]) -> str:
         return " ".join(f"{'M' if i == 0 else 'L'} {x:.2f} {y:.2f}" for i, (x, y) in enumerate(pts))
@@ -701,8 +624,15 @@ class SVGCanvas:
             f'  {body_str}\n'
             f'</svg>\n'
         )
-        # Strict XML well-formedness check before writing!
-        ET.fromstring(svg)
+        root = ET.fromstring(svg)
+        # Strict automated audit: ensure zero unparsed inline markup tokens leak into rendered text!
+        for el in root.iter():
+            for txt in (el.text, el.tail):
+                if not txt:
+                    continue
+                for bad in ("_{", "^{", "**", "`"):
+                    if bad in txt:
+                        raise ValueError(f"Unparsed inline markup token {bad!r} leaked into SVG text: {txt!r}")
         return svg
 
     def save(self, path: Path) -> None:

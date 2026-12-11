@@ -38,7 +38,7 @@
 ## Visual Summary
 
 <p align="center">
-  <a href="particle_theory_infographic.svg"><img src="particle_theory_infographic.svg" alt="Paper V Infographic — Quaternionic–Octonionic Particle Theory" width="100%"></a>
+  <a href="particle_theory_infographic.svg" target="_blank"><img src="particle_theory_infographic.svg" alt="Paper V Infographic — Quaternionic–Octonionic Particle Theory" width="100%"></a>
 </p>
 
 *Vector 4:3 SVG infographic generated reproducibly by [`src/generate_infographic.py`](src/generate_infographic.py) (shared design kit: [`../common/src/infographic_kit.py`](../common/src/infographic_kit.py)). Click the image to open full-resolution SVG.*

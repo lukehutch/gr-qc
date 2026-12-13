@@ -6,15 +6,15 @@
 
 | Dimension | Scope |
 | :--- | :--- |
-| **Editions** | Full Reference (103 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/octonionic_reality_check.py`](verification/octonionic_reality_check.py)** — **`688 / 688`** pure-stdlib passing checks across 101 strictly ordered blocks (`82` exact numbered `eq:*` + `19` `chk:*`) with negative-control mutants & Storz Bell raw-count reanalysis ([reproduction guide](verification/README.md)) |
+| **Editions** | Full Reference (104 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
+| **Python Verification** | **[`verification/octonionic_reality_check.py`](verification/octonionic_reality_check.py)** — **`715 / 715`** pure-stdlib passing checks across 101 strictly ordered blocks (`82` exact numbered `eq:*` + `19` `chk:*`) with negative-control mutants & Storz Bell raw-count reanalysis ([reproduction guide](verification/README.md)) |
 | **Lean 4 Formalization** | **[`lean/`](lean/)** (`OctonionicReality`: 4 leaf modules, `5,002` leaf lines, **98** public theorems/lemmas + **49** private lemmas = **147** source proofs) + shared **[`../common/lean/`](../common/lean/)** (`PhysicsCommon`), **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** (`DynamicalFields`), & **[`../05_particle_theory/lean/`](../05_particle_theory/lean/)** (`ParticleTheory`) — sorry-free, standard axioms only |
 | **Bibliography** | [`references-octonionic-reality.bib`](references-octonionic-reality.bib) (self-contained, 128 verified citations audited in [`verification/bib.md`](verification/bib.md)) |
 
 <table width="90%">
   <thead>
     <tr>
-      <th width="33%" align="center">Full Paper (103 pp.)</th>
+      <th width="33%" align="center">Full Paper (104 pp.)</th>
       <th width="33%" align="center">Medium Paper (18 pp.)</th>
       <th width="33%" align="center">4-Page PRL Summary</th>
     </tr>
@@ -70,7 +70,7 @@ The paper shows why continuous unitary time and quantum computation live strictl
 
 ## Falsifiable hypotheses and proposed lab tests
 
-- **64-setting single-qutrit Glennie $`G_8`$ witness:** Vanishes identically in every associative Hilbert space ($`\mathbb{R}, \mathbb{C}, \mathbb{H}`$) of any dimension—including ideal sequential Lüders measurement disturbance—while attaining $`\mathcal{Q}_{\mathrm{GL}}^{\mathrm{op}} = \frac{1408}{15625}\sin^2\phi_\perp`$ (global maximum $`4/27`$; polarized binary-projector witness $`-704/15625`$) in $`J_3(\mathbb{O})_+`$ ($`2.7\text{--}10.1\times 10^6`$ shots, rank-2 dephasing $`\gamma \ll 10^{-2}`$, four internal calibration controls; testable on 3-rail photonics, trapped ions, NV spin-1 triplets, or transmons). A control-passing nonzero signal falsifies all associative quantum mechanics simultaneously; a clean electromagnetic null bounds accessible mixing ($`\sin\phi_\perp \le 2.599\sqrt{U_\alpha}`$) and directs searches toward three-generation flavor or color qutrits.
+- **64-setting single-qutrit Glennie $`G_8`$ witness:** Vanishes identically in every associative Hilbert space ($`\mathbb{R}, \mathbb{C}, \mathbb{H}`$) of any dimension—including ideal sequential Lüders measurement disturbance—while attaining $`\mathcal{Q}_{\mathrm{GL}}^{\mathrm{op}} = \frac{1408}{15625}\sin^2\phi_\perp`$ (global maximum $`4/27`$; polarized binary-projector witness $`-704/15625`$) in $`J_3(\mathbb{O})_+`$ ($`2.7\text{--}10.1\times 10^6`$ shots, rank-2 dephasing $`\gamma \lesssim 10^{-3}`$ on generic axes calibrated by independent tomography, order-odd per-setting TV drift $`\delta_\mathrm{TV} \ll 4.2\times 10^{-4}`$ at $`216\times`$ amplification, four internal calibration controls; testable on 3-rail photonics, trapped ions, NV spin-1 triplets, or transmons). A control-passing nonzero signal falsifies all associative quantum mechanics simultaneously; a clean electromagnetic null bounds accessible mixing ($`\sin\phi_\perp \le 2.599\sqrt{U_\alpha}`$) and directs searches toward three-generation flavor or color qutrits.
 - **Nonlinear $`E_{6(-26)}`$ boosts & detector calibration (D3):** Direct reanalysis of Storz et al.'s $`2^{20}`$-trial Bell data excludes ideal in-plane nonlinear $`E_{6(-26)}`$ boosts across $`|\lambda| \ge 0.00942`$, while an independent three-outcome coarse-graining test ($`5/16`$ vs. $`1/2`$) directly probes the operational additivity assumption D3.
 
 ---
@@ -81,7 +81,7 @@ Every one of the 82 numbered equations and 19 derived verification blocks in [`o
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/octonionic_reality_check.py`](verification/octonionic_reality_check.py) | 5,878 lines / 101 blocks | **688 / 688** | Pure stdlib (zero external packages); exact 3D/7D cross-product metric recovery, Bryant 7-form, 480x discrete collapse & 384-completion locking, 2-form kernel & $`\mathfrak{g}_2`$ derivation checks; no-Zeno step caps, majority-cylinder determinism, growing computable-schedule escape $`D(m)`$ & Malament–Hogarth blueshift collapse; exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, polarized binary-projector, and Cayley–Dickson $`\mathbb{Z}_2`$ $`H_3(\mathbb{H}_0)`$-decoupling witnesses, Storz $`2^{20}`$-trial Clopper–Pearson & vector-factored mirror-symmetric boost evaluator, exact integer Taylor Duhamel Lieb–Robinson certificate, exact $`\mathbb{Q}(\sqrt{3})`$ projector Lüders enumerator, sparse Born martingale $`D_s`$, correlated Reeb–Wolf blocks, Hall 4-state witness, Kepler/3-body/cat-map portal checks, and negative-control mutants. |
+| [`verification/octonionic_reality_check.py`](verification/octonionic_reality_check.py) | 5,998 lines / 101 blocks | **715 / 715** | Pure stdlib (zero external packages); exact 3D/7D cross-product metric recovery, Bryant 7-form, 480x discrete collapse & 384-completion locking, 2-form kernel & $`\mathfrak{g}_2`$ derivation checks; no-Zeno step caps, majority-cylinder determinism, growing computable-schedule escape $`D(m)`$ & Malament–Hogarth blueshift collapse; exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, polarized binary-projector, Cayley–Dickson $`\mathbb{Z}_2`$ $`H_3(\mathbb{H}_0)`$-decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic witnesses, Storz $`2^{20}`$-trial Clopper–Pearson & vector-factored mirror-symmetric boost evaluator, exact integer Taylor Duhamel Lieb–Robinson certificate, exact $`\mathbb{Q}(\sqrt{3})`$ projector Lüders enumerator, sparse Born martingale $`D_s`$, correlated Reeb–Wolf blocks, Hall 4-state witness, Kepler/3-body/cat-map portal checks, and negative-control mutants. |
 | [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 101 blocks + 3 editions | Enforces `--strict` 101-block manuscript-order alignment & acyclic backward `Derived from` DAG on `octonionic_reality_full.tex` (`163` labels, `727` refs, `0` violations) + reference checks on `octonionic_reality_medium.tex` and `octonionic_reality_short.tex` (`0` violations). |
 
 ---
@@ -105,4 +105,4 @@ Paper VI's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4
 
 ## Reproducing Checks & Building from Source
 
-For exact commands to run the 688-check pure-stdlib Python suite, strict DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.
+For exact commands to run the 715-check pure-stdlib Python suite, strict DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

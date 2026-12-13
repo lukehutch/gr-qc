@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`688 / 688` Checks)
+## 1. Symbolic & Numerical Verification Suite (`715 / 715` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,878 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie and Cayley–Dickson $`\mathbb{Z}_2`$ decoupling evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,998 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, Cayley–Dickson $`\mathbb{Z}_2`$ decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py

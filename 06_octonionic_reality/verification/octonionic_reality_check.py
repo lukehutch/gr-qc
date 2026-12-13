@@ -4772,6 +4772,110 @@ for g_val, exp_leak in [(Fraction(1, 1000), -4.4920967122944e-05), (Fraction(1, 
                         for c_r, rl in [(Fraction(1), Rpa), (Fraction(-1), Rma)]:
                             ql += (c_rho * w0 * w1 * w2 * w3 * c_r) * (jip(rl, sBA) - jip(rl, sAB))
     check(f"associative dephasing leakage at gamma={float(g_val)}", float(ql), exp_leak, rel_tol=1e-8)
+# Extended associative rank-2 dephasing envelope: Pythagorean H_3(R), 4/27 symmetric control, unconstrained H_3(R) (~25x), and Control-1-passing swap-symmetric H_3(R)
+check("Pythagorean H_3(R) leakage at gamma=1e-3 == -2.34734098e-4 (5.23x symmetric)", float(_eval_H3R_deph(Fraction(1, 1000))), -2.34734098e-4, rel_tol=1e-6)
+check("Pythagorean H_3(R) leakage at gamma=1e-2 == -2.32971149e-3 (5.33x symmetric)", float(_eval_H3R_deph(Fraction(1, 100))), -2.32971149e-3, rel_tol=1e-6)
+def _mm3f(X, Y):
+    return [[sum(X[i][k] * Y[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+def _ma3f(X, Y, s=1.0):
+    return [[X[i][j] + s * Y[i][j] for j in range(3)] for i in range(3)]
+def _ms3f(c, X):
+    return [[c * X[i][j] for j in range(3)] for i in range(3)]
+def _rot3f(a, b, c):
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    Rz1 = [[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]]
+    Ry = [[cb, 0.0, sb], [0.0, 1.0, 0.0], [-sb, 0.0, cb]]
+    Rz2 = [[cc, -sc, 0.0], [sc, cc, 0.0], [0.0, 0.0, 1.0]]
+    R = _mm3f(_mm3f(Rz1, Ry), Rz2)
+    return [[[R[i][k] * R[j][k] for j in range(3)] for i in range(3)] for k in range(3)]
+def _U3df(Pm, Pp, g, X):
+    S = _ma3f(Pp, Pm)
+    uS = _ma3f(_ms3f(1.0 - g, _mm3f(_mm3f(S, X), S)), _ms3f(g, _ma3f(_mm3f(_mm3f(Pp, X), Pp), _mm3f(_mm3f(Pm, X), Pm))))
+    return _ma3f(_ms3f(2.0, _ma3f(_mm3f(_mm3f(Pp, X), Pp), _mm3f(_mm3f(Pm, X), Pm))), uS, -1.0)
+def _L3df(Pm, P0, Pp, g, X):
+    Ip, Im = _ma3f(P0, Pm), _ma3f(P0, Pp)
+    uIp = _ma3f(_ms3f(1.0 - g, _mm3f(_mm3f(Ip, X), Ip)), _ms3f(g, _ma3f(_mm3f(_mm3f(P0, X), P0), _mm3f(_mm3f(Pm, X), Pm))))
+    uIm = _ma3f(_ms3f(1.0 - g, _mm3f(_mm3f(Im, X), Im)), _ms3f(g, _ma3f(_mm3f(_mm3f(P0, X), P0), _mm3f(_mm3f(Pp, X), Pp))))
+    return _ms3f(0.5, _ma3f(_ma3f(_mm3f(_mm3f(Pp, X), Pp), uIp, -1.0), _ma3f(_mm3f(_mm3f(Pm, X), Pm), uIm, -1.0), -1.0))
+def _eval_Q3f(P, Q, R, g):
+    B = _ma3f(Q[0], Q[2], -1.0)
+    C = _ma3f(R[0], R[2], -1.0)
+    Z = _U3df(R[2], R[0], g, _L3df(P[2], P[1], P[0], g, B))
+    tBA = _U3df(Q[2], Q[0], g, _U3df(P[2], P[0], g, Z))
+    tAB = _U3df(P[2], P[0], g, _U3df(Q[2], Q[0], g, Z))
+    D = _mm3f(C, _ma3f(tBA, tAB, -1.0))
+    return D[0][0] + D[1][1] + D[2][2]
+_Pid3f = [[[1.0 if (i == k and j == k) else 0.0 for j in range(3)] for i in range(3)] for k in range(3)]
+for _gl, _ang, _exp_q, _exp_c3 in [
+    (1e-3, (1.942772, 3.662605, 2.713153, 5.834174, 3.240246, 3.562250), +0.00113640, +3.253903e-4),
+    (1e-2, (1.944623, 3.661859, 5.857402, 5.410926, 4.804925, 6.325709), -0.01122960, +3.204681e-3),
+    (1.0,  (4.099804, 3.617955, 4.604264, 0.661784, 0.617476, -0.077407), +0.41104379, 0.0),
+]:
+    _Qw, _Rw = _rot3f(*_ang[:3]), _rot3f(*_ang[3:])
+    _qw = _eval_Q3f(_Pid3f, _Qw, _Rw, _gl)
+    _qsw = _eval_Q3f(_Qw, _Pid3f, _Rw, _gl)
+    _qc3 = _eval_Q3f(_Pid3f, _Qw, _Qw, _gl)
+    check(f"unconstrained generic H_3(R) dephasing witness at gamma={_gl:g}", _qw, _exp_q, rel_tol=1e-4)
+    boolcheck(f"unconstrained H_3(R) witness at gamma={_gl:g} fails Control (1) swap antisymmetry by >20%",
+              abs(_qw + _qsw) / abs(_qw) > 0.20)
+    if _gl < 1.0:
+        check(f"unconstrained H_3(R) witness at gamma={_gl:g} fails Control (3) C=B", _qc3, _exp_c3, rel_tol=1e-3)
+    else:
+        check("unconstrained H_3(R) witness at gamma=1 passes Control (3) C=B == 0", _qc3, 0.0, abs_tol=1e-12)
+def _sym_H3R(th, ph, ang):
+    n = [math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)]
+    M = [[(1.0 if i == j else 0.0) - 2.0 * n[i] * n[j] for j in range(3)] for i in range(3)]
+    Q = [_mm3f(_mm3f(M, p), M) for p in _Pid3f]
+    ea = [math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), -math.sin(th)]
+    eb = [-math.sin(ph), math.cos(ph), 0.0]
+    u = [math.cos(ang) * ea[i] + math.sin(ang) * eb[i] for i in range(3)]
+    r1 = [-math.sin(ang) * ea[i] + math.cos(ang) * eb[i] for i in range(3)]
+    s2 = math.sqrt(2.0)
+    r0 = [(u[i] + n[i]) / s2 for i in range(3)]
+    r2 = [(u[i] - n[i]) / s2 for i in range(3)]
+    R = [[[v[i] * v[j] for j in range(3)] for i in range(3)] for v in (r0, r1, r2)]
+    return Q, R
+for _gl, _par, _exp_q in [
+    (1e-3, (2.422929, 0.596299, 1.130609), -0.00108824),
+    (1e-2, (2.423288, 3.737287, 1.130414), -0.01074885),
+    (1.0,  (0.234469, 1.874328, 0.345829), +0.34525995),
+]:
+    _Qs, _Rs = _sym_H3R(*_par)
+    _qs = _eval_Q3f(_Pid3f, _Qs, _Rs, _gl)
+    _qssw = _eval_Q3f(_Qs, _Pid3f, _Rs, _gl)
+    check(f"Control-1-passing swap-symmetric H_3(R) dephasing witness at gamma={_gl:g}", _qs, _exp_q, rel_tol=1e-4)
+    check(f"swap-symmetric H_3(R) witness at gamma={_gl:g} obeys exact Q+Q_swap == 0", _qs + _qssw, 0.0, abs_tol=1e-13)
+    if _gl == 1.0:
+        check("swap-symmetric H_3(R) witness at gamma=1 also passes Control (3) C=B == 0",
+              _eval_Q3f(_Pid3f, _Qs, _Qs, 1.0), 0.0, abs_tol=1e-13)
+_s23, _s13, _s12, _s16 = math.sqrt(2.0 / 3.0), math.sqrt(1.0 / 3.0), math.sqrt(0.5), math.sqrt(1.0 / 6.0)
+_Amax_f = jadd(jscale(_s23, F12(e8(1))), jscale(_s13, F23(e8(0))))
+_Bmax_f = jadd(jscale(_s12, F12(e8(2))), jscale(_s12, F31(e8(0))))
+_Cmax_f = jadd(jadd(jscale(_s23, F23(e8(3))), jscale(_s16, F31(e8(2)))), jscale(_s16, F12(e8(0))))
+_Ppm, _P0m, _Pmm = spin1_projs(_Amax_f)
+_Qpm, _Q0m, _Qmm = spin1_projs(_Bmax_f)
+_Rpm, _R0m, _Rmm = spin1_projs(_Cmax_f)
+for _gm, _expm in [(1e-3, -7.38520740e-5), (1e-2, -7.18740000e-4), (1.0, 0.0)]:
+    _LAm = [(0.5, [_Ppm]), (-0.5, [_P0m, _Pmm]), (-0.5, [_Pmm]), (0.5, [_P0m, _Ppm])]
+    _UAm = [(2.0, [_Ppm]), (2.0, [_Pmm]), (-1.0, [_Ppm, _Pmm])]
+    _UBm = [(2.0, [_Qpm]), (2.0, [_Qmm]), (-1.0, [_Qpm, _Qmm])]
+    _UCm = [(2.0, [_Rpm]), (2.0, [_Rmm]), (-1.0, [_Rpm, _Rmm])]
+    _qm = 0.0
+    for _cr, _rh in [(1.0, _Qpm), (-1.0, _Qmm)]:
+        for _w0, _p0 in _LAm:
+            _s0 = apply_noisy(_p0, _rh, _gm)
+            for _w1, _p1 in _UCm:
+                _s1 = apply_noisy(_p1, _s0, _gm)
+                for _w2, _pA in _UAm:
+                    for _w3, _pB in _UBm:
+                        _sBA = apply_noisy(_pB, apply_noisy(_pA, _s1, _gm), _gm)
+                        _sAB = apply_noisy(_pA, apply_noisy(_pB, _s1, _gm), _gm)
+                        for _crr, _rl in [(1.0, _Rpm), (-1.0, _Rmm)]:
+                            _qm += (_cr * _w0 * _w1 * _w2 * _w3 * _crr) * (jip(_rl, _sBA) - jip(_rl, _sAB))
+    if _expm == 0.0:
+        check("4/27 global-max associative control at gamma=1 == 0", _qm, 0.0, abs_tol=1e-13)
+    else:
+        check(f"4/27 global-max associative control dephasing leakage at gamma={_gm:g}", _qm, _expm, rel_tol=1e-6)
 # Exact one-shot-per-setting associative control C(phi_perp=0) probability of reaching Q_hat == +108 (I9.2 / Claude m3(c))
 _s64_assoc = {}
 _LA_as = [(0, Fraction(1, 2), Pp), (0, Fraction(-1, 2), jsub(Id3, Pp)),
@@ -4800,6 +4904,22 @@ for _tsa in _s64_assoc.values():
     _P108_exact *= _p_hit_s
 _log10_p108 = math.log10(_P108_exact.numerator) - math.log10(_P108_exact.denominator)
 check("exact one-shot-per-setting max signed excursion sum across 64 settings == +108", _max_payoff_sum, Fraction(108))
+# Exact 216x per-setting Total Variation amplification and minimum-l2 QP systematic ceilings (plus order-even cancellation)
+_tv_amp_64 = sum(max(w for w, _ in _tsa) - min(w for w, _ in _tsa) for _tsa in _s64_assoc.values())
+_l2_w2_864 = sum(w * w for _tsa in _s64_assoc.values() for w, _ in _tsa)
+_q0_sys = Fraction(1408, 15625)
+_qmax_sys = Fraction(4, 27)
+check("exact 64-setting Total Variation amplification sum(b_s - a_s) == 216", _tv_amp_64, Fraction(216))
+check("exact order-odd per-setting TV drift to fake 1408/15625 == 176/421875", _q0_sys / _tv_amp_64, Fraction(176, 421875))
+check("exact order-odd per-setting TV drift to fake 4/27 == 1/1458", _qmax_sys / _tv_amp_64, Fraction(1, 1458))
+check("exact min 1/2||dp||_2^2 QP to fake 1408/15625 == 123904/177978515625", Fraction(1, 2) * _q0_sys * _q0_sys / _l2_w2_864, Fraction(123904, 177978515625))
+check("exact min 1/2||dp||_2^2 QP to fake 4/27 == 1/531441", Fraction(1, 2) * _qmax_sys * _qmax_sys / _l2_w2_864, Fraction(1, 531441))
+# Negative control: identical order-even per-outcome shift across BA and AB pairs cancels to exact 0
+_even_shift = Fraction(0)
+for (_sr, _s0, _s1, _sA, _sB, _ord), _tsa in _s64_assoc.items():
+    for _idx_o, (_wa, _) in enumerate(_tsa):
+        _even_shift += _wa * Fraction(1, 1000) * (1 if _idx_o % 2 == 0 else -1)
+check("order-even per-setting probability shift cancels identically to 0 across BA vs AB pairs", _even_shift, Fraction(0))
 check("exact rational product associative C(phi_perp=0) one-shot log10 P(Q_hat == +108) == -61.3117007290124",
       _log10_p108, -61.3117007290124, abs_tol=1e-11, rel_tol=0.0)
 mutant("3e-11 perturbation on log10 P(Q_hat == +108) fails strict abs_tol=1e-11 check (rel_tol=0.0)",

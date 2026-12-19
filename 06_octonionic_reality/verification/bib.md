@@ -1,12 +1,12 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **128**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **128**
+- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **129**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **129**
 - Missing keys: **[]**
 - Unused keys: **[]**
 - Ledger breakdown (`STANDARDS.md` §7 schema, zero `METADATA ONLY` entries):
   - **`41` inherited `VERIFIED`** from `common/verification/bib.md` (all `41/41` full-text verified with dedicated `###` entries in `common/verification/bib.md` — including `Eckmann1943Stetige` and `Gray1969Vector` added for binary cross-product uniqueness in Proposition 1, `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
-  - **`87` Paper VI primary-source entries documented below:** **`62` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, and `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14), **`20` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles, including `Hogarth1994NonTuring`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
+  - **`88` Paper VI primary-source entries documented below:** **`63` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14, and `DoronAradMossel2026ThreeBody` verified from primary arXiv LaTeX source `2612.22767`), **`20` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles, including `Hogarth1994NonTuring`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
@@ -21,7 +21,7 @@ All citation discrepancies identified across the initial primary-source audit an
 8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
 9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
-## Complete 128-Key Citation Ledger
+## Complete 129-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -153,10 +153,11 @@ All citation discrepancies identified across the initial primary-source audit an
 | `Gray1969Vector` | 1969 | Gray, Alfred | Vector Cross Products on Manifolds | DOI `10.1090/S0002-9947-1969-0243469-5` | `VERIFIED` (inherited from `common/verification/bib.md`) |
 | `EarmanNorton1993Forever` | 1993 | Earman, John and Norton, John D. | Forever Is a Day: Supertasks in Pitowsky and Malament-Hogarth Spacetimes | DOI `10.1086/289716` | `VERIFIED` (documented below) |
 | `Hogarth1994NonTuring` | 1994 | Hogarth, Mark | Non-Turing Computers and Non-Turing Computability | DOI `10.1086/psaprocbienmeetp.1994.1.193018` | `ABSTRACT-ONLY` (documented below) |
+| `DoronAradMossel2026ThreeBody` | 2026 | Doron-Arad, Ilan and Mossel, Elchanan | The Three-Body Problem is Computationally Hard | DOI `10.48550/arXiv.2612.22767`, `arXiv:2612.22767` | `VERIFIED` (`FULL-TEXT`, `main.tex`) |
 
 ---
 
-## Paper VI Primary-Source Verification Entries (87 Entries)
+## Paper VI Primary-Source Verification Entries (88 Entries)
 
 ### Baez2002Octonions
 - **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
@@ -2014,6 +2015,20 @@ doi:10.1145/3618260.3649664.
 - **Contexts**:
   - `[octonionic_reality_full.tex: thm:no_3d_hypercomputation(iv)]` Claim: Canonical relativistic hypercomputation proposal executing bifurcated computational supertasks in Malament--Hogarth spacetimes.
     - Evidence: Verbatim OpenAlex abstract quoted above confirming Malament--Hogarth spacetime supertask construction.
+    - Verdict: **SUPPORTED**.
+
+---
+
+### DoronAradMossel2026ThreeBody
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `thm:three_body_capture_sbni` L1690, L1708, proof L1714, `tab:three_body_vs_sbni_capture` L1756, `sec:conclusion` L1775
+- **Metadata and index**: Ilan Doron-Arad and Elchanan Mossel (Massachusetts Institute of Technology), "The Three-Body Problem is Computationally Hard," preprint `arXiv:2612.22767v1` [`cs.CC`, `math-ph`, `physics.class-ph`], December 14, 2026, DOI `10.48550/arXiv.2612.22767`, URL `https://arxiv.org/abs/2612.22767`. Verified via arXiv API, DataCite, OpenAlex (`W7252399281`), and full primary arXiv LaTeX source (`main.tex`, 8,873 lines).
+- **Access and status**: Full primary arXiv LaTeX source (`main.tex`, retrieved via `arxiv-source 2612.22767`) read directly in-session across Abstract, Introduction, Theorem 1 (`th:main`), Technical Overview, Prior Work, Discussion, Methods, `lm:physical-instances`, `cor:physical-scales`, and `cor:average`. Status: **VERIFIED** (`FULL-TEXT`).
+- **Contexts**:
+  - `[octonionic_reality_full.tex: thm:three_body_capture_sbni(ii) L1690, proof L1714, tab:three_body_vs_sbni_capture L1756]` Claim: Finite-time planar collision-free Newtonian $3$-body prediction from finite rational inputs is $\mathsf{PSPACE}$-hard—even to an exponentially coarse $2^{|I|^\delta}$ ($\delta = 1/5$) multiplicative distance approximation, at fixed $t_* = 10^9\;\mathrm{yr}$ (separations $< 1\;\mathrm{AU}$, speeds $< 0.67\;\mathrm{km/s}$), and on average over a polynomial-time samplable distribution—via reversible mutual gravitational deflections with first-order uncomputation, scaling $m_3/m_1 \ge 2^{|\Phi|}$ (distinct from fixed-mass positive Liouville metric entropy $h_\mu > 0$), formally verified in Lean~4.
+    - Evidence: `"There is a constant \delta>0 such that the following problem is \mathrm{PSPACE}-hard. Given a promised three-body instance I=((m_i,x_i^0,v_i^0)_{i=1}^{3},t_*), output a 2^{|I|^{\delta}}-approximation to \|x_1(t_*)-x_2(t_*)\|_2."` (`main.tex` L986--988, Theorem 1 `th:main`; 39 words; proof fixes $\delta = 1/5$ at L1852); `"The problem in Theorem 1 is PSPACE-hard when restricted to promised instances with t_*=10^9 satisfying (eq); in AU and Julian years, every pair separation is below 1 AU and every speed below 0.67 km/s on [0,t_*]. ... has m_3/m_1 \ge 2^{|\Phi|}."` (`main.tex` L8627--8629, `cor:physical-scales`; 39 words); `"If BPP \ne PSPACE, there is a sampler S such that, for \delta of Theorem 1 and every predictor A, Pr[2^{-|I|^{\delta}}d(I) \le Y \le 2^{|I|^{\delta}}d(I)] < 2/3 for infinitely many n."` (`main.tex` L8806--8808, `cor:average`; 34 words); `"The proof of the main theorem was found using AI and the result was formally verified in Lean."` (`main.tex` L51, Abstract; 20 words).
+    - Verdict: **SUPPORTED**.
+  - `[octonionic_reality_full.tex: thm:three_body_capture_sbni(iv) L1708, tab:three_body_vs_sbni_capture L1756, sec:conclusion L1775]` Claim: Fixed-time exponential packing into $t_* = 10^9\;\mathrm{yr}$ and $< 1\;\mathrm{AU}$ relies on idealized $\hbar = 0$ point-mass rescaling ($a = 10^9/(16H^3) \sim H^{-3}$ with $\log_2 H > 21n$ and $m_3^{\mathrm{phys}}/m_1^{\mathrm{phys}} = H^6 \ge 2^{|\Phi|}$), which Paper VI's finite Planck aperture $\hbar = (c^2/G)\Phi_{\mathrm{vac}} > 0$ physically cuts off once $S_{\mathrm{orb}} \lesssim \hbar$ ($t_{\mathrm{Ehr}} \to 0$, enforcing the Margolus--Levitin step ceiling of Theorem~\ref{thm:no_3d_hypercomputation}).
+    - Evidence: `lm:physical-instances` (`main.tex` L8586--8606) constructs the rescaled fixed-$t_*$ instance using $a = 10^9/(16H^3)$, $\log_2 H > 21n$, $m_3^{\mathrm{phys}}/m_1^{\mathrm{phys}} = H^6 \ge 2^{|\Phi|}$, and rational mass denominators scaling up to $16^3 H^{23}$, confirming that fixed-time exponential packing depends on arbitrarily shrinking classical point-mass encounter scales without an $\hbar > 0$ / $\ell_{\mathrm{P}}$ cutoff.
     - Verdict: **SUPPORTED**.
 
 ---

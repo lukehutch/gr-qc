@@ -70,9 +70,9 @@ rm -f "$tmp"
 
 ---
 
-## 4. Citation Verification Record (`128 / 128` Keys)
+## 4. Citation Verification Record (`129 / 129` Keys)
 
-[`bib.md`](bib.md) documents all `128` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`87` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+[`bib.md`](bib.md) documents all `129` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`88` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
 
 ---
 

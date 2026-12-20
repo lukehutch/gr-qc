@@ -14287,7 +14287,52 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
 
 ---
 
+## Referee-Audit Priority Citation Additions (2026-12-19)
+
+### GunaydinGursey1973Quark
+- **Metadata and index**: Murat G\"unaydin and Feza G\"ursey, "Quark structure and octonions," *Journal of Mathematical Physics* **14**(11), 1651--1667 (1973). DOI: `10.1063/1.1666240`.
+- **Access and status**: Verified via Crossref + INSPIRE-HEP official AIP abstract. Status: **ABSTRACT-ONLY**.
+- **Primary-source evidence (INSPIRE-HEP / AIP abstract):**
+  - `"The octonion (Cayley) algebra is studied in a split basis by means of a formalism that brings outs its quarkstructure. The groups SO(8), SO(7), and G 2 are represented by octonions as well as by 8 x 8 matrices and the principle of triality is studied in this formalism. Reduction is made through the physically important subgroups SU(3) and SU(2) \otimes SU(2) of G 2, the automorphism group of octonions."`
+- **Verdict**: **SUPPORTED** (foundational split-octonion formalism and $G_2 \supset \mathrm{SU}(3)_c$ quark-structure reduction cited in Paper V).
+
+---
+
+### GunaydinGursey1974Quark
+- **Metadata and index**: M. G\"unaydin and F. G\"ursey, "Quark Statistics and Octonions," *Physical Review D* **9**(12), 3387--3391 (1974). DOI: `10.1103/PhysRevD.9.3387`.
+- **Access and status**: Verified via Crossref + INSPIRE-HEP official APS abstract. Status: **ABSTRACT-ONLY**.
+- **Primary-source evidence (INSPIRE-HEP / APS abstract):**
+  - `"It is suggested that quark fields could be regarded as transverse octonionic fields. The resulting scheme unifies the existing three-triplet quark models within an 'exceptional' paraquark scheme. We give a new reason for the observability of singlet states of the exact SU(3) group of three-triplet quark models and the nonobservability of quarks and diquarks."`
+- **Verdict**: **SUPPORTED** (foundational octonionic quark-color singlet observability and three-triplet $\mathrm{SU}(3)_c$ scheme cited in Paper V).
+
+---
+
+### Tamm1924Electrodynamics
+- **Metadata and index**: I. E. Tamm, "Electrodynamics of an anisotropic medium in the special theory of relativity," *Zh. Russ. Fiz.-Khim. Obshch., Chast Fiz.* **56**(2--3), 248--262 (1924); expanded German presentation with L. Mandelstam: L. Mandelstam and J. Tamm, "Elektrodynamik der anisotropen Medien in der speziellen Relativit\"atstheorie," *Mathematische Annalen* **95**(1), 154--160 (1926), DOI `10.1007/BF01206604`.
+- **Access and status**: Verified via Crossref (`10.1007/BF01206604`) and historical constitutive-tensor literature. Status: **METADATA-VERIFIED** (historical early-20th-century constitutive formulation co-cited alongside Gordon 1923 and Pleba\'nski 1960 in Paper III).
+- **Verdict**: **SUPPORTED** (early covariant constitutive-tensor formulation of anisotropic/effective optical media alongside Gordon 1923 and Pleba\'nski 1960).
+
+---
+
+### ChircoLiberati2010Nonequilibrium
+- **Metadata and index**: Goffredo Chirco and Stefano Liberati, "Non-equilibrium Thermodynamics of Spacetime: The Role of Gravitational Dissipation," *Physical Review D* **81**(2), 024016 (2010). DOI: `10.1103/PhysRevD.81.024016`, `arXiv:0909.4194` [`gr-qc`].
+- **Access and status**: Full arXiv LaTeX source (`paper_arxiv.tex`, 981 lines) retrieved via `arxiv-source 0909.4194` and verified against Crossref + INSPIRE-HEP. Status: **VERIFIED** (`FULL-TEXT`).
+- **Primary-source evidence (`paper_arxiv.tex`, Abstract):**
+  - `"Here, elaborating on this point, we show that the dissipative character leading to a non-equilibrium spacetime thermodynamics is actually related --- both in GR as well as in f(R) gravity --- to non-local heat fluxes associated with the purely gravitational/internal degrees of freedom of the theory."`
+- **Verdict**: **SUPPORTED** (nonequilibrium horizon shear/dissipation analysis extending Eling--Guedens--Jacobson 2006, cited in Paper IV Sec. 2.1).
+
+---
+
+### GuedensJacobsonSarkar2012Horizon
+- **Metadata and index**: Raf Guedens, Ted Jacobson, and Sudipta Sarkar, "Horizon entropy and higher curvature equations of state," *Physical Review D* **85**(6), 064017 (2012). DOI: `10.1103/PhysRevD.85.064017`, `arXiv:1112.6215` [`gr-qc`].
+- **Access and status**: Full arXiv LaTeX source (`hdeos.tex`, 2,089 lines) retrieved via `arxiv-source 1112.6215` and verified against Crossref + INSPIRE-HEP. Status: **VERIFIED** (`FULL-TEXT`).
+- **Primary-source evidence (`hdeos.tex`, Abstract):**
+  - `"Refining one of these, we assume that the horizon entropy depends on an approximate local Killing vector in a way that mimics the diffeomorphism Noether charge that yields the entropy of a stationary black hole."`
+- **Verdict**: **SUPPORTED** (bifurcating-horizon Noether-charge extension of thermodynamic equations of state to higher-curvature / Lanczos--Lovelock gravity, cited in Paper IV Sec. 2.2).
+
+---
+
 ## Paper VI (Octonionic Reality) Canonical Citation Record
 
-All 124 Paper VI (`06_octonionic_reality/octonionic_reality_full.tex`, `06_octonionic_reality/references-octonionic-reality.bib`) citation verification records (85 primary Paper VI keys and 39 keys inherited from Papers I--V above), together with exact live `.tex` line locators, primary-source metadata, and `<= 40`-word verbatim quotes, are maintained canonically in [`06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md). The superseded Round 0 duplicate copy formerly appended here has been replaced by this canonical pointer so no duplicate locators or legacy theorem labels can drift.
+All 131 Paper VI (`06_octonionic_reality/octonionic_reality_full.tex`, `06_octonionic_reality/references-octonionic-reality.bib`) citation verification records (90 primary Paper VI keys and 41 keys inherited from Papers I--V above), together with exact live `.tex` line locators, primary-source metadata, and `<= 40`-word verbatim quotes, are maintained canonically in [`06_octonionic_reality/verification/bib.md`](../../06_octonionic_reality/verification/bib.md). The superseded Round 0 duplicate copy formerly appended here has been replaced by this canonical pointer so no duplicate locators or legacy theorem labels can drift.
 

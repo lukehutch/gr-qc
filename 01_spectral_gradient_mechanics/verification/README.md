@@ -8,7 +8,7 @@ Commands below are written to be run from this directory (`01_spectral_gradient_
 
 ## 1. Symbolic & Numerical Verification Suite (`1,026 / 1,026` Checks)
 
-Runs [`sgm_check.py`](sgm_check.py) (6,579 lines across 203 blocks covering [`../sgm_full.tex`](../sgm_full.tex) and Supplements S1–S8 in manuscript order, including mandatory negative-control mutants):
+Runs [`sgm_check.py`](sgm_check.py) (6,621 lines across 203 blocks covering [`../sgm_full.tex`](../sgm_full.tex) and Supplements S1–S8 in manuscript order, including mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_check.py
@@ -21,7 +21,7 @@ uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_check.py
 Checks all `\label`/`\ref` chains and acyclic ordering across all three Paper I editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
-python3 ../../common/verification/dag_check.py ../sgm_full.tex
+python3 ../../common/verification/dag_check.py ../sgm_full.tex sgm_check.py
 python3 ../../common/verification/dag_check.py ../sgm_medium.tex
 python3 ../../common/verification/dag_check.py ../sgm_short.tex
 ```

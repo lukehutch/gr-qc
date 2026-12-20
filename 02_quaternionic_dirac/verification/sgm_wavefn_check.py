@@ -12,7 +12,11 @@ blocks are in .tex order and that every "Derived from" label is defined earlier
 in the paper.
 The run ends with a SUMMARY line and exits 1 if any check fails.
 """
+import os
+for _blas_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_blas_var, "1")
 import itertools
+import math
 import sys
 import sympy as sp
 import numpy as np
@@ -65,10 +69,80 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
+_NONRAT_ATOMS = (
+    sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc,
+    sp.sinh, sp.cosh, sp.tanh, sp.exp, sp.log, sp.Abs,
+    sp.atan, sp.asin, sp.acos, sp.atan2, sp.re, sp.im,
+    sp.conjugate, sp.sign, sp.Integral, sp.Subs, sp.Piecewise,
+)
+_NONNUM_ATOMS = (
+    sp.Function, sp.Derivative, sp.Integral, sp.Subs,
+    sp.Piecewise, sp.Sum, sp.Product,
+)
+
+
+def _is_pure_rational(expr):
+    if expr.has(*_NONRAT_ATOMS):
+        return False
+    for p in expr.atoms(sp.Pow):
+        if not p.exp.is_Integer:
+            return False
+    return True
+
+
+from sympy.core.function import AppliedUndef as _AppliedUndef
+
+
+def _has_nonzero_witness(expr):
+    if expr.atoms(_AppliedUndef) or expr.has(sp.Derivative, sp.Integral, sp.Subs, sp.Piecewise, sp.Sum, sp.Product):
+        return False
+    syms = sorted(expr.free_symbols, key=lambda s: s.name)
+    subs_map = {}
+    for idx, s in enumerate(syms):
+        if s.is_integer:
+            v = sp.Integer(-(idx + 2) if s.is_negative else (idx + 2))
+        elif s.is_negative:
+            v = sp.Float(-(1.1317 + 0.1731 * idx), 30)
+        elif s.is_real is False:
+            v = sp.Float(1.1317 + 0.1731 * idx, 30) + sp.I * sp.Float(0.2913 + 0.1117 * idx, 30)
+        else:
+            v = sp.Float(1.1317 + 0.1731 * idx, 30)
+        subs_map[s] = v
+    try:
+        val = expr.xreplace(subs_map).evalf(30)
+        if val.free_symbols or val.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+            return False
+        cv = complex(val)
+        return math.isfinite(cv.real) and math.isfinite(cv.imag) and abs(cv) > 1e-6
+    except Exception:
+        return False
+
+
+def _scalar_is_zero(x):
+    if x == 0 or x is sp.S.Zero:
+        return True
+    if isinstance(x, (int, float, complex)):
+        return x == 0
+    if getattr(x, "is_Number", False):
+        return bool(x == 0)
+    xe = sp.expand(x)
+    if xe == 0:
+        return True
+    num, _ = sp.fraction(sp.together(xe))
+    num_e = sp.expand(num)
+    if num_e == 0:
+        return True
+    if _is_pure_rational(xe):
+        return False
+    if _has_nonzero_witness(xe):
+        return False
+    return sp.simplify(xe) == 0
+
+
 def _is_zero(expr):
     if hasattr(expr, "shape"):
-        return all(sp.simplify(x) == 0 for x in expr)
-    return sp.simplify(expr) == 0
+        return all(_scalar_is_zero(x) for x in expr)
+    return _scalar_is_zero(expr)
 
 
 def symcheck(name, expr):
@@ -243,7 +317,7 @@ def part_W1():
     # Derived from: cited result (Planck, Einstein); no earlier label.
     # Test: a stationary state exp(-i omega t) has i hbar d_t psi = (hbar omega) psi; dimensions of hbar omega.
     # Mutant: E = hbar/omega has the wrong dimensions.
-    eq("eq:planck", 100, "E = hbar omega")
+    eq("eq:planck", 101, "E = hbar omega")
     om = sp.symbols('omega', positive=True)
     st = sp.exp(-I*om*t)
     symcheck("i hbar d_t exp(-i omega t) = hbar omega exp(-i omega t)", sp.expand(I*hb*sp.diff(st, t) - hb*om*st))
@@ -255,7 +329,7 @@ def part_W1():
     # Derived from: eq:planck with the rest energy m c^2 (cited, Einstein 1905).
     # Test: hbar omega_0 = m c^2; omega_0 has dimensions 1/T.
     # Mutant: omega_0 = m c/hbar has dimensions 1/L.
-    eq("eq:rest_freq", 105, "omega_0 = m c^2/hbar")
+    eq("eq:rest_freq", 106, "omega_0 = m c^2/hbar")
     w0 = m*c**2/hb
     symcheck("hbar omega_0 = m c^2 (eq:planck)", hb*w0 - m*c**2)
     symcheck("[m c^2/hbar] = 1/T", DIM['m']*DIM['c']**2/DIM['hbar']/DIM['omega'] - 1)
@@ -266,7 +340,7 @@ def part_W1():
     # Derived from: cited result (de Broglie); the local phase theta of the wave.
     # Test: for psi = a exp(i theta) with theta = k.x - omega t and constant a, -i hbar grad psi = hbar grad(theta) psi.
     # Mutant: p = -hbar grad theta.
-    eq("eq:debroglie", 110, "p = hbar grad theta")
+    eq("eq:debroglie", 112, "p = hbar grad theta")
     kx, ky, kz, a0 = sp.symbols('k_x k_y k_z a_0', real=True)
     th = kx*x + ky*y + kz*z - om*t
     pw = a0*sp.exp(I*th)
@@ -279,7 +353,7 @@ def part_W1():
     # Derived from: eq:planck and the phase theta.
     # Test: i hbar d_t psi = hbar(-d_t theta) psi for the same plane wave, so -d_t theta is the omega of eq:planck.
     # Mutant: omega = +d_t theta.
-    eq("eq:debroglie", 111, "omega = -d_t theta")
+    eq("chk:debroglie_2", 112, "omega = -d_t theta")
     symcheck("i hbar d_t psi = hbar (-d_t theta) psi", sp.expand(I*hb*sp.diff(pw, t) - hb*(-sp.diff(th, t))*pw))
     symcheck("-d_t theta = omega for theta = k.x - omega t", -sp.diff(th, t) - om)
     mutant("omega = +d_t theta", sp.expand(I*hb*sp.diff(pw, t) - hb*(sp.diff(th, t))*pw))
@@ -289,7 +363,7 @@ def part_W1():
     # Derived from: eq:rest_freq, eq:debroglie, and d tau = alpha dt (definition of alpha at L114).
     # Test: a clock at rest has phase theta = -omega_0 tau = -omega_0 alpha t, so -d_t theta = omega_0 alpha.
     # Mutant: omega = omega_0/alpha.
-    eq("eq:omega_alpha", 116, "omega(x) = omega_0 alpha(x)")
+    eq("eq:omega_alpha", 118, "omega(x) = omega_0 alpha(x)")
     alx = F3('alpha')
     th_c = -w0*alx*t
     symcheck("-d_t(-omega_0 alpha t) = omega_0 alpha", -sp.diff(th_c, t) - w0*alx)
@@ -300,7 +374,7 @@ def part_W1():
     # Derived from: eq:rest_freq.
     # Test: substitute omega_0.
     # Mutant: (m c/hbar) alpha.
-    eq("eq:omega_alpha", 117, "omega_0 alpha = (m c^2/hbar) alpha")
+    eq("chk:omega_alpha_2", 118, "omega_0 alpha = (m c^2/hbar) alpha")
     symcheck("omega_0 alpha - (m c^2/hbar) alpha", w0*alx - m*c**2*alx/hb)
     mutant("(m c/hbar) alpha", w0*alx - m*c*alx/hb)
 
@@ -309,7 +383,7 @@ def part_W1():
     # Derived from: eq:omega_alpha (the field alpha); definition.
     # Test: alpha = 1 + Phi_g/c^2 gives g = -grad Phi_g; alpha = 1 + a.x/c^2 gives g = -a (L125); [g] = L/T^2.
     # Mutant: g = +c^2 grad alpha gives g = +a.
-    eq("eq:g_grad_alpha", 122, "g = -c^2 grad alpha")
+    eq("eq:g_grad_alpha", 123, "g = -c^2 grad alpha")
     Phg = F3('Phi_g')
     av = sp.symbols('a1:4', real=True)
     gN = [-c**2*sp.diff(1 + Phg/c**2, w) for w in X3]
@@ -324,7 +398,7 @@ def part_W1():
     # Derived from: definition; eq:planck.
     # Test: for H = p^2/2m + V the conserved quantity along Hamilton's flow is H; [H] = [E].
     # Mutant: dH/dt with the wrong sign in one Hamilton equation is nonzero.
-    eq("eq:H_eq_hw", 129, "H(x,p) = E")
+    eq("eq:H_eq_hw", 131, "H(x,p) = E")
     xs, ps = sp.symbols('x_s p_s', real=True)
     Vs = sp.Function('V', real=True)(xs)
     Hs = ps**2/(2*m) + Vs
@@ -337,7 +411,7 @@ def part_W1():
     # Derived from: eq:planck.
     # Test: [H/hbar] = 1/T.
     # Mutant: [H hbar] is not 1/T.
-    eq("eq:H_eq_hw", 130, "= hbar omega(x,p)")
+    eq("chk:H_eq_hw_2", 131, "= hbar omega(x,p)")
     symcheck("[E/hbar] = 1/T", DIM['E']/DIM['hbar']/DIM['omega'] - 1)
     mutant("[E hbar] = 1/T", DIM['E']*DIM['hbar']/DIM['omega'] - 1)
 
@@ -347,7 +421,7 @@ def part_W1():
     # Test: for H = alpha(x) sqrt(m^2c^4 + c^2p^2) (a stationary lapse), pdot = -hbar grad(H/hbar), and at p = 0 this
     #       is -m c^2 grad alpha; for H = p^2/2m + V it gives m xddot = -V'.
     # Mutant: F = +hbar grad omega gives m xddot = +V'.
-    eq("eq:sgm", 136, "F = -hbar grad omega")
+    eq("eq:sgm", 140, "F = -hbar grad omega")
     pv = sp.symbols('p1:4', real=True)
     Hrel = alx*sp.sqrt(m**2*c**4 + c**2*dot(pv, pv))
     omr = Hrel/hb
@@ -365,7 +439,7 @@ def part_W1():
     # Test: for H = alpha sqrt(m^2c^4 + c^2p^2), hbar grad_p omega = alpha c^2 p/sqrt(m^2c^4+c^2p^2), the velocity,
     #       whose magnitude is below alpha c.
     # Mutant: xdot = -hbar grad_p omega.
-    eq("eq:sgm", 137, "xdot = hbar grad_p omega")
+    eq("chk:sgm_2", 140, "xdot = hbar grad_p omega")
     vg = [hb*sp.diff(omr, pk) for pk in pv]
     symcheck("hbar grad_p omega = alpha c^2 p / sqrt(m^2c^4 + c^2p^2)",
              sp.Matrix([sp.simplify(vg[k] - alx*c**2*pv[k]/sp.sqrt(m**2*c**4 + c**2*dot(pv, pv))) for k in range(3)]))
@@ -378,7 +452,7 @@ def part_W1():
     # Derived from: eq:sgm (F = -hbar grad omega at fixed p), eq:omega_alpha.
     # Test: -hbar grad of the frequency function omega_0 alpha(x) at p = 0.
     # Mutant: -hbar grad(omega_0/alpha).
-    eq("eq:geometric_force", 144, "F_g = -hbar grad(omega_0 alpha)")
+    eq("eq:geometric_force", 147, "F_g = -hbar grad(omega_0 alpha)")
     Fg1 = [-hb*sp.diff(w0*alx, w) for w in X3]
     symcheck("-hbar grad(omega(x)) with omega = omega_0 alpha (eq:omega_alpha)",
              sp.Matrix([sp.expand(Fg1[k] + hb*sp.diff(m*c**2*alx/hb, X3[k])) for k in range(3)]))
@@ -389,7 +463,7 @@ def part_W1():
     # Derived from: eq:rest_freq.
     # Test: substitute omega_0 = m c^2/hbar.
     # Mutant: -m c grad alpha.
-    eq("eq:geometric_force", 145, "= -m c^2 grad alpha")
+    eq("chk:geometric_force_2", 147, "= -m c^2 grad alpha")
     symcheck("-hbar omega_0 grad alpha = -m c^2 grad alpha",
              sp.Matrix([sp.expand(Fg1[k] + m*c**2*sp.diff(alx, X3[k])) for k in range(3)]))
     mutant("-m c grad alpha", sp.Matrix([sp.expand(Fg1[k] + m*c*sp.diff(alx, X3[k])) for k in range(3)]))
@@ -399,7 +473,7 @@ def part_W1():
     # Derived from: eq:g_grad_alpha.
     # Test: m g with g = -c^2 grad alpha; the Newtonian limit Phi_g = -GM/r gives -(GMm/r^2) rhat (L149).
     # Mutant: Newtonian force with the wrong sign.
-    eq("eq:geometric_force", 146, "= m g")
+    eq("chk:geometric_force_3", 147, "= m g")
     symcheck("-m c^2 grad alpha - m(-c^2 grad alpha)",
              sp.Matrix([sp.expand(-m*c**2*sp.diff(alx, w) - m*(-c**2*sp.diff(alx, w))) for w in X3]))
     G, M = sp.symbols('G M', positive=True)
@@ -414,7 +488,7 @@ def part_W1():
     # Derived from: cited result (Ehrenfest) with i hbar d_t psi = H psi, H = hbar omega (eq:H_eq_hw).
     # Test: for a general Hermitian 2x2 H and a general Hermitian A(t), with psi' = -(i/hbar) H psi.
     # Mutant: (-i/hbar)<[H,A]>.
-    eq("eq:ehrenfest_commutator", 153, "d<A>/dt = (i/hbar)<[H,A]> + <dA/dt>")
+    eq("eq:ehrenfest_commutator", 154, "d<A>/dt = (i/hbar)<[H,A]> + <dA/dt>")
     h11, h22, hr, hi, a11, a22, ar, ai, b11, b22, br, bi, p1r, p1i, p2r, p2i = sp.symbols(
         'h11 h22 hr hi a11 a22 ar ai b11 b22 br bi p1r p1i p2r p2i', real=True)
     Hm = sp.Matrix([[h11, hr - I*hi], [hr + I*hi, h22]])
@@ -433,7 +507,7 @@ def part_W1():
     # Test: [omega(x), -i hbar d_k] f = i hbar (d_k omega) f; then (i/hbar)[hbar omega, p] = -hbar grad omega.
     #       A p^2/2m term commutes with p.
     # Mutant: [omega, p] = -i hbar grad omega.
-    eq("eq:sgm_expectation", 158, "d<p>/dt = -hbar <grad omega>")
+    eq("eq:sgm_expectation", 159, "d<p>/dt = -hbar <grad omega>")
     omf = F3('omega')
     ff = F3('f1') + I*F3('f2')
     pop = lambda k, f: -I*hb*sp.diff(f, X3[k])
@@ -452,7 +526,7 @@ def part_W1():
     # Test: real part of [i hbar d_t psi - H psi]/psi for psi = Rho exp(i theta); also the L168 mean statement:
     #       <grad V> = grad V(<x>) exactly for quadratic V, with a variance term for cubic V.
     # Mutant: +V_Q replaced by -V_Q; cubic V without the variance term.
-    eq("eq:phase_rate_split", 165, "-d_t theta = omega(x, hbar grad theta) + V_Q/hbar")
+    eq("eq:phase_rate_split", 166, "-d_t theta = omega(x, hbar grad theta) + V_Q/hbar")
     Rh, thf, Vf = F4('Rho'), F4('theta'), F4('V')
     psiM = Rh*sp.exp(I*thf)
     Hpsi = m*c**2*psiM - hb**2/(2*m)*lap(psiM) + Vf*psiM
@@ -485,7 +559,7 @@ def part_W1():
     # Test: v = grad_p H = pi/m; pi is unchanged by A -> A + (hbar/q) grad chi with p -> p + hbar grad chi
     #       (rem:additivity at L229 states this rule; used here only as a consistency test).
     # Mutant: p + q A is not gauge invariant.
-    eq("eq:kinematic_momentum", 177, "pi = p - q A(x,t)")
+    eq("eq:kinematic_momentum", 178, "pi = p - q A(x,t)")
     Hnr = sum((P3[j] - q*Ax[j])**2 for j in range(3))/(2*m) + q*Phx
     symcheck("grad_p H = (p - qA)/m", sp.Matrix([sp.expand(sp.diff(Hnr, P3[k]) - (P3[k] - q*Ax[k])/m) for k in range(3)]))
     chi_g = F3('chi')
@@ -499,7 +573,7 @@ def part_W1():
     # Derived from: eq:kinematic_momentum, v = pi/m, p.A = m v.A + q|A|^2.
     # Test: expand |p - qA|^2/2m + q Phi with p = m v + qA.
     # Mutant: +q^2|A|^2/2m.
-    eq("eq:H_split_v", 182, "H = p^2/2m + q Phi - q v.A - q^2|A|^2/2m")
+    eq("eq:H_split_v", 183, "H = p^2/2m + q Phi - q v.A - q^2|A|^2/2m")
     Hfull = sum((pp[j] - q*Ax[j])**2 for j in range(3))/(2*m) + q*Phx
     symcheck("|p-qA|^2/2m + q Phi = p^2/2m + q Phi - q v.A - q^2 A^2/2m", sp.expand(Hfull - Hsplit))
     mutant("+q^2|A|^2/2m", sp.expand(Hfull - (Hsplit + q**2*dot(Ax, Ax)/m)))
@@ -512,7 +586,7 @@ def part_W1():
     #       the gradient at fixed v of -q v.A (L190); consistency with the rephasing argument of rem:additivity (L231),
     #       f_Phi = 1 + q Phi/(m c^2).
     # Mutant: +q v.A; f_Phi = 1 + q Phi/(m c).
-    eq("eq:omega_em", 187, "omega(x,v) = omega_0 + (q Phi - q v.A)/hbar")
+    eq("eq:omega_em", 188, "omega(x,v) = omega_0 + (q Phi - q v.A)/hbar")
     om_em = w0 + (q*Phx - q*dot(vv, Ax))/hb
     symcheck("omega_0 + [H - p^2/2m + q^2|A|^2/2m]/hbar = omega_em",
              sp.expand(w0 + (Hsplit - dot(pp, pp)/(2*m) + q**2*dot(Ax, Ax)/(2*m))/hb - om_em))
@@ -532,7 +606,7 @@ def part_W1():
     # Derived from: eq:sgm at fixed p, eq:omega_em, eq:kinematic_momentum, the vector identity at L190.
     # Test: pdot = -q grad Phi + q grad(v.A) (fixed v); m vdot = pdot - q d_t A - q (v.grad) A.
     # Mutant: q(E - v x B).
-    eq("eq:lorentz", 192, "m vdot = q(E + v x B)")
+    eq("eq:lorentz", 193, "m vdot = q(E + v x B)")
     Ph4 = F4('Phi')
     A4 = [F4(f'A{k}') for k in range(3)]
     pdot = [-q*sp.diff(Ph4, w) + q*sp.diff(dot(vv, A4), w) for w in X3]
@@ -551,7 +625,7 @@ def part_W1():
     # Test: omega_0 alpha_e = omega_em(v = 0); -hbar omega_0 grad alpha_e = -q grad Phi = qE (static);
     #       q Phi/(m c^2) is dimensionless.
     # Mutant: 1 + q Phi/(m c).
-    eq("eq:alpha_e", 197, "alpha_e = 1 + q Phi/(m c^2)")
+    eq("eq:alpha_e", 198, "alpha_e = 1 + q Phi/(m c^2)")
     ale = 1 + q*Phx/(m*c**2)
     symcheck("omega_0 alpha_e = omega_em(v = 0)", sp.expand(w0*ale - om_em.subs({vv[k]: 0 for k in range(3)})))
     symcheck("-hbar omega_0 grad alpha_e = -q grad Phi", sp.Matrix([sp.expand(-hb*w0*sp.diff(ale, w) + q*sp.diff(Phx, w)) for w in X3]))
@@ -564,7 +638,7 @@ def part_W1():
     # Test: where A = grad Lambda, psi = exp(i q Lambda/hbar) psi_0 has (-i hbar grad - qA) psi = exp(...)(-i hbar grad psi_0),
     #       so the phase gained along a path is (q/hbar) times the integral of A.dx.
     # Mutant: exp(-i q Lambda/hbar).
-    eq("eq:ab", 202, "Delta theta_AB = (q/hbar) oint A.dx")
+    eq("eq:ab", 204, "Delta theta_AB = (q/hbar) oint A.dx")
     Lam = F3('Lambda')
     p0 = F3('g1') + I*F3('g2')
     Ag_ = grad(Lam)
@@ -579,7 +653,7 @@ def part_W1():
     # Derived from: eq:lorentz (B = curl A, defined at L195) and Stokes's theorem.
     # Test: rectangle [x0,x1]x[y0,y1] with A quadratic in x, y with symbolic coefficients.
     # Mutant: flux of d_x A_y + d_y A_x.
-    eq("eq:ab", 203, "= (q/hbar) Phi_B")
+    eq("chk:ab_2", 204, "= (q/hbar) Phi_B")
     cs = sp.symbols('c0:12', real=True)
     x0_, x1_, y0_, y1_ = sp.symbols('x_0 x_1 y_0 y_1', real=True)
     Axp = cs[0] + cs[1]*x + cs[2]*y + cs[3]*x**2 + cs[4]*x*y + cs[5]*y**2
@@ -595,7 +669,7 @@ def part_W1():
     # Derived from: eq:omega_alpha, eq:geometric_force, eq:sgm.
     # Test: a = F/m = -c^2 grad alpha has d a/d m = 0.
     # Mutant: the additive-class acceleration -grad V/m depends on m.
-    eq("tab:classes", 216, "multiplicative: omega = omega_0 alpha(x); acceleration independent of m")
+    eq("tab:classes", 211, "multiplicative: omega = omega_0 alpha(x); acceleration independent of m")
     accM = [-hb*sp.diff(w0*alx, w)/m for w in X3]
     symcheck("d/dm of -hbar grad(omega_0 alpha)/m = 0", sp.Matrix([sp.diff(a_, m) for a_ in accM]))
     V3 = F3('V')
@@ -606,7 +680,7 @@ def part_W1():
     # Derived from: eq:omega_em, eq:sgm.
     # Test: d(Delta omega)/dm = 0 and m a = -grad V.
     # Mutant: acceleration independent of m.
-    eq("tab:classes", 218, "additive: omega = omega_0 + V(x)/hbar; acceleration prop. to 1/m")
+    eq("chk:classes_2", 211, "additive: omega = omega_0 + V(x)/hbar; acceleration prop. to 1/m")
     om_add = w0 + V3/hb
     symcheck("d(omega - omega_0)/dm = 0", sp.diff(om_add - w0, m))
     accA = [-hb*sp.diff(om_add, w)/m for w in X3]
@@ -618,7 +692,7 @@ def part_W1():
     # Derived from: eq:rest_freq and the relativistic energy sqrt(m^2c^4 + p^2c^2) (cited, Einstein).
     # Test: first-order shift of sqrt(m^2c^4+p^2c^2) under m -> m + V_sc/c^2 is V_sc/gamma, gamma = E/(m c^2).
     # Mutant: shift V_sc without 1/gamma.
-    eq("tab:classes", 220, "Lorentz-scalar: m(x) = m_0 + V_sc/c^2; Delta omega_0 = V_sc/hbar, suppressed by 1/gamma")
+    eq("chk:classes_3", 211, "Lorentz-scalar: m(x) = m_0 + V_sc/c^2; Delta omega_0 = V_sc/hbar, suppressed by 1/gamma")
     m0, Vsc, pm = sp.symbols('m_0 V_sc p_m', positive=True)
     Erel = sp.sqrt(m0**2*c**4 + pm**2*c**2)
     dE = sp.diff(Erel, m0)*Vsc/c**2
@@ -633,7 +707,7 @@ def part_W1():
     # Derived from: definition.
     # Test: psi^dag psi is the sum of the squares of the four real parts (consistency with L286).
     # Mutant: psi^T psi is not that sum.
-    eq("eq:spinor_components", 241, "psi = (psi_1, psi_2)^T")
+    eq("eq:spinor_components", 242, "psi = (psi_1, psi_2)^T")
     r1, i1, r2, i2 = sp.symbols('r1 i1 r2 i2', real=True)
     sv = sp.Matrix([r1 + I*i1, r2 + I*i2])
     symcheck("psi^dag psi = r1^2 + i1^2 + r2^2 + i2^2", sp.expand((dag(sv)*sv)[0] - (r1**2 + i1**2 + r2**2 + i2**2)))
@@ -645,7 +719,7 @@ def part_W1():
     # Test: all nine products against sympy's Quaternion algebra; with L249: associativity, conj(ab) = conj(b) conj(a),
     #       q conj(q) = |q|^2, q^{-1} = conj(q)/|q|^2.
     # Mutant: +delta_jk.
-    eq("eq:quaternion_units", 246, "e_j e_k = -delta_jk + eps_jkl e_l")
+    eq("eq:quaternion_units", 247, "e_j e_k = -delta_jk + eps_jkl e_l")
     res = []
     resm = []
     for j in range(3):
@@ -669,7 +743,7 @@ def part_W1():
     # Derived from: eq:quaternion_units.
     # Test: general real vectors u, v.
     # Mutant: -(u x v).e.
-    eq("eq:vector_quaternion_product", 251, "(u.e)(v.e) = -u.v + (u x v).e")
+    eq("eq:vector_quaternion_product", 252, "(u.e)(v.e) = -u.v + (u x v).e")
     uu = sp.symbols('u1:4', real=True)
     vw = sp.symbols('w1:4', real=True)
     symcheck("(u.e)(v.e) + u.v - (u x v).e", qdiff(qv(uu)*qv(vw), add(Q(-dot(uu, vw), 0, 0, 0), qv(cross(uu, vw)))))
@@ -681,7 +755,7 @@ def part_W1():
     # Test: expands to Re psi1 - Im psi2 e1 + Re psi2 e2 - Im psi1 e3 (L260); the map is one-to-one and real-linear
     #       (Jacobian determinant nonzero).
     # Mutant: the second component on the right, (Re psi2 - Im psi2 e3) e2.
-    eq("eq:spinor_quaternion", 257, "psi = Re psi1 - (Im psi1) e3 + e2 (Re psi2 - (Im psi2) e3)")
+    eq("eq:spinor_quaternion", 258, "psi = Re psi1 - (Im psi1) e3 + e2 (Re psi2 - (Im psi2) e3)")
     qmap = add(Q(r1, 0, 0, 0), sc(-i1, e3), e2*add(Q(r2, 0, 0, 0), sc(-i2, e3)))
     symcheck("expansion via e2 e3 = e1", qdiff(qmap, Q(r1, -i2, r2, -i1)))
     symcheck("_W1_s2q is this map", qdiff(s2q(sv), qmap))
@@ -694,7 +768,7 @@ def part_W1():
     # Derived from: eq:spinor_quaternion.
     # Test: the map of i psi equals -(map of psi) e3; e^{-i phi} psi maps to psi exp(e3 phi) (L265).
     # Mutant: +psi e3.
-    eq("eq:i_right_e3", 262, "i psi <-> -psi e3")
+    eq("eq:i_right_e3", 263, "i psi <-> -psi e3")
     qs_ = s2q(sv)
     symcheck("map(i psi) = -map(psi) e3", qdiff(s2q(I*sv), sc(-1, R(qs_))))
     phi_ = sp.symbols('phi', real=True)
@@ -707,7 +781,7 @@ def part_W1():
     # Derived from: cited (Pauli).
     # Test: Hermitian, squares to 1, traceless.
     # Mutant: [[0,1],[-1,0]] squares to -1.
-    eq("eq:pauli_matrices", 269, "sigma_1 = [[0,1],[1,0]]")
+    eq("eq:pauli_matrices", 272, "sigma_1 = [[0,1],[1,0]]")
     for k_, Sg in [(0, SIG[0])]:
         symcheck("sigma_1 Hermitian", Sg - dag(Sg))
         symcheck("sigma_1^2 = 1", Sg*Sg - sp.eye(2))
@@ -719,7 +793,7 @@ def part_W1():
     # Derived from: cited (Pauli).
     # Test: Hermitian, squares to 1, traceless.
     # Mutant: [[0,i],[i,0]] is not Hermitian.
-    eq("eq:pauli_matrices", 270, "sigma_2 = [[0,-i],[i,0]]")
+    eq("chk:pauli_matrices_2", 272, "sigma_2 = [[0,-i],[i,0]]")
     symcheck("sigma_2 Hermitian", SIG[1] - dag(SIG[1]))
     symcheck("sigma_2^2 = 1", SIG[1]*SIG[1] - sp.eye(2))
     symcheck("tr sigma_2 = 0", SIG[1].trace())
@@ -730,7 +804,7 @@ def part_W1():
     # Derived from: cited (Pauli).
     # Test: Hermitian, traceless, and the full product rule for all j, k.
     # Mutant: sigma_2 -> -sigma_2 breaks the product rule.
-    eq("eq:pauli_matrices", 271, "sigma_3 = [[1,0],[0,-1]]")
+    eq("chk:pauli_matrices_3", 272, "sigma_3 = [[1,0],[0,-1]]")
     symcheck("sigma_3 Hermitian", SIG[2] - dag(SIG[2]))
     symcheck("tr sigma_3 = 0", SIG[2].trace())
     resP = []
@@ -748,7 +822,7 @@ def part_W1():
     # Derived from: eq:spinor_quaternion, eq:pauli_matrices, eq:i_right_e3.
     # Test: for k = 1,2,3 on a general spinor of functions.
     # Mutant: e_k psi e3.
-    eq("eq:pauli_quaternion", 276, "sigma_k psi = e_k psi e3^{-1}")
+    eq("eq:pauli_quaternion", 278, "sigma_k psi = e_k psi e3^{-1}")
     S4, q4 = spin2('s', F4)
     e3inv = Q(0, 0, 0, -1)
     symcheck("map(sigma_k psi) = e_k map(psi) e3^{-1}, k = 1,2,3",
@@ -760,7 +834,7 @@ def part_W1():
     # Derived from: eq:quaternion_units (e3^{-1} = -e3).
     # Test: identity; and the chain of L280 gives the Pauli algebra sigma_j(sigma_k psi) = delta psi + i eps sigma_l psi.
     # Mutant: +e_k psi e3.
-    eq("eq:pauli_quaternion", 277, "= -e_k psi e3")
+    eq("chk:pauli_quaternion_2", 278, "= -e_k psi e3")
     symcheck("e_k psi e3^{-1} = -e_k psi e3", sp.Matrix.vstack(*[qdiff(e[k]*q4*e3inv, sc(-1, e[k]*q4*e3)) for k in range(3)]))
     sigq = lambda k, qq: sc(-1, e[k]*qq*e3)
     iq = lambda qq: sc(-1, R(qq))
@@ -777,7 +851,7 @@ def part_W1():
     # Derived from: eq:pauli_quaternion, eq:i_right_e3.
     # Test: map of -i sigma_k psi.
     # Mutant: +i sigma_k psi = e_k psi.
-    eq("eq:minus_i_sigma", 282, "-i sigma_k psi = e_k psi")
+    eq("eq:minus_i_sigma", 283, "-i sigma_k psi = e_k psi")
     symcheck("map(-i sigma_k psi) = e_k map(psi)", sp.Matrix.vstack(*[qdiff(s2q(-I*SIG[k]*S4), e[k]*q4) for k in range(3)]))
     mutant("+i sigma_k", sp.Matrix.vstack(*[qdiff(s2q(I*SIG[k]*S4), e[k]*q4) for k in range(3)]))
 
@@ -786,7 +860,7 @@ def part_W1():
     # Derived from: eq:pauli_quaternion, eq:spinor_quaternion, eq:quaternion_units; with L286 rho = |psi|^2.
     # Test: scalar part zero; vector part equals psi^dag sigma psi; psi^dag psi = |q|^2; Re(psi^dag chi) = Sc(conj(psi) chi).
     # Mutant: conj(psi) e3 psi.
-    eq("eq:spin_vector", 288, "s.e = psi e3 conj(psi)")
+    eq("eq:spin_vector", 289, "s.e = psi e3 conj(psi)")
     sw = q4*e3*bar(q4)
     sk = [sp.expand((dag(S4)*SIG[k]*S4)[0]) for k in range(3)]
     symcheck("Sc(psi e3 conj(psi)) = 0 and vector part = psi^dag sigma psi", qdiff(sw, Q(0, *sk)))
@@ -801,7 +875,7 @@ def part_W1():
     # Test: for a unit axis m (rational parametrization), (m.e)^2 = -1, so the series gives cos + (m.e) sin; R obeys
     #       dR/dtheta = (1/2)(m.e) R with R(0) = 1.
     # Mutant: R = cos(theta/2) + (m.e) sin(theta) fails the ODE.
-    eq("eq:left_rotation", 295, "R = exp(theta/2 m.e)")
+    eq("eq:left_rotation", 297, "R = exp(theta/2 m.e)")
     uu1, uu2, tau, vth = sp.symbols('u_1 u_2 tau vartheta', real=True)
     den = 1 + uu1**2 + uu2**2
     mh = [2*uu1/den, 2*uu2/den, (1 - uu1**2 - uu2**2)/den]
@@ -819,7 +893,7 @@ def part_W1():
     # Test: map(exp(-i theta/2 m.sigma) psi) = R map(psi); R (s.e) conj(R) is s rotated by the full angle theta (Rodrigues);
     #       at theta = 2 pi, R = -1 (L300).
     # Mutant: rotation by theta/2 instead of theta.
-    eq("eq:left_rotation", 296, "R = cos(theta/2) + (m.e) sin(theta/2)")
+    eq("chk:left_rotation_2", 297, "R = cos(theta/2) + (m.e) sin(theta/2)")
     ch, shh = (1 - tau**2)/(1 + tau**2), 2*tau/(1 + tau**2)
     Rq = add(Q(ch, 0, 0, 0), sc(shh, me))
     Um = ch*sp.eye(2) - I*shh*sum((mh[k]*SIG[k] for k in range(3)), sp.zeros(2))
@@ -841,7 +915,7 @@ def part_W1():
     # Derived from: eq:i_right_e3 (L265), eq:spin_vector, eq:left_rotation.
     # Test: the spin density psi exp(e3 phi) e3 exp(-e3 phi) conj(psi) = psi e3 conj(psi); (R psi) U = R (psi U).
     # Mutant: a right factor exp(e1 phi) changes the spin density.
-    eq("eq:right_phase", 302, "psi -> psi exp(e3 phi)")
+    eq("eq:right_phase", 303, "psi -> psi exp(e3 phi)")
     U3 = Q(ch, 0, 0, shh)
     symcheck("spin density invariant", sp.Matrix([sp.simplify(v_) for v_ in qdiff((qs_*U3)*e3*bar(qs_*U3), qs_*e3*bar(qs_))]))
     symcheck("(R psi) U = R (psi U)", sp.Matrix([sp.simplify(v_) for v_ in qdiff((Rq*qs_)*U3, Rq*(qs_*U3))]))
@@ -853,7 +927,7 @@ def part_W1():
     # Derived from: rem:additivity (V -> V - hbar d_t chi under psi -> e^{i chi} psi), eq:i_right_e3, eq:right_phase.
     # Test: covariance D_t'(psi U) = (D_t psi) U with U = exp(-chi e3), V' = V - hbar d_t chi.
     # Mutant: V' = V + hbar d_t chi.
-    eq("eq:phase_connection_time", 317, "D_t psi = d_t psi - (V/hbar) psi e3")
+    eq("eq:phase_connection_time", 320, "D_t psi = d_t psi - (V/hbar) psi e3")
     chi4 = F4('chi')
     Uc = Q(sp.cos(chi4), 0, 0, -sp.sin(chi4))
     V4 = F4('V')
@@ -866,7 +940,7 @@ def part_W1():
     # Derived from: rem:additivity (A -> A + (hbar/q) grad chi), eq:i_right_e3, eq:right_phase.
     # Test: covariance D_k'(psi U) = (D_k psi) U.
     # Mutant: A' = A - (hbar/q) grad chi.
-    eq("eq:right_connection", 324, "D_k psi = d_k psi + (q/hbar) A_k psi e3")
+    eq("eq:right_connection", 327, "D_k psi = d_k psi + (q/hbar) A_k psi e3")
     Dk_g = lambda k, qq, Av: add(d(qq, X3[k]), sc(q*Av[k]/hb, R(qq)))
     Ap = [A4[k] + hb/q*sp.diff(chi4, X3[k]) for k in range(3)]
     Am_ = [A4[k] - hb/q*sp.diff(chi4, X3[k]) for k in range(3)]
@@ -878,7 +952,7 @@ def part_W1():
     # Derived from: eq:i_right_e3, eq:spinor_quaternion.
     # Test: map((-i hbar d_k - q A_k) psi).
     # Mutant: -hbar (d_k psi) e3.
-    eq("eq:pi_hat_quaternion", 331, "pi_k psi = hbar (d_k psi) e3 - q A_k psi")
+    eq("eq:pi_hat_quaternion", 333, "pi_k psi = hbar (d_k psi) e3 - q A_k psi")
     pis = lambda k, s: -I*hb*sdiff(s, X3[k]) - q*A4[k]*s
     symcheck("map(pi_k psi) = hbar (d_k psi) e3 - q A_k psi",
              sp.Matrix.vstack(*[qdiff(s2q(pis(k, S4)), add(sc(hb, R(d(q4, X3[k]))), sc(-q*A4[k], q4))) for k in range(3)]))
@@ -889,7 +963,7 @@ def part_W1():
     # Derived from: eq:right_connection, eq:quaternion_units (e3^2 = -1).
     # Test: identity; map(i pi_k psi) = hbar D_k psi.
     # Mutant: -hbar (D_k psi) e3.
-    eq("eq:pi_hat_quaternion", 332, "= hbar (D_k psi) e3")
+    eq("chk:pi_hat_quaternion_2", 333, "= hbar (D_k psi) e3")
     symcheck("hbar (d_k psi) e3 - q A_k psi = hbar (D_k psi) e3",
              sp.Matrix.vstack(*[qdiff(add(sc(hb, R(d(q4, X3[k]))), sc(-q*A4[k], q4)), sc(hb, R(Dk_g(k, q4, A4)))) for k in range(3)]))
     symcheck("map(i pi_k psi) = hbar D_k psi", sp.Matrix.vstack(*[qdiff(s2q(I*pis(k, S4)), sc(hb, Dk_g(k, q4, A4))) for k in range(3)]))
@@ -900,7 +974,7 @@ def part_W1():
     # Derived from: eq:right_connection; definition.
     # Test: gauge covariance (e.D')(psi U) = (e.D psi) U, since the left units do not touch the right factor U.
     # Mutant: units on the right, sum_k (D_k psi) e_k, is not covariant.
-    eq("eq:e_dot_D", 337, "e.D psi = sum_k e_k D_k psi")
+    eq("eq:e_dot_D", 338, "e.D psi = sum_k e_k D_k psi")
     eD = lambda qq, Av: add(*[e[k]*Dk_g(k, qq, Av) for k in range(3)])
     symcheck("(e.D')(psi U) = (e.D psi) U", qdiff(eD(q4*Uc, Ap), eD(q4, A4)*Uc))
     Dr = lambda qq, Av: add(*[Dk_g(k, qq, Av)*e[k] for k in range(3)])
@@ -911,7 +985,7 @@ def part_W1():
     # Derived from: eq:pauli_quaternion, eq:pi_hat_quaternion, eq:e_dot_D.
     # Test: map(sum_k sigma_k pi_k psi) for a general spinor and general A(t,x).
     # Mutant: hbar sum_k (D_k psi) e_k.
-    eq("eq:momentum_operator", 342, "sigma.pi psi = hbar e.D psi")
+    eq("eq:momentum_operator", 343, "sigma.pi psi = hbar e.D psi")
     sigpi4 = lambda s: sum((SIG[k]*pis(k, s) for k in range(3)), sp.zeros(2, 1))
     symcheck("map(sigma.pi psi) = hbar e.D psi", qdiff(s2q(sigpi4(S4)), sc(hb, eD(q4, A4))))
     mutant("hbar sum (D_k psi) e_k", qdiff(s2q(sigpi4(S4)), sc(hb, Dr(q4, A4))))
@@ -921,7 +995,7 @@ def part_W1():
     # Derived from: eq:right_connection; definition. L351: D_t, D_k commute with left multiplication by a constant quaternion.
     # Test: D_k(P psi) = P D_k psi and D_t(P psi) = P D_t psi for a constant quaternion P.
     # Mutant: right multiplication, D_k(psi P) = (D_k psi) P, fails.
-    eq("eq:D_squared", 347, "D^2 psi = (D_1^2 + D_2^2 + D_3^2) psi")
+    eq("eq:D_squared", 349, "D^2 psi = (D_1^2 + D_2^2 + D_3^2) psi")
     Pc = Q(*sp.symbols('P0:4', real=True))
     symcheck("D_k(P psi) = P D_k psi", sp.Matrix.vstack(*[qdiff(Dk_g(k, Pc*q4, A4), Pc*Dk_g(k, q4, A4)) for k in range(3)]))
     symcheck("D_t(P psi) = P D_t psi", qdiff(Dt_g(Pc*q4, V4), Pc*Dt_g(q4, V4)))
@@ -932,7 +1006,7 @@ def part_W1():
     # Derived from: eq:pi_hat_quaternion (hbar D_k psi = i pi_k psi).
     # Test: map(sum_k pi_k pi_k psi) = -hbar^2 D^2 psi.
     # Mutant: +hbar^2 D^2 psi.
-    eq("eq:D_squared", 348, "= -(1/hbar^2) pi^2 psi")
+    eq("chk:D_squared_2", 349, "= -(1/hbar^2) pi^2 psi")
     pi2 = sum((pis(k, pis(k, S4)) for k in range(3)), sp.zeros(2, 1))
     D2q = add(*[Dk_g(k, Dk_g(k, q4, A4), A4) for k in range(3)])
     symcheck("map(pi^2 psi) = -hbar^2 D^2 psi", qdiff(s2q(pi2), sc(-hb**2, D2q)))
@@ -944,7 +1018,7 @@ def part_W1():
     # Test: the normal observer dx = -A_g dt has ds^2 = -alpha_n^2 c^2 dt^2 (d tau_n = alpha_n dt, L362); flat at
     #       W = alpha_n = 1, A_g = 0.
     # Mutant: dx = +A_g dt is not the normal observer.
-    eq("eq:conformal_metric", 356, "ds^2 = -alpha_n^2 c^2 dt^2 + W^2 (dx + A_g dt)^2")
+    eq("eq:conformal_metric", 360, "ds^2 = -alpha_n^2 c^2 dt^2 + W^2 (dx + A_g dt)^2")
     aln, Ws, dts = sp.symbols('alpha_n W dt', positive=True)
     Ags = sp.symbols('A_g1:4', real=True)
     dxs = sp.symbols('dx1:4', real=True)
@@ -958,7 +1032,7 @@ def part_W1():
     # Derived from: expansion of the first line.
     # Test: expand.
     # Mutant: cross term W^2 A_g.dx dt without the 2.
-    eq("eq:conformal_metric", 357, "= -(alpha_n^2 c^2 - W^2|A_g|^2) dt^2 + 2 W^2 A_g.dx dt + W^2 dx.dx")
+    eq("chk:conformal_metric_2", 360, "= -(alpha_n^2 c^2 - W^2|A_g|^2) dt^2 + 2 W^2 A_g.dx dt + W^2 dx.dx")
     ds2b = -(aln**2*c**2 - Ws**2*dot(Ags, Ags))*dts**2 + 2*Ws**2*dot(Ags, dxs)*dts + Ws**2*dot(dxs, dxs)
     symcheck("line 1 = line 2", sp.expand(ds2a(dxs) - ds2b))
     mutant("no factor 2", sp.expand(ds2a(dxs) - (ds2b - Ws**2*dot(Ags, dxs)*dts)))
@@ -970,7 +1044,7 @@ def part_W1():
     #       Schwarzschild), PPN (alpha_n^2 and W^2 to the stated orders), Lense-Thirring shift (A_g = c g_0i, divergence free),
     #       Painleve-Gullstrand (exact alpha), rotating frame.
     # Mutant: alpha = sqrt(alpha_n^2 + W^2|A_g|^2/c^2) fails Painleve-Gullstrand.
-    eq("eq:alpha_lapse_shift", 364, "alpha = sqrt(alpha_n^2 - W^2|A_g|^2/c^2)")
+    eq("eq:alpha_lapse_shift", 365, "alpha = sqrt(alpha_n^2 - W^2|A_g|^2/c^2)")
     alf = lambda an, W_, A2: sp.sqrt(an**2 - W_**2*A2/c**2)
     symcheck("alpha^2 c^2 dt^2 = -ds^2 at dx = 0", sp.expand(alf(aln, Ws, dot(Ags, Ags))**2*c**2*dts**2 + ds2a([0, 0, 0])))
     rs, mu_s = sp.symbols('r mu', positive=True)
@@ -1005,7 +1079,7 @@ def part_W1():
     #       the spin vector by -delta theta = -(1/2) curl xi dt; the rotation term preserves the density
     #       (Sc(conj(psi) (w.e) psi) = 0); L_xi is gauge covariant.
     # Mutant: factor 1/2 in place of 1/4 rotates by twice the angle.
-    eq("eq:spinor_lie", 372, "L_xi psi = xi.D psi - (1/4) e.(curl xi) psi")
+    eq("eq:spinor_lie", 375, "L_xi psi = xi.D psi - (1/4) e.(curl xi) psi")
     xi = [F3(f'xi{k}') for k in range(3)]
     cx = curl(xi)
     jac = []
@@ -1037,7 +1111,7 @@ def part_W1():
     # Test: curl(Omega x x) = 2 Omega; (Omega x x).grad psi = (i/hbar) Omega.(x x p) psi; the full identity at A = 0
     #       through the spinor map.
     # Mutant: L - S.
-    eq("eq:lie_rigid_rotation", 379, "L_{Omega x x} psi = -(1/hbar) (Omega.(L + S) psi) e3")
+    eq("eq:lie_rigid_rotation", 380, "L_{Omega x x} psi = -(1/hbar) (Omega.(L + S) psi) e3")
     xir = cross(Om3, X3)
     symcheck("curl(Omega x x) = 2 Omega", sp.Matrix([sp.expand(curl(xir)[k] - 2*Om3[k]) for k in range(3)]))
     Lop = lambda s: [sum((sp.LeviCivita(k, i_, j_)*X3[i_]*(-I*hb*sdiff(s, X3[j_])) for i_ in range(3) for j_ in range(3)), sp.zeros(2, 1)) for k in range(3)]
@@ -1056,7 +1130,7 @@ def part_W1():
     # Derived from: product rule; the rescaled spinor psi = alpha_n^{1/2} W^{3/2} psi_o (L384).
     # Test: on a general function f.
     # Mutant: conjugation by W^{1/2}.
-    eq("unlabeled W^{3/2} identity", 386, "W^{3/2}[A_g.grad + (1/2)W^-3 div(W^3 A_g)]W^{-3/2} = A_g.grad + (1/2) div A_g")
+    eq("chk:unlabeled_w_3_2_identity", 387, "W^{3/2}[A_g.grad + (1/2)W^-3 div(W^3 A_g)]W^{-3/2} = A_g.grad + (1/2) div A_g")
     Wf = F3('W')
     gS = [F3(f'A_g{k}') for k in range(3)]
     f3 = F3('f')
@@ -1073,7 +1147,7 @@ def part_W1():
     #       alpha_n^{-1/2} W^{-3/2} psi, equals line 1, with the -L_{A_g} psi_o that L384 states; (c) with the -L
     #       sign the shift flow conserves int |psi_o|^2 W^3 d^3x.
     # Mutant: +L_{A_g} in place of -L_{A_g} (fails both (a) and (c)); the divergence term dropped from the shift flow.
-    eq("eq:normal_derivative", 391, "D_n psi = (c alpha_n^{1/2})^-1 [D_t - L_{A_g} - (1/2) div A_g](alpha_n^{-1/2} psi)")
+    eq("eq:normal_derivative", 395, "D_n psi = (c alpha_n^{1/2})^-1 [D_t - L_{A_g} - (1/2) div A_g](alpha_n^{-1/2} psi)")
     alS = F3('alpha_n')
     vt4 = F4('v')                      # v = -V/hbar
     Aq4 = [F4(f'a{k}') for k in range(3)]   # a_k = q A_k/hbar
@@ -1106,7 +1180,7 @@ def part_W1():
     # Test: line 1 = line 2; the lapse split al^{-1/2} T (al^{-1/2} psi) = al^{-1}[T + (1/2) A_g.grad ln al] psi; the only
     #       left unit term is (1/4)(e.B_g) psi/(c alpha_n) (L397).
     # Mutant: the lapse term dropped.
-    eq("eq:normal_derivative", 392, "= (c alpha_n)^-1 [D_t psi - A_g.D psi + (1/4)(e.B_g) psi - (1/2) div A_g psi + (1/2)(A_g.grad ln alpha_n) psi]")
+    eq("chk:normal_derivative_2", 395, "= (c alpha_n)^-1 [D_t psi - A_g.D psi + (1/4)(e.B_g) psi - (1/2) div A_g psi + (1/2)(A_g.grad ln alpha_n) psi]")
     BgS = curl(gS)
     lal = sp.log(alS)
     Dn_line2 = lambda qq, lapse=1: sc(1/(c*alS), add(Dt_c(qq), *[sc(-gS[k], Dk_c(k, qq)) for k in range(3)], sc(quarter, qv(BgS)*qq),
@@ -1125,7 +1199,7 @@ def part_W1():
     # Test: components from theta = k.x - omega t with x^0 = c t; the Minkowski norm k^2 - omega^2/c^2 is unchanged by a
     #       boost along x (L414).
     # Mutant: the Euclidean norm k^2 + omega^2/c^2 changes.
-    eq("eq:phase_fourvector", 411, "d_mu theta = (-omega/c, k)")
+    eq("eq:phase_fourvector", 412, "d_mu theta = (-omega/c, k)")
     x0s = sp.symbols('x0', real=True)
     thc = kx*x + ky*y + kz*z - om*x0s/c
     symcheck("(d_0, d_x, d_y, d_z) theta = (-omega/c, k)", sp.Matrix([sp.diff(thc, x0s) + om/c, sp.diff(thc, x) - kx, sp.diff(thc, y) - ky, sp.diff(thc, z) - kz]))
@@ -1141,7 +1215,7 @@ def part_W1():
     # Derived from: eq:phase_fourvector, eq:rest_freq.
     # Test: boost of the rest frame (omega_0, 0): omega^2 - c^2 k^2 = omega_0^2.
     # Mutant: omega^2 = omega_0^2 - c^2 k^2.
-    eq("eq:free_freq_squared", 416, "omega^2 = omega_0^2 + c^2 k^2")
+    eq("eq:free_freq_squared", 417, "omega^2 = omega_0^2 + c^2 k^2")
     w0s = sp.symbols('omega_0', positive=True)
     omb = gb*w0s
     kxb = -gb*bt*w0s/c
@@ -1153,7 +1227,7 @@ def part_W1():
     # Derived from: eq:i_right_e3 (L265: exp(e3 phi) = cos + e3 sin), sec:spinor.
     # Test: d_t psi = psi e3 omega; d_t^2 psi = -omega^2 psi; lap psi = -k^2 psi (L424).
     # Mutant: d_t psi = omega e3 psi (left) for a general psi_pw.
-    eq("eq:plane_wave", 421, "psi = psi_pw exp(e3(omega t - k.x))")
+    eq("eq:plane_wave", 422, "psi = psi_pw exp(e3(omega t - k.x))")
     Ppw = Q(*sp.symbols('P0:4', real=True))
     phw = om*t - kx*x - ky*y - kz*z
     psw = Ppw*Q(sp.cos(phw), 0, 0, sp.sin(phw))
@@ -1168,7 +1242,7 @@ def part_W1():
     # Derived from: eq:rest_freq (kappa = omega_0/c).
     # Test: m c/hbar = omega_0/c; [kappa] = 1/L.
     # Mutant: m c^2/hbar has dimensions 1/T.
-    eq("eq:kappa_def", 426, "kappa = m c/hbar")
+    eq("eq:kappa_def", 427, "kappa = m c/hbar")
     symcheck("m c/hbar = omega_0/c", m*c/hb - w0/c)
     symcheck("[m c/hbar] = 1/L", DIM['m']*DIM['c']/DIM['hbar']*DIM['L'] - 1)
     mutant("[m c^2/hbar] = 1/L", DIM['m']*DIM['c']**2/DIM['hbar']*DIM['L'] - 1)
@@ -1178,7 +1252,7 @@ def part_W1():
     # Derived from: eq:free_freq_squared, eq:plane_wave, eq:kappa_def (kappa = omega_0/c).
     # Test: on the plane wave, the left side is (-omega^2 + omega_0^2 + c^2 k^2) psi/c^2 (L434).
     # Mutant: -kappa^2 in place of +kappa^2.
-    eq("eq:klein_gordon", 431, "c^-2 d_t^2 psi - lap psi + kappa^2 psi = 0")
+    eq("eq:klein_gordon", 432, "c^-2 d_t^2 psi - lap psi + kappa^2 psi = 0")
     kap = w0s/c
     KG = lambda qq, s=1: add(sc(1/c**2, d(d(qq, t), t)), sc(-1, add(*[d(d(qq, w), w) for w in X3])), sc(s*kap**2, qq))
     symcheck("KG(plane wave) = (-omega^2 + omega_0^2 + c^2 k^2) psi/c^2", qdiff(KG(psw), sc((-om**2 + w0s**2 + c**2*k2)/c**2, psw)))
@@ -1191,7 +1265,7 @@ def part_W1():
     # Derived from: eq:quaternion_units.
     # Test: all nine entries; the off-diagonal entries are antisymmetric (L440).
     # Mutant: the transposed table.
-    eq("eq:unit_table", 437, "(e_j e_k) = [[-1,e3,-e2],[-e3,-1,e1],[e2,-e1,-1]]")
+    eq("eq:unit_table", 438, "(e_j e_k) = [[-1,e3,-e2],[-e3,-1,e1],[e2,-e1,-1]]")
     mone = Q(-1, 0, 0, 0)
     tab3 = [[mone, e3, sc(-1, e2)], [sc(-1, e3), mone, e1], [e2, sc(-1, e1), mone]]
     symcheck("entries", sp.Matrix.vstack(*[qdiff(e[j]*e[k], tab3[j][k]) for j in range(3) for k in range(3)]))
@@ -1203,7 +1277,7 @@ def part_W1():
     # Derived from: eq:unit_table and d_j d_k = d_k d_j.
     # Test: general quaternion function.
     # Mutant: left units outside, right units inside: sum_j e_j d_j (sum_k (d_k psi) e_k).
-    eq("eq:gradient_square", 442, "(e.grad)^2 psi = -lap psi")
+    eq("eq:gradient_square", 443, "(e.grad)^2 psi = -lap psi")
     pq3 = Q(*[F3(f'q{i}') for i in range(4)])
     eg = lambda qq: add(*[e[k]*d(qq, X3[k]) for k in range(3)])
     lapq = lambda qq: add(*[d(d(qq, w), w) for w in X3])
@@ -1215,7 +1289,7 @@ def part_W1():
     # Derived from: eq:klein_gordon, eq:gradient_square.
     # Test: the operator equals that of eq:klein_gordon on a general psi(t,x); the plane wave solves it on shell.
     # Mutant: -(e.grad)^2.
-    eq("eq:klein_gordon_spinor", 447, "c^-2 d_t^2 psi + (e.grad)^2 psi + kappa^2 psi = 0")
+    eq("eq:klein_gordon_spinor", 448, "c^-2 d_t^2 psi + (e.grad)^2 psi + kappa^2 psi = 0")
     KGs = lambda qq, s=1: add(sc(1/c**2, d(d(qq, t), t)), sc(s, eg(eg(qq))), sc(kap**2, qq))
     symcheck("operator = that of eq:klein_gordon", qdiff(KGs(q4), KG(q4)))
     symcheck("plane wave on shell", sp.Matrix([sp.simplify(v_.subs(om, sp.sqrt(w0s**2 + c**2*k2))) for v_ in vec(KGs(psw))]))
@@ -1253,7 +1327,7 @@ def part_W1():
     # Derived from: eq:normal_derivative, eq:klein_gordon_spinor (minimal coupling c^-1 d_t -> D_n, L451), rem:additivity.
     # Test: (L468) flat N = -E_hat/(hbar c) with E_hat = i hbar d_t - V; N^2 = -D_n^2 with lapse, shift, b, V, A.
     # Mutant: N with e3 on the left.
-    eq("eq:NX_operators", 455, "N psi = (D_n psi) e3")
+    eq("eq:NX_operators", 461, "N psi = (D_n psi) e3")
     Nflat = lambda qq: sc(1/c, R(Dt_g(qq, V4)))
     symcheck("flat: N = -(i hbar d_t - V)/(hbar c)", qdiff(s2q(-(I*hb*sdiff(S4, t) - V4*S4)/(hb*c)), Nflat(q4)))
     symcheck("N^2 = -D_n^2 (curved)", qdiff(O['N'](O['N'](psiq)), sc(-1, O['Dn'](O['Dn'](psiq)))))
@@ -1264,7 +1338,7 @@ def part_W1():
     # Derived from: eq:e_dot_D, eq:momentum_operator.
     # Test: (L468) X = sigma.pi/hbar through the spinor map; free flat N and X commute.
     # Mutant: with a potential V(t,x), N and X do not commute.
-    eq("eq:NX_operators", 456, "X psi = e.D psi")
+    eq("chk:NX_operators_2", 461, "X psi = e.D psi")
     symcheck("X = sigma.pi/hbar", qdiff(s2q(sigpi4(S4)/hb), eD(q4, A4)))
     Nfree = lambda qq: sc(1/c, R(d(qq, t)))
     symcheck("free flat: N X = X N", qdiff(Nfree(eg(q4)), eg(Nfree(q4))))
@@ -1275,7 +1349,7 @@ def part_W1():
     # Derived from: eq:right_connection, the replacement grad -> W^{-1/2} D W^{-1/2} (L451).
     # Test: X_W = X at W = 1; [X_W] = 1/L like kappa.
     # Mutant: W^{-1} X differs from X_W.
-    eq("eq:NX_operators", 457, "X_W psi = W^{-1/2} X(W^{-1/2} psi)")
+    eq("chk:NX_operators_3", 461, "X_W psi = W^{-1/2} X(W^{-1/2} psi)")
     XWdef = lambda qq: sc(Wf**-half, O['X'](sc(Wf**-half, qq)))
     symcheck("W = 1: X_W = X", qdiff(XWdef(psiq).subs(Wf, 1).doit(), O['X'](psiq)))
     mutant("W^{-1} X", wit(qdiff(XWdef(psiq), sc(1/Wf, O['X'](psiq)))))
@@ -1286,7 +1360,7 @@ def part_W1():
     # Test: identity; L468: (N - X_W)(N + X_W) = N^2 - X_W^2 + [N, X_W] and (N + X_W)(N - X_W) = N^2 - X_W^2 - [N, X_W]
     #       (operator algebra, checked on the curved operators below at eq:pure_expanded).
     # Mutant: +(1/2) grad ln W.
-    eq("eq:X_W", 465, "X_W psi = W^{-1} e.(D - (1/2) grad ln W) psi")
+    eq("eq:X_W", 466, "X_W psi = W^{-1} e.(D - (1/2) grad ln W) psi")
     symcheck("product rule", qdiff(XWdef(psiq), O['XW'](psiq)))
     XWbad = add(*[e[k]*sc(1/Wf, add(O['Dk'](k, psiq), sc(half*sp.diff(lW, X3[k]), psiq))) for k in range(3)])
     mutant("+(1/2) grad ln W", wit(qdiff(XWdef(psiq), XWbad)))
@@ -1296,7 +1370,7 @@ def part_W1():
     # Derived from: cited (Dirac; Peskin-Schroeder Weyl representation).
     # Test: free, constant p: (H - q Phi)^2 = (m^2c^4 + c^2 p^2) 1; H Hermitian.
     # Mutant: -m c^2 in the lower-left entry.
-    eq("eq:dirac_equation", 473, "i hbar d_t (psi_L, psi_R) = [[q Phi - c sigma.pi, m c^2],[m c^2, q Phi + c sigma.pi]] (psi_L, psi_R)")
+    eq("eq:dirac_equation", 476, "i hbar d_t (psi_L, psi_R) = [[q Phi - c sigma.pi, m c^2],[m c^2, q Phi + c sigma.pi]] (psi_L, psi_R)")
     sp_ = sum((pv[k]*SIG[k] for k in range(3)), sp.zeros(2))
     Hd = sp.BlockMatrix([[-c*sp_, m*c**2*sp.eye(2)], [m*c**2*sp.eye(2), c*sp_]]).as_explicit()
     symcheck("(H - q Phi)^2 = (m^2c^4 + c^2p^2) 1", mexp(Hd*Hd - (m**2*c**4 + c**2*dot(pv, pv))*sp.eye(4)))
@@ -1336,7 +1410,7 @@ def part_W1():
     # Derived from: eq:dirac_row_R.
     # Test: (N + X) phi_R - kappa phi_L = -map(row R)/(hbar c) with phi_L = -psi_L.
     # Mutant: phi_L = +psi_L.
-    eq("eq:chiral_components", 485, "phi_R = psi_R")
+    eq("eq:chiral_components", 487, "phi_R = psi_R")
     phR, phL = qR, sc(-1, qL)
     symcheck("(N + X) phi_R - kappa phi_L = -map(row R)/(hbar c)", qdiff(add(Nf(phR), Xf(phR), sc(-kp, phL)), sc(-1/(hb*c), s2q(rowR))))
     mutant("phi_L = +psi_L", wit(qdiff(add(Nf(phR), Xf(phR), sc(-kp, qL)), sc(-1/(hb*c), s2q(rowR)))))
@@ -1346,7 +1420,7 @@ def part_W1():
     # Derived from: eq:dirac_row_L.
     # Test: (N - X) phi_L - kappa phi_R = map(row L)/(hbar c).
     # Mutant: phi_L = +psi_L.
-    eq("eq:chiral_components", 486, "phi_L = -psi_L")
+    eq("chk:chiral_components_2", 487, "phi_L = -psi_L")
     symcheck("(N - X) phi_L - kappa phi_R = map(row L)/(hbar c)", qdiff(add(Nf(phL), sc(-1, Xf(phL)), sc(-kp, phR)), sc(1/(hb*c), s2q(rowL))))
     mutant("phi_L = +psi_L", wit(qdiff(add(Nf(qL), sc(-1, Xf(qL)), sc(-kp, phR)), sc(1/(hb*c), s2q(rowL)))))
 
@@ -1388,7 +1462,7 @@ def part_W1():
     # Test: with q = V = 0 the L-line residual at phi_L = phi e1 is -(R-line residual) e1, so the lines coincide; the R line
     #       is the stated equation; applying N - X to the Majorana residual gives the second-order equation (old (u) check).
     # Mutant: phi_L = phi e3 does not make the lines coincide.
-    eq("eq:majorana_single", 498, "(D_n phi) e3 + W^{-1/2} e.grad(W^{-1/2} phi) = kappa phi e1")
+    eq("eq:majorana_single", 499, "(D_n phi) e3 + W^{-1/2} e.grad(W^{-1/2} phi) = kappa phi e1")
     On = mk()
     zsub = {vt4: 0, **{Aq4[k]: 0 for k in range(3)}}
     N0 = lambda qq: add(*[sc(1, v_) for v_ in [On['N'](qq)]]).subs(zsub)
@@ -1412,7 +1486,7 @@ def part_W1():
     # Test: general 2-component chi, alpha_n(x), W(x), A(x); and L513: the first ordering alone gives the lapse term
     #       +(i hbar/4) alpha_n W^-1 (sigma.grad ln alpha_n) chi.
     # Mutant: conjugation by alpha_n^{1/3} leaves a lapse term.
-    eq("unlabeled OST kinetic", 510, "alpha_n^{1/2} (1/2){alpha_n/W, sigma.pi}(alpha_n^{-1/2} chi) = alpha_n W^{-1/2} sigma.pi(W^{-1/2} chi)")
+    eq("chk:unlabeled_ost_kinetic", 511, "alpha_n^{1/2} (1/2){alpha_n/W, sigma.pi}(alpha_n^{-1/2} chi) = alpha_n W^{-1/2} sigma.pi(W^{-1/2} chi)")
     CH, chq = spin2('c', F3)
     AE = [F3(f'A_e{k}') for k in range(3)]
     spi3 = lambda s: sum((SIG[k]*(-I*hb*sdiff(s, X3[k]) - q*AE[k]*s) for k in range(3)), sp.zeros(2, 1))
@@ -1435,7 +1509,7 @@ def part_W1():
     #       difference is a divergence).
     # Mutant: conjugation by alpha_n^{1/3}; the canonical p in place of pi, which misses the term (q/hbar)(A_g.A) psi e3
     #       of -A_g.D psi when A is nonzero.
-    eq("unlabeled OST shift", 511, "alpha_n^{1/2}(1/2)(A_g.pi + pi.A_g)(alpha_n^{-1/2} chi) = A_g.pi chi - (i hbar/2) div A_g chi + (i hbar/2)(A_g.grad ln alpha_n) chi")
+    eq("chk:unlabeled_ost_shift", 512, "alpha_n^{1/2}(1/2)(A_g.pi + pi.A_g)(alpha_n^{-1/2} chi) = A_g.pi chi - (i hbar/2) div A_g chi + (i hbar/2)(A_g.grad ln alpha_n) chi")
     pch = lambda k, s: -I*hb*sdiff(s, X3[k])
     pich = lambda k, s: -I*hb*sdiff(s, X3[k]) - q*AE[k]*s
     ost2 = lambda pw_: alS**pw_*half*(sum((gS[k]*pich(k, alS**-pw_*CH) for k in range(3)), sp.zeros(2, 1))
@@ -1477,7 +1551,7 @@ def part_W1():
     # Test: with phi_L = kappa^-1 (N + X_W) psi (L528), (N - X_W) phi_L - kappa psi = kappa^-1 [(N - X_W)(N + X_W) - kappa^2] psi;
     #       free flat: (N - X)(N + X) = -c^-2 d_t^2 + lap (old (u) check).
     # Mutant: the factors in the other order, (N + X_W)(N - X_W), differ.
-    eq("eq:pure_form", 523, "(N - X_W)(N + X_W) psi = kappa^2 psi")
+    eq("eq:pure_form", 526, "(N - X_W)(N + X_W) psi = kappa^2 psi")
     phiL = sc(1/kS, NpX)
     symcheck("(N - X_W) phi_L - kappa psi = kappa^-1[(N - X_W)(N + X_W) psi - kappa^2 psi]",
              qdiff(add(O['N'](phiL), sc(-1, O['XW'](phiL)), sc(-kS, psiq)), sc(1/kS, add(LHS_pf, sc(-kS**2, psiq)))))
@@ -1490,7 +1564,7 @@ def part_W1():
     # Derived from: eq:weyl_pair_R, eq:weyl_pair_L, eq:NX_operators.
     # Test: for f = kappa(x)^-1, (N - X_W)(f phi) = f (N - X_W) phi - (c alpha_n)^-1 (A_g.grad f) phi e3 - W^-1 (e.grad f) phi.
     # Mutant: dropping the kappa derivative terms (treating kappa as constant).
-    eq("unlabeled position-dependent kappa", 530, "(N - X_W)[kappa^-1 (N + X_W) psi] = kappa psi")
+    eq("chk:unlabeled_position_dependent_kappa", 533, "(N - X_W)[kappa^-1 (N + X_W) psi] = kappa psi")
     fk = 1/F3('kappa')
     lhsk = add(O['N'](sc(fk, fR)), sc(-1, O['XW'](sc(fk, fR))))
     rhsk = add(sc(fk, add(O['N'](fR), sc(-1, O['XW'](fR)))), sc(-dot(gS, grad(fk))/(c*alS), R(fR)), sc(-1/Wf, qv(grad(fk))*fR))
@@ -1503,7 +1577,7 @@ def part_W1():
     # Test: (N - X_W)(N + X_W) psi = -D_n^2 psi - X_W^2 psi + [N, X_W] psi, so eq:pure_form is this equation; for phi_L
     #       (L539) (N + X_W)(N - X_W) = -D_n^2 - X_W^2 - [N, X_W].
     # Mutant: -[N, X_W] for the first product.
-    eq("eq:pure_expanded", 536, "D_n^2 psi + X_W^2 psi + kappa^2 psi = [N, X_W] psi")
+    eq("eq:pure_expanded", 537, "D_n^2 psi + X_W^2 psi + kappa^2 psi = [N, X_W] psi")
     Dn2 = O['Dn'](O['Dn'](psiq))
     XW2 = O['XW'](O['XW'](psiq))
     comNX = add(O['N'](O['XW'](psiq)), sc(-1, O['XW'](O['N'](psiq))))
@@ -1516,7 +1590,7 @@ def part_W1():
     # Derived from: eq:unit_table, eq:e_dot_D, eq:D_squared.
     # Test: flat, general A(t,x).
     # Mutant: e1 [D3,D2] in place of e1 [D2,D3].
-    eq("eq:space_square_split", 543, "(e.D)^2 psi = -D^2 psi + e1[D2,D3]psi + e2[D3,D1]psi + e3[D1,D2]psi")
+    eq("eq:space_square_split", 544, "(e.D)^2 psi = -D^2 psi + e1[D2,D3]psi + e2[D3,D1]psi + e3[D1,D2]psi")
     Df = lambda k, qq: Dk_g(k, qq, A4)
     cm = lambda j, k, qq: add(Df(j, Df(k, qq)), sc(-1, Df(k, Df(j, qq))))
     eD2 = eD(eD(q4, A4), A4)
@@ -1529,7 +1603,7 @@ def part_W1():
     # Derived from: eq:right_connection, product rule, e3^2 = -1 (eq:quaternion_units).
     # Test: identity.
     # Mutant: the (d1 A2) term dropped.
-    eq("eq:double_connection", 548, "D1 D2 psi = d1 d2 psi + (q/hbar)(d1 A2) psi e3 + ... - (q/hbar)^2 A1 A2 psi")
+    eq("eq:double_connection", 549, "D1 D2 psi = d1 d2 psi + (q/hbar)(d1 A2) psi e3 + ... - (q/hbar)^2 A1 A2 psi")
     qh_ = q/hb
     dc = add(d(d(q4, x), y), sc(qh_*sp.diff(A4[1], x), R(q4)), sc(qh_*A4[1], R(d(q4, x))), sc(qh_*A4[0], R(d(q4, y))), sc(-qh_**2*A4[0]*A4[1], q4))
     symcheck("D1 D2 psi", qdiff(Df(0, Df(1, q4)), dc))
@@ -1540,7 +1614,7 @@ def part_W1():
     # Derived from: eq:double_connection, eq:lorentz (B = curl A).
     # Test: all three cyclic commutators.
     # Mutant: -(q/hbar) B3.
-    eq("eq:phase_curvature", 553, "[D1, D2] psi = (q/hbar) B3 psi e3")
+    eq("eq:phase_curvature", 554, "[D1, D2] psi = (q/hbar) B3 psi e3")
     symcheck("[D_j, D_k] psi = (q/hbar) eps_jkl B_l psi e3",
              sp.Matrix.vstack(qdiff(cm(0, 1, q4), sc(qh_*B4[2], R(q4))), qdiff(cm(1, 2, q4), sc(qh_*B4[0], R(q4))), qdiff(cm(2, 0, q4), sc(qh_*B4[1], R(q4)))))
     mutant("-(q/hbar) B3", wit(qdiff(cm(0, 1, q4), sc(-qh_*B4[2], R(q4)))))
@@ -1550,7 +1624,7 @@ def part_W1():
     # Derived from: eq:space_square_split, eq:phase_curvature.
     # Test: identity; Sc(conj(psi)(e.B) psi e3) = -B.s (old (u) check, with eq:spin_vector).
     # Mutant: (q/hbar) psi (e.B) e3 (field on the right).
-    eq("eq:fueter_square", 558, "(e.D)^2 psi = -D^2 psi + (q/hbar)(e.B) psi e3")
+    eq("eq:fueter_square", 559, "(e.D)^2 psi = -D^2 psi + (q/hbar)(e.B) psi e3")
     symcheck("Fueter square", qdiff(eD2, add(sc(-1, D2f), sc(qh_, R(qv(B4)*q4)))))
     sw4 = q4*e3*bar(q4)
     symcheck("Sc(conj(psi)(e.B) psi e3) = -B.s", sp.expand((bar(q4)*qv(B4)*q4*e3).a + (B4[0]*sw4.b + B4[1]*sw4.c + B4[2]*sw4.d)))
@@ -1561,7 +1635,7 @@ def part_W1():
     # Derived from: eq:fueter_square, eq:unit_table, eq:vector_quaternion_product, product rule.
     # Test: general g(x), A(t,x); L568: g = W^-1, phi = W^{-1/2} psi gives W^{1/2} X_W^2 psi.
     # Mutant: -e.(grad g x D) phi.
-    eq("eq:X_g_X", 565, "X(g X phi) = g[-D^2 phi + (q/hbar)(e.B) phi e3] - grad g.D phi + e.(grad g x D) phi")
+    eq("eq:X_g_X", 566, "X(g X phi) = g[-D^2 phi + (q/hbar)(e.B) phi e3] - grad g.D phi + e.(grad g x D) phi")
     gfun = F3('g')
     gg = grad(gfun)
     gxD = add(*[e[l]*add(*[sc(sp.LeviCivita(l, j, k)*gg[j], Df(k, q4)) for j in range(3) for k in range(3)]) for l in range(3)])
@@ -1576,7 +1650,7 @@ def part_W1():
     # Derived from: eq:phase_connection_time, eq:right_connection, eq:double_connection (substitution), eq:lorentz (E).
     # Test: general V(t,x), A(t,x); then V = q Phi.
     # Mutant: (1/hbar)(d_k V - q d_t A_k).
-    eq("eq:time_space_curvature", 572, "[D_t, D_k] psi = (1/hbar)(d_k V + q d_t A_k) psi e3")
+    eq("eq:time_space_curvature", 573, "[D_t, D_k] psi = (1/hbar)(d_k V + q d_t A_k) psi e3")
     ctk = lambda k, Vv: add(Dt_g(Df(k, q4), Vv), sc(-1, Df(k, Dt_g(q4, Vv))))
     symcheck("[D_t, D_k] general V", sp.Matrix.vstack(*[qdiff(ctk(k, V4), sc((sp.diff(V4, X3[k]) + q*sp.diff(A4[k], t))/hb, R(q4))) for k in range(3)]))
     symcheck("V = q Phi: -(q/hbar) E_k psi e3", sp.Matrix.vstack(*[qdiff(ctk(k, q*Ph4), sc(-qh_*E4[k], R(q4))) for k in range(3)]))
@@ -1587,7 +1661,7 @@ def part_W1():
     # Derived from: eq:time_space_curvature, eq:NX_operators, eq:D_squared (L351: D_t, D_k commute with left units).
     # Test: flat, V = q Phi, general A(t,x); Sc(conj(psi)(e.E) psi) = 0 (old (u) check).
     # Mutant: (q/(hbar c)) psi (e.E).
-    eq("eq:commutator_em", 577, "[N, X] psi = (q/(hbar c))(e.E) psi")
+    eq("eq:commutator_em", 579, "[N, X] psi = (q/(hbar c))(e.E) psi")
     cNX = add(Nf(Xf(q4)), sc(-1, Xf(Nf(q4))))
     symcheck("[N, X] psi", qdiff(cNX, sc(qh_/c, qv(E4)*q4)))
     symcheck("Sc(conj(psi)(e.E) psi) = 0", sp.expand((bar(q4)*qv(E4)*q4).a))
@@ -1598,7 +1672,7 @@ def part_W1():
     # Derived from: eq:minus_i_sigma.
     # Test: map(-i (q/(hbar c)) sigma.E psi) = (q/(hbar c))(e.E) psi.
     # Mutant: +i.
-    eq("eq:commutator_em", 578, "= -i (q/(hbar c)) sigma.E psi")
+    eq("chk:commutator_em_2", 579, "= -i (q/(hbar c)) sigma.E psi")
     sE = sum((E4[k]*SIG[k] for k in range(3)), sp.zeros(2))
     symcheck("map(-i sigma.E psi) = (e.E) psi", qdiff(s2q(-I*qh_/c*sE*S4), sc(qh_/c, qv(E4)*q4)))
     mutant("+i", qdiff(s2q(I*qh_/c*sE*S4), sc(qh_/c, qv(E4)*q4)))
@@ -1610,7 +1684,7 @@ def part_W1():
     #       N_0^pm commutes with left multiplication by a constant unit; L583: an element anticommuting with e2 and e3
     #       commutes with e1 = e2 e3 (noncommutative symbols).
     # Mutant: N = N_ring - sum_k e_k b_k psi e3.
-    eq("unlabeled N_0^pm", 585, "N_0^pm psi = N_ring psi")
+    eq("chk:unlabeled_n_0_pm", 586, "N_0^pm psi = N_ring psi")
     bpap = [BgS[k]/(4*c*alS) for k in range(3)]
     Dn_norot = sc(1/(c*alS), add(Dt_c(psiq), *[sc(-gS[k], Dk_c(k, psiq)) for k in range(3)],
                                   sc(-half*div(gS) + half*dot(gS, grad(lal)), psiq)))
@@ -1629,7 +1703,7 @@ def part_W1():
     # Derived from: eq:X_W (D_tilde_k), eq:NX_operators, the N_0^pm block above.
     # Test: N + X_W = sum_mu e_mu N_mu^+, N - X_W = sum_mu conj(e_mu) N_mu^-; each N_k^pm commutes with left constant units.
     # Mutant: N - X_W = sum conj(e_mu) N_mu^+.
-    eq("unlabeled N_k^pm", 586, "N_k^pm psi = D_tilde_k psi +- b_k psi e3")
+    eq("chk:unlabeled_n_k_pm", 587, "N_k^pm psi = D_tilde_k psi +- b_k psi e3")
     ebar = [one] + [sc(-1, ek) for ek in e]
     eu = [one] + e
     Mm = [O['Nr']] + [(lambda k: (lambda qq: add(O['Dtil'](k, qq), sc(-bS[k], R(qq)))))(k) for k in range(3)]
@@ -1645,7 +1719,7 @@ def part_W1():
     # Derived from: eq:quaternion_units.
     # Test: all sixteen entries; diagonal 1; antisymmetric off the diagonal; conj(e_j) e_k = -eps_jkl e_l (L598).
     # Mutant: the transposed table.
-    eq("eq:conjugate_unit_table", 590, "(conj(e_mu) e_nu) = 4x4 table")
+    eq("eq:conjugate_unit_table", 596, "(conj(e_mu) e_nu) = 4x4 table")
     T4 = [[one, e1, e2, e3], [sc(-1, e1), one, sc(-1, e3), e2], [sc(-1, e2), e3, one, sc(-1, e1)], [sc(-1, e3), sc(-1, e2), e1, one]]
     symcheck("entries", sp.Matrix.vstack(*[qdiff(ebar[mu]*eu[nu], T4[mu][nu]) for mu in range(4) for nu in range(4)]))
     symcheck("antisymmetric off the diagonal", sp.Matrix.vstack(*[qdiff(add(ebar[mu]*eu[nu], ebar[nu]*eu[mu]), Q(0, 0, 0, 0)) for mu in range(4) for nu in range(4) if mu != nu]))
@@ -1657,7 +1731,7 @@ def part_W1():
     # Derived from: eq:conjugate_unit_table, the N_mu^pm decomposition (L585, L586), eq:pure_form.
     # Test: the full composition against the 16-term table sum and against the paired form.
     # Mutant: e_mu conj(e_nu) in place of conj(e_mu) e_nu.
-    eq("eq:general_table", 600, "(N - X_W)(N + X_W) psi = sum_mu N_mu^- N_mu^+ psi + sum_{mu<nu} conj(e_mu) e_nu (N_mu^- N_nu^+ - N_nu^- N_mu^+) psi")
+    eq("eq:general_table", 601, "(N - X_W)(N + X_W) psi = sum_mu N_mu^- N_mu^+ psi + sum_{mu<nu} conj(e_mu) e_nu (N_mu^- N_nu^+ - N_nu^- N_mu^+) psi")
     MM = {(mu, nu): Mm[mu](Mp[nu](psiq)) for mu in range(4) for nu in range(4)}
     full16 = add(*[ebar[mu]*eu[nu]*MM[(mu, nu)] for mu in range(4) for nu in range(4)])
     paired = add(*[MM[(mu, mu)] for mu in range(4)],
@@ -1671,7 +1745,7 @@ def part_W1():
     # Derived from: the N_mu^pm decomposition, product rule, e3^2 = -1, d_t b = 0.
     # Test: per entry N_0^- N_0^+ = -D_ring^2 and N_1^- N_1^+ = D_tilde_1^2 + W^-1 (d_1 b_1) psi e3 + b_1^2 psi; the sum.
     # Mutant: -W^-1 (div b) psi e3.
-    eq("unlabeled diagonal", 607, "sum_mu N_mu^- N_mu^+ psi = -D_ring^2 psi + sum D_tilde_k^2 psi + |b|^2 psi + W^-1 (div b) psi e3")
+    eq("chk:unlabeled_diagonal", 608, "sum_mu N_mu^- N_mu^+ psi = -D_ring^2 psi + sum D_tilde_k^2 psi + |b|^2 psi + W^-1 (div b) psi e3")
     Dr2 = O['Dring'](O['Dring'](psiq))
     symcheck("N_0^- N_0^+ = -D_ring^2", qdiff(MM[(0, 0)], sc(-1, Dr2)))
     symcheck("N_1^- N_1^+ = D_tilde_1^2 + W^-1 (d_1 b_1) psi e3 + b_1^2 psi",
@@ -1686,7 +1760,7 @@ def part_W1():
     # Derived from: the N_mu^pm decomposition, product rule, e3^2 = -1, d_t b = 0.
     # Test: per entry for k = 1, 2, 3; contracted with e_k (L621): [N_ring, X_W] - 2(e.b) D_ring psi + (c alpha_n)^-1 sum e_k (A_g.grad b_k) psi.
     # Mutant: +2 b_k D_ring psi.
-    eq("unlabeled border", 611, "N_0^- N_k^+ - N_k^- N_0^+ = [N_ring, D_tilde_k] - 2 b_k D_ring + (c alpha_n)^-1 (A_g.grad b_k)")
+    eq("chk:unlabeled_border", 612, "N_0^- N_k^+ - N_k^- N_0^+ = [N_ring, D_tilde_k] - 2 b_k D_ring + (c alpha_n)^-1 (A_g.grad b_k)")
     bord = []
     bord_bad = []
     for k in range(3):
@@ -1708,7 +1782,7 @@ def part_W1():
     # Derived from: the N_mu^pm decomposition, product rule, e3^2 = -1.
     # Test: per entry for (j,k) = (1,2), (2,3), (1,3).
     # Mutant: 2 b_j D_tilde_k - 2 b_k D_tilde_j (signs exchanged).
-    eq("unlabeled interior", 615, "N_j^- N_k^+ - N_k^- N_j^+ = [D_tilde_j, D_tilde_k] + [W^-1(d_j b_k - d_k b_j) + 2 b_k D_tilde_j - 2 b_j D_tilde_k] e3")
+    eq("chk:unlabeled_interior", 616, "N_j^- N_k^+ - N_k^- N_j^+ = [D_tilde_j, D_tilde_k] + [W^-1(d_j b_k - d_k b_j) + 2 b_k D_tilde_j - 2 b_j D_tilde_k] e3")
     Dtc = lambda j, k, qq: add(O['Dtil'](j, O['Dtil'](k, qq)), sc(-1, O['Dtil'](k, O['Dtil'](j, qq))))
     inter = []
     for j, k in [(0, 1), (1, 2), (0, 2)]:
@@ -1727,7 +1801,7 @@ def part_W1():
     #       -W^-2 (q/hbar)(e.B) psi e3 + W^-1 e.(grad ln W x D_tilde) psi - W^-1 (e.(curl b)) psi e3 + 2 (e.(b x D_tilde) psi) e3;
     #       the curvature term equals the last term of eq:X_g_X inside -X_W^2.
     # Mutant: the W^-1 terms with the opposite sign.
-    eq("unlabeled [D_tilde_j, D_tilde_k]", 619, "[D_tilde_j, D_tilde_k] psi = W^-2 [D_j, D_k] psi + W^-1 (d_k ln W D_tilde_j - d_j ln W D_tilde_k) psi")
+    eq("chk:unlabeled_d_tilde_j_d_tilde_k", 620, "[D_tilde_j, D_tilde_k] psi = W^-2 [D_j, D_k] psi + W^-1 (d_k ln W D_tilde_j - d_j ln W D_tilde_k) psi")
     Dkc = lambda j, k, qq: add(O['Dk'](j, O['Dk'](k, qq)), sc(-1, O['Dk'](k, O['Dk'](j, qq))))
     gl = grad(lW)
     dd = []
@@ -1754,7 +1828,7 @@ def part_W1():
     # Derived from: eq:general_table with b = 0, W = 1 (L623), eq:conjugate_unit_table.
     # Test: lapse and shift present, b = 0, W = 1; L628: the interior part is -(q/hbar)(e.B) psi e3 (eq:fueter_square).
     # Mutant: +eps_jkl in the interior sum.
-    eq("eq:pure_table_expansion", 625, "(N - X)(N + X) psi = (-D_n^2 + D^2) psi + sum e_k [N, D_k] psi - sum eps_jkl e_l [D_j, D_k] psi")
+    eq("eq:pure_table_expansion", 626, "(N - X)(N + X) psi = (-D_n^2 + D^2) psi + sum e_k [N, D_k] psi - sum eps_jkl e_l [D_j, D_k] psi")
     O0 = mk(bvec=[0, 0, 0], W_=sp.Integer(1))
     NpX0 = add(O0['N'](psiq), O0['X'](psiq))
     L0 = add(O0['N'](NpX0), sc(-1, O0['X'](NpX0)))
@@ -1774,7 +1848,7 @@ def part_W1():
     #       (q/hbar)(div B) psi e3 and for t,1,2 is (q/hbar)(d_t B_3 + (curl E)_3) psi e3 (L640); the operator identity for
     #       D_t, D_1, D_2.
     # Mutant: one term of the cyclic sum with the opposite sign.
-    eq("eq:jacobi", 637, "[D_a,[D_b,D_c]] + [D_b,[D_c,D_a]] + [D_c,[D_a,D_b]] = 0")
+    eq("eq:jacobi", 638, "[D_a,[D_b,D_c]] + [D_b,[D_c,D_a]] + [D_c,[D_a,D_b]] = 0")
     Dall = [lambda qq: Dt_g(qq, q*Ph4)] + [(lambda k: (lambda qq: Df(k, qq)))(k) for k in range(3)]
     fF = F4('f')
     symcheck("[D_a, f psi e3] = (d_a f) psi e3, a = t,1,2,3",
@@ -1797,7 +1871,7 @@ def part_W1():
     # Derived from: eq:jacobi (a,b,c = 1,2,3), eq:phase_curvature, psi e3 nonzero where psi is.
     # Test: div(curl A) = 0 for general A(t,x).
     # Mutant: B = curl A + grad f has nonzero divergence.
-    eq("eq:no_monopole", 642, "div B = 0")
+    eq("eq:no_monopole", 643, "div B = 0")
     symcheck("div curl A = 0", sp.expand(div(B4)))
     mutant("div(curl A + grad f)", sp.expand(div([B4[k] + sp.diff(fF, X3[k]) for k in range(3)])))
 
@@ -1806,7 +1880,7 @@ def part_W1():
     # Derived from: eq:jacobi (a,b,c = t,j,k), eq:time_space_curvature, eq:phase_curvature.
     # Test: identically for E = -grad Phi - d_t A, B = curl A.
     # Mutant: E = -grad Phi + d_t A.
-    eq("eq:faraday", 644, "curl E + d_t B = 0")
+    eq("eq:faraday", 645, "curl E + d_t B = 0")
     cE = curl(E4)
     symcheck("curl E + d_t B = 0", sp.Matrix([sp.expand(cE[k] + sp.diff(B4[k], t)) for k in range(3)]))
     Ebad = [-sp.diff(Ph4, X3[k]) + sp.diff(A4[k], t) for k in range(3)]
@@ -1817,7 +1891,7 @@ def part_W1():
     # Derived from: definition; mu_0 = 1/(eps_0 c^2) (L651); cited Riemann-Silberstein vector (Bialynicki-Birula).
     # Test: sqrt(2/eps0) sqrt(eps0/2) = 1 and sqrt(2/eps0)/sqrt(2 mu0) = c (L656).
     # Mutant: sqrt(2/eps0)/sqrt(2 mu0) = 1/c.
-    eq("eq:rs_biquaternion", 653, "F = E.e + i c B.e")
+    eq("eq:rs_biquaternion", 654, "F = E.e + i c B.e")
     eps0 = sp.symbols('epsilon_0', positive=True)
     mu0 = 1/(eps0*c**2)
     symcheck("sqrt(2/eps0) sqrt(eps0/2) = 1", sp.simplify(sp.sqrt(2/eps0)*sp.sqrt(eps0/2) - 1))
@@ -1831,7 +1905,7 @@ def part_W1():
     #       div B and Ampere-Maxwell; L663: the free massless N + X is e.grad - (i/c) d_t with
     #       i = right multiplication by -e3.
     # Mutant: e.grad + (i/c) d_t gives the wrong sign of d_t B in the real vector part.
-    eq("eq:maxwell_biquaternion", 658, "(e.grad - (i/c) d_t) F = -rho_q/eps0 + i mu0 c J_q.e")
+    eq("eq:maxwell_biquaternion", 659, "(e.grad - (i/c) d_t) F = -rho_q/eps0 + i mu0 c J_q.e")
     wq = [F4(f'w{k}') for k in range(3)]
     symcheck("(e.grad)(w.e) = -div w + (curl w).e", qdiff(eg(qv(wq)), add(Q(-div(wq), 0, 0, 0), qv(curl(wq)))))
     bq_mul = lambda u, v: (add(u[0]*v[0], sc(-1, u[1]*v[1])), add(u[0]*v[1], u[1]*v[0]))
@@ -1864,7 +1938,7 @@ def part_W1():
     #       density and current, rho = |psi_L|^2 + |psi_R|^2 and j = c(psi_R^dag sigma psi_R - psi_L^dag sigma psi_L),
     #       satisfy d_t rho + div j = 0 on solutions of eq:dirac_row_L and eq:dirac_row_R.
     # Mutant: scalar part +i mu0 c (d_t rho + div J); Dirac current with the same sign for both chiralities.
-    eq("eq:charge_conservation", 667, "d_t rho_q + div J_q = 0")
+    eq("eq:charge_conservation", 668, "d_t rho_q + div J_q = 0")
     uB = (Q(*[F4(f'u{i}') for i in range(4)]), Q(*[F4(f'h{i}') for i in range(4)]))
     lap_dal = bq_add(*[bq_sc(-1, bq_d(bq_d(uB, w), w)) for w in X3], bq_sc(c**-2, bq_d(bq_d(uB, t), t)))
     symcheck("product of the two operators = -lap + c^-2 d_t^2", bvec(op_minus(op_plus(uB))) - bvec(lap_dal))
@@ -2059,7 +2133,7 @@ def part_W2():
     #       of psi_0 e^{-i omega t} under eq:spinor_quaternion.
     # Mutant: e3 omega psi (e3 on the left).
     # ------------------------------------------------------------------------
-    eq("eq:stationary_time", 690, "d_t psi = psi e3 omega")
+    eq("eq:stationary_time", 691, "d_t psi = psi e3 omega")
     rot = Q(sp.cos(om*t), 0, 0, sp.sin(om*t))
     psit = psiq*rot
     symcheck("d_t(psi_0 exp(e3 omega t)) - psi e3 omega = 0", qd(d(psit, t), sc(om, psit*e3)))
@@ -2074,7 +2148,7 @@ def part_W2():
     # Test: quaternion D_k psi against the image of (i/hbar) pi_k psi, k = 1, 2, 3, general A and psi.
     # Mutant: D_k psi = -(i/hbar) pi_k psi.
     # ------------------------------------------------------------------------
-    eq("eq:momentum_reading", 695, "D_k psi = (i/hbar) pi_k psi")
+    eq("eq:momentum_reading", 697, "D_k psi = (i/hbar) pi_k psi")
     for k in range(3):
         symcheck(f"D_{k+1} psi - s2q((i/hbar) pi_{k+1} psi) = 0", qd(Dk(k, psiq), s2q(I*pik(k, psi)/hb)))
     mutant("D_1 psi = -(i/hbar) pi_1 psi", qd(Dk(0, psiq), s2q(-I*pik(0, psi)/hb)))
@@ -2086,7 +2160,7 @@ def part_W2():
     # Test: s2q(i pi_k psi) = -s2q(pi_k psi) e3 for each k.
     # Mutant: e3 on the left, -(1/hbar) e3 (pi_k psi).
     # ------------------------------------------------------------------------
-    eq("eq:momentum_reading", 696, "(i/hbar) pi_k psi = -(1/hbar)(pi_k psi) e3")
+    eq("chk:momentum_reading_2", 697, "(i/hbar) pi_k psi = -(1/hbar)(pi_k psi) e3")
     for k in range(3):
         symcheck(f"s2q((i/hbar) pi_{k+1} psi) + s2q(pi_{k+1} psi) e3/hbar = 0",
                  qd(s2q(I*pik(k, psi)/hb), sc(-1/hb, s2q(pik(k, psi))*e3)))
@@ -2100,7 +2174,7 @@ def part_W2():
     #       steps of the text, D_k^2 psi = -pi_k^2 psi/hbar^2 and e_k psi e3 = -sigma_k psi.
     # Mutant: (e.D)^2 psi = -(1/hbar^2)(sigma.pi)^2 psi.
     # ------------------------------------------------------------------------
-    eq("eq:space_square_reading", 701, "(e.D)^2 psi = (1/hbar^2)(sigma.pi)^2 psi")
+    eq("eq:space_square_reading", 703, "(e.D)^2 psi = (1/hbar^2)(sigma.pi)^2 psi")
     eD2 = eD(eD(psiq))
     s2 = sigpi(sigpi(psi))
     symcheck("(e.D)^2 psi - s2q((sigma.pi)^2 psi)/hbar^2 = 0", qd(eD2, sc(1/hb**2, s2q(s2))))
@@ -2117,7 +2191,7 @@ def part_W2():
     #       -q hbar sigma.B/2m = -g_s (q/2m) S.B with S = hbar sigma/2 solves to g_s = 2.
     # Mutant: +q hbar sigma.B.
     # ------------------------------------------------------------------------
-    eq("eq:space_square_reading", 702, "(sigma.pi)^2 = pi^2 - q hbar sigma.B; g_s = 2")
+    eq("chk:space_square_reading_2", 703, "(sigma.pi)^2 = pi^2 - q hbar sigma.B; g_s = 2")
     pi2 = sum((pik(k, pik(k, psi)) for k in range(3)), sp.zeros(2, 1))
     rhs697 = pi2 - q*hb*sdot(Bem, psi)
     symcheck("(sigma.pi)^2 psi - (pi^2 - q hbar sigma.B) psi = 0", mexp(s2 - rhs697))
@@ -2140,7 +2214,7 @@ def part_W2():
     #       commutes with every term); both operator identities on a general spinor.
     # Mutant: the rotation term with -1/4; the lapse identity with -(i hbar/2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 707, "terms of D_n on a stationary state; (1/2){A_g,pi} and its alpha_n^{-1/2} conjugation")
+    eq("chk:unlabeled", 708, "terms of D_n on a stationary state; (1/2){A_g,pi} and its alpha_n^{-1/2} conjugation")
     Dt_q = add(psiq*e3*om, sc(-Vf/hb, psiq*e3))                       # eq:phase_connection_time at t = 0
     symcheck("D_t psi = ((hbar omega - V) psi) e3/hbar", qd(Dt_q, sc(1/hb, s2q((hb*om - Vf)*psi)*e3)))
     AgD = add(*[sc(Ag[k], Dk(k, psiq)) for k in range(3)])
@@ -2171,7 +2245,7 @@ def part_W2():
     #       phi^* alpha^-1 (Pi chi) - (Pi phi)^* alpha^-1 chi = div(-i hbar A_g alpha^-1 phi^* chi).
     # Mutant: the lapse term with the opposite sign; the weighted-adjoint identity without alpha^-1 in the flux.
     # ------------------------------------------------------------------------
-    eq("eq:shift_coupling", 709, "Pi_g = alpha_n^{1/2} (1/2){A_g,pi} alpha_n^{-1/2}")
+    eq("eq:shift_coupling", 710, "Pi_g = alpha_n^{1/2} (1/2){A_g,pi} alpha_n^{-1/2}")
     Pig = lambda s: aln**half*anti(aln**-half*s)
     symcheck("Pi_g psi = [A_g.pi - (i hbar/2) div A_g + (i hbar/2) A_g.grad ln alpha_n] psi",
              mexp(Pig(psi) - (Agpi - I*hb/2*div(Ag)*psi + I*hb/2*dot(Ag, glna)*psi)))
@@ -2197,7 +2271,7 @@ def part_W2():
     #       A_g = 0 is V; the rotation term is (1/4)hbar times the coefficient of (sigma.B_g psi)e3/hbar in L707.
     # Mutant: (1/4) sigma.B_g without hbar has the wrong dimensions.
     # ------------------------------------------------------------------------
-    eq("eq:potential_operator", 714, "V-hat = V - Pi_g - (1/4) hbar sigma.B_g")
+    eq("eq:potential_operator", 715, "V-hat = V - Pi_g - (1/4) hbar sigma.B_g")
     symcheck("[hbar B_g] = energy", DIM['hbar']*DIM['Bg']/DIM['E'] - 1)
     symcheck("[B_g] = [curl A_g] = 1/T", DIM['v']/DIM['L']/DIM['Bg'] - 1)
     Vhat = lambda s: Vf*s - Pig(s) - quarter*hb*sdot(Bg, s)
@@ -2212,7 +2286,7 @@ def part_W2():
     #       alpha_n, psi) and compare with the image of the right side.
     # Mutant: V-hat with +(1/4) hbar sigma.B_g.
     # ------------------------------------------------------------------------
-    eq("eq:left_connection_stationary", 719, "D_n psi = ((hbar omega - V-hat) psi) e3/(hbar c alpha_n)")
+    eq("eq:left_connection_stationary", 721, "D_n psi = ((hbar omega - V-hat) psi) e3/(hbar c alpha_n)")
     Dn_q = sc(1/(c*aln), add(Dt_q, sc(-1, AgD), sc(quarter, eBg), sc(-half*div(Ag), psiq),
                              sc(half*dot(Ag, glna), psiq)))
     rhs714 = sc(1/(hb*c*aln), s2q(hb*om*psi - Vhat(psi))*e3)
@@ -2227,7 +2301,7 @@ def part_W2():
     # Test: (D_n psi) e3 against the image of the right side.
     # Mutant: the + sign.
     # ------------------------------------------------------------------------
-    eq("eq:left_connection_stationary", 720, "N psi = -(hbar omega - V-hat) psi/(hbar c alpha_n)")
+    eq("chk:left_connection_stationary_2", 721, "N psi = -(hbar omega - V-hat) psi/(hbar c alpha_n)")
     rhs715 = sc(-1/(hb*c*aln), s2q(hb*om*psi - Vhat(psi)))
     symcheck("(D_n psi) e3 + (hbar omega - V-hat) psi/(hbar c alpha_n) = 0", qd(Dn_q*e3, rhs715))
     mutant("N psi = +(hbar omega - V-hat) psi/(hbar c alpha_n)", qd(Dn_q*e3, sc(-1, rhs715)))
@@ -2242,7 +2316,7 @@ def part_W2():
     #       numeric form of the pair (rows phi_R, phi_L) is T pair T^T = H with T = [[1,-1],[1,1]]/sqrt2.
     # Mutant: u and w exchanged in the first row (u = (phi_R + phi_L)/sqrt2).
     # ------------------------------------------------------------------------
-    eq("eq:block_equation", 725, "hbar omega (u, w) = H (u, w)")
+    eq("eq:block_equation", 726, "hbar omega (u, w) = H (u, w)")
     a_, ai_, Vh_, P_, fR, fL = sp.symbols('a ai Vh P phiR phiL', commutative=False)
     hw = sp.symbols('hw', real=True)
     ka = m*c/hb
@@ -2296,7 +2370,7 @@ def part_W2():
     #       (H weighted by alpha_n^{-1} on both blocks) is Hermitian.
     # Mutant: P without the factor alpha_n is not Hermitian in the weighted product.
     # ------------------------------------------------------------------------
-    eq("eq:block_equation", 727, "H = [[V-hat + alpha_n m c^2, cP],[cP, V-hat - alpha_n m c^2]], weighted Hermitian")
+    eq("chk:block_equation_2", 726, "H = [[V-hat + alpha_n m c^2, cP],[cP, V-hat - alpha_n m c^2]], weighted Hermitian")
     al_d = np.diag(1 + 0.3*rng.random(n6))
     W_d = np.diag(1 + 0.3*rng.random(n6))
     Spi, H0 = herm(0.6), herm(0.5)
@@ -2325,7 +2399,7 @@ def part_W2():
     # Test: noncommuting symbols: R applied to row 1 with w = R u, and row 2 with w = R u; the lapse-energy identity.
     # Mutant: G = m c^2 (1 - alpha_n).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 736, "R row 1 and row 2 with w = R u; alpha_n m c^2 = m c^2 + G")
+    eq("chk:unlabeled_2", 735, "R row 1 and row 2 with w = R u; alpha_n m c^2 = m c^2 + G")
     R_, G_, u_, M_ = sp.symbols('R G u M', commutative=False)
     aln_s = sp.symbols('alpha_n', positive=True)
     row1 = (Vh_ + M_)*u_ + c*P_*R_*u_                    # hbar omega u
@@ -2343,7 +2417,7 @@ def part_W2():
     #       numerically, R = w u^{-1} from the positive eigenvectors of H solves it (bounded case).
     # Mutant: +[R,V-hat].
     # ------------------------------------------------------------------------
-    eq("eq:riccati", 738, "2 m c^2 R = c P - {G,R} - [R,V-hat] - c R P R")
+    eq("eq:riccati", 739, "2 m c^2 R = c P - {G,R} - [R,V-hat] - c R P R")
     Mf = m*c**2 + G_
     ric_rhs = c*P_ - (G_*R_ + R_*G_) - (R_*Vh_ - Vh_*R_) - c*R_*P_*R_
     diffRows = R_*(Vh_ + Mf) + c*R_*P_*R_ - c*P_ - (Vh_ - Mf)*R_
@@ -2378,7 +2452,7 @@ def part_W2():
     # Test: the V_sc identity symbolically; the norm identity and the Riccati relation numerically.
     # Mutant: alpha_n m c^2 = m0 c^2 + G + V_sc (no alpha_n on V_sc).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 741, "V_sc replacement; W = 1 + R^dag R; Riccati relation")
+    eq("chk:unlabeled_3", 742, "V_sc replacement; W = 1 + R^dag R; Riccati relation")
     m0, Vsc = sp.symbols('m_0 V_sc', real=True)
     Gs_ = m0*c**2*(aln_s - 1)
     symcheck("alpha_n (m0 + V_sc/c^2) c^2 = m0 c^2 + G + alpha_n V_sc", sp.expand(aln_s*(m0 + Vsc/c**2)*c**2
@@ -2439,7 +2513,7 @@ def part_W2():
     #       eigenvalue hbar omega.
     # Mutant: u itself is not an eigenvector of h-hat.
     # ------------------------------------------------------------------------
-    eq("eq:frequency_operator", 749, "hbar omega chi = h-hat chi")
+    eq("eq:frequency_operator", 752, "hbar omega chi = h-hat chi")
     uu_ = ex8['u']
     errs, errm = [], []
     for j in range(uu_.shape[1]):
@@ -2457,7 +2531,7 @@ def part_W2():
     # Test: 200 random R with ||R|| <= 1 and random P, G, V; epsilon dimensionless.
     # Mutant: the bound with ||G|| ||R|| (factor 2 dropped) fails for P = 0, V = 0, G = g 1, R = r 1.
     # ------------------------------------------------------------------------
-    eq("eq:contraction_image", 758, "||F(R)|| <= (c||P|| + 2||G||||R|| + 2||V||||R|| + c||P||||R||^2)/2mc^2")
+    eq("eq:contraction_image", 760, "||F(R)|| <= (c||P|| + 2||G||||R|| + 2||V||||R|| + c||P||||R||^2)/2mc^2")
     nm = lambda A: np.linalg.norm(A, 2)
     Fmap = lambda R, P=Pn, G=Gn, V=Vn, c_=cn, m_=mn: (c_*P - (G @ R + R @ G) - (R @ V - V @ R)
                                                       - c_*R @ P @ R)/(2*m_*c_**2)
@@ -2484,7 +2558,7 @@ def part_W2():
     #       the 200 random bounds of L758 all lie below epsilon.
     # Mutant: <= epsilon/2 fails at r = 1.
     # ------------------------------------------------------------------------
-    eq("eq:contraction_image", 759, "... <= epsilon")
+    eq("chk:contraction_image_2", 760, "... <= epsilon")
     nP, nG, nV, r_ = sp.symbols('nP nG nV r', positive=True)
     num = c*nP + 2*nG*r_ + 2*nV*r_ + c*nP*r_**2
     eps_s = (c*nP + nG + nV)/(m*c**2)
@@ -2502,7 +2576,7 @@ def part_W2():
     # Test: both identities with noncommuting symbols.
     # Mutant: R P R - R~ P R~ = D P R~ + R~ P D.
     # ------------------------------------------------------------------------
-    eq("eq:contraction_lipschitz", 764, "F(R) - F(R~) = -({G,D} + [D,V] + cDPR + cR~PD)/2mc^2")
+    eq("eq:contraction_lipschitz", 767, "F(R) - F(R~) = -({G,D} + [D,V] + cDPR + cR~PD)/2mc^2")
     Rt_ = sp.symbols('Rt', commutative=False)
     Dl = R_ - Rt_
     symcheck("RPR - R~PR~ = D P R + R~ P D", sp.expand(R_*P_*R_ - Rt_*P_*Rt_ - (Dl*P_*R_ + Rt_*P_*Dl)))
@@ -2518,7 +2592,7 @@ def part_W2():
     # Test: 200 random pairs in the unit ball.
     # Mutant: the factor c||P|| (in place of 2c||P||) fails for P = p 1, G = V = 0, R = 1 - d, R~ = 1 - 2d.
     # ------------------------------------------------------------------------
-    eq("eq:contraction_lipschitz", 765, "||F(R)-F(R~)|| <= (2||G|| + 2||V|| + 2c||P||)||D||/2mc^2")
+    eq("chk:contraction_lipschitz_2", 767, "||F(R)-F(R~)|| <= (2||G|| + 2||V|| + 2c||P||)||D||/2mc^2")
     ok = True
     for _ in range(200):
         Ra = rng.normal(size=(n6, n6)) + 1j*rng.normal(size=(n6, n6)); Ra *= rng.random()/nm(Ra)
@@ -2537,7 +2611,7 @@ def part_W2():
     # Test: symbolic.
     # Mutant: = 2 epsilon.
     # ------------------------------------------------------------------------
-    eq("eq:contraction_lipschitz", 766, "= epsilon ||D||")
+    eq("chk:contraction_lipschitz_3", 767, "= epsilon ||D||")
     symcheck("(2nG + 2nV + 2c nP)/(2mc^2) = epsilon", sp.expand((2*nG + 2*nV + 2*c*nP)/(2*m*c**2) - eps_s))
     mutant("= 2 epsilon", sp.expand((2*nG + 2*nV + 2*c*nP)/(2*m*c**2) - 2*eps_s))
 
@@ -2555,7 +2629,7 @@ def part_W2():
     #   free Riccati equation 2mc^2 R = cP - cRPR with P = sigma.p.
     # Mutant: the other root of the free equation, -c sigma.p/(sqrt(..) - m c^2), has norm > 1.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 769, "fixed point, eigenvalue bounds, R_-, decomposition, V0 drops out, free R")
+    eq("chk:unlabeled_4", 770, "fixed point, eigenvalue bounds, R_-, decomposition, V0 drops out, free R")
     Rit = np.zeros((n6, n6), complex)
     for _ in range(200):
         Rit = Fmap(Rit)
@@ -2623,7 +2697,7 @@ def part_W2():
     # Test: numeric block matrices; odd part of a random block matrix keeps only its off-diagonal blocks.
     # Mutant: T R = R T fails.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 773, "beta, J, H = V + beta alpha_n m c^2 + J cP; S, T, TR = RS")
+    eq("chk:unlabeled_5", 774, "beta, J, H = V + beta alpha_n m c^2 + J cP; S, T, TR = RS")
     beta = np.kron(np.diag([1.0, -1.0]), In)
     Jx = np.kron(np.array([[0, 1.0], [1.0, 0]]), In)
     I12 = np.eye(2*n6)
@@ -2649,7 +2723,7 @@ def part_W2():
     # Test: numeric unitarity.
     # Mutant: +R S in the lower-left entry is not unitary.
     # ------------------------------------------------------------------------
-    eq("eq:rotation", 775, "U = [[S, R^dag T], [-R S, T]]")
+    eq("eq:rotation", 776, "U = [[S, R^dag T], [-R S, T]]")
     Un = np.block([[Sm, Rn.conj().T @ Tn], [-Rn @ Sm, Tn]])
     check("U^dag U = 1", np.abs(Un.conj().T @ Un - I12).max(), 0, scale=1.0, tol=1e-12)
     Unm = np.block([[Sm, Rn.conj().T @ Tn], [Rn @ Sm, Tn]])
@@ -2664,7 +2738,7 @@ def part_W2():
     # Test: numeric; beta_w is +1 on the graph of R and -1 on its orthogonal complement (here sign(H)).
     # Mutant: U^2 = beta_w beta.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 778, "U(u,Ru) = (chi,0); U beta_w U^dag = beta; U^2 = beta beta_w; U = e^Z")
+    eq("chk:unlabeled_6", 779, "U(u,Ru) = (chi,0); U beta_w U^dag = beta; U^2 = beta beta_w; U = e^Z")
     Qh, wh = ex8['Q'], ex8['w']
     bw = Qh @ np.diag(np.sign(wh)) @ Qh.conj().T
     ok771 = []
@@ -2698,7 +2772,7 @@ def part_W2():
     # Test: numeric: off-diagonal blocks vanish and the upper block equals h-hat of L743.
     # Mutant: e^{-Z} H e^{Z} is not block diagonal.
     # ------------------------------------------------------------------------
-    eq("eq:block_diagonal", 780, "e^Z H e^-Z = diag(h-hat, h-hat_-)")
+    eq("eq:block_diagonal", 781, "e^Z H e^-Z = diag(h-hat, h-hat_-)")
     eZ, emZ = _W2_sla.expm(Zn), _W2_sla.expm(-Zn)
     Dg = eZ @ ex8['H'] @ emZ
     check("off-diagonal blocks of e^Z H e^-Z", np.abs(Dg[:n6, n6:]).max() + np.abs(Dg[n6:, :n6]).max(), 0,
@@ -2716,7 +2790,7 @@ def part_W2():
     # Test: numeric.
     # Mutant: Eriksen's form without the factor 1/2 is not U.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 783, "Z odd and anti-Hermitian; Eriksen form = (beta beta_w)^{1/2}")
+    eq("chk:unlabeled_7", 784, "Z odd and anti-Hermitian; Eriksen form = (beta beta_w)^{1/2}")
     check("beta (beta beta_w) beta = (beta beta_w)^{-1}", np.abs(beta @ BL @ beta - np.linalg.inv(BL)).max(), 0,
           scale=1.0, tol=1e-11)
     check("Z odd: diagonal blocks vanish", np.abs(Zn[:n6, :n6]).max() + np.abs(Zn[n6:, n6:]).max(), 0, scale=1.0,
@@ -2739,7 +2813,7 @@ def part_W2():
     #   numeric: c Z -> beta J P/2m as c grows.
     # Mutant: Z_n = [D_n, beta]/4m gives +D_n.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 785, "Z_n = [beta, D_n]/4m; [Z_n, beta m] = -D_n")
+    eq("chk:unlabeled_8", 786, "Z_n = [beta, D_n]/4m; [Z_n, beta m] = -D_n")
     d1, d2 = sp.symbols('d1 d2', commutative=False)
     be = sp.Matrix([[1, 0], [0, -1]])
     ga = sp.Matrix([[0, 1], [1, 0]])
@@ -2838,7 +2912,7 @@ def _W2_part2():
     #   eq:frequency_hamiltonian evaluated on it is v + E; the same with numeric commuting matrices.
     # Mutant: the other root -c P/(E - alpha_n m c^2) gives h-hat = V-hat - E.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 792, "commuting case: c P R^2 + 2 alpha_n m c^2 R - c P = 0; R = cP/(alpha_n mc^2 + E); h = V + E")
+    eq("chk:unlabeled_9", 793, "commuting case: c P R^2 + 2 alpha_n m c^2 R - c P = 0; R = cP/(alpha_n mc^2 + E); h = V + E")
     p_, g_, v_ = sp.symbols('p g v', real=True)
     Rs = sp.Symbol('R', real=True)
     Ms = m*c**2 + g_
@@ -2880,7 +2954,7 @@ def _W2_part2():
     #   eigenvector chi of h-hat, (hbar omega - V)^2 chi = alpha_n^2[(mc^2)^2 + c^2 W^{-2} S^2] chi.
     # Mutant: alpha_n (not squared) in front.
     # ------------------------------------------------------------------------
-    eq("eq:pure_square", 794, "(hbar omega - V)^2 chi = alpha_n^2[(mc^2)^2 + c^2 W^-2 (pi^2 - q hbar sigma.B)] chi")
+    eq("eq:pure_square", 795, "(hbar omega - V)^2 chi = alpha_n^2[(mc^2)^2 + c^2 W^-2 (pi^2 - q hbar sigma.B)] chi")
     al_, W_, s_ = sp.symbols('alpha_n W s', positive=True)
     Ps_ = al_*s_/W_
     symcheck("(alpha_n m c^2)^2 + c^2 P^2 = alpha_n^2[(mc^2)^2 + c^2 W^-2 s^2]",
@@ -2907,7 +2981,7 @@ def _W2_part2():
     #   (1/4) hbar sigma.B_g = Omega.S; [sigma.p, V-hat] = 0 on a general spinor.
     # Mutant: Omega.(L - S) does not commute with sigma.p.
     # ------------------------------------------------------------------------
-    eq("eq:rigid_potential", 799, "V-hat = V - u.p - Omega.(L + S); commutes with sigma.p")
+    eq("eq:rigid_potential", 800, "V-hat = V - u.p - Omega.(L + S); commutes with sigma.p")
     uu = sp.symbols('u1:4', real=True)
     Om = sp.symbols('Omega1:4', real=True)
     V0s = sp.Symbol('V_0', real=True)
@@ -2938,7 +3012,7 @@ def _W2_part2():
     #   is positive semidefinite; free rest flat values (alpha_n = 1, P = 0, V = 0) give E = m c^2.
     # Mutant: roots differ by E.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 804, "negative states: hbar omega - V = -E; roots differ by 2E >= 2 alpha_n m c^2")
+    eq("chk:unlabeled_10", 805, "negative states: hbar omega - V = -E; roots differ by 2E >= 2 alpha_n m c^2")
     wneg = np.sort(exc['w'][exc['w'] < 0])
     check("negative spectrum of H = spectrum of V - E", np.abs(wneg - np.sort(np.linalg.eigvals(Vc - Ec).real)).max(), 0,
           scale=mn*cn**2, tol=1e-11)
@@ -2958,7 +3032,7 @@ def _W2_part2():
     #   numeric: W^-1 S S W^-1 = (S W^-1)^dag(S W^-1) >= 0, alpha_n^{-1}(alpha_n K) Hermitian.
     # Mutant: (X W^-1)(X W^-1)^dag = S W^-2 S differs from W^-1 S^2 W^-1.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 806, "W^-1 (sigma.pi)^2 W^-1 = hbar^2 (X W^-1)^dag (X W^-1) >= 0; C defined")
+    eq("chk:unlabeled_11", 807, "W^-1 (sigma.pi)^2 W^-1 = hbar^2 (X W^-1)^dag (X W^-1) >= 0; C defined")
     u0, v0, u1, v1 = [F3(f'h{s}') for s in ('u0', 'v0', 'u1', 'v1')]
     phi = sp.Matrix([u0 + I*v0, u1 + I*v1])
     dagdot = lambda a, b: sum(_W2_conj(a[i])*b[i] for i in range(2))
@@ -2989,7 +3063,7 @@ def _W2_part2():
     # Mutant: the root with W^-2 (pi^2 - ...) in place of W^-1(...)W^-1 gives a different spectrum when W and
     #   sigma.pi do not commute (C fixed).
     # ------------------------------------------------------------------------
-    eq("eq:master", 810, "hbar omega chi = [V + alpha_n sqrt(...) - Pi_g - (1/4) hbar sigma.B_g + C] chi")
+    eq("eq:master", 813, "hbar omega chi = [V + alpha_n sqrt(...) - Pi_g - (1/4) hbar sigma.B_g + C] chi")
     symcheck("[c^2 q hbar B] = energy^2", DIM['c']**2*DIM['q']*DIM['hbar']*DIM['B']/DIM['E']**2 - 1)
     symcheck("[c^2 pi^2] = energy^2", DIM['c']**2*DIM['p']**2/DIM['E']**2 - 1)
     alm = np.diag(1 + 0.2*rng.random(n6))
@@ -3024,7 +3098,7 @@ def _W2_part2():
     #   alpha V - V = V(alpha - 1); [V_sc/c^2] = mass.
     # Mutant: V(1 - alpha).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 815, "V = alpha V_loc; second alpha adds V(alpha - 1); m(x) = m0 + V_sc/c^2")
+    eq("chk:unlabeled_12", 818, "V = alpha V_loc; second alpha adds V(alpha - 1); m(x) = m0 + V_sc/c^2")
     als, Vl = sp.symbols('alpha V_loc', positive=True)
     Vco = als*Vl
     symcheck("phase V_loc tau/hbar with tau = alpha t equals (alpha V_loc) t/hbar", sp.expand(Vl*als*_W2_t()/hb
@@ -3042,7 +3116,7 @@ def _W2_part2():
     #   in the noncommuting model of L808 the spectra differ.
     # Mutant: commuting S, W, G but noncommuting V-hat gives C != 0.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 817, "C = 0 when sigma.pi, W, G, V-hat commute; otherwise spectra differ")
+    eq("chk:unlabeled_13", 820, "C = 0 when sigma.pi, W, G, V-hat commute; otherwise spectra differ")
     Cc = exc['h'] - Vc - alc @ mf((mn*cn**2)**2*In + cn**2*np.linalg.inv(Wc) @ Sx @ Sx @ np.linalg.inv(Wc), np.sqrt)
     check("C = 0 in the commuting case (S, W, G, V functions of one eigenbasis)", np.abs(Cc).max(), 0,
           scale=mn*cn**2, tol=1e-11)
@@ -3060,7 +3134,7 @@ def _W2_part2():
     # Test: the Hermitian-form identity on a general scalar function with a general field E.
     # Mutant: E x pi - (1/2) i hbar curl E.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 819, "(1/2)(E x pi - pi x E) = E x pi + (1/2) i hbar curl E")
+    eq("chk:unlabeled_14", 822, "(1/2)(E x pi - pi x E) = E x pi + (1/2) i hbar curl E")
     Ef = [F3('E_x'), F3('E_y'), F3('E_z')]
     fs = F3('g')
     pis = lambda k, v: -I*hb*sp.diff(v, X3[k]) - q*Avec[k]*v
@@ -3082,7 +3156,7 @@ def _W2_part2():
     #   -(mu_a sigma x E).pi/(mc^2); dimensions of the third term. The FW derivation itself is not checked.
     # Mutant: contact term with 4 m^2 c^2 in the denominator.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 821, "anomalous moment: mu_a, contact, spin-orbit, uniform-B terms")
+    eq("chk:unlabeled_15", 824, "anomalous moment: mu_a, contact, spin-orbit, uniform-B terms")
     gs_, divE = sp.symbols('g_s divE', real=True)
     mua = (gs_ - 2)*q*hb/(4*m)
     symcheck("g_s (q/2m)(hbar/2) - 2 (q/2m)(hbar/2) = mu_a", sp.expand(gs_*q/(2*m)*hb/2 - 2*q/(2*m)*hb/2 - mua))
@@ -3105,7 +3179,7 @@ def _W2_part2():
     #   (x sigma_x) * (p sigma_y) = sigma_x sigma_y (xp + i hbar/2).
     # Mutant: the exponent with the opposite sign gives x * p - p * x = -i hbar.
     # ------------------------------------------------------------------------
-    eq("eq:moyal", 825, "f1 * f2 = f1 exp[(i hbar/2)(<-d_x ->d_p - <-d_p ->d_x)] f2")
+    eq("eq:moyal", 826, "f1 * f2 = f1 exp[(i hbar/2)(<-d_x ->d_p - <-d_p ->d_x)] f2")
     X1, P1 = sp.symbols('X P', real=True)
 
     def star(f1, f2, sgn=1, N=8):
@@ -3144,7 +3218,7 @@ def _W2_part2():
     #   
     # Mutant: the other diagonal root, -(sqrt((mc)^2 + s^2) + mc)/s, has modulus > 1.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 828, "2mc eta = W^-1 s.pi - eta W^-1 s.pi eta; contractive eta; symbol of h-hat")
+    eq("chk:unlabeled_16", 829, "2mc eta = W^-1 s.pi - eta W^-1 s.pi eta; contractive eta; symbol of h-hat")
     ss = sp.Symbol('s', positive=True)
     a_, b_, d_, e_ = sp.symbols('a b d e')
     eta = sp.Matrix([[a_, b_], [d_, e_]])
@@ -3205,7 +3279,7 @@ def _W2_part2():
     #   (sigma.pi)^2 = |pi|^2).
     # Mutant: + A_g.pi.
     # ------------------------------------------------------------------------
-    eq("eq:classical_master_symbol", 830, "hbar omega|hbar^0 = V + alpha_n sqrt((mc^2)^2 + c^2 W^-2|pi|^2) - A_g.pi")
+    eq("eq:classical_master_symbol", 831, "hbar omega|hbar^0 = V + alpha_n sqrt((mc^2)^2 + c^2 W^-2|pi|^2) - A_g.pi")
     Vs_, Agp = sp.symbols('V Agpi', real=True)
     pim = sp.Symbol('pim', positive=True)
     hbar0 = lambda e_: e_.subs(hb, 0)
@@ -3224,7 +3298,7 @@ def _W2_part2():
     # Test: free flat case: grad_p sqrt(m^2c^4 + c^2 p^2) = c^2 p/E, the relativistic velocity (|v| < c).
     # Mutant: -grad_p.
     # ------------------------------------------------------------------------
-    eq("eq:rest_velocity", 835, "x-dot = grad_p(hbar omega)")
+    eq("eq:rest_velocity", 838, "x-dot = grad_p(hbar omega)")
     pv = sp.symbols('p1:4', real=True)
     Ef_ = sp.sqrt(m**2*c**4 + c**2*sum(pp**2 for pp in pv))
     vel = [sp.diff(Ef_, pp) for pp in pv]
@@ -3240,7 +3314,7 @@ def _W2_part2():
     # Test: differentiate eq:classical_master_symbol with pi = p - q A in three components.
     # Mutant: W^-1 in place of W^-2.
     # ------------------------------------------------------------------------
-    eq("eq:rest_velocity", 836, "grad_p(hbar omega) = alpha_n^2 c^2 W^-2 pi/H - A_g")
+    eq("chk:rest_velocity_2", 838, "grad_p(hbar omega) = alpha_n^2 c^2 W^-2 pi/H - A_g")
     Aq = sp.symbols('Aq1:4', real=True)
     piv = [pv[k] - q*Aq[k] for k in range(3)]
     Hs_ = aln_*sp.sqrt((m*c**2)**2 + c**2*sum(pp**2 for pp in piv)/W_**2)
@@ -3257,7 +3331,7 @@ def _W2_part2():
     #   self-consistent (H computed from it equals the assumed H).
     # Mutant: pi = H A_g/(alpha_n^2 c^2) (no W^2) leaves a nonzero velocity when W != 1.
     # ------------------------------------------------------------------------
-    eq("eq:rest_velocity", 837, "= 0")
+    eq("chk:rest_velocity_3", 838, "= 0")
     alpha_t = sp.sqrt(aln_**2 - W_**2*sum(a__**2 for a__ in gA)/c**2)
     Hrest = m*c**2*aln_**2/alpha_t
     pirest = [Hrest*W_**2*gA[k]/(aln_**2*c**2) for k in range(3)]
@@ -3279,7 +3353,7 @@ def _W2_part2():
     #   H - A_g.pi.
     # Mutant: H = m c^2 alpha.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 840, "H = m c^2 alpha_n^2/alpha; H - A_g.pi = m c^2 alpha")
+    eq("chk:unlabeled_17", 841, "H = m c^2 alpha_n^2/alpha; H - A_g.pi = m c^2 alpha")
     Hsym = sp.Symbol('H', positive=True)
     A2 = sp.Symbol('A2', positive=True)
     solH = sp.solve(sp.Eq(Hsym**2, aln_**2*((m*c**2)**2 + c**2*(Hsym*W_**2/(aln_**2*c**2))**2*A2/W_**2)), Hsym)
@@ -3298,7 +3372,7 @@ def _W2_part2():
     #   sqrt(1 - Omega^2 rho^2/c^2); PPN weak field: m c^2 alpha = m c^2 + m Phi_g + O(c^-2).
     # Mutant: alpha V + m c^2 alpha (the spurious second factor of L813).
     # ------------------------------------------------------------------------
-    eq("eq:static_master", 842, "hbar omega = V + m c^2 alpha")
+    eq("eq:static_master", 843, "hbar omega = V + m c^2 alpha")
     hrest = (Vs_ + Hfrom - sum(gA[k]*pirest[k] for k in range(3))).subs(vals)
     symcheck("symbol at the rest momentum = V + m c^2 alpha", sp.simplify(hrest - (Vs_ + m*c**2*alpha_t).subs(vals)))
     GM, rr, Om_, rho, Phig, gam, bet = sp.symbols('GM r Omega rho Phi_g gamma beta', positive=True)
@@ -3324,7 +3398,7 @@ def _W2_part2():
     #   -m c^2 grad(1 + Phi/c^2) = -m grad Phi.
     # Mutant: F = -grad V - m c^2 grad alpha_n differs when A_g != 0.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 845, "F = -grad V - m c^2 grad alpha; envelope argument")
+    eq("chk:unlabeled_18", 846, "F = -grad V - m c^2 grad alpha; envelope argument")
     xs = sp.Symbol('x', real=True)
     an1 = sp.Function('alpha_n', positive=True)(xs)
     W1 = sp.Function('W', positive=True)(xs)
@@ -3400,7 +3474,7 @@ def _W2_part3():
     #   odd powers of 1/c through e^7.
     # Mutant: alpha_n - 1 of order one makes G grow as c^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 857, "weak fields: G = m0 c^2(alpha_n - 1) = O(1); R = sum_k R_k c^(-2k-1)")
+    eq("chk:unlabeled_19", 858, "weak fields: G = m0 c^2(alpha_n - 1) = O(1); R = sum_k R_k c^(-2k-1)")
     g_, p_ = sp.symbols('g p', positive=True)
     symcheck("alpha_n = 1 + g/c^2: d/dc [m c^2 (alpha_n - 1)] = 0", sp.diff(m*c**2*(g_/c**2), c))
     Rcomm = (c*p_/(m*c**2 + g_ + sp.sqrt((m*c**2 + g_)**2 + c**2*p_**2))).subs(c, 1/ee)
@@ -3418,7 +3492,7 @@ def _W2_part3():
     #   the e^1 coefficient is 2m R_0 - P; dimensions: R is dimensionless.
     # Mutant: R_0 = P/m.
     # ------------------------------------------------------------------------
-    eq("eq:riccati_recursion", 859, "R_0 = P/(2m)")
+    eq("eq:riccati_recursion", 861, "R_0 = P/(2m)")
     Rk_ = sp.symbols('R0:4', commutative=False)
     Pq, Gq, Vq = sp.symbols('P G V', commutative=False)
     Rser = sum(Rk_[k]*ee**(2*k + 1) for k in range(4))
@@ -3436,7 +3510,7 @@ def _W2_part3():
     #   2^(2N+3) when c doubles (N = 0, 1, 2).
     # Mutant: +[R_k, V-hat].
     # ------------------------------------------------------------------------
-    eq("eq:riccati_recursion", 860, "2m R_{k+1} = -{G,R_k} - [R_k,V] - sum_l R_l P R_{k-l}")
+    eq("chk:riccati_recursion_2", 861, "2m R_{k+1} = -{G,R_k} - [R_k,V] - sum_l R_l P R_{k-l}")
 
     def rec_rhs(k, sgn=1):
         return (-(Gq*Rk_[k] + Rk_[k]*Gq) - sgn*(Rk_[k]*Vq - Vq*Rk_[k])
@@ -3474,7 +3548,7 @@ def _W2_part3():
     # Mutant: the condition with ||P||^2/m in place of 2||P||^2/m does not give the factor 1/2; Q(lambda)^dag differs
     #   from Q#(lambda) at complex lambda.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 863, "contraction of the Riccati map on the lambda disk; analyticity; Cauchy truncation bound")
+    eq("chk:unlabeled_20", 864, "contraction of the Riccati map on the lambda disk; analyticity; Cauchy truncation bound")
     gN, vN, pN, l0, mm_ = sp.symbols('gN vN pN lambda_0 m_', positive=True)
     Qmx = pN/mm_
     Dsum = 2*gN + 2*vN + 2*pN**2/mm_
@@ -3580,7 +3654,7 @@ def _W2_part3():
     #   from the noncommutative Riccati equation with M = G + alpha_n V_sc and P = alpha_n W^{-1/2} X W^{-1/2}.
     # Mutant: f = V-hat + G + V_sc; P^4/(8m^3c^2) with the opposite sign.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 865, "O(c^-2) evaluation of h-hat: R_1 cancellation, alpha_n(2-alpha_n), V_sc split, f")
+    eq("chk:unlabeled_21", 866, "O(c^-2) evaluation of h-hat: R_1 cancellation, alpha_n(2-alpha_n), V_sc split, f")
     R1s, R1d = sp.symbols('R1 R1d', commutative=False)
     Rs858 = {1: Pq/(2*m), 3: R1s}
     Rd858 = {1: Pq/(2*m), 3: R1d}
@@ -3665,7 +3739,7 @@ def _W2_part3():
     #   conjugate of X^2 (checked as an operator identity with noncommuting symbols).
     # Mutant: e^{+f} X e^{-f} gives sigma.(pi + i hbar lam grad f).
     # ------------------------------------------------------------------------
-    eq("eq:dressed_X", 867, "X~ = e^{-f/4mc^2} X e^{f/4mc^2}")
+    eq("eq:dressed_X", 869, "X~ = e^{-f/4mc^2} X e^{f/4mc^2}")
     lam = 1/(4*m*c**2)
     ff = F3('f')
     symcheck("[f/(4 m c^2)] dimensionless", DIM['E']/(DIM['m']*DIM['c']**2) - 1)
@@ -3686,7 +3760,7 @@ def _W2_part3():
     # Test: f = 0 gives X_W (eq:NX_operators, through eq:X_W on a spinor); W = 1 gives X~.
     # Mutant: W^{-1} X~ (no right factor) differs from X_W at f = 0.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_X", 868, "X~_W = W^{-1/2} X~ W^{-1/2}")
+    eq("chk:dressed_X_2", 869, "X~_W = W^{-1/2} X~ W^{-1/2}")
     Wf = sp.Function('W', positive=True)(x, y, z)
     XtW = lambda s, f_=ff: mexp(Wf**-half*Xt(Wf**-half*s, f_))
     XW_eq = mexp(sum((_W2_SIG[k]*(pik(k, psi) + I*hb/2*sp.diff(sp.log(Wf), X3[k])*psi) for k in range(3)),
@@ -3703,7 +3777,7 @@ def _W2_part3():
     # Test: noncommuting X, Y with a bookkeeping factor s, truncated at s^1; X~ X~^dag written from the definition.
     # Mutant: X^2 + ({X^2,Y} - 2XYX).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 871, "e^{-Y} X e^{2Y} X e^{-Y} = X^2 - ({X^2,Y} - 2XYX) + O(Y^2)")
+    eq("chk:unlabeled_22", 872, "e^{-Y} X e^{2Y} X e^{-Y} = X^2 - ({X^2,Y} - 2XYX) + O(Y^2)")
     sB = sp.Symbol('s', positive=True)
     lhs864 = ex2(-sB*Yq)*Xn_*ex2(2*sB*Yq)*Xn_*ex2(-sB*Yq)
     dY = Xn_**2*Yq + Yq*Xn_**2 - 2*Xn_*Yq*Xn_
@@ -3721,7 +3795,7 @@ def _W2_part3():
     #   [S,[S,U]].
     # Mutant: the dressing with the opposite sign.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_square", 873, "X~_W X~_W^dag = X_W^2 - ({X^2,f} - 2XfX)/(4mc^2) + O(c^-4)")
+    eq("eq:dressed_square", 874, "X~_W X~_W^dag = X_W^2 - ({X^2,f} - 2XfX)/(4mc^2) + O(c^-4)")
     Xt866 = ex2(-tt*Us/(4*m))*Ss*ex2(tt*Us/(4*m))
     Xtd866 = ex2(tt*Uds/(4*m))*Ss*ex2(-tt*Uds/(4*m))
     Wh_m, W_m1 = ex2(-tt*ws/2), ex2(-tt*ws)
@@ -3742,7 +3816,7 @@ def _W2_part3():
     #   U = V + G (the PGP part goes into the kinetic term, L863).
     # Mutant: +P(V-G)P/8m^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 876, "dressing terms of W^{-1/2} and R^dag(V-G)R collect into the dressed product")
+    eq("chk:unlabeled_23", 877, "dressing terms of W^{-1/2} and R^dag(V-G)R collect into the dressed product")
     U869 = Vq + Gq
     lhs869 = -(Pq**2*U869 + U869*Pq**2)/(8*m**2) + Pq*(Vq - Gq)*Pq/(4*m**2)
     symcheck("sum = -({P^2,U} - 2PUP)/8m^2 - PGP/2m^2",
@@ -3810,7 +3884,7 @@ def _W2_part3():
     #   e^{-f_W/4mc^2} for commuting scalars.
     # Mutant: W^{1/2} e^{-f/4mc^2} = e^{-(f + 2mc^2 ln W)/4mc^2}.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 881, "m vs m0, X vs X_W at O(c^-2); W^{-1/2} = W^-1 W^{1/2} absorbs W into f_W")
+    eq("chk:unlabeled_24", 881, "m vs m0, X vs X_W at O(c^-2); W^{-1/2} = W^-1 W^{1/2} absorbs W into f_W")
     Vsc_c = sp.Symbol('V_sc', real=True)
     d874 = sp.series(tt/(8*(m0 + Vsc_c*tt)**3) - tt/(8*m0**3), tt, 0, 3).removeO()
     symcheck("t/(8 m^3) - t/(8 m0^3) has no t^1 term", d874.coeff(tt, 1))
@@ -3828,7 +3902,7 @@ def _W2_part3():
     # Test: dimensions of energy; W = 1 gives f; W = 1 + w/c^2 gives an O(1) shift -2 m w (same order as G).
     # Mutant: -2 m ln W (no c^2) has the wrong dimensions.
     # ------------------------------------------------------------------------
-    eq("eq:f_W", 883, "f_W = f - 2mc^2 ln W")
+    eq("eq:f_W", 885, "f_W = f - 2mc^2 ln W")
     symcheck("[m c^2 ln W] = energy", DIM['m']*DIM['c']**2/DIM['E'] - 1)
     symcheck("W = 1: f_W = f", (fsc - 2*m*c**2*sp.log(Wsc2)).subs(Wsc2, 1) - fsc)
     wv = sp.Symbol('w', real=True)
@@ -3842,7 +3916,7 @@ def _W2_part3():
     # Test: substitution with noncommuting symbols.
     # Mutant: + V_sc.
     # ------------------------------------------------------------------------
-    eq("eq:f_W", 884, "f_W = V-hat + G - V_sc - 2mc^2 ln W")
+    eq("chk:f_W_2", 885, "f_W = V-hat + G - V_sc - 2mc^2 ln W")
     lnW = sp.Symbol('lnW', commutative=False)
     f858 = Vq + Gq - Vsc_
     symcheck("f - 2mc^2 ln W with f = V + G - V_sc", sp.expand(f858 - 2*m*c**2*lnW - (Vq + Gq - Vsc_ - 2*m*c**2*lnW)))
@@ -3857,7 +3931,7 @@ def _W2_part3():
     #   through t^1; W^-1 (sigma.pi)^2 (W^-1 psi) = W^-1 pi^2 (W^-1 psi) - q hbar sigma.B W^-2 psi.
     # Mutant: f_W = f + 2mc^2 ln W.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 887, "X~_W = W^-1 e^{-f_W/4mc^2} X e^{f_W/4mc^2}; hbar^2 X^2 = pi^2 - q hbar sigma.B")
+    eq("chk:unlabeled_25", 888, "X~_W = W^-1 e^{-f_W/4mc^2} X e^{f_W/4mc^2}; hbar^2 X^2 = pi^2 - q hbar sigma.B")
     fW3 = ff - 2*m*c**2*sp.log(Wf)
     rhs880 = mexp(Xt(psi, fW3)/Wf)
     symcheck("spinor, scalar f and W: W^-1/2 X~ W^-1/2 psi = W^-1 e^{-lam f_W} sigma.pi e^{lam f_W} psi",
@@ -3882,7 +3956,7 @@ def _W2_part3():
     #   (spinor identity of L885), and the box minus eq:h_two_orders is O(t^2); (c) the V-hat split is exact.
     # Mutant: kinetic term without alpha_n.
     # ------------------------------------------------------------------------
-    eq("eq:nr_expansion", 890, "h = mc^2 alpha_n + V + kin - Pi_g + Pauli + rot + rel + so + O(c^-4)")
+    eq("eq:nr_expansion", 893, "h = mc^2 alpha_n + V + kin - Pi_g + Pauli + rot + rel + so + O(c^-4)")
     symcheck("[pi^2/m] = energy", DIM['p']**2/DIM['m']/DIM['E'] - 1)
     symcheck("[q hbar B/m] = energy", DIM['q']*DIM['hbar']*DIM['B']/DIM['m']/DIM['E'] - 1)
     symcheck("[hbar B_g] = energy", DIM['hbar']*DIM['Bg']/DIM['E'] - 1)
@@ -3911,7 +3985,7 @@ def _W2_part3():
     #   Hermitian; the c^-4 coefficient of sqrt(m^2c^4 + c^2 K) is +K^3/(16 m^5); linearity of -grad.
     # Mutant: h-hat itself is not Hermitian in the unweighted product; coefficient 1/8.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 895, "hbar omega-hat Hermitian; superposition; +hbar^6 X^6/(16 m^5 c^4) in the remainder")
+    eq("chk:unlabeled_26", 898, "hbar omega-hat Hermitian; superposition; +hbar^6 X^6/(16 m^5 c^4) in the remainder")
     alm, hm = S_['alm'], S_['hm']
     om_hat = mf(alm, lambda v: v**-0.5) @ hm @ mf(alm, np.sqrt)
     check("numeric: alpha^-1/2 h alpha^1/2 Hermitian", np.abs(om_hat - om_hat.conj().T).max(), 0, scale=mn*cn**2,
@@ -3935,7 +4009,7 @@ def _W2_part3():
     #   blocks of L960-L1146.
     # Mutant: omega_gm without A.
     # ------------------------------------------------------------------------
-    eq("tab:forces", 897, "fields contained in each part of eq:nr_expansion")
+    eq("tab:forces", 901, "fields contained in each part of eq:nr_expansion")
     a_, Wt_, Vs_t, At_, Bt_, Agt_, Bgt_, V_t = sp.symbols('alpha_n W V_sc A B A_g B_g V')
     mt = m0 + Vs_t/c**2
     pit = p_ - q*At_
@@ -4014,7 +4088,7 @@ def _W2_part3b():
     #   no c^-2 part; the c^-2 part of C comes only from noncommutation (L923).
     # Mutant: -K^2/(4m^3c^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 923, "the eighth term of eq:nr_expansion is the leading part of C (explanatory; tested at L923)")
+    eq("chk:unlabeled_27", 926, "the eighth term of eq:nr_expansion is the leading part of C (explanatory; tested at L923)")
     _K, _t, _m = sp.symbols('K t m_r', positive=True)
     _root = sp.expand(sp.series(sp.sqrt(_m**2/_t**2 + _K/_t)*_t, _t, 0, 3).removeO())
     symcheck("t sqrt(m^2c^4 + c^2 K) = m + t K/2m - t^2 K^2/8m^3 + O(t^3)", _root - (_m + _t*_K/(2*_m) - _t**2*_K**2/(8*_m**3)))
@@ -4031,7 +4105,7 @@ def _W2_part3b():
     #   S, G and V commute.
     # Mutant: C = (hbar^2/2m)(X~_W X~_W^dag - X^2) (no W).
     # ------------------------------------------------------------------------
-    eq("eq:commutator_term", 925, "C = (hbar^2/2m)(X~_W X~_W^dag - W^-1 X^2 W^-1) + O(c^-4)")
+    eq("eq:commutator_term", 926, "C = (hbar^2/2m)(X~_W X~_W^dag - W^-1 X^2 W^-1) + O(c^-4)")
     Ss, Us, ws, gs, VH = sp.symbols('S U w g VH', commutative=False)
     al = 1 + tt*gs
     Wi = ex2(-tt*ws)
@@ -4093,7 +4167,7 @@ def _W2_part3b():
     #   O(c^-6), ratio 64; the commutator [N, S] is unchanged.
     # Mutant: spin-orbit change with the opposite sign.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 928, "V -> V + delta alpha_n: N + delta/(hbar c), [N,X_W] same, C changes by "
+    eq("chk:unlabeled_28", 929, "V -> V + delta alpha_n: N + delta/(hbar c), [N,X_W] same, C changes by "
        "(delta hbar/4m^3c^4) s.(grad G x pi)")
     dl, an, Vs0, Gs0 = sp.symbols('delta alpha_n V G', real=True)
     symcheck("(V + delta alpha_n)/(hbar c alpha_n) - V/(hbar c alpha_n) = delta/(hbar c)",
@@ -4134,7 +4208,7 @@ def _W2_part3b():
     #   anti-Hermitian: Re(conj(phi) D_k psi) + Re(conj(D_k phi) psi) = d_k Re(conj(phi) psi).
     # Mutant: (D - grad f/4mc^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 930, "e^{-f_W/4mc^2} D e^{f_W/4mc^2} = D + grad f_W/4mc^2; e_k^dag = -e_k; D_k^dag = -D_k")
+    eq("chk:unlabeled_29", 931, "e^{-f_W/4mc^2} D e^{f_W/4mc^2} = D + grad f_W/4mc^2; e_k^dag = -e_k; D_k^dag = -D_k")
     qps = Q(*[F3(n) for n in ('q0', 'q1', 'q2', 'q3')])
     qph = Q(*[F3(n) for n in ('r0', 'r1', 'r2', 'r3')])
     ok923 = all(sp.expand(vec(sc(sp.exp(-lam*ff), Dk(k, sc(sp.exp(lam*ff), qps)))) - vec(
@@ -4162,7 +4236,7 @@ def _W2_part3b():
     #   acting on s2q(psi).
     # Mutant: grad f in place of grad f_W.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_product", 932, "X~_W = W^-1 e.(D + grad f_W/4mc^2)")
+    eq("eq:dressed_product", 934, "X~_W = W^-1 e.(D + grad f_W/4mc^2)")
     XtWp = XtW(psi)
     symcheck("hbar X~_W psi = W^-1 sigma.(pi - i hbar grad f_W/4mc^2) psi", mexp(XtWp - sh(psi, fW, 1)/Wf))
     qpsi = s2q(psi)
@@ -4181,7 +4255,7 @@ def _W2_part3b():
     #   -i hbar W^-1 phi^dag sigma_k psi... computed and compared).
     # Mutant: e.(D + grad f_W/4mc^2) W^-1.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_product", 933, "X~_W^dag = e.(D - grad f_W/4mc^2) W^-1")
+    eq("chk:dressed_product_2", 934, "X~_W^dag = e.(D - grad f_W/4mc^2) W^-1")
     XtdWp = XtdW(psi)
     symcheck("hbar X~_W^dag psi = sigma.(pi + i hbar grad f_W/4mc^2)(W^-1 psi)", mexp(XtdWp - sh(psi/Wf, fW, -1)))
     phis = sp.Matrix([F3('a0') + I*F3('b0'), F3('a1') + I*F3('b1')])
@@ -4203,7 +4277,7 @@ def _W2_part3b():
     #   (g a general function) against the sum of the four stated pieces; the last equality through s2q on a spinor.
     # Mutant: cross terms with the opposite sign.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 936, "table expansion: diagonal, off-diagonal, magnetic and cross terms of the dressed product")
+    eq("chk:unlabeled_30", 937, "table expansion: diagonal, off-diagonal, magnetic and cross terms of the dressed product")
     gq = F3('g')
     aq = [lam*sp.diff(gq, w) for w in X3]
     opP = lambda u: add(*[e[k]*add(Dk(k, u), sc(aq[k], u)) for k in range(3)])
@@ -4239,7 +4313,7 @@ def _W2_part3b():
     # Test: on a general spinor with general f, W, A (S = hbar sigma/2).
     # Mutant: f_W = f + 2mc^2 ln W.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_square_W", 938, "(hbar^2/2m) X~_W X~_W^dag = W^-1[...f_W...]W^-1 exactly")
+    eq("eq:dressed_square_W", 939, "(hbar^2/2m) X~_W X~_W^dag = W^-1[...f_W...]W^-1 exactly")
     lhs931 = mexp(XtW(XtdW(psi))/(2*m))
 
     def rhs_dsW(f_):
@@ -4256,7 +4330,7 @@ def _W2_part3b():
     # Test: substitution W = 1 in f_W and in hbar X~_W psi.
     # Mutant: f_W at W = 1 differs from f + 2mc^2 (a wrong constant).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 941, "W = 1: f_W = f, X~_W = X~")
+    eq("chk:unlabeled_31", 942, "W = 1: f_W = f, X~_W = X~")
     symcheck("f_W(W = 1) = f", fW.subs(Wf, 1) - ff)
     symcheck("X~_W(W = 1) = X~", mexp(XtWp.subs(Wf, 1).doit() - Xt(psi)))
     mutant("f + 2mc^2", fW.subs(Wf, 1) - ff - 2*m*c**2)
@@ -4270,7 +4344,7 @@ def _W2_part3b():
     #   exactly, on a general spinor with general f and A; and L936 at W = 1.
     # Mutant: the reversed order X~^dag X~.
     # ------------------------------------------------------------------------
-    eq("eq:dressed_square_expanded", 943, "(hbar^2/2m) X~X~^dag = (s.pi)^2/2m + Darwin + S.(grad f x pi)/2m^2c^2 + "
+    eq("eq:dressed_square_expanded", 944, "(hbar^2/2m) X~X~^dag = (s.pi)^2/2m + Darwin + S.(grad f x pi)/2m^2c^2 + "
        "hbar^2|grad f|^2/32m^3c^4")
     prod936 = mexp(Xt(Xtd(psi))/(2*m))
     symcheck("shifted-operand product = conjugated product", mexp(prod936 - sh(sh(psi, ff, -1), ff, 1)/(2*m)))
@@ -4301,7 +4375,7 @@ def _W2_part3b():
     #   (S = O(c^-4) commutes with the constant rest energy), so e^{iS} h e^{-iS} - h = i[S,h] + ... is O(c^-4).
     # Mutant: coefficient 1/16 in place of 1/32 does not cancel; the claim with alpha_n free.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 946, "|grad f|^2/32m^3c^4 is cancelled by the remainder when alpha_n = W = 1, V_sc = 0; "
+    eq("chk:unlabeled_32", 947, "|grad f|^2/32m^3c^4 is cancelled by the remainder when alpha_n = W = 1, V_sc = 0; "
        "Eriksen frame dependence")
     S1, V1, g1 = sp.symbols('S1 V1 g1', commutative=False)
     ah = {0: 1, 2: g1/2, 4: -g1**2/8}
@@ -4388,7 +4462,7 @@ def _W2_part3b():
     #   X^2 - [X,[X,Y]] through s^1.
     # Mutant: A^2 - B^2 - [A,B].
     # ------------------------------------------------------------------------
-    eq("unlabeled", 948, "(A-B)(A+B) = A^2 - B^2 + [A,B]; A = X, B = -[X, f_W/4mc^2]")
+    eq("chk:unlabeled_33", 949, "(A-B)(A+B) = A^2 - B^2 + [A,B]; A = X, B = -[X, f_W/4mc^2]")
     Aa, Bb, Xa, ya = sp.symbols('A B X y', commutative=False)
     sB = sp.Symbol('s', positive=True)
     symcheck("(A-B)(A+B) = A^2 - B^2 + [A,B]", sp.expand((Aa - Bb)*(Aa + Bb) - (Aa**2 - Bb**2 + cmm(Aa, Bb))))
@@ -4417,7 +4491,7 @@ def _W2_part3b():
     #   [sigma.p, Weyl(i hbar sigma.F)] = Weyl(-2 hbar sigma.(p x F) + hbar^2 div F).
     # Mutant: without the matrix part, the Moyal commutator keeps the vorticity.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 950, "shift: Weyl symbol of f_W, strain/vorticity split, F_Sigma, Moyal Darwin and spin-orbit")
+    eq("chk:unlabeled_34", 951, "shift: Weyl symbol of f_W, strain/vorticity split, F_Sigma, Moyal Darwin and spin-orbit")
     px_, py_, pz_ = sp.symbols('p_x p_y p_z', real=True)
     P3 = [px_, py_, pz_]
     Agf = [F3('Ag_x'), F3('Ag_y'), F3('Ag_z')]
@@ -4524,7 +4598,7 @@ def _W2_part3b():
     #   and the Moyal Darwin and spin-orbit pair for PG.
     # Mutant: coefficient 3/2 replaced by 1/2.
     # ------------------------------------------------------------------------
-    eq("eq:pg_F", 952, "F_Sigma = (v_ff/r) p - (3 v_ff/2r^2)(p.r-hat) x")
+    eq("eq:pg_F", 953, "F_Sigma = (v_ff/r) p - (3 v_ff/2r^2)(p.r-hat) x")
     GM = sp.Symbol('GM', positive=True)
     xv = sp.Matrix(X3)
     pv = sp.Matrix(P3)
@@ -4556,7 +4630,7 @@ def _W2_part3b():
     # Test: expand both sides with x, p and r-hat = x/r symbolic.
     # Mutant: (x x p) replaced by (p x x).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 955, "p x F_Sigma = (3 v_ff/2r^2)(p.r-hat)(x x p)")
+    eq("chk:unlabeled_35", 956, "p x F_Sigma = (3 v_ff/2r^2)(p.r-hat)(x x p)")
     symcheck("p x F = (3 v_ff/2r^2)(p.r-hat)(x x p)", sp.simplify(pv.cross(Fpg) - 3*vff/(2*r**2)*prh*xv.cross(pv)))
     mutant("p x x in place of x x p", sp.simplify(pv.cross(Fpg) - 3*vff/(2*r**2)*prh*pv.cross(xv)))
     _W2_store.update(dict(lhs931=lhs931, rhs_dsW=rhs_dsW, kinP=kinP, Wf=Wf, fW=fW, socross=socross, Fpg=Fpg,
@@ -4628,7 +4702,7 @@ def _W2_part4():
     #   p * x = x p - i hbar/2.
     # Mutant: x * p = x p - i hbar/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 962, "bare form; Weyl symbol of hbar omega-hat; force-frequency identity (explanatory)")
+    eq("chk:unlabeled_36", 963, "bare form; Weyl symbol of hbar omega-hat; force-frequency identity (explanatory)")
     symcheck("Moyal helper: x * p_x = x p_x + i hbar/2", moy(x, px_, 1) - (x*px_ + I*hb/2))
     symcheck("Moyal helper: p_x * x = x p_x - i hbar/2", moy(px_, x, 1) - (x*px_ - I*hb/2))
     mutant("x * p_x = x p_x - i hbar/2", moy(x, px_, 1) - (x*px_ - I*hb/2))
@@ -4644,7 +4718,7 @@ def _W2_part4():
     #   expansion).
     # Mutant: (beta - 1) in place of (beta - 1/2) in the lapse expansion.
     # ------------------------------------------------------------------------
-    eq("eq:geom_expanded", 969, "hbar omega_geom = m_0c^2 + m_0 Phi_g + (beta-1/2) m_0 Phi_g^2/c^2 + m_0 a.x + alpha_n V_sc")
+    eq("eq:geom_expanded", 975, "hbar omega_geom = m_0c^2 + m_0 Phi_g + (beta-1/2) m_0 Phi_g^2/c^2 + m_0 a.x + alpha_n V_sc")
     aln = 1 + Phg*tt + (bP - half)*Phg**2*tt**2 + ax_*tt
     symcheck("(m_0 + V_sc/c^2) c^2 alpha_n = the five terms (exact for the stated alpha_n)",
              sp.expand((m0 + Vsc*tt)*aln/tt - (m0/tt + m0*Phg + (bP - half)*m0*Phg**2*tt + m0*ax_ + aln*Vsc)))
@@ -4663,7 +4737,7 @@ def _W2_part4():
     # Test: the gradients symbolically with general Phi_g, V_sc and alpha_n.
     # Mutant: 1PN force with coefficient (beta - 1/2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 977, "forces of the geometric term")
+    eq("chk:unlabeled_37", 983, "forces of the geometric term")
     symcheck("-grad((beta - 1/2) m_0 Phi^2/c^2) = -(2beta - 1)(m_0 Phi/c^2) grad Phi",
              sp.Matrix([sp.expand(-sp.diff((bP - half)*m0*Phg**2*tt, w) + (2*bP - 1)*m0*Phg*tt*sp.diff(Phg, w))
                         for w in X3]))
@@ -4684,7 +4758,7 @@ def _W2_part4():
     #   (E = -grad Phi - d_t A).
     # Mutant: +q grad Phi.
     # ------------------------------------------------------------------------
-    eq("eq:ext_expanded", 984, "hbar omega_ext = q Phi + V_ext")
+    eq("eq:ext_expanded", 987, "hbar omega_ext = q Phi + V_ext")
     symcheck("[q Phi] = energy: [Phi] = E/q", DIM['q']*(DIM['E']/DIM['q'])/DIM['E'] - 1)
     Phe = F3('Phi')
     At_ = [sp.Function(f'A{k}t', real=True)(x, y, z, tt) for k in range(3)]
@@ -4703,7 +4777,7 @@ def _W2_part4():
     #   (alpha^{1/2} u) = (1/4){m^-1, eta pi^2 eta} u; and the series of alpha_n W^-2.
     # Mutant: coefficient (1 + gamma) in place of (1 + 2 gamma).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 994, "eta_g = alpha^{1/2} W^-1; conjugated kinetic term; eta_g^2 = 1 + [(1+2gamma)Phi_g + a.x]/c^2")
+    eq("chk:unlabeled_38", 997, "eta_g = alpha^{1/2} W^-1; conjugated kinetic term; eta_g^2 = 1 + [(1+2gamma)Phi_g + a.x]/c^2")
     mx_, Wx_ = F3('m'), F3('W')
     eta_ = sp.sqrt(alf)/Wx_
     v0 = sp.sqrt(alf)*u
@@ -4722,7 +4796,7 @@ def _W2_part4():
     # Test: on a scalar test function with general A.
     # Mutant: -i q hbar (div A).
     # ------------------------------------------------------------------------
-    eq("eq:pi2_bare", 996, "pi^2 = p^2 - 2q A.p + i q hbar div A + q^2|A|^2")
+    eq("eq:pi2_bare", 997, "pi^2 = p^2 - 2q A.p + i q hbar div A + q^2|A|^2")
     p_ = lambda k, f_: -I*hb*sp.diff(f_, X3[k])
     divA = sum(sp.diff(Avec[k], X3[k]) for k in range(3))
     bare_pi2 = lambda sgn: (sum(p_(k, p_(k, u)) for k in range(3)) - 2*q*sum(Avec[k]*p_(k, u) for k in range(3))
@@ -4737,7 +4811,7 @@ def _W2_part4():
     # Test: on a scalar test function with general eta and A.
     # Mutant: + i hbar grad(eta^2).pi.
     # ------------------------------------------------------------------------
-    eq("eq:eta_pi_eta", 1001, "eta pi^2 eta = eta^2 pi^2 - i hbar grad(eta^2).pi - hbar^2 eta lap eta")
+    eq("eq:eta_pi_eta", 1002, "eta pi^2 eta = eta^2 pi^2 - i hbar grad(eta^2).pi - hbar^2 eta lap eta")
     et = F3('eta')
     rhs_epe = lambda sgn: (et**2*P2s(u) + sgn*I*hb*sum(sp.diff(et**2, X3[k])*pis(k, u) for k in range(3))
                            - hb**2*et*lap(et)*u)
@@ -4751,7 +4825,7 @@ def _W2_part4():
     # Test: on a scalar test function with general g and A.
     # Mutant: - hbar^2 lap g / 2.
     # ------------------------------------------------------------------------
-    eq("eq:anticomm_pi2", 1006, "{g, pi^2} = 2 g pi^2 - 2 i hbar grad g.pi - hbar^2 lap g")
+    eq("eq:anticomm_pi2", 1007, "{g, pi^2} = 2 g pi^2 - 2 i hbar grad g.pi - hbar^2 lap g")
     gg = F3('g')
     rhs_ac = lambda k_: 2*gg*P2s(u) - 2*I*hb*sum(sp.diff(gg, X3[k])*pis(k, u) for k in range(3)) - k_*hb**2*lap(gg)*u
     symcheck("{g, pi^2} u = rhs", sp.expand(gg*P2s(u) + P2s(gg*u) - rhs_ac(1)))
@@ -4764,7 +4838,7 @@ def _W2_part4():
     # Test: series in t = 1/c^2; with eta = 1 + t h: eta lap eta - lap eta = t^2 h lap h.
     # Mutant: m^-1 = m_0^-1(1 + V_sc/m_0c^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1009, "m^-1 = m_0^-1(1 - V_sc/m_0c^2) + O(c^-4); eta lap eta = lap eta + O(c^-4)")
+    eq("chk:unlabeled_39", 1010, "m^-1 = m_0^-1(1 - V_sc/m_0c^2) + O(c^-4); eta lap eta = lap eta + O(c^-4)")
     symcheck("1/(m_0 + V_sc t) = (1 - V_sc t/m_0)/m_0 + O(t^2)",
              sp.expand(sp.series(1/(m0 + Vsc*tt), tt, 0, 2).removeO() - (1 - Vsc*tt/m0)/m0))
     hh = F3('h')
@@ -4781,7 +4855,7 @@ def _W2_part4():
     #   rows is O(t^2).
     # Mutant: first row without the (i q hbar/2m_0) div A term.
     # ------------------------------------------------------------------------
-    eq("eq:kin_expanded", 1012, "first row: free, magnetic, diamagnetic and metric groups")
+    eq("eq:kin_expanded", 1019, "first row: free, magnetic, diamagnetic and metric groups")
     etat = 1 + tt*hh
     mi_t = 1/(m0 + Vsc*tt)
     lhs_k = (mi_t*etat*P2s(etat*u) + etat*P2s(etat*mi_t*u))/4
@@ -4804,7 +4878,7 @@ def _W2_part4():
     #   expansion is the L1010 check.
     # Mutant: the second row with -(i hbar ...) grad V_sc.pi (fails also in the full check).
     # ------------------------------------------------------------------------
-    eq("eq:kin_expanded", 1017, "second row: effective-mass group")
+    eq("chk:kin_expanded_2", 1019, "second row: effective-mass group")
     symcheck("-{V_sc, pi^2} t/(4m_0^2) = second row", sp.expand(-tt*(Vsc*P2s(u) + P2s(Vsc*u))/(4*m0**2) - row2(1)))
     mutant("-(i hbar) grad V_sc.pi in the full expansion", sp.expand(lhs_ks - sers(row1(1) + row2(-1))))
 
@@ -4820,7 +4894,7 @@ def _W2_part4():
     #   are real (Hermitian groups).
     # Mutant: metric group symbol with -hbar^2 lap eta/(2m_0) (the bare coefficient).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1021, "Weyl symbols of the metric and effective-mass groups")
+    eq("chk:unlabeled_40", 1023, "Weyl symbols of the metric and effective-mass groups")
     pi2s = sp.expand(sum(v**2 for v in pi_sym))
     e2 = et**2
     sym_met = sp.expand((moy(e2 - 1, pi2s) - I*hb*sum(moy(sp.diff(e2, X3[k]), pi_sym[k]) for k in range(3))
@@ -4845,7 +4919,7 @@ def _W2_part4():
     #   - q xdot_j d_j A_i = q (xdot x B)_i; div(B x x/2) = 0.
     # Mutant: xdot x B with the opposite sign.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1023, "group velocity, Lorentz and Faraday forces, orbital Zeeman coupling")
+    eq("chk:unlabeled_41", 1025, "group velocity, Lorentz and Faraday forces, orbital Zeeman coupling")
     symb_k = sum((P3[k] - q*Avec[k])**2 for k in range(3))/(2*m0)
     symcheck("grad_p (p - qA)^2/2m_0 = (p - qA)/m_0", sp.Matrix([sp.diff(symb_k, P3[k]) - (P3[k] - q*Avec[k])/m0
                                                                   for k in range(3)]))
@@ -4871,7 +4945,7 @@ def _W2_part4():
     #   conditions (slow envelope, nonrelativistic quiver) are cited and not checked.
     # Mutant: average 1 in place of 1/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1025, "ponderomotive force from the period-averaged diamagnetic term")
+    eq("chk:unlabeled_42", 1027, "ponderomotive force from the period-averaged diamagnetic term")
     wt_ = sp.Symbol('w t', real=True)
     A0 = [F3('A0x'), F3('A0y'), F3('A0z')]
     avg = sp.integrate(sum((a_*sp.cos(wt_))**2 for a_ in A0), (wt_, 0, 2*sp.pi))/(2*sp.pi)
@@ -4886,7 +4960,7 @@ def _W2_part4():
     # Test: gradient at fixed p, then p = m_0 v.
     # Mutant: coefficient (1 + gamma).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1027, "1PN velocity-dependent force and inertial reaction of the kinetic energy")
+    eq("chk:unlabeled_43", 1029, "1PN velocity-dependent force and inertial reaction of the kinetic energy")
     p2 = sum(w_**2 for w_ in P3)
     msym = ((1 + 2*gP)*Phg + ax_)*tt*p2/(2*m0)
     v2 = sp.Symbol('v2', positive=True)
@@ -4907,7 +4981,7 @@ def _W2_part4():
     #   p = m_0 v.
     # Mutant: difference -(hbar^2/2) lap g.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1029, "BenDaniel-Duke ordering differs by O(hbar^2); effective-mass force +(v^2/2c^2) grad V_sc")
+    eq("chk:unlabeled_44", 1031, "BenDaniel-Duke ordering differs by O(hbar^2); effective-mass force +(v^2/2c^2) grad V_sc")
     p2u = lambda f_: sum(p_(k, p_(k, f_)) for k in range(3))
     dif = sp.expand((gg*p2u(u) + p2u(gg*u))/4 - sum(p_(k, gg*p_(k, u)) for k in range(3))/2)
     symcheck("(1/4){g,p^2} - (1/2) p.g p = -(hbar^2/4) lap g", sp.expand(dif + hb**2*lap(gg)*u/4))
@@ -4922,7 +4996,7 @@ def _W2_part4():
     # Test: on a scalar test function with general alpha_n, A_g, A.
     # Mutant: without the conjugation (alpha^{1/2}(1/2){A_g,pi} alpha^{-1/2} kept).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1034, "alpha^{-1/2}(-Pi_g) alpha^{1/2} = -(1/2){A_g, pi}")
+    eq("chk:unlabeled_45", 1036, "alpha^{-1/2}(-Pi_g) alpha^{1/2} = -(1/2){A_g, pi}")
     Agf = [F3('Ag_x'), F3('Ag_y'), F3('Ag_z')]
     acomm = lambda f_: sum(Agf[k]*pis(k, f_) + pis(k, Agf[k]*f_) for k in range(3))/2
     Pig = lambda f_: sp.sqrt(alf)*acomm(f_/sp.sqrt(alf))
@@ -4936,7 +5010,7 @@ def _W2_part4():
     # Test: on a scalar test function with general A_g and A.
     # Mutant: -(i hbar/2) div A_g.
     # ------------------------------------------------------------------------
-    eq("eq:gm_expanded", 1036, "hbar omega_gm = -A_g.pi + (i hbar/2) div A_g")
+    eq("eq:gm_expanded", 1037, "hbar omega_gm = -A_g.pi + (i hbar/2) div A_g")
     divAg = sum(sp.diff(Agf[k], X3[k]) for k in range(3))
     symcheck("-(1/2){A_g,pi} u = -A_g.pi u + (i hbar/2) div A_g u",
              sp.expand(-acomm(u) + sum(Agf[k]*pis(k, u) for k in range(3)) - I*hb*divAg*u/2))
@@ -4950,7 +5024,7 @@ def _W2_part4():
     # Test: Moyal: -(1/2)(A_g * pi + pi * A_g) = -A_g.pi with general A_g, A; grad_p; div(B_g x x/2) = 0.
     # Mutant: symbol -A_g.pi + (i hbar/2) div A_g (the bare coefficient read as the symbol).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1039, "Weyl symbol -A_g.pi; group velocity shift -A_g; div A_g = 0 for uniform B_g")
+    eq("chk:unlabeled_46", 1040, "Weyl symbol -A_g.pi; group velocity shift -A_g; div A_g = 0 for uniform B_g")
     sym_gm = sp.expand(-sum(moy(Agf[k], pi_sym[k], 1) + moy(pi_sym[k], Agf[k], 1) for k in range(3))/2)
     symcheck("Weyl symbol of -(1/2){A_g, pi} = -A_g.pi", sp.expand(sym_gm + dotv(Agf, pi_sym)))
     symcheck("grad_p(-A_g.pi) = -A_g", sp.Matrix([sp.diff(sym_gm, P3[k]) + Agf[k] for k in range(3)]))
@@ -4966,7 +5040,7 @@ def _W2_part4():
     # Test: operator form on a scalar test function with general A.
     # Mutant: -B_g.L.
     # ------------------------------------------------------------------------
-    eq("eq:gm_orbital", 1041, "hbar omega_gm = -(1/2) B_g.L")
+    eq("eq:gm_orbital", 1042, "hbar omega_gm = -(1/2) B_g.L")
     Lu = [X3[(k + 1) % 3]*pis((k + 2) % 3, u) - X3[(k + 2) % 3]*pis((k + 1) % 3, u) for k in range(3)]
     gm_u = -sum(Agu[k]*pis(k, u) for k in range(3)) + I*hb*sum(sp.diff(Agu[k], X3[k]) for k in range(3))*u/2
     symcheck("-A_g.pi u + (i hbar/2)(div A_g) u = -(1/2) B_g.(x x pi) u", sp.expand(gm_u + dotv(Bgu, Lu)/2))
@@ -4983,7 +5057,7 @@ def _W2_part4():
     #   equations of p^2/2m - (Omega(t) x x).p give the three inertial forces).
     # Mutant: centrifugal sign flipped.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1044, "general shift force law; Lense-Thirring; Coriolis, Euler, centrifugal")
+    eq("chk:unlabeled_47", 1045, "general shift force law; Lense-Thirring; Coriolis, Euler, centrifugal")
     Ag3 = sp.symbols('ag_1:4', real=True)
     pk_ = [m0*(vv[j] + Ag3[j]) for j in range(3)]
     Bgs = [dA[1][2] - dA[2][1], dA[2][0] - dA[0][2], dA[0][1] - dA[1][0]]
@@ -5030,7 +5104,7 @@ def _W2_part4():
     #   L992 check.
     # Mutant: a momentum operator in place of the function (pi_x does not commute with alpha^{1/2}).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1049, "Pauli term bare, unchanged by the conjugation")
+    eq("chk:unlabeled_48", 1050, "Pauli term bare, unchanged by the conjugation")
     kf = F3('k')
     symcheck("alpha^{-1/2} k sigma.B alpha^{1/2} psi = k sigma.B psi",
              mexp(sigv(Bem)*kf*sp.sqrt(alf)*psi/sp.sqrt(alf) - kf*sigv(Bem)*psi))
@@ -5045,7 +5119,7 @@ def _W2_part4():
     # Test: coefficient of sigma.B through t^1 (sigma.B commutes with the functions).
     # Mutant: +(V_sc/m_0c^2) replaced by -(V_sc/m_0c^2).
     # ------------------------------------------------------------------------
-    eq("eq:pauli_expanded", 1051, "Pauli term expanded")
+    eq("eq:pauli_expanded", 1055, "Pauli term expanded")
     coefP = -aln*Wi_**2*q*hb/(2*(m0 + Vsc*tt))
     exP = lambda sg: (-(q/m0)*hb/2 - ((1 + 2*gP)*Phg + ax_)*tt*(q/m0)*hb/2 + sg*Vsc*tt/m0*(q/m0)*hb/2)
     symcheck("coefficient of sigma.B through c^-2", sp.expand(sers(coefP) - exP(1)))
@@ -5060,7 +5134,7 @@ def _W2_part4():
     #   -grad(-k(x) S.B(x)) = grad(mu.B) with mu = k S; ratio of the couplings 2 (the orbital coupling is the term linear in q of eq:kin_expanded, L1021).
     # Mutant: +k (B x S).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1057, "Stern-Gerlach force; Larmor precession; spin coupling twice the orbital")
+    eq("chk:unlabeled_49", 1061, "Stern-Gerlach force; Larmor precession; spin coupling twice the orbital")
     ks = sp.Symbol('k', real=True)
     Bc = sp.symbols('Bc_1:4', real=True)
     Sm = [hb*SIG[k]/2 for k in range(3)]
@@ -5082,7 +5156,7 @@ def _W2_part4():
     # Test: matrix identity with general B_g.
     # Mutant: -S.B_g.
     # ------------------------------------------------------------------------
-    eq("eq:rot_expanded", 1064, "hbar omega_rot = -(1/2) S.B_g")
+    eq("eq:rot_expanded", 1065, "hbar omega_rot = -(1/2) S.B_g")
     Bgv = [F3('Bg_x'), F3('Bg_y'), F3('Bg_z')]
     symcheck("-hbar sigma.B_g/4 = -(1/2) S.B_g", mexp(-hb*sigv(Bgv)/4 + sum((Sm[k]*Bgv[k] for k in range(3)),
                                                                           sp.zeros(2, 2))/2))
@@ -5097,7 +5171,7 @@ def _W2_part4():
     #   -/+ (1/2) hbar |Omega|; -(q/m_0) S.((m_0/q) Omega) = -Omega.S.
     # Mutant: splitting hbar Omega/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1067, "spin-rotation force, precession, splitting hbar Omega, Barnett field")
+    eq("chk:unlabeled_50", 1068, "spin-rotation force, precession, splitting hbar Omega, Barnett field")
     symcheck("(i/hbar)[-(1/2) S.B_g, S_j] = -(1/2)(B_g x S)_j",
              sp.Matrix.hstack(*[mexp(I/hb*(-half*SB*Sm[j] + half*Sm[j]*SB) + half*BxS[j]) for j in range(3)]))
     OmS = sum((Sm[k]*Oc[k] for k in range(3)), sp.zeros(2, 2))
@@ -5117,7 +5191,7 @@ def _W2_part4():
     #   -hbar Omega/2 of -Omega.S, so F = -grad(-hbar Omega/2) = +(1/2) hbar grad Omega; antiparallel gives the minus sign.
     # Mutant: upper sign for the antiparallel state.
     # ------------------------------------------------------------------------
-    eq("eq:barnett_force", 1069, "F = +/- (1/2) hbar grad Omega")
+    eq("eq:barnett_force", 1070, "F = +/- (1/2) hbar grad Omega")
     Omf = F3('Omega')
     up = sp.Matrix([1, 0])
     dn = sp.Matrix([0, 1])
@@ -5139,7 +5213,7 @@ def _W2_part4():
     #   connection arises from a magnitude change alone): the up state is an eigenvector for every Omega(x).
     # Mutant: the x-polarized state is not an eigenvector of -Omega(x) S_z.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1072, "validity of eq:barnett_force (explanatory)")
+    eq("chk:unlabeled_51", 1073, "validity of eq:barnett_force (explanatory)")
     symcheck("up state is an eigenvector of -Omega(x) S_z for every Omega(x)", mexp(Hz*up - e_up*up))
     xs_st = sp.Matrix([1, 1])/sp.sqrt(2)
     mutant("x-polarized state is not an eigenvector", mexp(Hz*xs_st - (xs_st.T*Hz*xs_st)[0]*xs_st))
@@ -5153,7 +5227,7 @@ def _W2_part4():
     #   noncommutative square (P - M)^2 = P^2 - {P, M} + M^2 with M = 2q S.B and M^2 = q^2 hbar^2 |B|^2.
     # Mutant: +q^2 hbar^2|B|^2 (sign of the third part).
     # ------------------------------------------------------------------------
-    eq("eq:rel_expanded", 1079, "-hbar^4 X^4/8m^3c^2 = -pi^4/8m_0^3c^2 + (q/4m_0^3c^2){pi^2,S.B} - q^2hbar^2|B|^2/8m_0^3c^2")
+    eq("eq:rel_expanded", 1083, "-hbar^4 X^4/8m^3c^2 = -pi^4/8m_0^3c^2 + (q/4m_0^3c^2){pi^2,S.B} - q^2hbar^2|B|^2/8m_0^3c^2")
     symcheck("(sigma.B)^2 = |B|^2", mexp(sigv(Bem)**2 - sum(b**2 for b in Bem)*sp.eye(2)))
     symcheck("(sigma.pi)^2 psi = (pi^2 - q hbar sigma.B) psi", mexp(sigpi(sigpi(psi)) - P2v(psi) + q*hb*sigv(Bem)*psi))
     Pn, Mn = sp.symbols('P M', commutative=False)
@@ -5172,7 +5246,7 @@ def _W2_part4():
     # Test: S_k commutes with pi_j on a spinor (constant matrix); the full matrix-valued identity is the L1085 block.
     # Mutant: sigma_x does not commute with sigma.B (the reason S.B is treated as a matrix coefficient).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1085, "bare parts; eq:anticomm_pi2 applies to g = S.B")
+    eq("chk:unlabeled_52", 1088, "bare parts; eq:anticomm_pi2 applies to g = S.B")
     symcheck("sigma_k pi_j psi = pi_j sigma_k psi", sp.Matrix.hstack(*[mexp(SIG[k]*pik2(j, psi) - pik2(j, SIG[k]*psi))
                                                                       for k in range(3) for j in range(3)]))
     mutant("[sigma_x, sigma.B] != 0", mexp(SIG[0]*sigv(Bem) - sigv(Bem)*SIG[0]))
@@ -5184,7 +5258,7 @@ def _W2_part4():
     # Test: on a general spinor with general A, B = curl A, S = hbar sigma/2.
     # Mutant: -(hbar^2/4) lap(S.B).
     # ------------------------------------------------------------------------
-    eq("eq:rel_pauli_bare", 1087, "(q/4m_0^3c^2){pi^2,S.B} = (q/2m_0^3c^2)[(S.B)pi^2 - i hbar grad(S.B).pi - (hbar^2/2) lap(S.B)]")
+    eq("eq:rel_pauli_bare", 1088, "(q/4m_0^3c^2){pi^2,S.B} = (q/2m_0^3c^2)[(S.B)pi^2 - i hbar grad(S.B).pi - (hbar^2/2) lap(S.B)]")
     SBm = sum((Sm[k]*Bem[k] for k in range(3)), sp.zeros(2, 2))
     lhs_rp = mexp(q*(P2v(SBm*psi) + SBm*P2v(psi))/(4*m0**3))
     rhs_rp = lambda k_: mexp(q*(SBm*P2v(psi) - I*hb*sum((SBm.diff(X3[j])*pik2(j, psi) for j in range(3)), sp.zeros(2, 1))
@@ -5200,7 +5274,7 @@ def _W2_part4():
     # Test: (p-hat^2)^2 u = hbar^4 lap^2 u; grad_p of p^2/2m_0 - p^4 t/(8m_0^3).
     # Mutant: group velocity factor (1 - p^2/m_0^2c^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1090, "mass-velocity term; group velocity (p/m_0)(1 - p^2/2m_0^2c^2)")
+    eq("chk:unlabeled_53", 1091, "mass-velocity term; group velocity (p/m_0)(1 - p^2/2m_0^2c^2)")
     symcheck("p-hat^4 u = hbar^4 lap^2 u", sp.expand(p2u(p2u(u)) - hb**4*lap(lap(u))))
     Hmv = p2/(2*m0) - p2**2*tt/(8*m0**3)
     symcheck("grad_p = (p/m_0)(1 - p^2 t/2m_0^2)", sp.Matrix([sp.expand(sp.diff(Hmv, P3[k]) - P3[k]/m0*(1 - p2*tt/(2*m0**2)))
@@ -5217,7 +5291,7 @@ def _W2_part4():
     #   general function g (each component of S.B); the gradient at fixed p of (q/2m_0^3)(S.B) pi^2 t, B-part only.
     # Mutant: symbol with -(hbar^2/2) lap g.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1092, "Weyl symbol of the Pauli kinetic correction; Stern-Gerlach force reduced by 1 - v^2/2c^2")
+    eq("chk:unlabeled_54", 1093, "Weyl symbol of the Pauli kinetic correction; Stern-Gerlach force reduced by 1 - v^2/2c^2")
     sym_rp = sp.expand(moy(gg, pi2s) - I*hb*sum(moy(sp.diff(gg, X3[j]), pi_sym[j]) for j in range(3)) - hb**2*lap(gg)/2)
     symcheck("symbol = g pi^2 - (hbar^2/4) lap g (general A)", sp.expand(sym_rp - gg*pi2s + hb**2*lap(gg)/4))
     mutant("-(hbar^2/2) lap g", sp.expand(sym_rp - gg*pi2s + hb**2*lap(gg)/2))
@@ -5235,7 +5309,7 @@ def _W2_part4():
     #   pi-hat^2 is pi^2 (Moyal of pi_k with itself); the coefficient identity; the cancellation.
     # Mutant: symbol with +hbar^2 q^2|B|^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1094, "Weyl symbol of pi^4 and the cancellation of the |B|^2 terms")
+    eq("chk:unlabeled_55", 1095, "Weyl symbol of pi^4 and the cancellation of the |B|^2 terms")
     symcheck("Weyl symbol of pi-hat^2 = pi^2", sp.expand(sum(moy(pi_sym[k], pi_sym[k], 2) for k in range(3)) - pi2s))
     w4 = moy(pi2s, pi2s, 4)
     B2 = sum(b**2 for b in Bem)
@@ -5261,7 +5335,7 @@ def _W2_part4():
     #   (the double-commutator identity checked in the unlabeled L926 block).
     # Mutant: +[S,[S,U]] t/(8m^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1099, "the eighth term is linear in f_W through c^-2: parts superpose")
+    eq("chk:unlabeled_56", 1100, "the eighth term is linear in f_W through c^-2: parts superpose")
     Sn, U1n, U2n = sp.symbols('S U1 U2', commutative=False)
     ex2 = lambda A_: 1 + A_ + A_**2/2
     cmm = lambda a_, b_: a_*b_ - b_*a_
@@ -5284,7 +5358,7 @@ def _W2_part4():
     #   factors and the last term change only O(c^-4) since W - 1 = O(c^-2).
     # Mutant: difference with +W^-1 X^2 W^-1.
     # ------------------------------------------------------------------------
-    eq("eq:so_expanded", 1102, "hbar omega_so = (hbar^2/2m_0)(X~_W X~_W^dag - W^-1 X^2 W^-1)")
+    eq("eq:so_expanded", 1114, "hbar omega_so = (hbar^2/2m_0)(X~_W X~_W^dag - W^-1 X^2 W^-1)")
     pW = psi/Wf
     restW = mexp((hb**2/(8*m**2*c**2)*lap(fW)*pW + (hb/2)*socross(fW, pW)/(2*m**2*c**2)
                   + hb**2/(32*m**3*c**4)*sum(sp.diff(fW, w)**2 for w in X3)*pW)/Wf)
@@ -5313,7 +5387,7 @@ def _W2_part4():
     #   Darwin + spin-orbit of the whole scalar f_W (checked in the row-5 block).
     # Mutant: +(q/2m_0^2c^2) S.(E x pi).
     # ------------------------------------------------------------------------
-    eq("eq:so_expanded", 1104, "row 2: electric Darwin and electric spin-orbit")
+    eq("chk:so_expanded_2", 1114, "row 2: electric Darwin and electric spin-orbit")
     symcheck("Darwin of V with lap V = -q div E: -(q hbar^2/8m_0^2c^2) div E", DW(-q*divE) + q*hb**2*divE/(8*m0**2*c**2))
     symcheck("spin-orbit of V with grad V = -qE: -(q/2m_0^2c^2) S.(E x pi)",
              sp.expand(SO(gV).subs(qE) + q*dotv(Ssv, crossv(gE, piv))/(2*m0**2*c**2)))
@@ -5327,7 +5401,7 @@ def _W2_part4():
     # Test: Darwin of the G - V_sc - 2m_0c^2 ln W part; the Phi_g part of the spin-orbit of G and of -2m_0c^2 ln W.
     # Mutant: coefficient (gamma + 1).
     # ------------------------------------------------------------------------
-    eq("eq:so_expanded", 1107, "row 3: gravitational/scalar/curvature Darwin and geodetic spin-orbit")
+    eq("chk:so_expanded_3", 1114, "row 3: gravitational/scalar/curvature Darwin and geodetic spin-orbit")
     symcheck("-2m_0c^2 ln W with W^-1 = 1 + gamma Phi t: 2 gamma m_0 Phi + O(t)",
              sp.expand(sp.series(-2*m0*sp.log(1/(1 + gP*Ph_s*tt))/tt, tt, 0, 1).removeO() - 2*gP*m0*Ph_s))
     gPhpart = [m0*gPh[k] + glW[k] for k in range(3)]
@@ -5343,7 +5417,7 @@ def _W2_part4():
     #   gamma = 0 equals the inertial row.
     # Mutant: +(2m_0^2c^2)^-1 S.(grad V_sc x pi).
     # ------------------------------------------------------------------------
-    eq("eq:so_expanded", 1109, "row 4: inertial Thomas and Lorentz-scalar spin-orbit")
+    eq("chk:so_expanded_4", 1114, "row 4: inertial Thomas and Lorentz-scalar spin-orbit")
     symcheck("a part: S.(m_0 a x pi)/(2m_0^2c^2) = (2m_0c^2)^-1 S.(a x pi)",
              sp.expand(SO([m0*a_ for a_ in av]) - dotv(Ssv, crossv(av, piv))/(2*m0*c**2)))
     symcheck("-V_sc part: -(2m_0^2c^2)^-1 S.(grad V_sc x pi)",
@@ -5361,7 +5435,7 @@ def _W2_part4():
     #   G = m_0 Phi_g + m_0 a.x, -2m_0c^2 ln W = 2 gamma m_0 Phi_g, grad V = -qE.
     # Mutant: rows 2-4 sum with the geodetic coefficient gamma + 1.
     # ------------------------------------------------------------------------
-    eq("eq:so_expanded", 1111, "row 5: shift-strain Darwin and geodetic spin-orbit; rows 2-4 sum")
+    eq("chk:so_expanded_5", 1114, "row 5: shift-strain Darwin and geodetic spin-orbit; rows 2-4 sum")
     rows24 = (-q*hb**2*divE/(8*m0**2*c**2) - q*dotv(Ssv, crossv(gE, piv))/(2*m0**2*c**2)
               + DW(LG - LVs + LlW) + (gP + half)*dotv(Ssv, crossv(gPh, piv))/(m0*c**2)
               + dotv(Ssv, crossv(av, piv))/(2*m0*c**2) - dotv(Ssv, crossv(gVs, piv))/(2*m0**2*c**2))
@@ -5379,7 +5453,7 @@ def _W2_part4():
     #   Hermitian form (1/2)(E x pi - pi x E) = E x pi + (i hbar/2) curl E; times -(q/2m_0^2c^2) S gives the added term.
     # Mutant: -(i hbar/2) curl E in the Hermitian form.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1116, "E x pi Hermitian when curl E = 0; time-dependent B adds -(i q hbar/4m_0^2c^2) S.curl E")
+    eq("chk:unlabeled_57", 1119, "E x pi Hermitian when curl E = 0; time-dependent B adds -(i q hbar/4m_0^2c^2) S.curl E")
     Eg = [F3('E_x'), F3('E_y'), F3('E_z')]
     curlE = [sp.diff(Eg[2], y) - sp.diff(Eg[1], z), sp.diff(Eg[0], z) - sp.diff(Eg[2], x),
              sp.diff(Eg[1], x) - sp.diff(Eg[0], y)]
@@ -5401,7 +5475,7 @@ def _W2_part4():
     # Test: with V = q Phi and E = -grad Phi (static): -q div E = lap V.
     # Mutant: -lap V.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1118, "(a) electric Darwin: -(q hbar^2/8m_0^2c^2) div E = (hbar^2/8m_0^2c^2) lap V")
+    eq("chk:unlabeled_58", 1121, "(a) electric Darwin: -(q hbar^2/8m_0^2c^2) div E = (hbar^2/8m_0^2c^2) lap V")
     Es = [-sp.diff(Phe, w) for w in X3]
     symcheck("-q div E = lap(q Phi)", sp.expand(-q*sum(sp.diff(Es[k], X3[k]) for k in range(3)) - lap(q*Phe)))
     mutant("-lap V", sp.expand(-q*sum(sp.diff(Es[k], X3[k]) for k in range(3)) + lap(q*Phe)))
@@ -5416,7 +5490,7 @@ def _W2_part4():
     #   (q/m) S.(v x E)/c^2 at v = pi/m is twice the coefficient. The fine-structure combination is not checked here.
     # Mutant: Thomas factor 1 (coefficient q/m_0^2c^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1119, "(b) electric Thomas spin-orbit with factor 1/2")
+    eq("chk:unlabeled_59", 1122, "(b) electric Thomas spin-orbit with factor 1/2")
     symcheck("-(q/2m_0^2c^2) S.(E x pi) = (2m_0^2c^2)^-1 S.(grad V x pi) at grad V = -qE",
              sp.expand((-q*dotv(Ssv, crossv(gE, piv))/(2*m0**2*c**2)) - SO(gV).subs(qE)))
     symcheck("ratio to the uncorrected moving-moment coupling (q/m_0^2c^2) S.(pi x E) is 1/2",
@@ -5432,7 +5506,7 @@ def _W2_part4():
     #   + (hbar^2 t/8m_0^2)[(1+2gamma) m_0 lap Phi_g - lap V_sc] = O(t^2); lap(a.x) = 0.
     # Mutant: gravitational Darwin with (1 + gamma).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1120, "(c) gravitational Darwin term cancels against the kinetic-group hbar^2 symbols")
+    eq("chk:unlabeled_60", 1123, "(c) gravitational Darwin term cancels against the kinetic-group hbar^2 symbols")
     eta_c = sp.sqrt(1 + tt*((1 + 2*gP)*Phg + ax_))
     gD = lambda k_: hb**2*tt*((1 + k_*gP)*m0*lap(Phg) - lap(Vsc))/(8*m0**2)
     canc = lambda k_: sers(-hb**2*lap(eta_c)/(4*m0) + hb**2*tt*lap(Vsc)/(8*m0**2) + gD(k_))
@@ -5451,7 +5525,7 @@ def _W2_part4():
     #   the split 1/2 + gamma; (i/hbar)[Omega.S, S_j] = (Omega x S)_j.
     # Mutant: Omega with (gamma + 1).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1121, "(d) geodetic coupling and the Fokker-de Sitter rate")
+    eq("chk:unlabeled_61", 1124, "(d) geodetic coupling and the Fokker-de Sitter rate")
     GM = sp.Symbol('GM', positive=True)
     rr = sp.sqrt(x**2 + y**2 + z**2)
     PhN = -GM/rr
@@ -5473,7 +5547,7 @@ def _W2_part4():
     # Test: grad(m_0 a.x) = m_0 a; the coefficient is the row-4 check.
     # Mutant: grad(m_0 a.x) = 2 m_0 a.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1122, "(e) inertial Thomas coupling from grad G = m_0 a")
+    eq("chk:unlabeled_62", 1125, "(e) inertial Thomas coupling from grad G = m_0 a")
     symcheck("grad(m_0 a.x) = m_0 a", sp.Matrix([sp.diff(m0*ax_, X3[k]) - m0*av[k] for k in range(3)]))
     mutant("2 m_0 a", sp.Matrix([sp.diff(m0*ax_, X3[k]) - 2*m0*av[k] for k in range(3)]))
 
@@ -5485,7 +5559,7 @@ def _W2_part4():
     # Test: the spin-orbit of V + (-V_sc) is SO(grad(V - V_sc)); the central potential at alpha_n = 1 is V + V_sc.
     # Mutant: spin-orbit of V + V_sc.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1123, "(f) scalar spin-orbit: V - V_sc in the spin-orbit term, V + V_sc in the central potential")
+    eq("chk:unlabeled_63", 1126, "(f) scalar spin-orbit: V - V_sc in the spin-orbit term, V + V_sc in the central potential")
     symcheck("spin-orbit uses grad(V - V_sc)", sp.expand(SO(gV) + SO([-g_ for g_ in gVs])
                                                        - SO([gV[k] - gVs[k] for k in range(3)])))
     symcheck("central potential at alpha_n = 1: V + alpha_n V_sc = V + V_sc", (Vv + alf*Vsc).subs(alf, 1) - (Vv + Vsc))
@@ -5502,7 +5576,7 @@ def _W2_part4():
     #   The orbit average is not checked.
     # Mutant: coefficient GM/c^2r^3 (gamma = 0 value 1/2 times 2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1124, "(g) shift-strain geodetic precession on PG slices; d_Sigma identity")
+    eq("chk:unlabeled_64", 1127, "(g) shift-strain geodetic precession on PG slices; d_Sigma identity")
     vff = sp.sqrt(2*GM/rr)
     rh = [w_/rr for w_ in X3]
     vt = sp.symbols('vt_1:4', real=True)
@@ -5529,7 +5603,7 @@ def _W2_part4():
     # Test: on a scalar test function with general A_g.
     # Mutant: +(i hbar/2) div d_Sigma.
     # ------------------------------------------------------------------------
-    eq("eq:strain_darwin_bare", 1126, "div F_Sigma = d_Sigma.p - (i hbar/2) div d_Sigma")
+    eq("eq:strain_darwin_bare", 1127, "div F_Sigma = d_Sigma.p - (i hbar/2) div d_Sigma")
     weyl1 = lambda g_, k, f_: (g_*p_(k, f_) + p_(k, g_*f_))/2
     wd = sp.expand(sum(weyl1(dS[j], j, u) for j in range(3)))
     divd = sum(sp.diff(dS[j], X3[j]) for j in range(3))
@@ -5547,7 +5621,7 @@ def _W2_part4():
     #   test function with general A_g and constant S components, against the right side.
     # Mutant: +(i hbar/4) grad(S.B_g).p.
     # ------------------------------------------------------------------------
-    eq("eq:strain_so_bare", 1131, "S.(p x F_Sigma) in bare form")
+    eq("eq:strain_so_bare", 1132, "S.(p x F_Sigma) in bare form")
 
     def weyl2(a_, b_, g_, f_):
         return (p_(a_, p_(b_, g_*f_)) + p_(a_, g_*p_(b_, f_)) + p_(b_, g_*p_(a_, f_)) + g_*p_(a_, p_(b_, f_)))/4
@@ -5582,7 +5656,7 @@ def _W2_part4():
     #   vanish (they are linear in B_g); d_Sigma = grad(div A_g) when B_g = 0.
     # Mutant: div(v_ff r-hat) = 2 v_ff/r.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1134, "identities used for eq:strain_so_bare; PG reduction")
+    eq("chk:unlabeled_65", 1135, "identities used for eq:strain_so_bare; PG reduction")
     symcheck("eps_abc d_b Sigma_cd = (1/2) d_d B_g,a",
              sp.Matrix(3, 3, lambda a_, d_: sp.expand(sum(eps(a_, b_, c_)*sp.diff(Sig[c_][d_], X3[b_])
                                                           for b_ in range(3) for c_ in range(3))
@@ -5609,7 +5683,7 @@ def _W2_part4():
     #   the double commutator; the coefficient -1/8 times it; Pi_g = (1/2){u_tr, pi_x} = u_tr pi_x; Sigma = 0, B_g = 0.
     # Mutant: sign of the double commutator flipped.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1136, "mixed shift-magnetic term for a uniform translation in a uniform field")
+    eq("chk:unlabeled_66", 1137, "mixed shift-magnetic term for a uniform translation in a uniform field")
     Bz, utr = sp.symbols('B u_tr', real=True)
     Aun = [-Bz*y/2, Bz*x/2, 0]
     pim = lambda k, s: -I*hb*s.diff(X3[k]) - q*Aun[k]*s
@@ -5641,7 +5715,7 @@ def _W2_part4():
     #   grad V = 0 is equivalent to E = 0 only for static A.
     # Mutant: [sigma_j, sigma_k] = i eps_jkl sigma_l.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1144, "orbital and spin terms; spin conserved when the listed fields vanish")
+    eq("chk:unlabeled_67", 1145, "orbital and spin terms; spin conserved when the listed fields vanish")
     symcheck("[sigma_j, sigma_k] = 2 i eps_jkl sigma_l",
              sp.Matrix.hstack(*[SIG[j]*SIG[k] - SIG[k]*SIG[j] - 2*I*sum((eps(j, k, l)*SIG[l] for l in range(3)),
                                                                           sp.zeros(2, 2))
@@ -5664,7 +5738,7 @@ def _W2_part4():
     #   the spin-orbit row (2m^2c^2)^-1 S.(grad V x pi) with V = V(r) equals zeta S.(x x pi), zeta = V'/(2m^2c^2 r).
     # Mutant: rate -zeta L x S.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1146, "zeta S.L exchanges angular momentum; S + L conserved")
+    eq("chk:unlabeled_68", 1147, "zeta S.L exchanges angular momentum; S + L conserved")
     zt = sp.Symbol('zeta', real=True)
     l1 = [sp.Matrix([[0, 0, 0], [0, 0, -I], [0, I, 0]]), sp.Matrix([[0, 0, I], [0, 0, 0], [-I, 0, 0]]),
           sp.Matrix([[0, -I, 0], [I, 0, 0], [0, 0, 0]])]
@@ -5707,7 +5781,7 @@ def _W2_part4():
     #   contains alpha_n m c^2 (the rest energy multiplied by the lapse) at leading order.
     # Mutant: the lapse does not multiply the rest energy (m c^2 alone at t^-1 coefficient differs).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 1148, "the fields enter through the covariant derivatives or the mass (explanatory)")
+    eq("chk:unlabeled_69", 1149, "the fields enter through the covariant derivatives or the mass (explanatory)")
     a_l, Kc = sp.symbols('a_l K', positive=True)
     rootx = (1 + tt*a_l)*sp.sqrt(m**2/tt**2 + Kc/tt)
     lead = sp.expand(sp.series(rootx*tt, tt, 0, 2).removeO())
@@ -5817,7 +5891,7 @@ def part_W3():
     #       the lapse and scale factor are dimensionless, so ds^2 has the dimension of c^2 dt^2.
     # Mutant: a nonzero shift leaves a cross term dx dt.
     # ----
-    eq("eq:W_metric", 1162, "ds^2 = -alpha_n^2 c^2 dt^2 + W^2 dx.dx")
+    eq("eq:W_metric", 1163, "ds^2 = -alpha_n^2 c^2 dt^2 + W^2 dx.dx")
     dts = sp.symbols('dt', real=True)
     dxs = sp.symbols('dx1:4', real=True)
     Ags = sp.symbols('Ag1:4', real=True)
@@ -5842,7 +5916,7 @@ def part_W3():
     #       (1/2){f, sigma.pihat} = f^{1/2} (sigma.pihat) f^{1/2}, which is symmetric, so H is Hermitian.
     # Mutant: without the factor 1/2 the flat limit fails.
     # ----
-    eq("eq:W_dirac", 1167, "H = V + beta m c^2 alpha_n + (1/2) c {alpha_n/W, alpha.pihat}")
+    eq("eq:W_dirac", 1168, "H = V + beta m c^2 alpha_n + (1/2) c {alpha_n/W, alpha.pihat}")
 
     def H_apply(PL, PR, lap, Wf, half=R_(1, 2)):
         f = lap/Wf
@@ -5937,7 +6011,7 @@ def part_W3():
     #       equation is m c^2 times the residual of eq:static_pair_L, so it vanishes when the pair holds.
     # Mutant: the commutator with the opposite sign.
     # ----
-    eq("eq:static_product", 1177, "calE^2 psi = (mc^2)^2 psi + c^2 frakB^2 psi + c [calE, frakB] psi")
+    eq("eq:static_product", 1178, "calE^2 psi = (mc^2)^2 psi + c^2 frakB^2 psi + c [calE, frakB] psi")
     Ens, Bns = sp.symbols('Ecal frakB', commutative=False)
     symcheck("(calE + c frakB)(calE - c frakB) == calE^2 - c[calE, frakB] - c^2 frakB^2",
              sp.expand((Ens + c*Bns)*(Ens - c*Bns) - (Ens**2 - c*(Ens*Bns - Bns*Ens) - c**2*Bns**2)))
@@ -5961,7 +6035,7 @@ def part_W3():
     # Test: apply both sides to a generic spinor field with generic V, A, alpha_n = e^{2w}, W = e^{2u}.
     # Mutant: the opposite sign, and the commutator without the factor W^{-1}.
     # ----
-    eq("eq:static_commutator_EB", 1182, "[calE, frakB] = i hbar W^{-1} sigma.grad calE")
+    eq("eq:static_commutator_EB", 1183, "[calE, frakB] = i hbar W^{-1} sigma.grad calE")
     comm = calE*frakB(chiR) - frakB(calE*chiR)
     gE = grad(calE)
     symcheck("calE frakB chi - frakB(calE chi) == i hbar W^{-1} sigma.grad(calE) chi",
@@ -5981,7 +6055,7 @@ def part_W3():
     #       eq:X_g_X times hbar^2, mapped to spinors, equals the right side here term by term.
     # Mutant: +q hbar g sigma.B.
     # ----
-    eq("eq:sigma_g_sigma", 1187, "sigma.pihat g sigma.pihat = g pihat^2 - i hbar grad g.pihat + hbar sigma.(grad g x pihat) - q hbar g sigma.B")
+    eq("eq:sigma_g_sigma", 1188, "sigma.pihat g sigma.pihat = g pihat^2 - i hbar grad g.pihat + hbar sigma.(grad g x pihat) - q hbar g sigma.B")
     gF = sp.Function('g', positive=True)(*X)
     gg = grad(gF)
     lhs = spi(gF*spi(chiR))
@@ -6031,7 +6105,7 @@ def part_W3():
     #       (iii) the sum is item (d), and Omega = d(H)/dS with p = m v and grad Phi = GM x/r^3 gives the display.
     # Mutant: the coefficients gamma + 1 and 2 gamma + 1.
     # ----
-    eq("eq:geodetic_ppn", 1192, "Omega_spin = (gamma_PPN + 1/2) GM (x x v)/(c^2 r^3)")
+    eq("eq:geodetic_ppn", 1193, "Omega_spin = (gamma_PPN + 1/2) GM (x x v)/(c^2 r^3)")
     gam, GM = sp.symbols('gamma_PPN GM', positive=True)
     Ss = sp.symbols('S1:4', real=True)
     gP = sp.symbols('gPhi1:4', real=True)
@@ -6073,7 +6147,7 @@ def part_W3():
     #       W = e^{2u}, divide by e^{iS/hbar}, and compare with the display; there is no hbar^3 term.
     # Mutant: -hbar^2 c^2 frakD^2 a in place of +.
     # ----
-    eq("eq:residual_exact", 1198, "(calE^2-(mc^2)^2-c^2 pi^2/W^2) a + i hbar[c^2(B0 D + D B0) - c W^-1 sigma.grad calE] a + hbar^2 c^2 D^2 a = 0")
+    eq("eq:residual_exact", 1199, "(calE^2-(mc^2)^2-c^2 pi^2/W^2) a + i hbar[c^2(B0 D + D B0) - c W^-1 sigma.grad calE] a + hbar^2 c^2 D^2 a = 0")
     Sf = sp.Function('S', real=True)(*X)
     aF = sp.Matrix([sp.Function('a1')(*X), sp.Function('a2')(*X)])
     EF = sp.Function('Ecal', real=True)(*X)
@@ -6104,7 +6178,7 @@ def part_W3():
     #       H0(x, p) = V + alpha_n R(x, p - qA) with generic fields give the two ray equations.
     # Mutant: the ray equation without the grad W term.
     # ----
-    eq("eq:wkb_phase", 1203, "hbar omega = V + alpha_n R")
+    eq("eq:wkb_phase", 1204, "hbar omega = V + alpha_n R")
     pc = sp.symbols('p1:4', real=True)
     pik = [pc[k] - q*A[k] for k in range(3)]
     Rr = sp.sqrt(m**2*c**4 + c**2*sum(p_*p_ for p_ in pik)*Winv**2)
@@ -6134,7 +6208,7 @@ def part_W3():
     #       The paper divides by -2i hbar calE/alpha_n; the sign of the divisor does not matter, since the term is zero.
     # Mutant: without the Omega_B term; without the commutator; sigma.h with the opposite sign.
     # ----
-    eq("eq:wkb_transport", 1208, "xdot.grad a = -gamma a + sigma.h a - i sigma.f a - (i/2) sigma.Omega_B a")
+    eq("eq:wkb_transport", 1209, "xdot.grad a = -gamma a + sigma.h a - i sigma.f a - (i/2) sigma.Omega_B a")
     Wp = 1 + R_(3, 10)*x + R_(1, 5)*y*z + R_(1, 7)*z**2
     alp = 1 - R_(1, 6)*y + R_(1, 9)*x*z
     Vp = R_(1, 4)*x*y - R_(1, 5)*z
@@ -6193,7 +6267,7 @@ def part_W3():
     #       limits: flat (BMT), V = 0 and B = 0 (Obukhov-Silenko-Teryaev 2011), slow weak field (eq:geodetic_ppn).
     # Mutant: ln[W (calE - mc^2)]; the magnetic term with the opposite sign.
     # ----
-    eq("eq:spin_rate_all", 1213, "Omega_spin = xdot x grad ln[W(calE + mc^2)] - q alpha_n c^2 B/(W^2 calE)")
+    eq("eq:spin_rate_all", 1214, "Omega_spin = xdot x grad ln[W(calE + mc^2)] - q alpha_n c^2 B/(W^2 calE)")
     from scipy.integrate import solve_ivp
     from scipy.linalg import expm
     nc, nm, nq = 1.3, 0.8, 0.7
@@ -6318,7 +6392,7 @@ def part_W3():
     #       dist(lambda, spec H) <= ||(H - lambda) v||/||v|| for a random Hermitian matrix.
     # Mutant: the weighted-norm factor alpha_n^{-1/2} in place of alpha_n^{1/2}.
     # ----
-    eq("eq:quasimode", 1220, "dist(hbar omega, spec H) <= (hbar^2/m) ||alpha^{1/2} D^2 a|| / ||alpha^{-1/2} a||")
+    eq("eq:quasimode", 1221, "dist(hbar omega, spec H) <= (hbar^2/m) ||alpha^{1/2} D^2 a|| / ||alpha^{-1/2} a||")
     psR_ = sp.Symbol('psiR', commutative=False)
     mc2s = sp.Symbol('mc2', positive=True)
     psL_ = (Ens - c*Bns)*psR_/mc2s
@@ -6348,7 +6422,7 @@ def part_W3():
     #       with rho = q A_y - p_y; Q^dag Q = P_{+1}, Q Q^dag = P_{-1}; the display solves eq:static_product.
     # Mutant: P_s with +s q hbar B.
     # ----
-    eq("eq:landau_reduced", 1239, "hbar omega = V + sqrt((mc^2)^2 + c^2 (p_z^2 + Lambda))")
+    eq("eq:landau_reduced", 1240, "hbar omega = V + sqrt((mc^2)^2 + c^2 (p_z^2 + Lambda))")
     py_, pz_ = sp.symbols('p_y p_z', real=True)
     Fx = sp.Function('F')(x)
     Ay = sp.Function('A_y', real=True)(x)
@@ -6386,7 +6460,7 @@ def part_W3():
     #       z = 1; the field m^2 c^2/(2 q hbar) is 2.2e9 T for the electron and m_c Delta/(2 q hbar) = 0.30 T for bismuth.
     # Mutant: the critical field without the factor 2 (0.60 T in bismuth).
     # ----
-    eq("eq:landau_lambda", 1244, "Lambda = (2 n_L + 1 - s) q hbar B")
+    eq("eq:landau_lambda", 1245, "Lambda = (2 n_L + 1 - s) q hbar B")
     Bu = sp.Symbol('B', positive=True)
     zeta = sp.sqrt(q*Bu/hb)*(x - py_/(q*Bu))
     F3 = sp.hermite(3, zeta)*sp.exp(-zeta**2/2)
@@ -6422,7 +6496,7 @@ def part_W3():
     #       its exact spectrum; the uniform-field P_s (p1 = -s qB, oint qB dt_p = pi) gives eq:landau_lambda exactly.
     # Mutant: without the 1/2 (Maslov) term.
     # ----
-    eq("eq:bs_rule", 1251, "oint xi dx = 2 pi hbar (n + 1/2) + hbar oint p_1 dt_p + O(hbar^2)")
+    eq("eq:bs_rule", 1252, "oint xi dx = 2 pi hbar (n + 1/2) + hbar oint p_1 dt_p + O(hbar^2)")
     Ee, kk, nn = sp.symbols('E k n', positive=True)
     area = sp.pi*Ee/kk          # area of xi^2 + k^2 x^2 = E
     symcheck("oscillator: area pi E/k = 2 pi hbar (n + 1/2) gives E = (2n+1) hbar k",
@@ -6441,7 +6515,7 @@ def part_W3():
     #       for hbar = 0.05 and 0.025: the largest mismatch in the window falls by about 4, as O(hbar^2) requires.
     # Mutant: the rule without the -s/2 shift: the mismatch then falls only by about 2.
     # ----
-    eq("eq:rule_magnetic", 1256, "oint xi dx = 2 pi hbar (n + 1/2 - s/2) + O(hbar^2)")
+    eq("eq:rule_magnetic", 1257, "oint xi dx = 2 pi hbar (n + 1/2 - s/2) + O(hbar^2)")
     xi_, rv_ = sp.symbols('xi rho_v', real=True)
     Th_ = sp.atan2(rv_, xi_)
     symcheck("d angle/dt_p == 2 qB with dxi/dt_p = -2 qB rho, drho/dt_p = 2 qB xi",
@@ -6521,7 +6595,7 @@ def part_W3():
     #       mean position of the Dirac state equals the display.
     # Mutant: +s in place of -s.
     # ----
-    eq("eq:centroid_offset", 1263, "<x>_Dirac = <x> - s hbar c^2 <rho>/(2 calE (calE + mc^2))")
+    eq("eq:centroid_offset", 1264, "<x>_Dirac = <x> - s hbar c^2 <rho>/(2 calE (calE + mc^2))")
     cA = sp.Symbol('calE', positive=True)
     LamA = (cA**2 - (m*c**2)**2)/c**2
     ua, ub = sp.sqrt((cA + m*c**2)/(2*cA)), 1/sp.sqrt(2*cA*(cA + m*c**2))
@@ -6565,7 +6639,7 @@ def part_W3():
     #       V = 0.3 x + 0.1 x^2, rho = x + 0.3 x^3 match the rule with an error that falls by about 4 when hbar halves.
     # Mutant: Theta_spin replaced by its magnetic part (error then falls only by about 2); K1 without the V' term.
     # ----
-    eq("eq:rule_spin_angle", 1269, "oint xi dx = 2 pi hbar (n + 1/2) + (1/2) s hbar Theta_spin + O(hbar^2)")
+    eq("eq:rule_spin_angle", 1270, "oint xi dx = 2 pi hbar (n + 1/2) + (1/2) s hbar Theta_spin + O(hbar^2)")
     Vx = sp.Function('V', real=True)(x)
     hw_ = sp.Symbol('hbar_omega', real=True)
     gx = 1/(hw_ - Vx + m*c**2)
@@ -6610,11 +6684,15 @@ def part_W3():
         for n_ in range(300):
             def Fr(E_):
                 G = lambda xv: (E_ - VN(xv))**2 - 1 - rN(xv)**2
-                Ups = lambda xv: -VpN(xv)/(E_ - VN(xv) + 1)
-                ThW = _W3_loop_over_xi(G, lambda xv: rN(xv)*Ups(xv), seedV.x)
-                ThB = _W3_loop_over_xi(G, lambda xv: -rpN(xv), seedV.x)
-                th = ThW + ThB if mode == 'full' else ThB
-                return _W3_loop_xi(G, seedV.x) - 2*np.pi*hv*(n_ + 0.5) - 0.5*s_*hv*th
+                xx, w_, sm, hc = _W3_nodes(G, seedV.x)
+                loop_xi = 2*np.sum(w_*sm*hc**2)
+                ThB = 2*np.sum(w_*(-rpN(xx))/sm)
+                if mode == 'full':
+                    ThW = 2*np.sum(w_*(rN(xx)*(-VpN(xx)/(E_ - VN(xx) + 1)))/sm)
+                    th = ThW + ThB
+                else:
+                    th = ThB
+                return loop_xi - 2*np.pi*hv*(n_ + 0.5) - 0.5*s_*hv*th
             lo, hi = seedV.fun + 1e-9, 2.2
             if Fr(lo) > 0:
                 continue
@@ -6654,7 +6732,7 @@ def part_W3():
     #       numerical orbit of eq:rule_spin_angle both integrals agree.
     # Mutant: +(1 - cos theta_n) d phi_n.
     # ----
-    eq("eq:spin_angle_geom", 1274, "Theta_spin = -oint (1 - cos theta_n) d phi_n - oint m c^4 qB/calE^2 dt")
+    eq("eq:spin_angle_geom", 1275, "Theta_spin = -oint (1 - cos theta_n) d phi_n - oint m c^4 qB/calE^2 dt")
     cE_, cEp, rh_, qBs = sp.symbols('calE calEp rho qB', real=True)
     xip = (cE_*cEp/c**2 - rh_*qBs)/xi_             # from xi xi' = calE calE'/c^2 - rho rho'
     php = (xi_*qBs - rh_*xip)/(xi_**2 + rh_**2)    # d phi_n/dx, phi_n = arg(xi + i rho)
@@ -6702,7 +6780,7 @@ def part_W3():
     #       agree; Theta_spin = -2 pi on the numerical orbit for beta = 0.4 at two energies.
     # Mutant: Theta_spin = +2 pi.
     # ----
-    eq("eq:crossed_exact", 1280, "E_d^2 = (1-beta^2)[(mc^2)^2 + (2n+1-s) hbar qB c^2 (1-beta^2)^{1/2}]")
+    eq("eq:crossed_exact", 1281, "E_d^2 = (1-beta^2)[(mc^2)^2 + (2n+1-s) hbar qB c^2 (1-beta^2)^{1/2}]")
     be_, A0_, xg_s = sp.symbols('beta A_0 x_s', positive=True)
     Bq, qq = sp.symbols('B q_s', positive=True)
     gm_d = 1/sp.sqrt(1 - be_**2)
@@ -6741,7 +6819,7 @@ def part_W3():
     #       1D Dirac operator (Fourier grid, hbar = L = m = c = 1, a_d = 5, beta = 0.3, p_y = 0.5) for both s to 1e-9.
     # Mutant: a solution of the display that violates N_N > sqrt(a_d |b_d|) is not a Dirac eigenvalue.
     # ----
-    eq("eq:crossed_tanh", 1285, "(gamma_d E_d)^2 = (mc^2)^2 + c^2 (a_d^2 + b_d^2 - N_N^2 - a_d^2 b_d^2/N_N^2)")
+    eq("eq:crossed_tanh", 1286, "(gamma_d E_d)^2 = (mc^2)^2 + c^2 (a_d^2 + b_d^2 - N_N^2 - a_d^2 b_d^2/N_N^2)")
     aA, Eo, pyv = sp.symbols('qA_y E p_y', real=True)
     Ed_ = Eo - be_*c*pyv
     bd_ = pyv/gm_d - gm_d*be_*Ed_/c
@@ -6788,7 +6866,7 @@ def part_W3():
     #       is (1/2) s hbar (-qB dx/xi), the magnetic part.
     # Mutant: the root symbol with +s.
     # ----
-    eq("Theta_W", 1298, "Theta_W = oint rho Upsilon' xi^{-1} dx")
+    eq("chk:theta_w", 1299, "Theta_W = oint rho Upsilon' xi^{-1} dx")
     aln, Wn_, Ups_p = sp.symbols('alpha_n W Upsilon_p', positive=True)
     xdy = -aln*c**2*rh_/(Wn_**2*cE_)        # xdot_y = alpha_n c^2 pi_y/(W^2 calE), pi_y = -rho
     Om_z = -xdy*Ups_p - qBs*aln*c**2/(Wn_**2*cE_)
@@ -6812,7 +6890,7 @@ def part_W3():
     #       and E_root - E_full minus the display falls by about 4 when hbar halves.
     # Mutant: +s in place of -s.
     # ----
-    eq("eq:root_shift", 1302, "E_root - E_full = -s hbar Theta_W/(2T) + O(hbar^2)")
+    eq("eq:root_shift", 1303, "E_root - E_full = -s hbar Theta_W/(2T) + O(hbar^2)")
     Hs0 = Vx + sp.sqrt(m**2*c**4 + c**2*(xi_**2 + rhx**2))
     symcheck("d xi/dE at fixed x == 1/(dH_0/dxi) = dt/dx, so dI/dE == T",
              sp.simplify(1/sp.diff(Hs0, xi_) - (Hs0 - Vx)/(c**2*xi_)))
@@ -6852,7 +6930,7 @@ def part_W3():
     #       xi^2 + (rho - rho_c)^2 = p_perp^2 exactly when rho_c is the display; second-order coefficient condition.
     # Mutant: rho_c without W'.
     # ----
-    eq("rho_c", 1309, "rho_c = [W'(calE_c^2 - m^2 c^4) + calE_c calE']/(c^2 qB)")
+    eq("chk:rho_c", 1310, "rho_c = [W'(calE_c^2 - m^2 c^4) + calE_c calE']/(c^2 qB)")
     dl, W1, cE1, Ec_, pp_ = sp.symbols('delta W_1 E_1 E_c p_perp', real=True)
     rc_s = (W1*(Ec_**2 - m**2*c**4) + Ec_*cE1)/(c**2*qB_)
     Gx = (1 + W1*dl)**2*((Ec_ + cE1*dl)**2 - m**2*c**4)/c**2
@@ -6885,7 +6963,7 @@ def part_W3():
     #       over one turn (f = Upsilon'/qB).
     # Mutant: without the factor 2 on rho_c.
     # ----
-    eq("Theta_W small orbit", 1313, "Theta_W = (pi/qB)[p^2 (Upsilon'/qB)' + 2 rho_c Upsilon']")
+    eq("chk:theta_w_small_orbit", 1314, "Theta_W = (pi/qB)[p^2 (Upsilon'/qB)' + 2 rho_c Upsilon']")
     phv, fc_, fp_, rc0 = sp.symbols('phi f_c fp rho_c', real=True)
     pp = sp.Symbol('p', positive=True)
     symcheck("oint d rho/xi == 2 pi", sp.integrate(1, (phv, 0, 2*sp.pi)) - 2*sp.pi)
@@ -6905,7 +6983,7 @@ def part_W3():
     #       small-orbit expression to each slow formula (uniform B).
     # Mutant: the flat limit with -m V'^2 in place of -2 m V'^2.
     # ----
-    eq("root shift small orbit", 1317, "|E_root - E_full| ~= (hbar c^2/(4 calE_c))|p^2 (Upsilon'/qB)' + 2 rho_c Upsilon'|")
+    eq("chk:root_shift_small_orbit", 1318, "|E_root - E_full| ~= (hbar c^2/(4 calE_c))|p^2 (Upsilon'/qB)' + 2 rho_c Upsilon'|")
     symcheck("T = oint calE d rho/(c^2 qB xi) == 2 pi calE_c/(c^2 qB)", sp.integrate(Ec_/(c**2*qB_), (phv, 0, 2*sp.pi)) - 2*sp.pi*Ec_/(c**2*qB_))
     Xb = sp.Symbol('Xbr', real=True)
     symcheck("hbar Theta_W/(2T) == (hbar c^2/(4 calE_c)) [ ... ]",
@@ -6951,7 +7029,7 @@ def part_W3():
     #       R = psi/rho^{1/2}; rho^{1/2} R recovers psi.
     # Mutant: R = psi/rho is not a unit quaternion.
     # ----
-    eq("eq:polar_form", 1335, "psi = rho^{1/2} R_psi")
+    eq("eq:polar_form", 1338, "psi = rho^{1/2} R_psi")
     pq = list(sp.symbols('a0:4', real=True))
     rho_q = qm(pq, qconj(pq))
     symcheck("psi psibar == (|psi|^2, 0, 0, 0)", sp.Matrix(rho_q) - sp.Matrix([sum(v**2 for v in pq), 0, 0, 0]))
@@ -6971,7 +7049,7 @@ def part_W3():
     #       R e_1 Rbar toward R e_2 Rbar through the angle 2 phi and leaves R e_3 Rbar fixed.
     # Mutant: R e_1 Rbar in place of R e_3 Rbar.
     # ----
-    eq("eq:spin_rotor", 1342, "s.e = rho R_psi e_3 Rbar_psi")
+    eq("eq:spin_rotor", 1343, "s.e = rho R_psi e_3 Rbar_psi")
     sv = qm(qm(pq, E3), qconj(pq))
     rot = lambda RR, ek: qm(qm(RR, ek), qconj(RR))
     symcheck("psi e_3 psibar == rho R e_3 Rbar", (sp.Matrix(sv) - rho_q[0]*sp.Matrix(rot(Rq, E3))).applyfunc(sp.simplify))
@@ -7110,7 +7188,7 @@ def part_W3():
     #       equals (1/2)(W^-1 X psi + X(W^-1 psi)) on a general quaternion field.
     # Mutant: the other sign of Gamma_k fails (b); (det h)^{-1/4} in place of (det h)^{1/4} fails (c).
     # ----
-    eq("unlabeled", 1387, "e_a^k = W^-1 delta: (det h)^{1/4} = W^{3/2}, sum_k e_k W^-1 Gamma_k = W^-2 e.grad W, X_h = X_W")
+    eq("chk:unlabeled_70", 1388, "e_a^k = W^-1 delta: (det h)^{1/4} = W^{3/2}, sum_k e_k W^-1 Gamma_k = W^-2 e.grad W, X_h = X_W")
     mp = GT['mp']
     Ws_ = sp.symbols('W', positive=True)
     symcheck("(det h)^{1/4} = W^{3/2} for h^{jk} = W^-2 delta^{jk}",
@@ -7159,7 +7237,7 @@ def part_W3():
     #       vector, so S = 0: X_h psi - sum_k e_k W^-1 D_k psi = (-(1/2) W^-2 e.grad W) psi.
     # Mutant: N_0^pm = N_ring -+ S; +(1/2) W^-2 e.grad W.
     # ----
-    eq("unlabeled", 1389, "anisotropic table: eq:general_table with N_0^pm = N_ring +- S, N_a^pm = D_tilde_a +- b_a e_3")
+    eq("chk:unlabeled_71", 1390, "anisotropic table: eq:general_table with N_0^pm = N_ring +- S, N_a^pm = D_tilde_a +- b_a e_3")
     Rq_, N_, Np_, Dpk_, sh_, b_, u_ = GQ['R'], GQ['N'], GQ['Np'], GQ['Dpk'], GQ['sh'], GQ['b'], GQ['u']
     Dc = lambda k, q: add_(Dpk_(k, q), sc_(u_[k], q))
     Xh = lambda q: add_(sc_(sh_, q), *[e_[k]*Dc(k, q) for k in range(3)])
@@ -7191,7 +7269,7 @@ def part_W3():
     #       quaternion field U(x) (not normalized) and general psi.
     # Mutant: + a U^-1 (A_g.grad U).
     # ----
-    eq("unlabeled", 1391, "turned triad: e.b -> U^-1 (e.b) U - U^-1 (A_g.grad U)/(c alpha_n)")
+    eq("chk:unlabeled_72", 1392, "turned triad: e.b -> U^-1 (e.b) U - U^-1 (A_g.grad U)/(c alpha_n)")
     F_, gv_, a_, Dpn_, eb_ = GQ['F'], GQ['gv'], GQ['a'], GQ['Dpn'], GQ['eb']
     Ug = Q_(*[F_(f'U{i}') for i in range(4)])
     nU = Ug.a**2 + Ug.b**2 + Ug.c**2 + Ug.d**2
@@ -7215,7 +7293,7 @@ def part_W3():
     # Test: both identities exactly, with A = 0 (the gauge terms of D_k pass through U unchanged) and general psi(x, y, z).
     # Mutant: +(k_h/2) psi; b_3 = +u_sh k_h/(2c).
     # ----
-    eq("unlabeled", 1393, "helical triad: S = -k_h/2; b_3 = -u_sh k_h/(2c)")
+    eq("chk:unlabeled_73", 1394, "helical triad: S = -k_h/2; b_3 = -u_sh k_h/(2c)")
     xq, yq, zq, cq_ = GQ['x'], GQ['y'], GQ['z'], GQ['c']
     kh = sp.Symbol('k_h')
     phq = Q_(*[sp.Function(f'q{i}')(xq, yq, zq) for i in range(4)])
@@ -7243,7 +7321,7 @@ def part_W3():
     # Test: on a general scalar u(x) with general f and A_g.
     # Mutant: f^-1 div(f A_g) without the 1/2.
     # ----
-    eq("unlabeled", 1397, "f^{1/2}[A_g.grad + f^-1 div(f A_g)/2] f^{-1/2} = A_g.grad + (div A_g)/2, any f > 0")
+    eq("chk:unlabeled_74", 1398, "f^{1/2}[A_g.grad + f^-1 div(f A_g)/2] f^{-1/2} = A_g.grad + (div A_g)/2, any f > 0")
     Xs3 = GT['X']
     ff = sp.Function('f', positive=True)(*Xs3)
     Agf = [sp.Function('Ag%d' % i)(*Xs3) for i in range(3)]
@@ -7267,7 +7345,7 @@ def part_W3():
     #       conformal b = B_g/(4 c alpha_n) the term is -(1/4) hbar sigma.B_g of eq:potential_operator.
     # Mutant: +hbar c alpha_n sigma.b.
     # ----
-    eq("Vhat general slice", 1399, "Vhat = V - Pihat_g - hbar c alpha_n sum_a sigma_a b_a")
+    eq("chk:vhat_general_slice", 1400, "Vhat = V - Pihat_g - hbar c alpha_n sum_a sigma_a b_a")
     for k in range(3):
         symcheck("spinor(e_%d psi) == spinor((sigma_%d psi) e_3) == -i sigma_%d spinor(psi)" % (k + 1, k + 1, k + 1),
                  (spinor(qm(EU[k], pq)) + I*sig[k]*spinor(pq)).applyfunc(sp.expand))
@@ -7295,7 +7373,7 @@ def part_W3():
     # Mutant: the sign of Gamma_k flipped, Gamma_k dropped, or the (det h)^{1/4} rescaling dropped: each breaks
     #       the symmetry.
     # ----
-    eq("unlabeled", 1401, "hbar X_h symmetric in int phi^dag chi d^3x; P = alpha_n hbar X_h Hermitian in the weighted product")
+    eq("chk:unlabeled_75", 1402, "hbar X_h symmetric in int phi^dag chi d^3x; P = alpha_n hbar X_h Hermitian in the weighted product")
     mp = GT['mp']
     xg, yg, zg = GT['X']
     Etri = sp.Matrix([[1 + xg**2/5 + yg/7, sp.Rational(1, 3)*sp.sin(zg), yg*zg/11],
@@ -7328,7 +7406,7 @@ def part_W3():
     #       alpha^2 = alpha_n^2 - h_jk A_g^j A_g^k/c^2.
     # Mutant: alpha with delta_jk A_g^j A_g^k in place of h_jk A_g^j A_g^k.
     # ----
-    eq("unlabeled", 1403, "general slice, order hbar^0: h^{jk} pi_j pi_k for W^-2|pi|^2, rest pi_j = H h_jk A_g^k/(alpha_n^2 c^2)")
+    eq("chk:unlabeled_76", 1404, "general slice, order hbar^0: h^{jk} pi_j pi_k for W^-2|pi|^2, rest pi_j = H h_jk A_g^k/(alpha_n^2 c^2)")
     hm = mp.matrix([[mp.mpf('1.3'), mp.mpf('0.2'), mp.mpf('-0.1')], [mp.mpf('0.2'), mp.mpf('0.9'), mp.mpf('0.15')],
                     [mp.mpf('-0.1'), mp.mpf('0.15'), mp.mpf('1.1')]])
     hiv = mp.inverse(hm)
@@ -7388,7 +7466,7 @@ def part_W3():
     #       d_t + (i/hbar)(V + q_c Lambda.Phi).
     # Mutant: the action M_re psi + (M_im psi) e_3 is not the spinor-map multiplication.
     # ----
-    eq("eq:color_covariant", 1415, "D_t psi = d_t psi - (1/hbar)(V + q_c sum (1/2) lambda_A Phi_c^A) psi e_3")
+    eq("eq:color_covariant", 1417, "D_t psi = d_t psi - (1/hbar)(V + q_c sum (1/2) lambda_A Phi_c^A) psi e_3")
     boolcheck("Gell-Mann: Hermitian, traceless, Tr(lambda_A lambda_B) == 2 delta_AB",
               all(lamG[a] == lamG[a].H and lamG[a].trace() == 0 for a in range(8))
               and all(sp.simplify((lamG[a]*lamG[b]).trace() - 2*(a == b)) == 0 for a in range(8) for b in range(8)))
@@ -7446,7 +7524,7 @@ def part_W3():
     #       = p_k - q A_k - q_c Lambda.G_k, the momentum used later for the color part of the frequency operator.
     # Mutant: -(1/hbar)(...) psi e_3 gives p_k + q A_k + ... .
     # ----
-    eq("eq:color_covariant", 1416, "D_k psi = d_k psi + (1/hbar)(q A_k + q_c sum (1/2) lambda_A G_k^A) psi e_3")
+    eq("chk:color_covariant_2", 1417, "D_k psi = d_k psi + (1/hbar)(q A_k + q_c sum (1/2) lambda_A G_k^A) psi e_3")
     GA = [[sp.Function('G%d_%d' % (a, k), real=True)(t, *X) for k in range(3)] for a in range(8)]
     At_ = [sp.Function('A' + k, real=True)(t, *X) for k in 'xyz']
 
@@ -7497,7 +7575,7 @@ def part_W3():
     #       seeded random rational polynomial gluon potentials, for (j, k) = (x, y) and (y, z).
     # Mutant: the opposite sign of the f_ABC term in B_c.
     # ----
-    eq("eq:color_curvatures", 1421, "[D_j, D_k] psi = (1/hbar) eps_jkl (q B_l + q_c sum (1/2) lambda_A B_c,l^A) psi e_3")
+    eq("eq:color_curvatures", 1423, "[D_j, D_k] psi = (1/hbar) eps_jkl (q B_l + q_c sum (1/2) lambda_A B_c,l^A) psi e_3")
     col3 = [[sp.Function('c%d_%d' % (j_, k))(*X) for k in range(4)] for j_ in range(3)]
     Ast = [sp.Function('A' + k, real=True)(*X) for k in 'xyz']
     Gs = [[Gp[a][k].subs(t, R_(2, 7)) for k in range(3)] for a in range(8)]
@@ -7531,7 +7609,7 @@ def part_W3():
     #       random rational polynomial Phi_c and G, for k = x and z.
     # Mutant: the opposite sign of the f_ABC term in E_c.
     # ----
-    eq("eq:color_curvatures", 1422, "[D_t, D_k] psi = -(1/hbar)(q E_k + q_c sum (1/2) lambda_A E_c,k^A) psi e_3")
+    eq("chk:color_curvatures_2", 1423, "[D_t, D_k] psi = -(1/hbar)(q E_k + q_c sum (1/2) lambda_A E_c,k^A) psi e_3")
     colT = [[sp.Function('c%d_%d' % (j_, k))(t, *X) for k in range(4)] for j_ in range(3)]
     Ec_ok, Ec_bad = EcA(1), EcA(-1)
     for k_ in (0, 2):
@@ -7559,7 +7637,7 @@ def part_W3():
     #       display, and a finite-difference derivative of <lambda_A/2> under exp(-i h_c t/hbar) agrees.
     # Mutant: f_ACB in place of f_ABC.
     # ----
-    eq("eq:wong_transport", 1427, "dQ_A/dt = (q_c/hbar) sum f_ABC (Phi_c^B - v.G^B) Q_C")
+    eq("eq:wong_transport", 1428, "dQ_A/dt = (q_c/hbar) sum f_ABC (Phi_c^B - v.G^B) Q_C")
     pv = sp.symbols('p1:4', real=True)
     gv = sp.symbols('g1:4', real=True)
     symcheck("cross term of (p - g)^2/(2m) is -(p/m).g", sp.expand(sum((pv[k] - gv[k])**2 for k in range(3))/(2*m)
@@ -7593,7 +7671,7 @@ def part_W3():
     #       fields, symbolic q_c and hbar); with one commuting generator it is the Lorentz force q_c Q (E + v x B).
     # Mutant: the opposite sign of the f_ABC term in E_c (or B_c) breaks the agreement.
     # ----
-    eq("eq:wong_force", 1432, "F_c = q_c sum_A Q_A (E_c^A + v x B_c^A)")
+    eq("eq:wong_force", 1433, "F_c = q_c sum_A Q_A (E_c^A + v x B_c^A)")
     QQ = [R_(int(rng.integers(-7, 8)), 5) for a in range(8)]
     vv = [R_(int(rng.integers(-7, 8)), 3) for k in range(3)]
     pt0 = {t: R_(1, 3), x: R_(2, 5), y: R_(-3, 7), z: R_(5, 4)}
@@ -7636,7 +7714,7 @@ def part_W3():
     #       constant 4 pi lambda^2 of a delta function for k lambda -> 0.
     # Mutant: h in place of hbar (a factor 2 pi); exp(-r/lambda) without the 1/r in the transform.
     # ----
-    eq("unlabeled", 1446, "lambda_W = hbar/(M_W c) = 2.5e-18 m")
+    eq("chk:unlabeled_77", 1447, "lambda_W = hbar/(M_W c) = 2.5e-18 m")
     hbarc_GeVm = 197.3269804e-3*1e-15
     MW, MZ = 80.377, 91.1876
     boolcheck("lambda_W = hbar c/(M_W c^2) = %.4g m rounds to 2.5e-18 m" % (hbarc_GeVm/MW), float("%.2g" % (hbarc_GeVm/MW)) == 2.5e-18)
@@ -7663,7 +7741,7 @@ def part_W3():
     #       one-sided product equals (N_b - X_b)(N_b + X_b) for b = ((a_0 - a_1)/2, -(a_0 - a_1)/2), one minimal
     #       coupling plus i F_b = [N_b, X_b], so the claim needs the three spatial Pauli matrices.
     # ----
-    eq("unlabeled", 1448, "(N_L - X_L)(N + X) is not one minimal coupling plus field strengths")
+    eq("chk:unlabeled_78", 1449, "(N_L - X_L)(N + X) is not one minimal coupling plus field strengths")
     fsp = sp.Function('f')(t, x, y, z)
     a_L = [sp.Function('aL%d' % k, real=True)(t, x, y, z) for k in range(4)]
     b_1 = [sp.Function('b1_%d' % k, real=True)(t, x, y, z) for k in range(4)]
@@ -7725,7 +7803,7 @@ def part_W3():
     # Mutant: asserting [e_1 d_1, R_{f e_3}] == 0, [e_1 d_1, R_{exp(e_3 phi)}] == 0, [D_1, R_{e_1}] == 0,
     #         or octonionic L[1] @ L[4] == L[5], [L_1, L_2] == 2 L_3, and [L_{e1}, R_{e2}] == 0 all fail.
     # ----
-    eq("eq:bimodule_commutator", 1463, "[L_a, R_b] psi = a(psi b) - (a psi)b = -[a, psi, b] = 0")
+    eq("eq:bimodule_commutator", 1464, "[L_a, R_b] psi = a(psi b) - (a psi)b = -[a, psi, b] = 0")
     _qa = sp.symbols("qa0:4", real=True)
     _qb = sp.symbols("qb0:4", real=True)
     _qp = sp.symbols("qp0:4", real=True)
@@ -7881,7 +7959,7 @@ def part_W3():
     #       x(xy) = x^2 y and (xy)y = x y^2 across random octonions.
     # Mutant: flipping the sign of one Fano triple (1,7,6) -> (1,6,7) breaks the composition law |xy| = |x||y|.
     # ----
-    eq("eq:fano_triples", 1478, "(1,2,3), (1,4,5), (1,7,6), (2,4,6), (2,5,7), (3,4,7), (3,6,5)")
+    eq("eq:fano_triples", 1479, "(1,2,3), (1,4,5), (1,7,6), (2,4,6), (2,5,7), (3,4,7), (3,6,5)")
     _alt_lr_ok = True
     for _ in range(20):
         _ox = _rng_o.normal(size=8)
@@ -7918,7 +7996,7 @@ def part_W3():
     #       whereas in O, L_{e1}(L_{e4}(e2)) = +e7 != -e7 = L_{e1 e4}(e2).
     # Mutant: asserting L_{e1}(L_{e4}(e2)) == L_{e1 e4}(e2) in O fails.
     # ----
-    eq("eq:single_elem_assoc", 1495, "a(b sigma) = (ab) sigma for all a, b, sigma in A")
+    eq("eq:single_elem_assoc", 1496, "a(b sigma) = (ab) sigma for all a, b, sigma in A")
     _h_assoc_ok = True
     for _ in range(15):
         _ha, _hb, _hs = [list(_rng_o.normal(size=4)) for _ in range(3)]
@@ -7943,7 +8021,7 @@ def part_W3():
     #       for O and dim = 4 (spanned by R_1, R_{e1}, R_{e2}, R_{e3}) for H.
     # Mutant: no complex structure J (J^2 = -I_8) commutes with all L_{e_a} in O.
     # ----
-    eq("eq:commutant_collapse", 1512, "End_{O_L}(O) = R 1_8 (dim 1 vs dim 4 for H)")
+    eq("eq:commutant_collapse", 1513, "End_{O_L}(O) = R 1_8 (dim 1 vs dim 4 for H)")
     _rows_o = []
     for _aa in range(1, 8):
         # vec(T L_a - L_a T) = (L_a^T kron I_8 - I_8 kron L_a) vec(T)
@@ -7977,7 +8055,7 @@ def part_W3():
     # Test: direct evaluation using Fano multiplication table gives -12 e_7.
     # Mutant: false claim that the element Jacobiator vanishes.
     # ----
-    eq("eq:oct_jacobi_fail", 1518, "[e_1, [e_2, e_4]] + [e_2, [e_4, e_1]] + [e_4, [e_1, e_2]] = -12 e_7")
+    eq("eq:oct_jacobi_fail", 1519, "[e_1, [e_2, e_4]] + [e_2, [e_4, e_1]] + [e_4, [e_1, e_2]] = -12 e_7")
     _ocom = lambda _u, _v: _omul(_u, _v) - _omul(_v, _u)
     _jac_o = (_ocom(_eo[1], _ocom(_eo[2], _eo[4]))
               + _ocom(_eo[2], _ocom(_eo[4], _eo[1]))
@@ -7995,7 +8073,7 @@ def part_W3():
     #       and evaluate principal symbol (sum_a i k_a L_{e_a})^2 == -|k|^2 I_8 for random k in R^7.
     # Mutant: flipping one sign to Lorentzian (+1 on a=1) breaks negative definiteness / gives real lightcone.
     # ----
-    eq("eq:d7_elliptic", 1523, "D_7^2 = -Delta_7 1_8")
+    eq("eq:d7_elliptic", 1524, "D_7^2 = -Delta_7 1_8")
     _cliff_ok = True
     for _aa in range(1, 8):
         for _bb in range(1, 8):
@@ -8037,7 +8115,7 @@ def part_W3():
     #             H_eff in M_W and of omega_sim in (.,.)_0, and breaks norm conservation under exp(-i omega_sim t);
     #         (b) adding an anti-Hermitian term i gamma sigma_3 to omega_hat breaks norm conservation.
     # ----
-    eq("eq:unitary_inner_product", 1540, "d/dt (chi_tilde_1, chi_tilde_2)_0 = i[(omega chi_tilde_1, chi_tilde_2)_0 - (chi_tilde_1, omega chi_tilde_2)_0] = 0")
+    eq("eq:unitary_inner_product", 1541, "d/dt (chi_tilde_1, chi_tilde_2)_0 = i[(omega chi_tilde_1, chi_tilde_2)_0 - (chi_tilde_1, omega chi_tilde_2)_0] = 0")
     from scipy.linalg import expm, sqrtm, eigh
     _mc2 = 1.0
     _al_diag = np.diag([0.85, 1.12])
@@ -8157,7 +8235,7 @@ def part_W3():
     # Test: symbolic verification of energy density |F_tilde|^2 == (1/2)(E.D_el + H_mag.B) and weighted Gauss law.
     # Mutant: dropping sqrt(n_opt) from F_tilde fails the curved-space energy density identity.
     # ----
-    eq("eq:rs_vector", 1563, "F_tilde = sqrt(eps_0 n_opt / 2) E + i sqrt(mu_0 n_opt / 2) H_mag")
+    eq("eq:rs_vector", 1564, "F_tilde = sqrt(eps_0 n_opt / 2) E + i sqrt(mu_0 n_opt / 2) H_mag")
     _eps0s, _mu0s, _nopts = sp.symbols("eps0_s mu0_s nopt_s", positive=True)
     _Evs = sp.symbols("Ex_s Ey_s Ez_s", real=True)
     _Hvs = sp.symbols("Hx_s Hy_s Hz_s", real=True)
@@ -8180,7 +8258,7 @@ def part_W3():
     #       biquaternion reduction i d_t F_q = c nabla_H F_q.
     # Mutant: asymmetric operator n_opt^{-1} curl breaks Hermiticity and energy conservation.
     # ----
-    eq("eq:optical_maxwell_ham", 1569, "i d_t F_tilde = (c/sqrt(n_opt)) curl (F_tilde / sqrt(n_opt))")
+    eq("eq:optical_maxwell_ham", 1570, "i d_t F_tilde = (c/sqrt(n_opt)) curl (F_tilde / sqrt(n_opt))")
     _Nm = 16
     _xm = np.linspace(0, 2*np.pi, _Nm, endpoint=False)
     _km = np.fft.fftfreq(_Nm, d=2*np.pi/_Nm) * 2*np.pi
@@ -8236,7 +8314,7 @@ def part_W3():
     #       C^2 evolution exp(-g_0 sigma_3 t) via sigma_3 psi = -e_3 psi e_3, and non-conservation of norm.
     # Mutant: replacing cosh/sinh by cos/sin fails d_t psi = g_0 e_3 psi e_3.
     # ----
-    eq("eq:bimodule_flow", 1580, "d_t psi = g_0 e_3 psi e_3 <=> psi(t) = cosh(g_0 t) psi(0) + sinh(g_0 t) e_3 psi(0) e_3")
+    eq("eq:bimodule_flow", 1581, "d_t psi = g_0 e_3 psi e_3 <=> psi(t) = cosh(g_0 t) psi(0) + sinh(g_0 t) e_3 psi(0) e_3")
     _g0s, _ts_b = sp.symbols("g0_b t_b", real=True, positive=True)
     _p0s = list(sp.symbols("p0_b p1_b p2_b p3_b", real=True))
     _e3p0e3 = qm(E3, qm(_p0s, E3))
@@ -8275,7 +8353,7 @@ def part_W3():
     #       direct verification of pointwise proper-time rate bounds and pairwise ratio bound.
     # Mutant: swapping alpha_min and alpha_max reverses the bounds and fails.
     # ----
-    eq("eq:weighted_norm_equiv", 1593, "alpha_max^{-1} ||phi||_0^2 <= <phi, phi> <= alpha_min^{-1} ||phi||_0^2")
+    eq("eq:weighted_norm_equiv", 1594, "alpha_max^{-1} ||phi||_0^2 <= <phi, phi> <= alpha_min^{-1} ||phi||_0^2")
     _xg = np.linspace(-4.0, 4.0, 4001)
     _alg = 0.7 + 0.25 * np.tanh(_xg) + 0.05 * np.cos(2.0 * _xg)
     _amin, _amax = float(np.min(_alg)), float(np.max(_alg))
@@ -8312,7 +8390,7 @@ def part_W3():
     #            an exact graph decoupling operator R with Riccati residual < 1e-11.
     # Mutant: omitting 1/alpha_n fails exact Schwarzschild; replacing h^{jk} by delta^{jk} fails non-diagonal static metric.
     # ----
-    eq("eq:proper_acceleration", 1598, "a_prop = c^2 sqrt(h^{jk} (d_j ln alpha_n)(d_k ln alpha_n))")
+    eq("eq:proper_acceleration", 1599, "a_prop = c^2 sqrt(h^{jk} (d_j ln alpha_n)(d_k ln alpha_n))")
     # (i) General non-diagonal 3D static metric: genuine Christoffel vs Hamilton/eq:static_master derivation
     _x0g, _x1g, _x2g, _x3g = sp.symbols("x0g x1g x2g x3g", real=True)
     _p1g, _p2g, _p3g = sp.symbols("p1g p2g p3g", real=True)
@@ -8465,7 +8543,7 @@ def part_W3():
     #       whereas a pure positive-frequency state |+> keeps overlap identically 1.
     # Mutant: omitting alpha_n gives nonzero overlap at t = pi hbar / (2 mc^2) when alpha_n != 1.
     # ----
-    eq("eq:ml_zitter", 1622, "tau_ML^(coord) = pi hbar / (2 alpha_n mc^2) = pi / (alpha_n omega_Z)")
+    eq("eq:ml_zitter", 1624, "tau_ML^(coord) = pi hbar / (2 alpha_n mc^2) = pi / (alpha_n omega_Z)")
     _al_ml, _m_ml, _c_ml, _hb_ml, _t_ml = sp.symbols("al_ml m_ml c_ml hb_ml t_ml", positive=True)
     _omZ = 2*_m_ml*_c_ml**2/_hb_ml
     _tau_ml = sp.pi*_hb_ml/(2*_al_ml*_m_ml*_c_ml**2)
@@ -8486,7 +8564,7 @@ def part_W3():
     #       verify Schwarzschild near-horizon match T_Tol / T_acc -> 1 as R -> r_s^+.
     # Mutant: replacing 2 mc^2 by mc^2 shifts alpha_gap by a factor of 2.
     # ----
-    eq("eq:alpha_gap", 1628, "alpha_gap = k_B T_Haw / (2 mc^2) = hbar kappa_hor / (4 pi mc^3)")
+    eq("eq:alpha_gap", 1629, "alpha_gap = k_B T_Haw / (2 mc^2) = hbar kappa_hor / (4 pi mc^3)")
     _kap_h, _ag_s = sp.symbols("kap_hor ag_s", positive=True)
     _kT_haw = _hb_ml*_kap_h/(2*sp.pi*_c_ml)
     _ag_sol = sp.solve(sp.Eq(_kT_haw/_ag_s, 2*_m_ml*_c_ml**2), _ag_s)[0]
@@ -8577,7 +8655,7 @@ def part_W3():
     #       can be absorbed into chi: with chi' = (a/kappa) chi both lines carry the same kappa exactly when kappa^2 = a b.
     # Mutant: kappa = a (absorbing the factor of one line only) leaves the second line unbalanced.
     # ----
-    eq("eq:first_order_pair", 1677, "L_1 phi = kappa chi")
+    eq("eq:first_order_pair", 1679, "L_1 phi = kappa chi")
     a5, b5 = sp.symbols('a5 b5', positive=True)
     kappa_ = sp.Symbol('kk', positive=True)
     symL("chi' = (a/kappa) chi: second line residual (a b/kappa - kappa) phi vanishes at kappa = sqrt(a b)",
@@ -8593,7 +8671,7 @@ def part_W3():
     #       so the pair implies L_2 L_1 phi = kappa^2 phi as the text says.
     # Mutant: different constants kappa_1, kappa_2 on the two lines give kappa_1 kappa_2, not kappa^2.
     # ----
-    eq("eq:first_order_pair", 1678, "L_2 chi = kappa phi")
+    eq("chk:first_order_pair_2", 1679, "L_2 chi = kappa phi")
     L1r = sp.Matrix(4, 4, lambda i_, j_: R_(int(rng.integers(-9, 10)), 4))
     L2r = sp.Matrix(4, 4, lambda i_, j_: R_(int(rng.integers(-9, 10)), 3))
     phv = sp.Matrix(ph0s)
@@ -8614,7 +8692,7 @@ def part_W3():
     #       exactly on the shell of eq:free_freq_squared.
     # Mutant: the target with +(e.grad)^2 is not the Klein-Gordon operator.
     # ----
-    eq("eq:factor_target", 1683, "L_2 L_1 = -d_0^2 - (e.grad)^2")
+    eq("eq:factor_target", 1684, "L_2 L_1 = -d_0^2 - (e.grad)^2")
     psG = qf4('g')
     lap = [sum(sp.diff(v_, X[k_], 2) for k_ in range(3)) for v_ in psG]
     symL("(e.grad)^2 psi == -grad^2 psi", qa(qedot(qedot(psG)), lap))
@@ -8636,7 +8714,7 @@ def part_W3():
     #       decomposed and rebuilt exactly.
     # Mutant: the four left multiplications alone span only 4 of the 16 dimensions.
     # ----
-    eq("eq:two_sided_basis", 1690, "M psi = sum_ab y_ab e_a psi e_b")
+    eq("eq:two_sided_basis", 1691, "M psi = sum_ab y_ab e_a psi e_b")
     basis16 = [LMat(EE[a_])*RMat(EE[b_]) for a_ in range(4) for b_ in range(4)]
     Bflat = sp.Matrix([list(Mb) for Mb in basis16]).T
     boolcheck("the sixteen maps e_a psi e_b are linearly independent (rank 16)", Bflat.rank() == 16)
@@ -8658,7 +8736,7 @@ def part_W3():
     #       the display on a generic field.
     # Mutant: M_0 psi = e_1 psi is not rotation covariant; p = e_1 is not phase invariant.
     # ----
-    eq("eq:first_order_general", 1701, "L_a psi = (d_0 psi) p + (e.grad psi) q, p, q in span{1, e_3}")
+    eq("eq:first_order_general", 1702, "L_a psi = (d_0 psi) p + (e.grad psi) q, p, q in span{1, e_3}")
     y0 = sp.symbols('y0_0:16')
     yk = [sp.symbols('y%d_0:16' % (k_ + 1)) for k_ in range(3)]
     M0s = sum((y0[i_]*basis16[i_] for i_ in range(16)), sp.zeros(4, 4))
@@ -8719,7 +8797,7 @@ def part_W3():
     #       right factors); symbolic.
     # Mutant: p_2 p_1 in place of p_1 p_2 (wrong order) for general quaternions.
     # ----
-    eq("eq:factor_product", 1708, "L_2 L_1 psi = (d_0^2 psi) p_1 p_2 + (e.grad d_0 psi)(q_1 p_2 + p_1 q_2) + ((e.grad)^2 psi) q_1 q_2")
+    eq("eq:factor_product", 1709, "L_2 L_1 psi = (d_0^2 psi) p_1 p_2 + (e.grad d_0 psi)(q_1 p_2 + p_1 q_2) + ((e.grad)^2 psi) q_1 q_2")
     P1g, Q1g, P2g, Q2g = [list(sp.symbols('%s0:4' % nm, real=True)) for nm in ('pa', 'qa', 'pb', 'qb')]
     lhs5 = Lpq(P2g, Q2g)(Lpq(P1g, Q1g)(psG))
     rhs5 = qa(qm(qd0(qd0(psG)), qm(P1g, P2g)), qm(qedot(qd0(psG)), qa(qm(Q1g, P2g), qm(P1g, Q2g))), qm(qedot(qedot(psG)), qm(Q1g, Q2g)))
@@ -8749,7 +8827,7 @@ def part_W3():
     # Test: on psi = t^2 psi_0 (only d_0^2 is nonzero), L_2 L_1 psi - target psi = (2/c^2) psi_0 (p_1 p_2 + 1) for p, q in the plane.
     # Mutant: p_2 = -p_1 = -e_3 leaves (2/c^2) psi_0 (1 + 1) != 0.
     # ----
-    eq("eq:factor_conditions", 1713, "p_1 p_2 = -1")
+    eq("eq:factor_conditions", 1716, "p_1 p_2 = -1")
     m_t2 = qs(t**2, tx0)
     symL("t^2 psi_0: L_2 L_1 - target == (2/c^2) psi_0 (p_1 p_2 + 1)",
              qsub(qsub(L2c(L1c(m_t2)), targ(m_t2)), qs(2/c**2, cmul_q(tx0, Pc[0]*Pc[2] + 1))))
@@ -8764,7 +8842,7 @@ def part_W3():
     #       e_1 e_2 + e_2 e_1 = 0 imposes nothing).
     # Mutant: q_2 = +1 with q_1 = 1.
     # ----
-    eq("eq:factor_conditions", 1714, "q_1 q_2 = -1")
+    eq("chk:factor_conditions_2", 1716, "q_1 q_2 = -1")
     m_x2 = qs(x**2, tx0)
     symL("x^2 psi_0: L_2 L_1 - target == -2 psi_0 (q_1 q_2 + 1)",
              qsub(qsub(L2c(L1c(m_x2)), targ(m_x2)), qs(-2, cmul_q(tx0, Pc[1]*Pc[3] + 1))))
@@ -8783,7 +8861,7 @@ def part_W3():
     #       a single quaternion (L_2 = L_1) has no solution.
     # Mutant: p_2 = -p_1 with q_2 = -q_1 violates the cross condition.
     # ----
-    eq("eq:factor_conditions", 1715, "q_1 p_2 + p_1 q_2 = 0")
+    eq("chk:factor_conditions_3", 1716, "q_1 p_2 + p_1 q_2 = 0")
     m_tx = qs(t*x, tx0)
     symL("t x psi_0: L_2 L_1 - target == (1/c) e_1 psi_0 (q_1 p_2 + p_1 q_2)",
              qsub(qsub(L2c(L1c(m_tx)), targ(m_tx)), qs(1/c, qm(E1, cmul_q(tx0, Pc[1]*Pc[2] + Pc[0]*Pc[3])))))
@@ -8815,7 +8893,7 @@ def part_W3():
     #       r_1 = r_2 = 0 (solved).
     # Mutant: L_2 with +e.grad (the same as L_1) leaves the cross term 2 e.grad d_0 psi e_3.
     # ----
-    eq("eq:pair_explicit", 1722, "(d_0 phi) e_3 + e.grad phi = kappa chi")
+    eq("eq:pair_explicit", 1724, "(d_0 phi) e_3 + e.grad phi = kappa chi")
     symL("L_2 L_1 psi == -d_0^2 psi - (e.grad)^2 psi", qsub(L2(L1(psG)), targ(psG)))
     rr = sp.symbols('ra rb rc rd', real=True)
     r1q, r2q = [rr[0], 0, 0, rr[1]], [rr[2], 0, 0, rr[3]]
@@ -8837,7 +8915,7 @@ def part_W3():
     #       satisfies this line.
     # Mutant: the line with +kappa replaced by -kappa fails on the same plane wave.
     # ----
-    eq("eq:pair_explicit", 1723, "(d_0 chi) e_3 - e.grad chi = kappa phi")
+    eq("chk:pair_explicit_2", 1724, "(d_0 chi) e_3 - e.grad chi = kappa phi")
     symL("L_1 L_2 psi == target psi", qsub(L1(L2(psG)), targ(psG)))
     chw = qs(1/kap5, L1(phw))
     symL("plane wave on the shell: L_2 chi == kappa phi", [sp.simplify(v_) for v_ in qsub(L2(chw), qs(kap5, phw))])
@@ -8851,15 +8929,15 @@ def part_W3():
     #       chi = kappa^{-1} L_1 phi satisfies L_2 chi = kappa phi; at rest (k = 0, omega = kappa c) chi = -phi.
     # Mutant: chi = kappa L_1 phi (Compton factor inverted) fails the second line for generic kappa.
     # ----
-    eq("eq:pair_link", 1728, "chi = kappa^{-1} [(d_0 phi) e_3 + e.grad phi]")
+    eq("eq:pair_link", 1730, "chi = kappa^{-1} [(d_0 phi) e_3 + e.grad phi]")
     ka_, kb_ = [R_(3, 4), R_(-2, 5), R_(1, 3)], [R_(-1, 2), R_(5, 7), R_(2, 9)]
     g0s = list(sp.symbols('gg0:4', real=True))
     phi2 = qa(pw(ph0s, c*sp.sqrt(sum(v_**2 for v_ in ka_) + kap5**2), ka_), pw(g0s, c*sp.sqrt(sum(v_**2 for v_ in kb_) + kap5**2), kb_))
     chi2 = qs(1/kap5, L1(phi2))
-    symL("two-mode Klein-Gordon solution: L_2 (kappa^{-1} L_1 phi) == kappa phi", [sp.simplify(v_) for v_ in qsub(L2(chi2), qs(kap5, phi2))])
+    symL("two-mode Klein-Gordon solution: L_2 (kappa^{-1} L_1 phi) == kappa phi", qsub(L2(chi2), qs(kap5, phi2)))
     phr = pw(ph0s, c*kap5, [0, 0, 0])
-    symL("rest state: kappa^{-1} L_1 phi == -phi", [sp.simplify(v_) for v_ in qa(qs(1/kap5, L1(phr)), phr)])
-    mutL("chi = kappa L_1 phi", [sp.simplify(v_) for v_ in qsub(L2(qs(kap5, L1(phi2))), qs(kap5, phi2))])
+    symL("rest state: kappa^{-1} L_1 phi == -phi", qa(qs(1/kap5, L1(phr)), phr))
+    mutL("chi = kappa L_1 phi", qsub(L2(qs(kap5, L1(phi2))), qs(kap5, phi2)))
 
     # ----
     # eq:pair_link  (sgm_wavefn.tex L1619)
@@ -8868,10 +8946,10 @@ def part_W3():
     # Test: for the same two-mode solution, kappa^{-1} L_2 chi returns phi; at rest, chi = -phi gives phi back.
     # Mutant: the second line with +e.grad.
     # ----
-    eq("eq:pair_link", 1729, "phi = kappa^{-1} [(d_0 chi) e_3 - e.grad chi]")
-    symL("kappa^{-1} L_2 chi == phi (two-mode solution)", [sp.simplify(v_) for v_ in qsub(qs(1/kap5, L2(chi2)), phi2)])
-    symL("rest state chi = -phi: kappa^{-1} L_2 chi == phi", [sp.simplify(v_) for v_ in qsub(qs(-1/kap5, L2(phr)), phr)])
-    mutL("+e.grad in the second line", [sp.simplify(v_) for v_ in qsub(qs(1/kap5, L1(chi2)), phi2)])
+    eq("chk:pair_link_2", 1730, "phi = kappa^{-1} [(d_0 chi) e_3 - e.grad chi]")
+    symL("kappa^{-1} L_2 chi == phi (two-mode solution)", qsub(qs(1/kap5, L2(chi2)), phi2))
+    symL("rest state chi = -phi: kappa^{-1} L_2 chi == phi", qsub(qs(-1/kap5, L2(phr)), phr))
+    mutL("+e.grad in the second line", qsub(qs(1/kap5, L1(chi2)), phi2))
 
     # ----
     # eq:massless_helicity  (sgm_wavefn.tex L1628)
@@ -8881,20 +8959,20 @@ def part_W3():
     #       spinor(L_1 phi) = (k.sigma - |k|) spinor(phi); for k-hat = (3, 4, 12)/13 the +1 eigenvector of k-hat.sigma gives L_1 phi = 0.
     # Mutant: the -1 eigenvector gives L_1 phi != 0.
     # ----
-    eq("eq:massless_helicity", 1738, "(k-hat.sigma) phi = phi")
+    eq("eq:massless_helicity", 1740, "(k-hat.sigma) phi = phi")
     Kmag = sp.Symbol('K', positive=True)
     symL("spinor(e.grad phi) == (k.sigma) spinor(phi) on a plane wave",
-             (spinor(qedot(phw)) - sdot(kv5)*spinor(phw)).applyfunc(sp.simplify))
+         spinor(qedot(phw)) - sdot(kv5)*spinor(phw))
     nh = [R_(3, 13), R_(4, 13), R_(12, 13)]
     kn = [Kmag*v_ for v_ in nh]
     ph_m0 = pw(ph0s, c*Kmag, kn)
     symL("kappa = 0: spinor(L_1 phi) == (k.sigma - |k|) spinor(phi)",
-             (spinor(L1(ph_m0)) - (sdot(kn) - Kmag*eye2)*spinor(ph_m0)).applyfunc(sp.simplify))
+         spinor(L1(ph_m0)) - (sdot(kn) - Kmag*eye2)*spinor(ph_m0))
     ev = {int(val): vecs[0] for val, mult, vecs in sdot(nh).eigenvects()}
     phRh = pw(toq(ev[1]), c*Kmag, kn)
     phLh = pw(toq(ev[-1]), c*Kmag, kn)
-    symL("helicity +1 plane wave: L_1 phi == 0", [sp.simplify(v_) for v_ in L1(phRh)])
-    mutL("helicity -1 plane wave in L_1", [sp.simplify(v_) for v_ in L1(phLh)])
+    symL("helicity +1 plane wave: L_1 phi == 0", L1(phRh))
+    mutL("helicity -1 plane wave in L_1", L1(phLh))
 
     # ----
     # eq:massless_helicity  (sgm_wavefn.tex L1629)
@@ -8903,11 +8981,11 @@ def part_W3():
     # Test: spinor(L_2 chi) = -(k.sigma + |k|) spinor(chi) on a plane wave with omega = c|k|; the -1 eigenvector gives L_2 chi = 0.
     # Mutant: the +1 eigenvector gives L_2 chi != 0.
     # ----
-    eq("eq:massless_helicity", 1739, "(k-hat.sigma) chi = -chi")
+    eq("chk:massless_helicity_2", 1740, "(k-hat.sigma) chi = -chi")
     symL("kappa = 0: spinor(L_2 chi) == -(k.sigma + |k|) spinor(chi)",
-             (spinor(L2(ph_m0)) + (sdot(kn) + Kmag*eye2)*spinor(ph_m0)).applyfunc(sp.simplify))
-    symL("helicity -1 plane wave: L_2 chi == 0", [sp.simplify(v_) for v_ in L2(phLh)])
-    mutL("helicity +1 plane wave in L_2", [sp.simplify(v_) for v_ in L2(phRh)])
+         spinor(L2(ph_m0)) + (sdot(kn) + Kmag*eye2)*spinor(ph_m0))
+    symL("helicity -1 plane wave: L_2 chi == 0", L2(phLh))
+    mutL("helicity +1 plane wave in L_2", L2(phRh))
 
     om0 = kap5*c
     chG = qf4('h')
@@ -8920,7 +8998,7 @@ def part_W3():
     #       at rest the solution phi = phi_0 exp(e_3 omega_0 t), chi = -phi satisfies the line.
     # Mutant: chi = +phi at rest.
     # ----
-    eq("eq:pair_rates", 1754, "d_t phi = c (e.grad phi) e_3 - omega_0 chi e_3")
+    eq("eq:pair_rates", 1756, "d_t phi = c (e.grad phi) e_3 - omega_0 chi e_3")
     res1 = qa([sp.diff(v_, t) for v_ in psG], qs(-c, qm(qedot(psG), E3)), qs(om0, qm(chG, E3)))
     symL("rate line 1 == (pair line 1 residual)(-c e_3)", qsub(res1, qm(qsub(L1(psG), qs(kap5, chG)), qs(-c, E3))))
     rate1 = lambda ph, ch: qa([sp.diff(v_, t) for v_ in ph], qs(-c, qm(qedot(ph), E3)), qs(om0, qm(ch, E3)))
@@ -8936,7 +9014,7 @@ def part_W3():
     #       at rest phi - chi turns at +omega_0 and phi + chi at -omega_0 (both lines, symbolic in generic constant phi_0, chi_0).
     # Mutant: +c (e.grad chi) e_3 in the line.
     # ----
-    eq("eq:pair_rates", 1755, "d_t chi = -c (e.grad chi) e_3 - omega_0 phi e_3")
+    eq("chk:pair_rates_2", 1756, "d_t chi = -c (e.grad chi) e_3 - omega_0 phi e_3")
     rate2 = lambda ph, ch: qa([sp.diff(v_, t) for v_ in ch], qs(c, qm(qedot(ch), E3)), qs(om0, qm(ph, E3)))
     symL("rate line 2 == (pair line 2 residual)(-c e_3)", qsub(rate2(psG, chG), qm(qsub(L2(chG), qs(kap5, psG)), qs(-c, E3))))
     # rest: phi = (U + Vm)/2, chi = (U - Vm)/2 with U = phi + chi turning at -omega_0, Vm = phi - chi at +omega_0
@@ -8956,7 +9034,7 @@ def part_W3():
     #       limits: -1 at K = 0, ratio to -mc^2/(2 hbar omega) -> 1 as K -> infinity, 0 at m = 0.
     # Mutant: +kappa/(omega/c + |k|).
     # ----
-    eq("eq:pair_ratio", 1762, "chi = -kappa/(omega/c + |k|) phi")
+    eq("eq:pair_ratio", 1763, "chi = -kappa/(omega/c + |k|) phi")
     omK = sp.sqrt(Kmag**2 + kap5**2)
     phK = pw(toq(ev[1]), c*omK, kn)
     fac = -kap5/(omK + Kmag)
@@ -8981,7 +9059,7 @@ def part_W3():
     #       and symmetric part of Gamma^j Gamma^k = delta_jk (checked under eq:clifford).
     # Mutant: the order-one coefficient written 2 M^2 Gamma^k (as if the maps commuted).
     # ----
-    eq("eq:evolution_square", 1771, "T^2 = kappa^2 M^2 - kappa sum (M^2 G^k + M G^k M) d_k + sum M G^j M G^k d_j d_k")
+    eq("eq:evolution_square", 1772, "T^2 = kappa^2 M^2 - kappa sum (M^2 G^k + M G^k M) d_k + sum M G^j M G^k d_j d_k")
     Mr3 = sp.Matrix(3, 3, lambda i_, j_: R_(int(rng.integers(-5, 6)), 3))
     Gr3 = [sp.Matrix(3, 3, lambda i_, j_: R_(int(rng.integers(-5, 6)), 2)) for k_ in range(3)]
     col_ = sp.Matrix([sp.Function('u%d' % i_)(*X) for i_ in range(3)])
@@ -9010,7 +9088,7 @@ def part_W3():
     #       = -Gamma^0, and the order-one condition M Gamma^k M = Gamma^k holds for the pair.
     # Mutant: Gamma^0 (phi, chi) = (chi, phi) squares to +1.
     # ----
-    eq("eq:clifford", 1779, "Gamma^0 Gamma^0 = -1")
+    eq("eq:clifford", 1782, "Gamma^0 Gamma^0 = -1")
     symL("pair: Gamma^0 Gamma^0 == -1", G0p*G0p + I8)
     colPG = sp.Matrix(psG + chG)
     GdP = Gam[0]*colPG.diff(t)/c + sum((Gkp[k_]*colPG.diff(X[k_]) for k_ in range(3)), sp.zeros(8, 1))
@@ -9028,7 +9106,7 @@ def part_W3():
     # Test: the pair's Gamma^k, k = 1, 2, 3.
     # Mutant: Gamma^k (phi, chi) = (e_k chi, e_k phi) squares to -1.
     # ----
-    eq("eq:clifford", 1780, "Gamma^k Gamma^k = 1")
+    eq("chk:clifford_2", 1782, "Gamma^k Gamma^k = 1")
     symL("pair: Gamma^k Gamma^k == 1, k = 1, 2, 3", [Gkp[k_]*Gkp[k_] - I8 for k_ in range(3)])
     Gkbad = blk(Z4, LMat(E1), LMat(E1), Z4)
     mutL("Gamma^1 (phi, chi) = (e_1 chi, e_1 phi)", Gkbad*Gkbad - I8)
@@ -9046,7 +9124,7 @@ def part_W3():
     #       sum_nu d^nu sum_mu d^mu F_mu,nu = 0 by antisymmetry.
     # Mutant: Gamma^0 built with left e_3, (e_3 chi, e_3 phi), does not anticommute with Gamma^1.
     # ----
-    eq("eq:clifford", 1781, "Gamma^mu Gamma^nu = -Gamma^nu Gamma^mu (mu != nu)")
+    eq("chk:clifford_3", 1782, "Gamma^mu Gamma^nu = -Gamma^nu Gamma^mu (mu != nu)")
     symL("pair: six anticommutators vanish", [Gam[a_]*Gam[b_] + Gam[b_]*Gam[a_] for a_ in range(4) for b_ in range(a_ + 1, 4)])
     symL("every Gamma^mu commutes with i", [Gam[a_]*iop - iop*Gam[a_] for a_ in range(4)])
     dsy = sp.symbols('d0:4')
@@ -9131,7 +9209,7 @@ def part_W3():
     #       display times -e_1 Q.
     # Mutant: q_1 = e_3 (= p_1): the square is not the target.
     # ----
-    eq("eq:single_quaternion", 1802, "(d_0 psi) e_3 + (e.grad psi) e_1 = kappa psi")
+    eq("eq:single_quaternion", 1803, "(d_0 psi) e_3 + (e.grad psi) e_1 = kappa psi")
     Ls = Lpq(E3, E1)
     symL("L(L psi) == target psi", qsub(Ls(Ls(psG)), targ(psG)))
     sh = qsub(Ls(qm(psG, eph)), qm(Ls(psG), eph))
@@ -9203,7 +9281,7 @@ def part_W3():
     #       (computed, not assumed to commute with right e_3); the residual equals (residual_u, residual_v e_3).
     # Mutant: kappa Xi in place of kappa Xi*.
     # ----
-    eq("eq:biquaternion_single", 1826, "N Xi + i (X_W Xi) e_3 = kappa Xi*")
+    eq("eq:biquaternion_single", 1827, "N Xi + i (X_W Xi) e_3 = kappa Xi*")
     Xi = (php, qm(phm, E3))
     NXi = (N5(Xi[0]), N5(Xi[1]))
     XXi = (X5(Xi[0]), X5(Xi[1]))
@@ -9235,7 +9313,7 @@ def part_W3():
     #       (the split does not need V constant or A static).
     # Mutant: the display without the (1/4)[e.B_g, e_k] term.
     # ----
-    eq("eq:commutator_split", 1841, "[N, X] psi = (1/(c alpha_n)) sum_k (e_k[D_t,D_k] - e_k[A_g.D,D_k] + (1/4)[e.B_g,e_k]D_k) psi e_3")
+    eq("eq:commutator_split", 1842, "[N, X] psi = (1/(c alpha_n)) sum_k (e_k[D_t,D_k] - e_k[A_g.D,D_k] + (1/4)[e.B_g,e_k]D_k) psi e_3")
     symL("rigid flow: div A_g == 0", divAg)
     Nr5 = lambda ph: qm(Dn_rigid(ph, Dt5, Dk5), E3)
     commNX = qsub(Nr5(X5(psG)), X5(Nr5(psG)))
@@ -9258,7 +9336,7 @@ def part_W3():
     #       d_k A_gj = (1/2) eps_jlk B_gl; e_l e_j - e_j e_l = 2 eps_ljk e_k; then [N, X] psi equals the display; with A = 0 it vanishes.
     # Mutant: e.(A_g x B) (opposite order).
     # ----
-    eq("eq:commutator_rigid", 1852, "[N, X] psi = (q/(hbar c alpha_n)) e.(B x A_g) psi")
+    eq("eq:commutator_rigid", 1853, "[N, X] psi = (q/(hbar c alpha_n)) e.(B x A_g) psi")
     V0c = sp.Symbol('V_0', real=True)
     DtS = lambda ph: qa([sp.diff(v_, t) for v_ in ph], qs(-V0c/hb, qm(ph, E3)))
     DkS = lambda k_, ph: qa(qdk(k_, ph), qs(q*A[k_]/hb, qm(ph, E3)))
@@ -9300,7 +9378,7 @@ def part_W3():
     # Test: generic static alpha_n = exp(2w), V, A; generic psi(t, x); symbolic.
     # Mutant: without the second sum.
     # ----
-    eq("eq:commutator_static_split", 1867, "[N, X] psi = (1/(c alpha_n)) sum e_k([D_t,D_k] psi) e_3 - sum e_k d_k(1/(c alpha_n)) (D_t psi) e_3")
+    eq("eq:commutator_static_split", 1868, "[N, X] psi = (1/(c alpha_n)) sum e_k([D_t,D_k] psi) e_3 - sum e_k d_k(1/(c alpha_n)) (D_t psi) e_3")
     first_ = qs(1/(c*al), qm(qa(*[qm(EU[k_], qsub(DtT(DkT(k_, psG)), DkT(k_, DtT(psG)))) for k_ in range(3)]), E3))
     second_ = qa(*[qs(sp.diff(1/(c*al), X[k_]), qm(qm(EU[k_], DtT(psG)), E3)) for k_ in range(3)])
     symL("[N, X] psi == display", qsub(commT, qsub(first_, second_)))
@@ -9314,7 +9392,7 @@ def part_W3():
     #       (d_t psi) e_3 + (V/hbar) psi; then the display, symbolic.
     # Mutant: the lapse term with the opposite sign.
     # ----
-    eq("eq:commutator_general", 1872, "[N, X] psi = (q/(hbar c alpha_n)) (e.E) psi + (1/(c alpha_n^2)) (e.grad alpha_n) [(d_t psi) e_3 + (V/hbar) psi]")
+    eq("eq:commutator_general", 1873, "[N, X] psi = (q/(hbar c alpha_n)) (e.E) psi + (1/(c alpha_n^2)) (e.grad alpha_n) [(d_t psi) e_3 + (V/hbar) psi]")
     gV = [0] + [sp.diff(V, X[k_]) for k_ in range(3)]
     symL("first sum == -(hbar c alpha_n)^{-1} (e.grad V) psi", qsub(first_, qs(-1/(hb*c*al), qm(gV, psG))))
     symL("(D_t psi) e_3 == (d_t psi) e_3 + (V/hbar) psi", qsub(qm(DtT(psG), E3), qa(qm([sp.diff(v_, t) for v_ in psG], E3), qs(V/hb, psG))))
@@ -9335,7 +9413,7 @@ def part_W3():
     #       equals the display, symbolic.
     # Mutant: calE = hbar omega - V without the division by alpha_n.
     # ----
-    eq("eq:commutator_static", 1879, "[N, X] psi = -(1/(hbar c alpha_n)) e.(grad V + calE grad alpha_n) psi")
+    eq("eq:commutator_static", 1880, "[N, X] psi = -(1/(hbar c alpha_n)) e.(grad V + calE grad alpha_n) psi")
     ps0 = qfield('s')
     pst = qm(ps0, [sp.cos(om*t), 0, 0, sp.sin(om*t)])
     symL("stationary state: (d_t psi) e_3 == -omega psi", qa(qm([sp.diff(v_, t) for v_ in pst], E3), qs(om, pst)))
@@ -9356,7 +9434,7 @@ def part_W3():
     #       gradient of V + alpha_n root taken through V and alpha_n alone.
     # Mutant: the display without the factor 1/W.
     # ----
-    eq("[N,X_W] static", 1884, "[N, X_W] psi = -(1/(hbar c alpha_n W)) e.(grad V + calE grad alpha_n) psi")
+    eq("chk:n_x_w_static", 1885, "[N, X_W] psi = -(1/(hbar c alpha_n W)) e.(grad V + calE grad alpha_n) psi")
     XWT = lambda ph: qs(Wmh, XT(qs(Wmh, ph)))
     symL("N commutes with W^{-1/2}", qsub(NT(qs(Wmh, psG)), qs(Wmh, NT(psG))))
     commW = qsub(NT(XWT(pst)), XWT(NT(pst)))
@@ -9380,7 +9458,7 @@ def part_W3():
     #       |grad V|/(kappa alpha_n mc^2).
     # Mutant: -m e.g_n.
     # ----
-    eq("eq:commutator_gravity", 1890, "[N, X] psi = (1/(hbar c)) ((q/alpha_n) e.E + m e.g_n) psi")
+    eq("eq:commutator_gravity", 1891, "[N, X] psi = (1/(hbar c)) ((q/alpha_n) e.E + m e.g_n) psi")
     symL("d(alpha_n root)/d pi_k == alpha_n c^2 W^{-2} pi_k/root", [sp.simplify(sp.diff(alsym*root, pis[k_]) - alsym*c**2*pis[k_]/(Wsym**2*root)) for k_ in range(3)])
     symL("pi = 0: root = mc^2", sp.simplify(root.subs({v_: 0 for v_ in pis}) - m*c**2))
     gn = [-c**2*sp.diff(sp.log(al), X[k_]) for k_ in range(3)]
@@ -9403,7 +9481,7 @@ def part_W3():
     #       for (n, l) = (1,0), (2,0), (2,1), (3,1), (3,2); the kinetic term alone is the display with l in place of j.
     # Mutant: the total with l in place of j (l >= 1).
     # ----
-    eq("eq:fine_structure", 1913, "Delta E_nj = -((Z alpha)^4 m c^2/(2 n^4)) (n/(j + 1/2) - 3/4)")
+    eq("eq:fine_structure", 1914, "Delta E_nj = -((Z alpha)^4 m c^2/(2 n^4)) (n/(j + 1/2) - 3/4)")
     nq, lq = sp.symbols('n l', positive=True)
     kin = lambda n_, l_: -(n_/(l_ + R_(1, 2)) - R_(3, 4))/(2*n_**4)
     so = lambda n_, l_, j_: (j_*(j_ + 1) - l_*(l_ + 1) - R_(3, 4))/(4*n_**3*l_*(l_ + R_(1, 2))*(l_ + 1))
@@ -9439,7 +9517,7 @@ def part_W3():
     #       with constant x x v, checked with r(t) a generic function.
     # Mutant: p = m_0 v (no shift in the canonical momentum) gives v_r in place of v_ff + v_r.
     # ----
-    eq("eq:pg_rate", 1920, "Omega_spin = (3 v_ff (v_ff + v_r)/(4 c^2 r^2)) (x x v)")
+    eq("eq:pg_rate", 1921, "Omega_spin = (3 v_ff (v_ff + v_r)/(4 c^2 r^2)) (x x v)")
     xs5 = sp.symbols('X1:4', real=True)
     vs5 = sp.symbols('V1:4', real=True)
     GM5, m05 = sp.symbols('GM m_0', positive=True)
@@ -9479,7 +9557,7 @@ def part_W3():
     #       6378.137 km gives about 6.62e3), both 6.6e3 to two figures as the text states.
     # Mutant: (1/2)(GM/(c^2 r)) omega_orb (a third of the rate) is far from 6.6e3 mas/yr.
     # ----
-    eq("eq:geodetic", 1925, "Omega_geo = (3 GM/(2 c^2 r^3)) (x x v)")
+    eq("eq:geodetic", 1926, "Omega_geo = (3 GM/(2 c^2 r^3)) (x x v)")
     symL("v_ff^2 part of eq:pg_rate == 3 GM/(2 c^2 r^3)", sp.simplify(3*vff**2/(4*c**2*r5**2) - 3*GM5/(2*c**2*r5**3)))
     rS = sp.Symbol('r_s', positive=True)
     omorb = sp.sqrt(GM5/rS**3)
@@ -9505,7 +9583,7 @@ def part_W3():
     #       Hermitian block matrices with ||P|| up to 1e3 and A >= delta, D <= -delta.
     # Mutant: omitting beta allows negative <Psi, (H - V_0) Psi> on H_-.
     # ----
-    eq("eq:lyapunov_coercive", 1943, "Re <beta Psi, (H - V_0) Psi> = <u, A u> - <w, D w> >= delta ||Psi||^2")
+    eq("eq:lyapunov_coercive", 1944, "Re <beta Psi, (H - V_0) Psi> = <u, A u> - <w, D w> >= delta ||Psi||^2")
     _rng_ly2 = np.random.default_rng(101)
     _coerc_ok = True
     _mut_ly_caught = False
@@ -9539,7 +9617,7 @@ def part_W3():
     #       verifying ||u|| > ||Psi||/sqrt(2), ||R|| < 1, Re U >= 1/sqrt(2), and Riccati decoupling.
     # Mutant: on H_-, <Psi, beta Psi> < 0 (opposite sign).
     # ----
-    eq("eq:lyapunov_gap", 1948, "||u||^2 - ||w||^2 = <Psi, beta Psi> >= 2 delta int_0^inf ||exp(-t(H - V_0)) Psi||^2 dt")
+    eq("eq:lyapunov_gap", 1949, "||u||^2 - ||w||^2 = <Psi, beta Psi> >= 2 delta int_0^inf ||exp(-t(H - V_0)) Psi||^2 dt")
     _lyap_ok = True
     _lyap_mut = True
     for _ in range(50):
@@ -9578,7 +9656,7 @@ def part_W3():
     # Test: symbolic 3D vector-calculus check with spatially varying n_opt(x, y, z) and arbitrary E, H_mag.
     # Mutant: swapping eps_0 and mu_0 fails the factorization into H_Max^(n) F_tilde.
     # ----
-    eq("eq:rs_maxwell_derivation", 1957, "i d_t F_tilde = (c/sqrt(n_opt)) curl (F_tilde / sqrt(n_opt))")
+    eq("eq:rs_maxwell_derivation", 1959, "i d_t F_tilde = (c/sqrt(n_opt)) curl (F_tilde / sqrt(n_opt))")
     _nopt_xyz = sp.Function("nopt_xyz", positive=True)(x, y, z)
     _Exyz = [sp.Function(f"E_{_k}", real=True)(x, y, z) for _k in range(3)]
     _Hxyz = [sp.Function(f"H_{_k}", real=True)(x, y, z) for _k in range(3)]
@@ -9644,7 +9722,7 @@ def part_W4():
     #   W coefficient must give psi_O as stated.
     # Mutant: the sign of the second term of psi_O flipped.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2024, "psi_O = g_O/fhat - fhat^{-3/4} d^2 fhat^{-1/4}/dtau^2")
+    eq("chk:unlabeled_79", 2026, "psi_O = g_O/fhat - fhat^{-3/4} d^2 fhat^{-1/4}/dtau^2")
     tau, nu = sp.symbols('tau nu', positive=True)
     z = sp.Function('zeta')(tau)
     gO = sp.Function('g_O')(tau)
@@ -9679,7 +9757,7 @@ def part_W4():
     #   Also the general case: any W with W_zz = (nu^2 zeta + psi_O) W gives a solution (L1883 test).
     # Mutant: X_O = nu^{1/2} zeta instead of nu^{2/3} zeta.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2028, "w_1 = fhat^{-1/4} (Bi(X_O) + eps_1)")
+    eq("chk:unlabeled_80", 2030, "w_1 = fhat^{-1/4} (Bi(X_O) + eps_1)")
     ts = sp.Symbol('tau_s', real=True)
     X = nu**R(2, 3)*(tau - ts)
     symcheck("Bi(nu^{2/3}(tau - tau_*)) solves w'' = nu^2 (tau - tau_*) w",
@@ -9696,7 +9774,7 @@ def part_W4():
     #   data and confirm the error epsilon_2 = fhat^{1/4} w_2 - Ai(X_O) is nonzero but small.
     # Mutant: Ai(nu^{2/3} zeta) with the wrong sign of the argument.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2031, "w_2 = fhat^{-1/4} (Ai(X_O) + eps_2)")
+    eq("chk:unlabeled_81", 2033, "w_2 = fhat^{-1/4} (Ai(X_O) + eps_2)")
     symcheck("Ai(nu^{2/3}(tau - tau_*)) solves w'' = nu^2 (tau - tau_*) w",
              sp.diff(sp.airyai(X), tau, 2) - nu**2*(tau - ts)*sp.airyai(X))
     mutant("Ai(-X_O)", sp.diff(sp.airyai(-X), tau, 2) - nu**2*(tau - ts)*sp.airyai(-X))
@@ -9726,7 +9804,7 @@ def part_W4():
     #   at tau_a, and for small V_O/nu it reduces to E_O V_O/nu.
     # Mutant: lambda_O = 1.1 is rejected by the numerical supremum.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2035, "max(|eps_1|/M_O, |eps_1'|/(nu^{2/3} fhat^{1/2} N_O)) <= (E_O/lambda_O)(exp(lambda_O V_O(tau_a,tau)/nu) - 1)")
+    eq("chk:unlabeled_82", 2037, "max(|eps_1|/M_O, |eps_1'|/(nu^{2/3} fhat^{1/2} N_O)) <= (E_O/lambda_O)(exp(lambda_O V_O(tau_a,tau)/nu) - 1)")
     check("c_A (root of Ai = Bi of least absolute value) = -0.366046...", cA_num, -0.366046328080535, tol=1e-10)
     boolcheck("c_A is negative and no root of Ai = Bi lies in (c_A, 0]",
               cA_num < 0 and all(airy(x)[2] > airy(x)[0] for x in np.linspace(cA_num + 1e-6, 0, 200)))
@@ -9758,7 +9836,7 @@ def part_W4():
     #   V_O(tau, tau_b) = 2 kappa (sgn(tau_b)|tau_b|^{1/2} - sgn(tau)|tau|^{1/2}), holds at 61 points.
     # Mutant: M_O/E_O = sqrt(2) Bi instead of sqrt(2) Ai.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2038, "max(|eps_2|/M_O, |eps_2'|/(nu^{2/3} fhat^{1/2} N_O)) <= (1/(lambda_O E_O))(exp(lambda_O V_O(tau,tau_b)/nu) - 1)")
+    eq("chk:unlabeled_83", 2040, "max(|eps_2|/M_O, |eps_2'|/(nu^{2/3} fhat^{1/2} N_O)) <= (1/(lambda_O E_O))(exp(lambda_O V_O(tau,tau_b)/nu) - 1)")
     Xs = 1.7
     check("M_O/E_O = sqrt(2) Ai for X >= c_A", M_O(Xs)/E_O(Xs), np.sqrt(2)*airy(Xs)[0], tol=1e-12)
     check("M_O E_O = sqrt(2) Bi for X >= c_A", M_O(Xs)*E_O(Xs), np.sqrt(2)*airy(Xs)[2], tol=1e-12)
@@ -9785,7 +9863,7 @@ def part_W4():
     #   residual hbar^2 (q^{-1/4})''/q^{-1/4} times u, of order hbar^2, so the ansatz is consistent.
     # Mutant: g_O = hbar q_2 (wrong power of hbar).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2048, "hbar^2 u'' = q u")
+    eq("chk:unlabeled_84", 2050, "hbar^2 u'' = q u")
     hb = sp.Symbol('hbar', positive=True)
     q0f, q1f, q2f = [sp.Function(n)(tau) for n in ('q0', 'q1', 'q2')]
     qf = q0f + hb*q1f + hb**2*q2f
@@ -9810,7 +9888,7 @@ def part_W4():
     #   on 2000 random samples.
     # Mutant: the sign of the hbar (sqrt q)' term flipped; and a band b_T = 2.5 sqrt(q) fails.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2073, "hbar z' = z (2 sqrt(q) - z) + hbar (sqrt q)'")
+    eq("chk:unlabeled_85", 2075, "hbar z' = z (2 sqrt(q) - z) + hbar (sqrt q)'")
     uf = sp.Function('u')(tau)
     zz = hb*sp.diff(uf, tau)/uf + sp.sqrt(Qf)
     rz = (hb*sp.diff(zz, tau) - (zz*(2*sp.sqrt(Qf) - zz) + hb*sp.diff(sp.sqrt(Qf), tau))).subs(
@@ -9843,7 +9921,7 @@ def part_W4():
     #   u_+ = exp(-sqrt(Q)(tau - tau_1)/hbar), where the integral is hbar sqrt(Q)/2.
     # Mutant: the identity with 2 sqrt(q) u u' replaced by sqrt(q) u u'.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2081, "(sqrt(q) u_+^2)' <= -q u_+^2/(2 hbar)")
+    eq("chk:unlabeled_86", 2083, "(sqrt(q) u_+^2)' <= -q u_+^2/(2 hbar)")
     lhs_id = sp.diff(sp.sqrt(Qf)*uf**2, tau)
     symcheck("(sqrt q u^2)' = u^2((sqrt q)' + 2 sqrt(q) (hbar u'/u)/hbar)",
              lhs_id - uf**2*(sp.diff(sp.sqrt(Qf), tau) + 2*sp.sqrt(Qf)*(hb*sp.diff(uf, tau)/uf)/hb))
@@ -9870,7 +9948,7 @@ def part_W4():
     #   coefficients), f/vs is a polynomial, finite at vs = 0, with value f'(r).
     # Mutant: the limit equated to f''(r)/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2089, "d_vs = f/vs")
+    eq("chk:unlabeled_87", 2091, "d_vs = f/vs")
     rr, k1, k2, k3, k4 = sp.symbols('r k1 k2 k3 k4', real=True)
     vs = sp.Symbol('varsigma', real=True)
     fpoly = k1*(tau - rr) + k2*(tau - rr)**2 + k3*(tau - rr)**3 + k4*(tau - rr)**4
@@ -9888,7 +9966,7 @@ def part_W4():
     #   d d_vs/d vs = int t f'' dt, d^2 d_vs/d vs^2 = int t^2 f''' dt stated after the display.
     # Mutant: int_0^1 t f'(r + t vs) dt.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2092, "d_vs = int_0^1 f'(tau_{R,hbar} + t vs) dt")
+    eq("chk:unlabeled_88", 2094, "d_vs = int_0^1 f'(tau_{R,hbar} + t vs) dt")
     tt = sp.Symbol('t', real=True)
     fp_at = sp.diff(fpoly, tau).subs(tau, rr + tt*vs)
     I0 = sp.integrate(fp_at, (tt, 0, 1))
@@ -9908,7 +9986,7 @@ def part_W4():
     #   sides of L1894 map onto L1955 term by term.
     # Mutant: nu^{2/3} -> hbar^{2/3}.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2096, "eps_1 bound with hbar^{-2/3} fhat^{1/2} N_O and exp(lambda_O hbar V_O(tau_0,tau)) - 1")
+    eq("chk:unlabeled_89", 2098, "eps_1 bound with hbar^{-2/3} fhat^{1/2} N_O and exp(lambda_O hbar V_O(tau_0,tau)) - 1")
     nn = sp.Symbol('nu_O', positive=True)
     Mo, No, eps, deps, fh = sp.symbols('M N epsilon depsilon fhat', positive=True)
     lhs1793 = sp.Max(eps/Mo, deps/(nn**R(2, 3)*fh**R(1, 2)*No))
@@ -9928,7 +10006,7 @@ def part_W4():
     #   was also checked numerically on the example in the L1897 block (nu = 4 is hbar = 1/4).
     # Mutant: exp(lambda V/hbar) in place of exp(lambda hbar V).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2099, "eps_2 bound with hbar^{-2/3} fhat^{1/2} N_O and exp(lambda_O hbar V_O(tau,tau_1)) - 1")
+    eq("chk:unlabeled_90", 2101, "eps_2 bound with hbar^{-2/3} fhat^{1/2} N_O and exp(lambda_O hbar V_O(tau,tau_1)) - 1")
     rhs1796 = 1/(lams*Es)*(sp.exp(lams*Vs/nn) - 1)
     rhs1857 = 1/(lams*Es)*(sp.exp(lams*hb*Vs) - 1)
     symcheck("right sides agree under nu = 1/hbar", sp.simplify(rhs1796.subs(nn, 1/hb) - rhs1857))
@@ -9945,7 +10023,7 @@ def part_W4():
     #   (ii) the variation of H_O for psi_O = 0.3 cos(3 zeta) computed by quadrature is below the bound.
     # Mutant: Psi_max replaced by Psi_max/4 violates the inequality on that example.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2105, "V_O(tau_0,tau_1) <= Psi_max int_{zeta(tau_0)}^{zeta(tau_1)} |zeta|^{-1/2} dzeta")
+    eq("chk:unlabeled_91", 2107, "V_O(tau_0,tau_1) <= Psi_max int_{zeta(tau_0)}^{zeta(tau_1)} |zeta|^{-1/2} dzeta")
     fex = lambda s: 1.3*s + 0.4*s**2
     for svv in (0.7, -0.5):
         if svv > 0:
@@ -9970,7 +10048,7 @@ def part_W4():
     #   equals the bound exactly.
     # Mutant: factor 1 in place of 2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2108, "Psi_max int |zeta|^{-1/2} dzeta = 2 Psi_max (|zeta(tau_0)|^{1/2} + |zeta(tau_1)|^{1/2})")
+    eq("chk:unlabeled_92", 2110, "Psi_max int |zeta|^{-1/2} dzeta = 2 Psi_max (|zeta(tau_0)|^{1/2} + |zeta(tau_1)|^{1/2})")
     aa, bb, Ps = sp.symbols('a b Psi', positive=True)
     zv = sp.Symbol('zeta', real=True)
     Iz = sp.integrate((-zv)**R(-1, 2), (zv, -aa, 0)) + sp.integrate(zv**R(-1, 2), (zv, 0, bb))
@@ -9990,7 +10068,7 @@ def part_W4():
     #   the relative error (y_2/(-sqrt f) - 1) times X^{3/2} tends to 1/4, so it is O(hbar).
     # Mutant: hbar^{2/3} in place of hbar^{1/3} in the first identity.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2131, "y_2 = -sqrt(f) (1 + O(hbar))")
+    eq("chk:unlabeled_93", 2133, "y_2 = -sqrt(f) (1 + O(hbar))")
     fv, zev = sp.symbols('f zeta_v', positive=True)
     Xo = hb**R(-2, 3)*zev
     symcheck("hbar^{1/3} fhat^{1/2} X_O^{1/2} = sqrt(f)", hb**R(1, 3)*(fv/zev)**R(1, 2)*Xo**R(1, 2) - sp.sqrt(fv))
@@ -10014,7 +10092,7 @@ def part_W4():
     #   eps_1 part contributes O(hbar) by the bound, which is not computed here.
     # Mutant: y_1 = -sqrt(f) (the sign of the growing solution).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2134, "y_1 = sqrt(f) (1 + O(hbar))")
+    eq("chk:unlabeled_94", 2136, "y_1 = sqrt(f) (1 + O(hbar))")
     prods = []
     for hv in (1e-2, 1e-3, 1e-4):
         Xv = hv**(-2/3)*a_l**(1/3)*tdist
@@ -10035,7 +10113,7 @@ def part_W4():
     #   C = |c_2| + |c_3| hbar_0 + C_T/sqrt(f) on 2000 random samples.
     # Mutant: alpha w_2 (y_+ + y_2) in the relation.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2138, "|beta_+ w_1(tau_1)/(alpha_+ w_2(tau_1))| <= C hbar")
+    eq("chk:unlabeled_95", 2140, "|beta_+ w_1(tau_1)/(alpha_+ w_2(tau_1))| <= C hbar")
     al_, be_, w1s, w2s, w1p, w2p = sp.symbols('alpha beta w1 w2 w1p w2p')
     uu = al_*w2s + be_*w1s; up = al_*w2p + be_*w1p
     yp = hb*up/uu; y1s = hb*w1p/w1s; y2s = hb*w2p/w2s
@@ -10064,7 +10142,7 @@ def part_W4():
     #   I/(2 hbar) - (theta_- - theta_+) is a multiple of pi and |I - 2 Phi - pi hbar| <= 4 C hbar^2.
     # Mutant: I without the pi hbar term fails the congruence.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2148, "|I_hbar - 2 Phi_hbar - pi hbar| <= 4 C hbar^2")
+    eq("chk:unlabeled_96", 2150, "|I_hbar - 2 Phi_hbar - pi hbar| <= 4 C hbar^2")
     okc, okb, okm = True, True, True
     for _ in range(3000):
         hv = rng.uniform(1e-3, 0.2); Cv = rng.uniform(0, 0.99)*np.pi/(4*hv)
@@ -10095,7 +10173,7 @@ def part_W4():
     #   L2095 equation takes with k_S = q_0 + hbar q_1 (checked in the L2095 block).
     # Mutant: (k_S hbar) F on the right side.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2162, "(hbar g F')' = (k_S/hbar) F")
+    eq("chk:unlabeled_97", 2164, "(hbar g F')' = (k_S/hbar) F")
     x = sp.Symbol('x', real=True)
     gc, kc = sp.symbols('g_c k_c', positive=True)
     Fe = sp.exp(x*sp.sqrt(kc/gc)/hb)
@@ -10112,7 +10190,7 @@ def part_W4():
     #   sin(theta) = 0, used after the next display.
     # Mutant: + (k_S/hbar) sin^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2176, "theta' = cos^2(theta)/(hbar g) - (k_S/hbar) sin^2(theta)")
+    eq("chk:unlabeled_98", 2178, "theta' = cos^2(theta)/(hbar g) - (k_S/hbar) sin^2(theta)")
     Fs, Ys, gs_, ks_ = sp.symbols('F Y g k_S', real=True)
     Fp_ = Ys/(hb*gs_); Yp_ = ks_*Fs/hb
     thp_ = (Fp_*Ys - Fs*Yp_)/(Fs**2 + Ys**2)
@@ -10130,7 +10208,7 @@ def part_W4():
     #   whose right side is >= 0 under (S1); and the inequality on 2000 random samples.
     # Mutant: with g(E') > g(E) (S1 reversed) the inequality fails on a sample.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2180, "b_S >= (k_S(x,E) - k_S(x,E')) sin^2(theta)/hbar")
+    eq("chk:unlabeled_99", 2182, "b_S >= (k_S(x,E) - k_S(x,E')) sin^2(theta)/hbar")
     th_ = sp.Symbol('theta', real=True)
     g1, g2, k1_, k2_ = sp.symbols('g_E g_Ep k_E k_Ep', positive=True)
     rhs_ = lambda gg, kk: sp.cos(th_)**2/(hb*gg) - kk/hb*sp.sin(th_)**2
@@ -10157,7 +10235,7 @@ def part_W4():
     #   increase).
     # Mutant: k_S increasing in E gives a negative value.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2183, "(k_S(x,E) - k_S(x,E')) sin^2(theta)/hbar >= 0")
+    eq("chk:unlabeled_100", 2185, "(k_S(x,E) - k_S(x,E')) sin^2(theta)/hbar >= 0")
     ok = True
     for _ in range(2000):
         thv = rng.uniform(-7, 7); hv = rng.uniform(0.01, 1)
@@ -10177,7 +10255,7 @@ def part_W4():
     #   bound (x + C)^2 <= int g F^2 int 1/(g F^2) on a numerical example.
     # Mutant: hbar/(F_- I) in place of hbar/(F_-^2 I).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2188, "hbar g F_C'/F_C = hbar g F_-'/F_- + hbar/(F_-^2 int_{-C}^x dx'/(g F_-^2))")
+    eq("chk:unlabeled_101", 2190, "hbar g F_C'/F_C = hbar g F_-'/F_- + hbar/(F_-^2 int_{-C}^x dx'/(g F_-^2))")
     Fm = sp.Function('F_m')(x); gx = sp.Function('g', positive=True)(x); kx = sp.Function('k_S')(x)
     Ix = sp.Function('I')(x)
     FC = Fm*Ix
@@ -10205,7 +10283,7 @@ def part_W4():
     #   solution (cot theta = sqrt(k_S)), to x = 0.
     # Mutant: k_S = x^2 + E (increasing in E, violating S1) reverses the order.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2192, "theta_-(0,E') > theta_-(0,E)")
+    eq("chk:unlabeled_102", 2194, "theta_-(0,E') > theta_-(0,E)")
     def _W4_thm(Ev, sgnE=-1.0, hv=0.4, gv=1.0):
         kS = lambda s: s**2 + sgnE*Ev
         th0 = np.arctan2(1.0, np.sqrt(kS(-7.0)))       # cot(theta) = sqrt(k_S) > 0, theta in (0, pi)
@@ -10228,7 +10306,7 @@ def part_W4():
     #   theta_G(theta_-) - theta_G(theta_+), on random data.
     # Mutant: the derivative -det G/|u|^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2216, "h_G = I_hbar/(2 hbar) - theta_G(theta_-,E) + theta_G(theta_+,E)")
+    eq("chk:unlabeled_103", 2218, "h_G = I_hbar/(2 hbar) - theta_G(theta_-,E) + theta_G(theta_+,E)")
     G11, G12, G21, G22 = sp.symbols('G11 G12 G21 G22', real=True)
     Gm = sp.Matrix([[G11, G12], [G21, G22]])
     uvec = Gm*sp.Matrix([sp.sin(th_), sp.cos(th_)])
@@ -10260,7 +10338,7 @@ def part_W4():
     #   k = n_L + 1, the exact Landau values of eq:landau_lambda, for both s.
     # Mutant: the rule without the pi hbar term misses the Landau values.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2228, "|I_hbar - A + hbar oint K_1 dt_0 - pi hbar| <= C hbar^2")
+    eq("chk:unlabeled_104", 2230, "|I_hbar - A + hbar oint K_1 dt_0 - pi hbar| <= C hbar^2")
     c_, qB_, Lam, xi = sp.symbols('c qB Lambda xi', positive=True)
     s_ = sp.Symbol('s')
     nL = sp.Symbol('n_L', integer=True, nonnegative=True)
@@ -10294,7 +10372,7 @@ def part_W4():
     #   symbol of p g p is g xi^2 + hbar^2 g''/4.
     # Mutant: q_1 = +s (g rho)'.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2236, "-hbar^2 (g F')' + (q_0 + hbar q_1) F = 0")
+    eq("chk:unlabeled_105", 2238, "-hbar^2 (g F')' + (q_0 + hbar q_1) F = 0")
     Fx = sp.Function('F')(x); rx = sp.Function('rho')(x); Ux = sp.Function('U')(x)
     P_ = lambda f: -sp.I*hb*sp.diff(f, x)
     for sv in (1, -1):
@@ -10322,7 +10400,7 @@ def part_W4():
     #   dtau; the map (x, xi) -> (tau, p_tau) has Jacobian 1 and K_0/c^2 = p_tau^2 + q_0.
     # Mutant: q_2 without the factor 1/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2242, "hbar^2 u'' = q u (Liouville form)")
+    eq("chk:unlabeled_106", 2244, "hbar^2 u'' = q u (Liouville form)")
     Gt = sp.Function('G', positive=True)(tau); ut = sp.Function('u')(tau); fq = sp.Function('fq')(tau)
     wL = sp.sqrt(Gt)
     Ft = wL**R(-1, 2)*ut
@@ -10351,7 +10429,7 @@ def part_W4():
     #   F_1 (hbar g F_2') - F_2 (hbar g F_1') (flow determinant 1).
     # Mutant: (2,2) entry w_L^{1/2} g^{1/2}/a_m.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2262, "matrix [[w_L^{1/2}, 0], [hbar g^{1/2}(w_L^{1/2})_x/a_m, w_L^{1/2} g^{-1/2}/a_m]], det = w_L g^{-1/2}/a_m")
+    eq("chk:unlabeled_107", 2264, "matrix [[w_L^{1/2}, 0], [hbar g^{1/2}(w_L^{1/2})_x/a_m, w_L^{1/2} g^{-1/2}/a_m]], det = w_L g^{-1/2}/a_m")
     am = sp.Symbol('a_m', positive=True)
     Fv_, Yv_ = sp.symbols('F_v Y_v')        # F and Y = hbar g F_x at the point
     wLx = sp.sqrt(gx)
@@ -10381,7 +10459,7 @@ def part_W4():
     #   hbar M (1 + |rho|) under |a_x| <= M, a |rho'| <= M, on 2000 random samples.
     # Mutant: the bound hbar M |rho| alone (without the 1) fails on a sample with rho small.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2277, "beta_mon = b_mon + a_mon rho^2 - s hbar (a_mon rho)'")
+    eq("chk:unlabeled_108", 2279, "beta_mon = b_mon + a_mon rho^2 - s hbar (a_mon rho)'")
     ax_ = sp.Function('a')(x)
     symcheck("(a rho)' = a_x rho + a rho'", sp.diff(ax_*rx, x) - (sp.diff(ax_, x)*rx + ax_*sp.diff(rx, x)))
     ok = True
@@ -10401,7 +10479,7 @@ def part_W4():
     # Test: on 3000 random samples obeying the hypotheses, beta_mon >= the displayed bound.
     # Mutant: the bound without the -hbar M term fails on a sample.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2285, "beta_mon >= b_* - hbar M + (a_* rho^2 - hbar M |rho|)")
+    eq("chk:unlabeled_109", 2287, "beta_mon >= b_* - hbar M + (a_* rho^2 - hbar M |rho|)")
     def _W4_beta_samples(n):
         out = []
         for _ in range(n):
@@ -10428,7 +10506,7 @@ def part_W4():
     #   so beta >= b_*/2 for hbar <= hbar_mon; checked on the samples of L2144 with hbar <= hbar_mon.
     # Mutant: minimum -hbar^2 M^2/(2a).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2289, "beta_mon >= b_* - hbar M - hbar^2 M^2/(4 a_*)")
+    eq("chk:unlabeled_110", 2291, "beta_mon >= b_* - hbar M - hbar^2 M^2/(4 a_*)")
     tq, aS, bS_, MS = sp.symbols('t a_s b_s M_s', positive=True)
     quadf = aS*tq**2 - hb*MS*tq
     tmin = sp.solve(sp.diff(quadf, tq), tq)[0]
@@ -10458,7 +10536,7 @@ def part_W4():
     #   since |P| >= m c^2; grad K_0 = g (E - h_-) grad h_+ on the curve h_+ = E.
     # Mutant: P without the mass component.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2315, "K_0 = g (h_+ - E)(E - h_-)")
+    eq("chk:unlabeled_111", 2317, "K_0 = g (h_+ - E)(E - h_-)")
     Ee, Vv, m_, rh_ = sp.symbols('E V m rho', real=True)
     gE = 1/(Ee - Vv + m_*c_**2)
     K0f = c_**2*gE*(xi**2 + rh_**2) - (Ee - Vv - m_*c_**2)
@@ -10498,7 +10576,7 @@ def part_W4():
     #   at most M_mon = (2 sup|V'|/E_gap + sup|qB|)/E_gap^2 (random samples with g <= 1/E_gap).
     # Mutant: g(E') - g(E) = +(E' - E) g(E) g(E').
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2321, "k_S(E') - k_S(E) = -(E' - E)[1/c^2 + g(E) g(E') rho^2 - s hbar (g(E) g(E') rho)']")
+    eq("chk:unlabeled_112", 2323, "k_S(E') - k_S(E) = -(E' - E)[1/c^2 + g(E) g(E') rho^2 - s hbar (g(E) g(E') rho)']")
     E1_, E2_ = sp.symbols('E1 E2', real=True)
     gE1 = 1/(E1_ - Vx + m_*c_**2); gE2 = 1/(E2_ - Vx + m_*c_**2)
     kSf = lambda gg, EE: gg*rx2**2 - (EE - Vx - m_*c_**2)/c_**2 - s_*hb*sp.diff(gg*rx2, x)
@@ -10529,7 +10607,7 @@ def part_W4():
     #   complex u and d (so r_1, r_2 arbitrary): identity holds to rounding; and d = c g Q u - g r_2.
     # Mutant: c <Q u, r_2> without g.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2352, "k(u_k) = <u_k, r_1> + c <Q_s u_k, g r_2>")
+    eq("chk:unlabeled_113", 2354, "k(u_k) = <u_k, r_1> + c <Q_s u_k, g r_2>")
     nd = 7
     Qm = rng.normal(size=(nd, nd)) + 1j*rng.normal(size=(nd, nd))
     Vd = rng.uniform(-0.5, 0.5, nd); mc2v, cv, Ev = 1.1, 1.3, 0.8
@@ -10567,7 +10645,7 @@ def part_W4():
     #   xi^2 + (1 - beta^2)(rho - rho_e)^2 = xi_max^2 stated in the proof.
     # Mutant: Upsilon' = +V'/(E_loc + mc^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2403, "Omega_z dt = -rho_b drho/((rho_b - rho) xi)")
+    eq("chk:unlabeled_114", 2405, "Omega_z dt = -rho_b drho/((rho_b - rho) xi)")
     Vp_c = bd*cc*qBc
     Ups_p = -Vp_c/(calE + mm*cc**2)
     Omz_c = cc**2*(rr*Ups_p - qBc)/calE
@@ -10588,7 +10666,7 @@ def part_W4():
     #   for 5 random triples; symbolic special case via the substitution rho = mid + half sin(u).
     # Mutant: the right side without the square root.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2407, "int drho/((rho_b - rho) sqrt((rho_2 - rho)(rho - rho_1))) = pi/sqrt((rho_b - rho_1)(rho_b - rho_2))")
+    eq("chk:unlabeled_115", 2409, "int drho/((rho_b - rho) sqrt((rho_2 - rho)(rho - rho_1))) = pi/sqrt((rho_b - rho_1)(rho_b - rho_2))")
     ok, okm = True, True
     for _ in range(5):
         a1v = rng.uniform(-3, 1); a2v = a1v + rng.uniform(0.3, 3); bbv = a2v + rng.uniform(0.05, 4)
@@ -10608,7 +10686,7 @@ def part_W4():
     #   from the quadratic evaluated at rho_b (where xi^2 = -rho_b^2).
     # Mutant: a single pass over [rho_1, rho_2] (factor 2 missing).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2411, "Theta_spin = -2 pi rho_b/(sqrt(1 - beta^2) sqrt((rho_b - rho_1)(rho_b - rho_2)))")
+    eq("chk:unlabeled_116", 2413, "Theta_spin = -2 pi rho_b/(sqrt(1 - beta^2) sqrt((rho_b - rho_1)(rho_b - rho_2)))")
     symcheck("xi^2 at rho_b is -rho_b^2", sp.simplify(quad_r.subs(rr, rho_b) + rho_b**2))
     roots_c = sp.solve(sp.expand(quad_r), rr)
     prod_c = (1 - bd**2)*(rho_b - roots_c[0])*(rho_b - roots_c[1])
@@ -10639,7 +10717,7 @@ def part_W4():
     #   -mc^2/gamma of beta c rho - sqrt(c^2 rho^2 + m^2c^4), and d(rho_d^2 - Lambda)/dE_d.
     # Mutant: Theta = -pi (one pass) is far from the orbit integral; area without sqrt(1 - beta^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2415, "Theta_spin = -2 pi")
+    eq("chk:unlabeled_117", 2417, "Theta_spin = -2 pi")
     symcheck("E_loc at the ellipse center = gamma^2 E_d", sp.simplify(calE.subs(rr, rho_e) - Ed/(1 - bd**2)))
     symcheck("L2272: E_loc at the center = mean of E_loc at rho_1 and rho_2",
              sp.simplify((calE.subs(rr, roots_c[0]) + calE.subs(rr, roots_c[1]))/2 - calE.subs(rr, rho_e)))
@@ -10720,7 +10798,7 @@ def part_W4():
     # Test: symbolic 2x2 matrix congruence for both s = +-1 using cosh(eta) = gamma_d, sinh(eta) = gamma_d beta_d.
     # Mutant: using M_eta^{-1} on the right instead of M_eta fails the drift-frame reduction.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2421, "M_eta (D_s^lab - E) M_eta = c p sigma_1 - s c rho_d sigma_2 + mc^2 sigma_3 - gamma_d E_d 1")
+    eq("chk:unlabeled_118", 2423, "M_eta (D_s^lab - E) M_eta = c p sigma_1 - s c rho_d sigma_2 + mc^2 sigma_3 - gamma_d E_d 1")
     _eta_s = sp.Symbol("eta_cr", real=True)
     _ch, _sh = sp.cosh(_eta_s), sp.sinh(_eta_s)
     _ch2, _sh2 = sp.cosh(_eta_s/2), sp.sinh(_eta_s/2)
@@ -10748,7 +10826,7 @@ def part_W4():
     #       matches Hellmann-Feynman (2 gamma_d beta_d / c) <rho_d>_n and f_n'(E_d) < 0 at crossing zeros.
     # Mutant: flipping the sign of beta_d fails the Hellmann-Feynman derivative match.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2427, "f_n'(E_d) = (2 gamma_d/c)(beta_d <rho_d>_n - gamma_d E_d/c)")
+    eq("chk:unlabeled_119", 2429, "f_n'(E_d) = (2 gamma_d/c)(beta_d <rho_d>_n - gamma_d E_d/c)")
     from scipy.linalg import eigh_tridiagonal
     _bd_hf = 0.4
     _gd_hf = 1.0 / np.sqrt(1.0 - _bd_hf**2)
@@ -10801,7 +10879,7 @@ def part_W4():
     #   also P_{+1} = Q_(0)^dag Q_(0) is p^2 + W^2 - hbar W' with W = rho_d.
     # Mutant: the constant without the b terms.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2435, "Q_(j) Q_(j)^dag = Q_(j+1)^dag Q_(j+1) + N_j^2 + b_j^2 - N_{j+1}^2 - b_{j+1}^2")
+    eq("chk:unlabeled_120", 2437, "Q_(j) Q_(j)^dag = Q_(j+1)^dag Q_(j+1) + N_j^2 + b_j^2 - N_{j+1}^2 - b_{j+1}^2")
     lhs_t = _W4_Q(Nj, bj, _W4_Q(Nj, bj, ft, dag=True))
     rhs_t = _W4_Q(Nj1, bj1, _W4_Q(Nj1, bj1, ft), dag=True) + (Nj**2 + bj**2 - Nj1**2 - bj1**2)*ft
     symcheck("shape invariance on an arbitrary f", sp.simplify(sp.expand((lhs_t - rhs_t).rewrite(sp.exp))))
@@ -10823,7 +10901,7 @@ def part_W4():
     #   hbar = 0.15): the lowest of P_{+1} are Lambda_0..Lambda_3, those of P_{-1} are Lambda_1..Lambda_4.
     # Mutant: Lambda_n without the a^2 b^2/N_n^2 term.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2439, "Lambda_n = a_d^2 + b_d^2 - N_n^2 - a_d^2 b_d^2/N_n^2")
+    eq("chk:unlabeled_121", 2441, "Lambda_n = a_d^2 + b_d^2 - N_n^2 - a_d^2 b_d^2/N_n^2")
     nsym = sp.Symbol('n', nonnegative=True)
     Nn_ = lambda k: at_ - k*hb/Lt
     Lam_n = lambda k: at_**2 + bt**2 - Nn_(k)**2 - at_**2*bt**2/Nn_(k)**2
@@ -10878,7 +10956,7 @@ def part_W4():
     #   against the closed form. Here |b| < a holds since the closed orbit needs rho_- < 0 < rho_+.
     # Mutant: + signs on the square roots.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2443, "oint xi dx = pi L [2a - sqrt((a - b)^2 - Lambda) - sqrt((a + b)^2 - Lambda)]")
+    eq("chk:unlabeled_122", 2445, "oint xi dx = pi L [2a - sqrt((a - b)^2 - Lambda) - sqrt((a + b)^2 - Lambda)]")
     rp_, rm_ = at_ - bt, -at_ - bt
     rho_t = at_*Tt - bt
     symcheck("dx = (L/2)[1/(rho_+ - rho) + 1/(rho - rho_-)] drho",
@@ -10906,7 +10984,7 @@ def part_W4():
     #   pi L [2a - R_- - R_+] = 2 pi hbar N is R_+ + R_- = 2 N_N.
     # Mutant: N = n + (1 + s)/2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2447, "sqrt((a + b)^2 - Lambda) + sqrt((a - b)^2 - Lambda) = 2 N_N")
+    eq("chk:unlabeled_123", 2449, "sqrt((a + b)^2 - Lambda) + sqrt((a - b)^2 - Lambda) = 2 N_N")
     Rp_, Rm_ = sp.symbols('R_p R_m', positive=True)
     for sv in (1, -1):
         NN = nn_ + R(1, 2)*(1 - sv)
@@ -10927,7 +11005,7 @@ def part_W4():
     #   c^2 Lambda = (gamma E_d)^2 - (mc^2)^2 is eq:crossed_tanh.
     # Mutant: for s = -1, Lambda_n in place of Lambda_N.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2451, "Lambda = Lambda_N")
+    eq("chk:unlabeled_124", 2453, "Lambda = Lambda_N")
     Ns_ = sp.Symbol('N_s', positive=True)
     Lam_N = at_**2 + bt**2 - Ns_**2 - at_**2*bt**2/Ns_**2
     Rp_v, Rm_v = Ns_ + at_*bt/Ns_, Ns_ - at_*bt/Ns_
@@ -10986,7 +11064,7 @@ def part_W4():
     #   alpha c^2 xi/(W^2 E_loc) on R = E_loc; and K_1 dt_0 = (1/2) s Omega_z dt.
     # Mutant: dt_0 = dt alpha/(g W^2 E_loc) (factor 2 dropped).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2474, "K_1 dt_0 = (1/2) s Omega_z dt")
+    eq("chk:unlabeled_125", 2476, "K_1 dt_0 = (1/2) s Omega_z dt")
     symcheck("g = exp(-Upsilon)", sp.simplify(gg - sp.exp(-Upsg)))
     symcheck("(g rho)' = g (qB - rho Upsilon')", sp.simplify(sp.diff(gg*rf, x) - gg*(qBg - rf*sp.diff(Upsg, x))))
     K0g = cg**2*gg*(xg_**2 + rf**2) - Ug
@@ -11010,7 +11088,7 @@ def part_W4():
     #   W'; |n| = 1 on the orbit.
     # Mutant: + cos(theta) on the right.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2481, "Omega_z + phidot_n = -cos(theta_n) alpha rho E_loc'/(xi^2 + rho^2)")
+    eq("chk:unlabeled_126", 2483, "Omega_z + phidot_n = -cos(theta_n) alpha rho E_loc'/(xi^2 + rho^2)")
     sum_p = (Omz_p + phid_p + cos_p*a0*r0*ep0/(xg_**2 + r0**2)).subs(orb_pt)
     symcheck("Omega_z + phidot = -cos(theta) alpha rho E'/(xi^2 + rho^2) on the orbit", sp.simplify(sum_p))
     symcheck("free of qB and W'", sp.simplify(sp.diff((Omz_p + phid_p).subs(orb_pt), qb0)**2 + sp.diff((Omz_p + phid_p).subs(orb_pt), wp0)**2))
@@ -11028,7 +11106,7 @@ def part_W4():
     #   the solid-angle interpretation is checked numerically in the L2367 block.
     # Mutant: the second integrand with mc^2/E_loc^2 replaced by 1/E_loc.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2485, "Theta_spin = -oint (1 - cos theta) dphi + oint (mc^2 alpha c^2/(W^2 E^2))(rho W'/W - qB) dt")
+    eq("chk:unlabeled_127", 2487, "Theta_spin = -oint (1 - cos theta) dphi + oint (mc^2 alpha c^2/(W^2 E^2))(rho W'/W - qB) dt")
     rw_p = mg*cg**2*a0*cg**2/(w0**2*e0**2)*(r0*wp0/w0 - qb0)
     symcheck("Omega_z = -(1 - cos) phidot + RW integrand on the orbit",
              sp.simplify((Omz_p + (1 - cos_p)*phid_p - rw_p).subs(orb_pt)))
@@ -11045,7 +11123,7 @@ def part_W4():
     # Test: dH_0/dxi at R = E_loc (symbolic, arbitrary functions).
     # Mutant: missing alpha_n.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2493, "xdot = alpha c^2 xi/(W^2 E_loc)")
+    eq("chk:unlabeled_128", 2495, "xdot = alpha c^2 xi/(W^2 E_loc)")
     symcheck("dH_0/dxi = alpha c^2 xi/(W^2 E_loc)", sp.simplify(xdot_p - a0*cg**2*xg_/(w0**2*e0)))
     mutant("without alpha", sp.simplify(xdot_p - cg**2*xg_/(w0**2*e0)))
 
@@ -11057,7 +11135,7 @@ def part_W4():
     # Test: d rho(x(t))/dt = rho'(x) xdot by the chain rule, with an arbitrary x(t).
     # Mutant: qB xidot.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2496, "rhodot = qB xdot")
+    eq("chk:unlabeled_129", 2498, "rhodot = qB xdot")
     tt = sp.Symbol('t'); xt = sp.Function('x_t')(tt); rfun = sp.Function('rho_f')
     symcheck("chain rule", sp.diff(rfun(xt), tt) - sp.diff(rfun(x), x).subs(x, xt)*sp.diff(xt, tt))
     mutant("qB xidot (with xidot != xdot)", sp.simplify(qb0*xdot_p - qb0*xidot_p).subs(orb_pt).subs(
@@ -11071,7 +11149,7 @@ def part_W4():
     # Test: -dH_0/dx at R = E_loc with V' eliminated, symbolic.
     # Mutant: + (xi^2 + rho^2) W'/W with the wrong sign.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2499, "xidot = alpha E' - (alpha c^2/(W^2 E))(rho qB - (xi^2 + rho^2) W'/W)")
+    eq("chk:unlabeled_130", 2501, "xidot = alpha E' - (alpha c^2/(W^2 E))(rho qB - (xi^2 + rho^2) W'/W)")
     xid_cl = a0*ep0 - a0*cg**2/(w0**2*e0)*(r0*qb0 - (xg_**2 + r0**2)*wp0/w0)
     symcheck("-dH_0/dx equals the display", sp.simplify(xidot_p - xid_cl))
     mutant("wrong sign of the W' term", sp.simplify(xidot_p - (a0*ep0 - a0*cg**2/(w0**2*e0)*(r0*qb0 + (xg_**2 + r0**2)*wp0/w0))))
@@ -11083,7 +11161,7 @@ def part_W4():
     # Test: d atan2(rho, xi)/dt identity, then substitute the displays (symbolic).
     # Mutant: + alpha rho E'/(xi^2 + rho^2).
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2503, "phidot_n = (alpha c^2/(W^2 E))(qB - rho W'/W) - alpha rho E'/(xi^2 + rho^2)")
+    eq("chk:unlabeled_131", 2505, "phidot_n = (alpha c^2/(W^2 E))(qB - rho W'/W) - alpha rho E'/(xi^2 + rho^2)")
     xi_t = sp.Function('xi_t')(tt); rho_t2 = sp.Function('rho_t')(tt)
     symcheck("d atan(rho/xi)/dt = (xi rhodot - rho xidot)/(xi^2 + rho^2)",
              sp.simplify(sp.diff(sp.atan(rho_t2/xi_t), tt) - (xi_t*sp.diff(rho_t2, tt) - rho_t2*sp.diff(xi_t, tt))/(xi_t**2 + rho_t2**2)))
@@ -11099,7 +11177,7 @@ def part_W4():
     # Test: symbolic from Upsilon = ln[W (E_loc + mc^2)] with arbitrary functions.
     # Mutant: E'/(E - mc^2) in Upsilon'.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2507, "Omega_z = (alpha c^2/(W^2 E))(rho W'/W - qB) + alpha c^2 rho E'/(W^2 E (E + mc^2))")
+    eq("chk:unlabeled_132", 2509, "Omega_z = (alpha c^2/(W^2 E))(rho W'/W - qB) + alpha c^2 rho E'/(W^2 E (E + mc^2))")
     Omz_cl = a0*cg**2/(w0**2*e0)*(r0*wp0/w0 - qb0) + a0*cg**2*r0*ep0/(w0**2*e0*(e0 + mg*cg**2))
     symcheck("Upsilon' = W'/W + E'/(E + mc^2)",
              sp.simplify(_W4_pt(sp.diff(Upsg, x)) - (wp0/w0 + ep0/(e0 + mg*cg**2))))
@@ -11113,7 +11191,7 @@ def part_W4():
     # Test: symbolic on the orbit.
     # Mutant: (1 + cos theta) on the right.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2511, "c^2/(W^2 E (E + mc^2)) = (1 - cos theta_n)/(xi^2 + rho^2)")
+    eq("chk:unlabeled_133", 2513, "c^2/(W^2 E (E + mc^2)) = (1 - cos theta_n)/(xi^2 + rho^2)")
     symcheck("identity on the orbit", sp.simplify((cg**2/(w0**2*e0*(e0 + mg*cg**2)) - (1 - cos_p)/(xg_**2 + r0**2)).subs(orb_pt)))
     mutant("1 + cos", sp.simplify((cg**2/(w0**2*e0*(e0 + mg*cg**2)) - (1 + cos_p)/(xg_**2 + r0**2)).subs(orb_pt)))
 
@@ -11129,7 +11207,7 @@ def part_W4():
     #   spherical-triangle sum); and with alpha_n, V constant (W and B varying): Theta_spin = -2 pi.
     # Mutant: Theta = -2 pi w without the correction term.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2518, "Theta_spin = -2 pi w_n - oint cos(theta) alpha rho E'/(xi^2 + rho^2) dt")
+    eq("chk:unlabeled_134", 2520, "Theta_spin = -2 pi w_n - oint cos(theta) alpha rho E'/(xi^2 + rho^2) dt")
     def _W4_grav_orbit(alx, Wx, Vx_, rx_, mv, cv, Ev):
         fs = [sp.lambdify(x, e_, 'numpy') for e_ in (alx, Wx, Vx_, rx_, sp.diff(alx, x), sp.diff(Wx, x),
                                                       sp.diff(Vx_, x), sp.diff(rx_, x),
@@ -11191,7 +11269,7 @@ def part_W4():
     #   V +- |P|; E - h_- >= E - V + alpha_n mc^2; grad K_0 = (g W^2/alpha^2)(E - h_-) grad h_+ on h_+ = E.
     # Mutant: prefactor g W/alpha_n^2.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2529, "K_0 = (g W^2/alpha_n^2)(h_+ - E)(E - h_-)")
+    eq("chk:unlabeled_135", 2531, "K_0 = (g W^2/alpha_n^2)(h_+ - E)(E - h_-)")
     nug = al_/Wf
     absPg = sp.sqrt(cg**2*nug**2*(xg_**2 + rf**2) + al_**2*mg**2*cg**4)
     hpg, hmg = Vf + absPg, Vf - absPg
@@ -11217,7 +11295,7 @@ def part_W4():
     #   beta_mon with b_mon = w_g/c^2 and a_mon = w_g g g'.
     # Mutant: w_g = alpha_n/W.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2533, "k_S(E') - k_S(E) = -(E' - E)[w_g/c^2 + w_g g g' rho^2 - s hbar (w_g g g' rho)']")
+    eq("chk:unlabeled_136", 2535, "k_S(E') - k_S(E) = -(E' - E)[w_g/c^2 + w_g g g' rho^2 - s hbar (w_g g g' rho)']")
     E1g, E2g = sp.symbols('E1g E2g', real=True)
     gE1g, gE2g = gg.subs(Eg_, E1g), gg.subs(Eg_, E2g)
     wgg = Wf/al_
@@ -11240,7 +11318,7 @@ def part_W4():
     #   c = 13/10 on the orbit at x = 1/10, 3/10, -1/5 for s = +-1, and compare with the display.
     # Mutant: the display without the term in E'.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2540, "(1/i)<{h_+, e_+}, e_+> = -(s c^2 alpha/(2 W^2 E))(qB (E - mc^2)/E - rho E'/(E + mc^2) - rho W'(E - mc^2)/(W E))")
+    eq("chk:unlabeled_137", 2542, "(1/i)<{h_+, e_+}, e_+> = -(s c^2 alpha/(2 W^2 E))(qB (E - mc^2)/E - rho E'/(E + mc^2) - rho W'(E - mc^2)/(W E))")
     for sv in (1, -1):
         vvec = sp.Matrix([absPg + al_*mg*cg**2, cg*nug*(xg_ - sp.I*sv*rf)])
         symcheck(f"s = {sv}: H_s v = h_+ v", sp.simplify(sp.expand(Hsg(sv)*vvec - hpg*vvec)))
@@ -11306,7 +11384,7 @@ def part_W4():
     #   (iv) the inline bound of L2441, c_h^2 mu_o <= |P|^2 <= (c^h)^2 mu_o, on 2000 random samples.
     # Mutant: the display with alpha^3 replaced by alpha^2 in the triple product.
     # ------------------------------------------------------------------------
-    eq("unlabeled", 2544, "(1/(2i))<{H_s - h_+, e_+}, e_+> = (s c^2 alpha/(2 W^2 E))(mc^2/E)(rho W'/W - qB)")
+    eq("chk:unlabeled_138", 2546, "(1/(2i))<{H_s - h_+, e_+}, e_+> = (s c^2 alpha/(2 W^2 E))(mc^2/E)(rho W'/W - qB)")
     for sv in (1, -1):
         Pv = sp.Matrix([cg*nug*xg_, -sv*cg*nug*rf, al_*mg*cg**2])
         trip = Pv.dot(sp.diff(Pv, xg_).cross(sp.diff(Pv, x)))

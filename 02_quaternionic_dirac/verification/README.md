@@ -8,7 +8,7 @@ Commands below are written to be run from this directory (`02_quaternionic_dirac
 
 ## 1. Symbolic/Numerical Suite (`1,682 / 1,682` Checks) & Spectral Testbench
 
-Runs [`sgm_wavefn_check.py`](sgm_wavefn_check.py) (11,334 lines across 402 blocks covering [`../sgm_wavefn_full.tex`](../sgm_wavefn_full.tex) in manuscript order with mandatory negative-control mutants) and [`worked_example.py`](worked_example.py) (numerical Fourier-grid diagonalization testbench for Theorems 1, 2, and 4):
+Runs [`sgm_wavefn_check.py`](sgm_wavefn_check.py) (11,412 lines across 402 blocks covering [`../sgm_wavefn_full.tex`](../sgm_wavefn_full.tex) in manuscript order with mandatory negative-control mutants) and [`worked_example.py`](worked_example.py) (numerical Fourier-grid diagonalization testbench for Theorems 1, 2, and 4):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 sgm_wavefn_check.py
@@ -22,7 +22,7 @@ uv run --python 3.12 --with numpy --with scipy python3 worked_example.py
 Checks all `\label`/`\ref` chains and acyclic ordering across all three Paper II editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
-python3 ../../common/verification/dag_check.py ../sgm_wavefn_full.tex
+python3 ../../common/verification/dag_check.py ../sgm_wavefn_full.tex sgm_wavefn_check.py
 python3 ../../common/verification/dag_check.py ../sgm_wavefn_medium.tex
 python3 ../../common/verification/dag_check.py ../sgm_wavefn_short.tex
 ```

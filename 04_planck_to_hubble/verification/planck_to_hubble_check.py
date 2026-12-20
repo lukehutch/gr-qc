@@ -1986,6 +1986,14 @@ for cname, k3_val, h_exp in conv_rows:
     h_vals_conv.append(h_imp)
     check(f"Tab3 {cname} H_0", h_imp, h_exp, tol=2e-3)
 check("Tab3 total span 248x", max(h_vals_conv) / min(h_vals_conv), 248.0, tol=5e-3)
+# Species, cutoff-scale, and QED RG-running sensitivity checks (Prop. conditional_em_bridge(iii)(a))
+check("Compton scale replacement r_e -> lambda_C,e lowers H0* by alpha^-3 (2.573e6x)", (1.0 / ALPHA_FS)**3, 2.5734e6, tol=5e-4)
+check("Muon mass replacement m_e -> m_mu raises H0* by (m_mu/m_e)^3 (8.840e6x)", (206.7682827)**3, 8.8400e6, tol=5e-4)
+H0_star_MZ = H0_star_km * (127.930 * ALPHA_FS)**3
+check("QED running alpha(M_Z)^-1 = 127.930 shifts H0* to 55.94 km/s/Mpc", H0_star_MZ, 55.9357, tol=5e-4)
+check("QED running alpha(M_Z)^-1 shift percentage (-18.64%)", (H0_star_MZ / H0_star_km - 1.0) * 100.0, -18.64, tol=5e-3)
+H_rec_lcdm = 67.36 * math.sqrt(0.3153 * (1.0 + 1089.9)**3 + 9.15e-5 * (1.0 + 1089.9)**4 + 0.6847)
+check("Recombination z=1090 H1 saturation ratio H0*/H(z=1090) ~ 4.4e-5", H0_star_km / H_rec_lcdm, 4.40e-5, tol=2e-2)
 SIG_TRGB_COMB = math.hypot(1.22, 1.33, 0.70)
 check("Combined HST+JWST TRGB quadrature uncertainty", SIG_TRGB_COMB, 1.94, tol=0.005 / 1.94)
 check("Combined HST+JWST TRGB residual (-0.85 sigma)", (H0_star_km - 70.39) / SIG_TRGB_COMB, -0.85, tol=0.005 / 0.85)
@@ -2192,10 +2200,13 @@ check("2/pi vs Beck 1/sqrt(3) prefactors", 2.0 / math.pi, 0.6366, tol=2e-4)
 check("Beck prefactor 1/sqrt(3)", 1.0 / math.sqrt(3.0), 0.5774, tol=2e-4)
 check("delta R_H* [m]", RH_star_SI * dH0_rel, 3.03e21, tol=5e-3)
 for obs_name, h_obs, dh_obs, ainv_exp, dainv_exp, sig_exp in [
+    ("Blinded TRGB", 68.65, SIG_DHAWAN, 136.97, 1.31, -0.05),
     ("Combined HST+JWST TRGB", 70.39, SIG_TRGB_COMB, 138.12, 1.27, 0.85),
     ("JWST TRGB", 68.81, 2.22, 137.08, 1.47, 0.03),
     ("DESI DR2+CMB", 68.17, 0.28, 136.65, 0.19, -2.07),
     ("Planck 2018", 67.36, 0.54, 136.11, 0.36, -2.56),
+    ("CMB-SPA corrected", 67.19, 0.38, 135.99, 0.26, -4.08),
+    ("SH0ES 2022", 73.04, 1.04, 139.83, 0.66, 4.21),
 ]:
     h_obs_si = h_obs * 1000.0 / MPC_M
     a_inv_obs = (math.pi * HBAR_SI**2 * h_obs_si / (2.0 * G_SI * M_E**3 * C_SI))**(1.0 / 3.0)

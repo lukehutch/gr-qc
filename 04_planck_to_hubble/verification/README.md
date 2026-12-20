@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`04_planck_to_hubble/v
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`645 / 645` Checks)
+## 1. Symbolic & Numerical Verification Suite (`659 / 659` Checks)
 
-Runs [`planck_to_hubble_check.py`](planck_to_hubble_check.py) (3,221 lines across all 69 numbered displays of [`../planck_to_hubble_full.tex`](../planck_to_hubble_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
+Runs [`planck_to_hubble_check.py`](planck_to_hubble_check.py) (3,232 lines across all 69 numbered displays of [`../planck_to_hubble_full.tex`](../planck_to_hubble_full.tex) in manuscript order, including 220-digit `mpmath` stretched-horizon roots, empirical dataset reanalyses, and mandatory negative-control mutants):
 
 ```bash
 uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 planck_to_hubble_check.py

@@ -769,4 +769,106 @@ theorem quat_order_gap_and_fiber_lyapunov (q1 q2 : Quat) {mu_prev mu_cur : ℝ}
   · intro hlt
     exact Real.log_neg (div_pos hcur hprev) ((div_lt_one hprev).mpr hlt)
 
+/-! ### Part 6: MIMO-LTI `ℂ ⊗_ℝ ℍ ≅ M₂(ℂ)` Isomorphism, Intrinsic `ℍ₀` Fourier Commutation, & `𝕆` Obstruction -/
+
+/-- Intrinsic right-phase Fourier exponential `e^{θ J}(ψ) = cos(θ) ψ + sin(θ) J(ψ)`
+on `ℍ₀` with `J(ψ) = -ψ e₃` (`rem:lti_mimo_quat`, `cor:fourier_convolution_obstruction`). -/
+noncomputable def quatExpJ (θ : ℝ) (ψ : Quat) : Quat :=
+  Real.cos θ • ψ + Real.sin θ • quatJ ψ
+
+/-- Multiplication on complexified quaternions `ℂ ⊗_ℝ ℍ ≃ ℍ × ℍ` (`(a, b) = a + i b`). -/
+def quatCMul (p q : Quat × Quat) : Quat × Quat :=
+  (p.1 * q.1 - p.2 * q.2, p.1 * q.2 + p.2 * q.1)
+
+/-- Explicit `ℂ`-algebra isomorphism `Φ : ℂ ⊗_ℝ ℍ → M₂(ℂ)` mapping
+`q_R + i q_I ↦ (q_0) I₂ - i q_1 σ₁ - i q_2 σ₂ - i q_3 σ₃` on `Fin 2 × Fin 2`. -/
+def quatCToMat2C (p : Quat × Quat) : Matrix (Fin 2) (Fin 2) ℂ :=
+  let z0 : ℂ := ⟨p.1.re, p.2.re⟩
+  let z1 : ℂ := ⟨p.1.imI, p.2.imI⟩
+  let z2 : ℂ := ⟨p.1.imJ, p.2.imJ⟩
+  let z3 : ℂ := ⟨p.1.imK, p.2.imK⟩
+  !![z0 - Complex.I * z3, -z2 - Complex.I * z1;
+     z2 - Complex.I * z1,  z0 + Complex.I * z3]
+
+/-- Explicit inverse `Φ⁻¹ : M₂(ℂ) → ℂ ⊗_ℝ ℍ`. -/
+noncomputable def mat2CToQuatC (M : Matrix (Fin 2) (Fin 2) ℂ) : Quat × Quat :=
+  let z0 : ℂ := (M 0 0 + M 1 1) / 2
+  let z3 : ℂ := Complex.I * (M 0 0 - M 1 1) / 2
+  let z2 : ℂ := (M 1 0 - M 0 1) / 2
+  let z1 : ℂ := Complex.I * (M 0 1 + M 1 0) / 2
+  (⟨z0.re, z1.re, z2.re, z3.re⟩, ⟨z0.im, z1.im, z2.im, z3.im⟩)
+
+/-- Multiplication on complexified octonions `ℂ ⊗_ℝ 𝕆 ≃ 𝕆 × 𝕆` (`(a, b) = a + i b`). -/
+def octCMul (p q : Oct × Oct) : Oct × Oct :=
+  (p.1 * q.1 - p.2 * q.2, p.1 * q.2 + p.2 * q.1)
+
+/-- **MIMO-LTI `ℂ ⊗_ℝ ℍ ≅ M₂(ℂ)` Isomorphism, Intrinsic `ℍ₀` Fourier-Convolution Commutation,
+and Octonionic Intrinsic-Fourier & Complexification Obstructions**
+(`rem:lti_mimo_quat`, `cor:fourier_convolution_obstruction`):
+1. `quatCToMat2C` is a two-sided multiplicative, unital bijection `ℂ ⊗_ℝ ℍ ≃ M₂(ℂ)`
+   (grounding `M_{2^n}(ℂ) ≅ M₂(ℂ)^{⊗_ℂ n} ≅ ℂ ⊗_ℝ ℍ^{⊗_ℝ n}`).
+2. On `ℍ₀`, `quatExpJ` satisfies the exact additive phase-group law
+   `quatExpJ (θ₁ + θ₂) = quatExpJ θ₁ ∘ quatExpJ θ₂` and commutes with every left
+   multiplication `L_a`: `quatExpJ θ (a * ψ) = a * quatExpJ θ ψ` (yielding the exact
+   non-commutative MIMO-LTI Fourier convolution theorem `F_J[L_H * ψ] = L_H_hat F_J[ψ]`).
+3. On `𝕆`, no real linear complex structure `J` (`J² = -Id₈`) makes the intrinsic
+   Fourier exponential `x ↦ cos(θ) x + sin(θ) J(x)` commute with all left octonionic
+   multiplications `L_u`, while externally complexifying to `ℂ ⊗_ℝ 𝕆` leaves the Hurwitz
+   division algebras via the explicit zero divisor `(1 + i ⊗ e₁)(1 - i ⊗ e₁) = 0`. -/
+theorem quat_lti_fourier_vs_oct_obstruction :
+    (quatCToMat2C (1, 0) = (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
+    (∀ p q : Quat × Quat, quatCToMat2C (quatCMul p q) = quatCToMat2C p * quatCToMat2C q) ∧
+    (∀ p : Quat × Quat, mat2CToQuatC (quatCToMat2C p) = p) ∧
+    (∀ M : Matrix (Fin 2) (Fin 2) ℂ, quatCToMat2C (mat2CToQuatC M) = M) ∧
+    (∀ θ₁ θ₂ : ℝ, ∀ ψ : Quat, quatExpJ (θ₁ + θ₂) ψ = quatExpJ θ₁ (quatExpJ θ₂ ψ)) ∧
+    (∀ θ : ℝ, ∀ a ψ : Quat, quatExpJ θ (a * ψ) = a * quatExpJ θ ψ) ∧
+    (¬ ∃ J : Oct →ₗ[ℝ] Oct,
+      J.comp J = -LinearMap.id ∧
+      ∀ θ : ℝ, ∀ u x : Oct,
+        Real.cos θ • (u * x) + Real.sin θ • J (u * x) =
+          u * (Real.cos θ • x + Real.sin θ • J x)) ∧
+    (octCMul ((1 : Oct), Oct.oe1) ((1 : Oct), -Oct.oe1) = (0, 0) ∧
+      ((1 : Oct), Oct.oe1) ≠ (0, 0) ∧ ((1 : Oct), -Oct.oe1) ≠ (0, 0)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      apply Complex.ext <;> simp [quatCToMat2C]
+  · intro p q
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      apply Complex.ext <;>
+      simp [quatCToMat2C, quatCMul, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  · intro p
+    rcases p with ⟨p1, p2⟩
+    apply Prod.ext <;> apply QuaternionAlgebra.ext <;> simp [mat2CToQuatC, quatCToMat2C]
+    ring
+  · intro M
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      apply Complex.ext <;> simp [quatCToMat2C, mat2CToQuatC] <;> ring
+  · intro θ₁ θ₂ ψ
+    apply QuaternionAlgebra.ext <;>
+      simp [quatExpJ, quatJ, e3, Real.cos_add, Real.sin_add] <;> ring
+  · intro θ a ψ
+    apply QuaternionAlgebra.ext <;>
+      simp [quatExpJ, quatJ, e3] <;> ring
+  · rintro ⟨J, hsq, hcomm⟩
+    apply Oct.no_commuting_complex_structure
+    refine ⟨J, hsq, ?_⟩
+    intro u
+    apply LinearMap.ext
+    intro x
+    have hpi := hcomm (Real.pi / 2) u x
+    simp [Real.cos_pi_div_two, Real.sin_pi_div_two] at hpi
+    exact hpi
+  · refine ⟨?_, ?_, ?_⟩
+    · apply Prod.ext <;>
+        (ext <;> simp [octCMul, Oct.oe1])
+    · intro h
+      have h0 := congr_arg (fun p : Oct × Oct => p.1.c0) h
+      simp at h0
+    · intro h
+      have h0 := congr_arg (fun p : Oct × Oct => p.1.c0) h
+      simp at h0
+
 end OctonionicReality

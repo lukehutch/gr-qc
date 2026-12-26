@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`715 / 715` Checks)
+## 1. Symbolic & Numerical Verification Suite (`740 / 740` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 5,998 lines across 101 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 19 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, Cayley–Dickson $`\mathbb{Z}_2`$ decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 6,158 lines across 104 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 22 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, MIMO-LTI $`\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}\cong M_2(\mathbb{C})`$ & intrinsic $`\mathbb{H}_0`$ Fourier convolution vs. $`\mathbb{O}`$ obstruction checks, Plancherel/$`\mathrm{DFT}_N`$ Born uniqueness checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, Cayley–Dickson $`\mathbb{Z}_2`$ decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py
@@ -18,7 +18,7 @@ python3 -IBS octonionic_reality_check.py
 
 ## 2. Backward-DAG & Equation-Order Audit
 
-Checks 101-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Checks 104-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../octonionic_reality_full.tex octonionic_reality_check.py
@@ -52,6 +52,8 @@ import OctonionicReality
 #print axioms OctonionicReality.aut_cross3_and_bryant_7form_force_so
 #print axioms OctonionicReality.cayley_triple_locks_canonical_7frame_and_counts
 #print axioms OctonionicReality.twoform_3d_lie_vs_7d_g2_derivation
+#print axioms OctonionicReality.quat_lti_fourier_vs_oct_obstruction
+#print axioms OctonionicReality.plancherel_dft_uniqueness_and_cubic_counterexample
 #print axioms OctonionicReality.oct_bell_gram_associator_tsirelson_and_hall
 #print axioms OctonionicReality.glennie_associative_universal_null
 #print axioms OctonionicReality.glennie_vandermonde_and_binary_null
@@ -70,9 +72,9 @@ rm -f "$tmp"
 
 ---
 
-## 4. Citation Verification Record (`129 / 129` Keys)
+## 4. Citation Verification Record (`131 / 131` Keys)
 
-[`bib.md`](bib.md) documents all `129` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`88` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+[`bib.md`](bib.md) documents all `131` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`90` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
 
 ---
 

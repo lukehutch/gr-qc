@@ -1452,4 +1452,186 @@ theorem malament_hogarth_blueshift_horizon_collapse
     linarith
   exact ⟨hu, by linarith⟩
 
+/-! ### Part 7: Plancherel / Fourier-Dual Uniqueness of Born's `p = 2` Law and Calibration (D3) -/
+
+/-- Auxiliary lemma: if `F : ℝ → ℝ` is additive on `[0, 1]`, then `F (n * x) = n * F x`
+for every `n : ℕ` with `n * x ≤ 1`. -/
+private lemma add_unit_nsmul {F : ℝ → ℝ}
+    (h0 : F 0 = 0)
+    (hadd : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → x + y ≤ 1 → F (x + y) = F x + F y) :
+    ∀ (n : ℕ) {x : ℝ}, 0 ≤ x → (n : ℝ) * x ≤ 1 → F ((n : ℝ) * x) = (n : ℝ) * F x := by
+  intro n
+  induction n with
+  | zero =>
+    intro x _ _
+    simp [h0]
+  | succ k ih =>
+    intro x hx hle
+    have hkx_nonneg : 0 ≤ (k : ℝ) * x := mul_nonneg (Nat.cast_nonneg k) hx
+    have hsum : ((k + 1 : ℕ) : ℝ) * x = (k : ℝ) * x + x := by push_cast; ring
+    have hkle : (k : ℝ) * x ≤ 1 := by linarith
+    rw [hsum, hadd ((k : ℝ) * x) x hkx_nonneg hx (by linarith), ih hx hkle]
+    push_cast
+    ring
+
+/-- **Plancherel / Fourier-Dual Uniqueness of Born's `p = 2` Rule, Derivation of Calibration (D3)
+from `DFT₃` Simplex Conservation, and Cubic Counterexample Exclusion**
+(`prop:elliptic_bell_derivation`, `rem:plancherel_born_d3`):
+1. *Continuous Fourier `L^p` dilation uniqueness:* For every dimension `d ≥ 1`, scaling factor
+   `λ > 0` (`λ ≠ 1`), and exponent `p > 0`, `λ^{d(2/p - 1)} = 1 ↔ p = 2`.
+2. *Discrete `DFT_N` impulse uniqueness:* For every `N ≥ 2` and `p > 0`,
+   `N^{1 - p/2} = 1 ↔ p = 2`.
+3. *`DFT₃` simplex probability conservation derives Calibration (D3) and pins `F(s) = s`:*
+   For ANY nonnegative `F : ℝ → ℝ` on `[0, 1]` with `F(0) = 0` obeying
+   `F(x) + F(y) + F(1 - x - y) = 1` on the 2-simplex `Δ₂` (no continuity or measurability
+   assumed), `F` is additive on `[0, 1]` (`F(x + y) = F(x) + F(y)`) and `F(s) = s` for all
+   `s ∈ [0, 1]`.
+4. *Cubic counterexample `g(s) = 3s² - 2s³`:* survives `DFT₂` (`2 g(1/2) = 1`) yet fails
+   immediately at `DFT₃` (`3 g(1/3) = 7/9 ≠ 1`) and `DFT₄` (`4 g(1/4) = 5/8 ≠ 1`). -/
+theorem plancherel_dft_uniqueness_and_cubic_counterexample :
+    (∀ d : ℕ, 0 < d → ∀ lam p : ℝ, 0 < lam → lam ≠ 1 → 0 < p →
+      (lam ^ ((d : ℝ) * (2 / p - 1)) = 1 ↔ p = 2)) ∧
+    (∀ N : ℕ, 2 ≤ N → ∀ p : ℝ, 0 < p →
+      ((N : ℝ) ^ (1 - p / 2) = 1 ↔ p = 2)) ∧
+    (∀ F : ℝ → ℝ,
+      F 0 = 0 →
+      (∀ s : ℝ, 0 ≤ s → s ≤ 1 → 0 ≤ F s) →
+      (∀ x y : ℝ, 0 ≤ x → 0 ≤ y → x + y ≤ 1 → F x + F y + F (1 - x - y) = 1) →
+      (∀ x y : ℝ, 0 ≤ x → 0 ≤ y → x + y ≤ 1 → F (x + y) = F x + F y) ∧
+      (∀ s : ℝ, 0 ≤ s → s ≤ 1 → F s = s)) ∧
+    (let g : ℚ → ℚ := fun s => 3 * s ^ 2 - 2 * s ^ 3
+     2 * g (1 / 2) = 1 ∧ 3 * g (1 / 3) = 7 / 9 ∧ 4 * g (1 / 4) = 5 / 8) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro d hd lam p hlam hne hp
+    constructor
+    · intro hpow
+      have hlog : ((d : ℝ) * (2 / p - 1)) * Real.log lam = 0 := by
+        have h1 := congr_arg Real.log hpow
+        rw [Real.log_rpow hlam, Real.log_one] at h1
+        exact h1
+      have hlog_ne : Real.log lam ≠ 0 := by
+        intro hzero
+        exact hne ((Real.log_eq_zero.mp hzero).resolve_left hlam.ne' |>.resolve_right (by linarith))
+      have hd_ne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
+      have hsub : 2 / p - 1 = 0 := by
+        rcases mul_eq_zero.mp hlog with hleft | hright
+        · exact (mul_eq_zero.mp hleft).resolve_left hd_ne
+        · exact absurd hright hlog_ne
+      have hdiv : 2 / p = 1 := by linarith
+      exact ((div_eq_one_iff_eq hp.ne').mp hdiv).symm
+    · intro hp2
+      subst hp2
+      norm_num
+  · intro N hN p hp
+    have hN_pos : (0 : ℝ) < (N : ℝ) := by
+      exact_mod_cast (lt_of_lt_of_le (by norm_num : 0 < 2) hN)
+    have hN_ne1 : (N : ℝ) ≠ 1 := by
+      have : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+      linarith
+    constructor
+    · intro hpow
+      have hlog : (1 - p / 2) * Real.log (N : ℝ) = 0 := by
+        have h1 := congr_arg Real.log hpow
+        rw [Real.log_rpow hN_pos, Real.log_one] at h1
+        exact h1
+      have hlog_ne : Real.log (N : ℝ) ≠ 0 := by
+        intro hzero
+        exact hN_ne1 ((Real.log_eq_zero.mp hzero).resolve_left hN_pos.ne' |>.resolve_right (by linarith))
+      have hsub : 1 - p / 2 = 0 := (mul_eq_zero.mp hlog).resolve_right hlog_ne
+      linarith
+    · intro hp2
+      subst hp2
+      norm_num
+  · intro F h0 hnonneg hsimplex
+    have h1 : F 1 = 1 := by
+      have hs := hsimplex 1 0 (by norm_num) (by norm_num) (by norm_num)
+      have h10 : (1 : ℝ) - 1 - 0 = 0 := by norm_num
+      rw [h10, h0] at hs
+      linarith
+    have hcomp : ∀ x : ℝ, 0 ≤ x → x ≤ 1 → F (1 - x) = 1 - F x := by
+      intro x hx hx1
+      have hs := hsimplex x 0 hx (by norm_num) (by linarith)
+      have hx0 : 1 - x - 0 = 1 - x := by ring
+      rw [hx0, h0] at hs
+      linarith
+    have hadd : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → x + y ≤ 1 → F (x + y) = F x + F y := by
+      intro x y hx hy hxy
+      have hs := hsimplex x y hx hy hxy
+      have hc := hcomp (x + y) (by linarith) hxy
+      have hsub : 1 - x - y = 1 - (x + y) := by ring
+      rw [hsub] at hs
+      linarith
+    have hmono : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ 1 → F a ≤ F b := by
+      intro a b ha hab hb
+      have hdiff := hadd a (b - a) ha (by linarith) (by linarith)
+      have hab_eq : a + (b - a) = b := by ring
+      rw [hab_eq] at hdiff
+      have hnn := hnonneg (b - a) (by linarith) (by linarith)
+      linarith
+    have hrat : ∀ m n : ℕ, 0 < n → m ≤ n → F ((m : ℝ) / (n : ℝ)) = (m : ℝ) / (n : ℝ) := by
+      intro m n hn hmn
+      have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+      have hinv_nn : (0 : ℝ) ≤ 1 / (n : ℝ) := by positivity
+      have hn_inv : (n : ℝ) * (1 / (n : ℝ)) = 1 := mul_one_div_cancel hn_pos.ne'
+      have hF_inv : F (1 / (n : ℝ)) = 1 / (n : ℝ) := by
+        have hns := add_unit_nsmul h0 hadd n hinv_nn (by linarith)
+        rw [hn_inv, h1] at hns
+        have hmul : (n : ℝ) * F (1 / (n : ℝ)) = 1 := hns.symm
+        field_simp [hn_pos.ne']
+        linarith
+      have hmn_le : (m : ℝ) * (1 / (n : ℝ)) ≤ 1 := by
+        rw [mul_one_div, div_le_one hn_pos]
+        exact_mod_cast hmn
+      have hms := add_unit_nsmul h0 hadd m hinv_nn hmn_le
+      rw [mul_one_div] at hms
+      rw [hms, hF_inv, mul_one_div]
+    refine ⟨hadd, ?_⟩
+    intro s hs0 hs1
+    by_cases hs_eq : s = 1
+    · rw [hs_eq, h1]
+    · have hs_lt : s < 1 := lt_of_le_of_ne hs1 hs_eq
+      by_contra hne
+      have hgap : 0 < |F s - s| := abs_pos.mpr (sub_ne_zero.mpr hne)
+      obtain ⟨n, hn⟩ := exists_nat_gt (1 / |F s - s|)
+      have hn_pos_nat : 0 < n := by
+        by_contra h0n
+        have hn0 : n = 0 := Nat.eq_zero_of_not_pos h0n
+        subst hn0
+        have : (0 : ℝ) < 1 / |F s - s| := by positivity
+        linarith
+      have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn_pos_nat
+      have hinv_lt : 1 / (n : ℝ) < |F s - s| := by
+        rw [div_lt_iff₀ hn_pos]
+        have h1lt := (div_lt_iff₀ hgap).mp hn
+        linarith
+      set m : ℕ := Nat.floor ((n : ℝ) * s)
+      have hm_le_ns : (m : ℝ) ≤ (n : ℝ) * s := Nat.floor_le (by positivity)
+      have hns_lt_m1 : (n : ℝ) * s < ((m + 1 : ℕ) : ℝ) := by
+        simpa [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one ((n : ℝ) * s)
+      have hm_lt_n : m < n := by
+        have hns_lt_n : (n : ℝ) * s < (n : ℝ) := by nlinarith
+        exact_mod_cast lt_of_le_of_lt hm_le_ns hns_lt_n
+      have hm1_le_n : m + 1 ≤ n := Nat.succ_le_of_lt hm_lt_n
+      have hlo_le_s : (m : ℝ) / (n : ℝ) ≤ s := (div_le_iff₀ hn_pos).mpr (by linarith)
+      have hs_le_hi : s ≤ ((m + 1 : ℕ) : ℝ) / (n : ℝ) :=
+        (le_div_iff₀ hn_pos).mpr (by linarith)
+      have hhi_le_1 : ((m + 1 : ℕ) : ℝ) / (n : ℝ) ≤ 1 := by
+        rw [div_le_one hn_pos]
+        exact_mod_cast hm1_le_n
+      have hFlo : (m : ℝ) / (n : ℝ) ≤ F s := by
+        rw [← hrat m n hn_pos_nat (le_of_lt hm_lt_n)]
+        exact hmono ((m : ℝ) / (n : ℝ)) s (by positivity) hlo_le_s hs1
+      have hFhi : F s ≤ ((m + 1 : ℕ) : ℝ) / (n : ℝ) := by
+        rw [← hrat (m + 1) n hn_pos_nat hm1_le_n]
+        exact hmono s (((m + 1 : ℕ) : ℝ) / (n : ℝ)) hs0 hs_le_hi hhi_le_1
+      have hdiff_hi : ((m + 1 : ℕ) : ℝ) / (n : ℝ) - (m : ℝ) / (n : ℝ) = 1 / (n : ℝ) := by
+        push_cast
+        ring
+      have habs_le : |F s - s| ≤ 1 / (n : ℝ) := by
+        rw [abs_le]
+        constructor <;> linarith
+      linarith
+  · dsimp only
+    norm_num
+
 end OctonionicReality

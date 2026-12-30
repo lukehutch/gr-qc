@@ -1141,4 +1141,192 @@ theorem ehrenfest_first_passage_exists_and_bracket
   exact ⟨hT_pos, t_hit, ht_mem, ht_pos, hhit_eq, ht_min, ht_sub,
     hres.1, hres.2.1, hres.2.2.1, hres.2.2.2⟩
 
+/-! ### Part 6: Squeezed Ehrenfest Ceiling, Planck-Aperture Mass-Ratio Caps, & Spectral Phase Reduction -/
+
+/-- **Absolute Squeezed Ehrenfest Predictability Ceiling, Planck-Aperture Mass-Ratio Ceiling
+(`1 AU ≤ 304` bits, `R_H ≤ 403` bits), and Spectral Phase-Reduction Identity**
+(`prop:three_body_no_fast_forwarding`, `eq:squeezed_ehrenfest_cap`, `eq:mass_ratio_aperture_cap`):
+1. *Squeezed Ehrenfest factor-of-2 ceiling:* For any symplectically paired hyperbolic coordinates
+   obeying `du0 * ds0 ≥ omega_us * hbar / 2` confined to the macroscopic orbital cell `ds0 ≤ P_orb`,
+   Heisenberg uncertainty enforces `du0 ≥ omega_us * hbar / (2 * P_orb)` and caps the first-passage
+   horizon under `C_minus * du0 * exp(lamL * t_Ehr) ≤ L_orb` at
+   `t_Ehr ≤ (1/lamL) ln(2 S_orb / (C_minus omega_us hbar)) = 2 t_coh + (1/lamL) ln(2 / (C_minus omega_us))`,
+   so arbitrary quantum squeezing can at most double the coherent Ehrenfest time.
+2. *Planck-aperture mass-ratio ceiling on `3`-body QBF encodings:* Inside any non-collapsed sphere
+   of radius `R` with Compton-localized `m1` (`hbar / (m1 c) ≤ R`) and non-collapsed `m3`
+   (`2 G m3 / c^2 < R`), `m3 / m1 < R^2 / (2 lP^2) = c R^2 / (2 Phi_vac)`, forcing
+   `n < 2 log₂(R / lP) - 1` whenever `2^n ≤ m3 / m1`, with exact rational kernel certificates
+   `n ≤ 304` inside `1 AU` and `n ≤ 403` across the entire Hubble sphere `R_H`.
+3. *Exact spectral phase-reduction invariance:* For any eigenenergy `E_k`, integer winding `q : ℤ`,
+   and target time `t`, reducing `E_k t / hbar` modulo `2 π` preserves `exp(-i E_k t / hbar)`
+   identically (grounding both $N = 2$ Pauli `SO(4)` $O(\mathrm{poly}(\log t))$ fast-forwarding
+   and the finite-$D$ spectral fast-forwarding scope boundary past the Heisenberg time). -/
+theorem three_body_squeezed_ehrenfest_and_mass_ratio_caps
+    {lamL L_orb P_orb hbar G c lP Phi_vac C_minus omega_us du0 ds0 t_Ehr R m1 m3 : ℝ}
+    (hlam : 0 < lamL) (hL : 0 < L_orb) (hP : 0 < P_orb)
+    (hhbar : 0 < hbar) (hG : 0 < G) (hc : 0 < c) (hlP : 0 < lP) (hPhi : 0 < Phi_vac)
+    (hCm : 0 < C_minus) (hom : 0 < omega_us) (hdu0 : 0 < du0)
+    (hR : 0 < R) (hm1 : 0 < m1)
+    (hlP_sq : lP ^ 2 = hbar * G / c ^ 3)
+    (hPhi_def : Phi_vac = lP ^ 2 * c)
+    (hHeis : omega_us * hbar / 2 ≤ du0 * ds0)
+    (hBox : ds0 ≤ P_orb)
+    (hStretch : C_minus * du0 * Real.exp (lamL * t_Ehr) ≤ L_orb)
+    (hCompton : hbar / (m1 * c) ≤ R)
+    (hNoBH : 2 * G * m3 / c ^ 2 < R) :
+    let S_orb := L_orb * P_orb
+    let t_coh := (1 / (2 * lamL)) * Real.log (S_orb / hbar)
+    let t_max := (1 / lamL) * Real.log (2 * S_orb / (C_minus * omega_us * hbar))
+    (omega_us * hbar / (2 * P_orb) ≤ du0) ∧
+    (t_Ehr ≤ t_max) ∧
+    (t_max = (1 / lamL) * Real.log (2 * G * S_orb / (C_minus * omega_us * c ^ 2 * Phi_vac))) ∧
+    (t_max = 2 * t_coh + (1 / lamL) * Real.log (2 / (C_minus * omega_us))) ∧
+    (m3 / m1 < R ^ 2 / (2 * lP ^ 2)) ∧
+    (R ^ 2 / (2 * lP ^ 2) = c * R ^ 2 / (2 * Phi_vac)) ∧
+    (∀ n : ℕ, (2 : ℝ) ^ n ≤ m3 / m1 →
+      (n : ℝ) < 2 * (Real.log (R / lP) / Real.log 2) - 1) ∧
+    (let rAU : ℚ := (1495978707 * 10 ^ 43 : ℚ) / 1616255
+     (2 : ℚ) ^ 304 < rAU ^ 2 / 2 ∧ rAU ^ 2 / 2 < (2 : ℚ) ^ 305 ∧
+     (∀ n : ℕ, (2 : ℚ) ^ n < rAU ^ 2 / 2 ↔ n ≤ 304)) ∧
+    (let rH : ℚ := (13725 * 10 ^ 63 : ℚ) / 1616255
+     (2 : ℚ) ^ 403 < rH ^ 2 / 2 ∧ rH ^ 2 / 2 < (2 : ℚ) ^ 404 ∧
+     (∀ n : ℕ, (2 : ℚ) ^ n < rH ^ 2 / 2 ↔ n ≤ 403)) ∧
+    (∀ (Ek t : ℝ) (q : ℤ),
+      Complex.exp (-Complex.I * (((Ek * t / hbar + (q : ℝ) * (2 * Real.pi)) : ℝ) : ℂ)) =
+        Complex.exp (-Complex.I * ((Ek * t / hbar : ℝ) : ℂ))) := by
+  dsimp only
+  have hS : 0 < L_orb * P_orb := mul_pos hL hP
+  have hhbar_eq : hbar = c ^ 2 / G * Phi_vac := by
+    rw [hPhi_def, hlP_sq]
+    field_simp [hG.ne', hc.ne']
+  have hdu0_lb : omega_us * hbar / (2 * P_orb) ≤ du0 := by
+    rw [div_le_iff₀ (by positivity)]
+    calc omega_us * hbar = 2 * (omega_us * hbar / 2) := by ring
+      _ ≤ 2 * (du0 * ds0) := by linarith
+      _ ≤ 2 * (du0 * P_orb) := by nlinarith
+      _ = du0 * (2 * P_orb) := by ring
+  have ht_le : t_Ehr ≤ (1 / lamL) * Real.log (2 * (L_orb * P_orb) / (C_minus * omega_us * hbar)) := by
+    have hden_pos : 0 < C_minus * omega_us * hbar := by positivity
+    have hexp_le : Real.exp (lamL * t_Ehr) ≤ 2 * (L_orb * P_orb) / (C_minus * omega_us * hbar) := by
+      rw [le_div_iff₀ hden_pos]
+      have h1 : C_minus * (omega_us * hbar / (2 * P_orb)) * Real.exp (lamL * t_Ehr) ≤ L_orb := by
+        calc C_minus * (omega_us * hbar / (2 * P_orb)) * Real.exp (lamL * t_Ehr)
+            ≤ C_minus * du0 * Real.exp (lamL * t_Ehr) := by
+              have hA : 0 ≤ C_minus * Real.exp (lamL * t_Ehr) := by positivity
+              have hB := mul_le_mul_of_nonneg_right hdu0_lb hA
+              linarith
+          _ ≤ L_orb := hStretch
+      have h2 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℝ) ≤ 2 * P_orb)
+      have hEq : C_minus * (omega_us * hbar / (2 * P_orb)) * Real.exp (lamL * t_Ehr) * (2 * P_orb) =
+          Real.exp (lamL * t_Ehr) * (C_minus * omega_us * hbar) := by
+        field_simp [hP.ne']
+      linarith
+    have hlog := Real.log_le_log (Real.exp_pos (lamL * t_Ehr)) hexp_le
+    rw [Real.log_exp] at hlog
+    rw [one_div, inv_mul_eq_div, le_div_iff₀ hlam]
+    linarith
+  have ht_phi :
+      (1 / lamL) * Real.log (2 * (L_orb * P_orb) / (C_minus * omega_us * hbar)) =
+      (1 / lamL) * Real.log (2 * G * (L_orb * P_orb) / (C_minus * omega_us * c ^ 2 * Phi_vac)) := by
+    congr 1
+    congr 1
+    rw [hhbar_eq]
+    field_simp [hG.ne', hc.ne', hCm.ne', hom.ne', hPhi.ne']
+  have ht_double :
+      (1 / lamL) * Real.log (2 * (L_orb * P_orb) / (C_minus * omega_us * hbar)) =
+      2 * ((1 / (2 * lamL)) * Real.log (L_orb * P_orb / hbar)) +
+        (1 / lamL) * Real.log (2 / (C_minus * omega_us)) := by
+    have hsplit : 2 * (L_orb * P_orb) / (C_minus * omega_us * hbar) =
+        (L_orb * P_orb / hbar) * (2 / (C_minus * omega_us)) := by
+      field_simp [hhbar.ne', hCm.ne', hom.ne']
+    rw [hsplit, Real.log_mul (div_pos hS hhbar).ne' (by positivity)]
+    field_simp [hlam.ne']
+  have hm_ratio : m3 / m1 < R ^ 2 / (2 * lP ^ 2) := by
+    have hm1_lb : hbar / (c * R) ≤ m1 := by
+      have h1 := (div_le_iff₀ (mul_pos hm1 hc)).mp hCompton
+      rw [div_le_iff₀ (mul_pos hc hR)]
+      linarith
+    have hm3_ub : m3 < c ^ 2 * R / (2 * G) := by
+      have h1 := (div_lt_iff₀ (pow_pos hc 2)).mp hNoBH
+      rw [lt_div_iff₀ (by positivity)]
+      linarith
+    have hstep1 : m3 / m1 < (c ^ 2 * R / (2 * G)) / (hbar / (c * R)) := by
+      have hpos_lb : 0 < hbar / (c * R) := by positivity
+      calc m3 / m1 < (c ^ 2 * R / (2 * G)) / m1 := div_lt_div_of_pos_right hm3_ub hm1
+        _ ≤ (c ^ 2 * R / (2 * G)) / (hbar / (c * R)) :=
+            div_le_div_of_nonneg_left (by positivity) hpos_lb hm1_lb
+    have hstep2 : (c ^ 2 * R / (2 * G)) / (hbar / (c * R)) = R ^ 2 / (2 * lP ^ 2) := by
+      rw [hlP_sq]
+      field_simp [hG.ne', hc.ne', hhbar.ne']
+    linarith
+  have hR_phi : R ^ 2 / (2 * lP ^ 2) = c * R ^ 2 / (2 * Phi_vac) := by
+    rw [hPhi_def]
+    field_simp [hc.ne', hlP.ne']
+  have h_bit_cap : ∀ n : ℕ, (2 : ℝ) ^ n ≤ m3 / m1 →
+      (n : ℝ) < 2 * (Real.log (R / lP) / Real.log 2) - 1 := by
+    intro n hn
+    have hpow_lt : (2 : ℝ) ^ n < R ^ 2 / (2 * lP ^ 2) := lt_of_le_of_lt hn hm_ratio
+    have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hlog_lt := Real.log_lt_log (by positivity) hpow_lt
+    rw [Real.log_pow] at hlog_lt
+    have hrew : R ^ 2 / (2 * lP ^ 2) = (R / lP) ^ 2 / 2 := by
+      field_simp [hlP.ne']
+    rw [hrew, Real.log_div (by positivity) (by norm_num), Real.log_pow] at hlog_lt
+    have hdiv := (lt_div_iff₀ hlog2_pos).mpr hlog_lt
+    have hrhs : ((2 : ℕ) * Real.log (R / lP) - Real.log 2) / Real.log 2 =
+        2 * (Real.log (R / lP) / Real.log 2) - 1 := by
+      push_cast
+      field_simp [hlog2_pos.ne']
+    linarith
+  have hAU_enc :
+      let rAU : ℚ := (1495978707 * 10 ^ 43 : ℚ) / 1616255
+      (2 : ℚ) ^ 304 < rAU ^ 2 / 2 ∧ rAU ^ 2 / 2 < (2 : ℚ) ^ 305 ∧
+      (∀ n : ℕ, (2 : ℚ) ^ n < rAU ^ 2 / 2 ↔ n ≤ 304) := by
+    dsimp only
+    have hlo : (2 : ℚ) ^ 304 < ((1495978707 * 10 ^ 43 : ℚ) / 1616255) ^ 2 / 2 := by
+      rw [show (304 : ℕ) = 100 * 3 + 4 by rfl, pow_add, pow_mul]; norm_num
+    have hhi : ((1495978707 * 10 ^ 43 : ℚ) / 1616255) ^ 2 / 2 < (2 : ℚ) ^ 305 := by
+      rw [show (305 : ℕ) = 100 * 3 + 5 by rfl, pow_add, pow_mul]; norm_num
+    refine ⟨hlo, hhi, ?_⟩
+    intro n
+    constructor
+    · intro hlt
+      by_contra hnot
+      have hge : 305 ≤ n := by omega
+      have hpow : (2 : ℚ) ^ 305 ≤ (2 : ℚ) ^ n := pow_le_pow_right₀ (by norm_num) hge
+      exact not_lt_of_ge hpow (lt_trans hlt hhi)
+    · intro hle
+      have hpow : (2 : ℚ) ^ n ≤ (2 : ℚ) ^ 304 := pow_le_pow_right₀ (by norm_num) hle
+      exact lt_of_le_of_lt hpow hlo
+  have hH_enc :
+      let rH : ℚ := (13725 * 10 ^ 63 : ℚ) / 1616255
+      (2 : ℚ) ^ 403 < rH ^ 2 / 2 ∧ rH ^ 2 / 2 < (2 : ℚ) ^ 404 ∧
+      (∀ n : ℕ, (2 : ℚ) ^ n < rH ^ 2 / 2 ↔ n ≤ 403) := by
+    dsimp only
+    have hlo : (2 : ℚ) ^ 403 < ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 2 / 2 := by
+      rw [show (403 : ℕ) = 100 * 4 + 3 by rfl, pow_add, pow_mul]; norm_num
+    have hhi : ((13725 * 10 ^ 63 : ℚ) / 1616255) ^ 2 / 2 < (2 : ℚ) ^ 404 := by
+      rw [show (404 : ℕ) = 100 * 4 + 4 by rfl, pow_add, pow_mul]; norm_num
+    refine ⟨hlo, hhi, ?_⟩
+    intro n
+    constructor
+    · intro hlt
+      by_contra hnot
+      have hge : 404 ≤ n := by omega
+      have hpow : (2 : ℚ) ^ 404 ≤ (2 : ℚ) ^ n := pow_le_pow_right₀ (by norm_num) hge
+      exact not_lt_of_ge hpow (lt_trans hlt hhi)
+    · intro hle
+      have hpow : (2 : ℚ) ^ n ≤ (2 : ℚ) ^ 403 := pow_le_pow_right₀ (by norm_num) hle
+      exact lt_of_le_of_lt hpow hlo
+  have hphase : ∀ (Ek t : ℝ) (q : ℤ),
+      Complex.exp (-Complex.I * (((Ek * t / hbar + (q : ℝ) * (2 * Real.pi)) : ℝ) : ℂ)) =
+        Complex.exp (-Complex.I * ((Ek * t / hbar : ℝ) : ℂ)) := by
+    intro Ek t q
+    have harg : -Complex.I * (((Ek * t / hbar + (q : ℝ) * (2 * Real.pi)) : ℝ) : ℂ) =
+        (-Complex.I * ((Ek * t / hbar : ℝ) : ℂ)) + ((-q : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
+      push_cast
+      ring
+    rw [harg, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  exact ⟨hdu0_lb, ht_le, ht_phi, ht_double, hm_ratio, hR_phi, h_bit_cap, hAU_enc, hH_enc, hphase⟩
+
 end OctonionicReality

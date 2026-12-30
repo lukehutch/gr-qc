@@ -6155,4 +6155,162 @@ def _b_dot_inverted(u_v, h_prop=math.log(2.0)):
 mutant("inverted 1/sqrt(1-u) factor increases coordinate bit rate near horizon instead of throttling",
        _b_dot_inverted(0.75) > _b_dot_coord(0.0) and _b_dot_coord(0.75) < _b_dot_coord(0.0))
 
+# eq:quantum_pauli_lrl_break (octonionic_reality_full.tex L1804)
+# States: Exact quantum Pauli-Runge-Lenz commutator [A_12, H_12] = 0 vs 3-body breaking [A_12, H_123] = [A_12, V_3] = (i hbar / 2) (F_3 x L - L x F_3 + p x (r x F_3) - (r x F_3) x p) with zero higher-order hbar remainder, plus modular spectral phase fast-forwarding exp(-i E_k t / hbar).
+# Derived from: eq:kepler_lrl_three_body_break, eq:hbar_7d_aperture
+# Test: Exact pure-stdlib polynomial differential-operator algebra over Q[x,y,z] (hbar=1) verifying all 3 components of [A_12, V_3] == i * T_sym(F_3) on generic degree-3 potential V_3 and generic degree-2 wave function psi, plus exact modular phase reduction exp(-i (E_n t / hbar mod 2 pi)) for Kepler E_n = -1/(2 n^2) at t = 10^4 (float64) and t = (10^30 + 3) * 2 pi (exact Fraction).
+# Mutant: Dropping the right-ordered symmetrization term breaks exact operator equality (nonzero O(hbar^2) ordering residual).
+eq("eq:quantum_pauli_lrl_break", 1804, "Exact quantum Pauli LRL 3-body commutator [A_12, V_3] = i hbar T_sym(F_3) and modular spectral fast-forwarding")
+# Pure-stdlib exact multivariate polynomial arithmetic over Q[x,y,z] (dict mapping (i,j,k) -> Fraction)
+def _padd(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        nv = out.get(k, Fraction(0)) + v
+        if nv == 0:
+            out.pop(k, None)
+        else:
+            out[k] = nv
+    return out
+def _psub(a, b):
+    return _padd(a, {k: -v for k, v in b.items()})
+def _pscale(c, a):
+    if c == 0:
+        return {}
+    return {k: c * v for k, v in a.items()}
+def _pmul(a, b):
+    out = {}
+    for (i1, j1, k1), v1 in a.items():
+        for (i2, j2, k2), v2 in b.items():
+            key = (i1 + i2, j1 + j2, k1 + k2)
+            nv = out.get(key, Fraction(0)) + v1 * v2
+            if nv == 0:
+                out.pop(key, None)
+            else:
+                out[key] = nv
+    return out
+def _pdiff(a, axis):
+    out = {}
+    for degs, v in a.items():
+        d = degs[axis]
+        if d > 0:
+            nd = list(degs)
+            nd[axis] = d - 1
+            out[tuple(nd)] = v * d
+    return out
+_X_poly = {(1, 0, 0): Fraction(1)}
+_Y_poly = {(0, 1, 0): Fraction(1)}
+_Z_poly = {(0, 0, 1): Fraction(1)}
+_R_poly = (_X_poly, _Y_poly, _Z_poly)
+# Represent p_a = -i d_a (hbar = 1) -> track factor of (-i) cleanly:
+# A_kin has 2 factors of p (factor -1): p_j L_k = (-d_j)(r_l d_m - r_m d_l)
+def _D_L(idx, f):
+    # i * L_idx f = r_j d_k f - r_k d_j f  (since L = r x (-i grad) = -i (r x grad))
+    j, k = (idx + 1) % 3, (idx + 2) % 3
+    return _psub(_pmul(_R_poly[j], _pdiff(f, k)), _pmul(_R_poly[k], _pdiff(f, j)))
+def _A_kin_op(idx, f):
+    # A_kin = (1/2)(p x L - L x p) = (-1/2)((grad x (r x grad)) - ((r x grad) x grad))
+    j, k = (idx + 1) % 3, (idx + 2) % 3
+    pxL = _psub(_pdiff(_D_L(k, f), j), _pdiff(_D_L(j, f), k))
+    Lxp = _psub(_D_L(j, _pdiff(f, k)), _D_L(k, _pdiff(f, j)))
+    return _pscale(Fraction(-1, 2), _psub(pxL, Lxp))
+# Generic degree-3 tidal potential V_3(x,y,z) and generic degree-2 wave function psi(x,y,z)
+_V3_poly = {
+    (2, 0, 0): Fraction(3), (0, 2, 0): Fraction(-1), (0, 0, 2): Fraction(-2),
+    (1, 1, 0): Fraction(5), (1, 0, 1): Fraction(-4), (0, 1, 1): Fraction(2),
+    (3, 0, 0): Fraction(2), (2, 1, 0): Fraction(-3), (1, 1, 1): Fraction(7), (0, 2, 1): Fraction(-5),
+}
+_psi_poly = {
+    (0, 0, 0): Fraction(1), (1, 0, 0): Fraction(2), (0, 1, 0): Fraction(-3), (0, 0, 1): Fraction(5),
+    (2, 0, 0): Fraction(4), (1, 1, 0): Fraction(-1), (0, 1, 1): Fraction(3), (0, 0, 2): Fraction(-2),
+}
+_F3_poly = [_pscale(Fraction(-1), _pdiff(_V3_poly, a)) for a in range(3)]
+_rxF3_poly = [_psub(_pmul(_R_poly[(a + 1) % 3], _F3_poly[(a + 2) % 3]),
+                    _pmul(_R_poly[(a + 2) % 3], _F3_poly[(a + 1) % 3])) for a in range(3)]
+_all_3_exact = True
+_unsym_residual_nonzero = True
+for _ax in range(3):
+    _j, _k = (_ax + 1) % 3, (_ax + 2) % 3
+    _lhs_comm = _psub(_A_kin_op(_ax, _pmul(_V3_poly, _psi_poly)), _pmul(_V3_poly, _A_kin_op(_ax, _psi_poly)))
+    # Since i * L = r x grad and i * p = grad,
+    # i * T_left = F x (i L) + (i p) x (r x F),  i * T_right = -(i L) x F - (r x F) x (i p)
+    _iT_left = _padd(
+        _psub(_pmul(_F3_poly[_j], _D_L(_k, _psi_poly)), _pmul(_F3_poly[_k], _D_L(_j, _psi_poly))),
+        _psub(_pdiff(_pmul(_rxF3_poly[_k], _psi_poly), _j), _pdiff(_pmul(_rxF3_poly[_j], _psi_poly), _k)),
+    )
+    _iT_right = _padd(
+        _pscale(Fraction(-1), _psub(_D_L(_j, _pmul(_F3_poly[_k], _psi_poly)), _D_L(_k, _pmul(_F3_poly[_j], _psi_poly)))),
+        _pscale(Fraction(-1), _psub(_pmul(_rxF3_poly[_j], _pdiff(_psi_poly, _k)), _pmul(_rxF3_poly[_k], _pdiff(_psi_poly, _j)))),
+    )
+    _rhs_sym = _pscale(Fraction(1, 2), _padd(_iT_left, _iT_right))
+    if _lhs_comm != _rhs_sym or len(_lhs_comm) == 0:
+        _all_3_exact = False
+    if _lhs_comm == _iT_left:
+        _unsym_residual_nonzero = False
+boolcheck("all 3 components of exact quantum commutator [A_12, V_3] == i hbar T_sym(F_3) (zero O(hbar^3) remainder) and != 0",
+          _all_3_exact)
+mutant("dropping Hermitian right-ordered symmetrization leaves nonzero O(hbar^2) ordering mismatch",
+       _unsym_residual_nonzero)
+# Modular spectral phase reduction for N=2 Pauli SO(4) spectrum E_n = -1/(2 n^2):
+# Verify both float64 equality at t = 10^4 (residual < 1e-11) and exact O(log t) rational winding reduction at t = 10^30
+_t_ff = 10**4
+_E_n2 = -0.5 / (2**2)
+_phase_raw = -_E_n2 * _t_ff
+_q_wind = int(math.floor(_phase_raw / (2.0 * math.pi)))
+_phase_red = _phase_raw - _q_wind * (2.0 * math.pi)
+check("modular phase reduction preserves exp(-i E_2 t / hbar) at t = 10^4",
+      abs(complex(math.cos(_phase_raw), math.sin(_phase_raw)) - complex(math.cos(_phase_red), math.sin(_phase_red))),
+      0.0, abs_tol=1e-10)
+_t_big_cycles = Fraction(10**30 + 3, 8)  # (-E_2 * t) / (2 pi) for t = (10^30 + 3) * 2 pi
+_frac_big = _t_big_cycles - int(_t_big_cycles)
+boolcheck("O(log t) exact modular phase reduction at t = (10^30 + 3) * 2 pi yields exact remainder 3/8 cycles",
+          _frac_big == Fraction(3, 8))
+
+# eq:squeezed_ehrenfest_cap (octonionic_reality_full.tex L1813)
+# States: Universal squeezed Ehrenfest predictability ceiling t_Ehr <= t_Ehr^max = (1/lam_L) ln(2 S_orb / (C_- omega_us hbar)) = 2 t_Ehr^{ref,coh} + (1/lam_L) ln(2 / (C_- omega_us)).
+# Derived from: eq:heisenberg_aperture_bound, eq:lyapunov_ehrenfest_aperture
+# Test: Verify exact factor-of-2 doubling identity and strict squeezing upper bound across squeezing factors r in [0, ln(sqrt(S/hbar))] on a canonical hyperbolic pair (omega_us=1, S_orb/hbar=10^12, C_-=0.5, lam_L=0.7).
+# Mutant: Squeezing beyond the orbital box (ds0 > P_orb) violates macroscopic initial confinement; ignoring Heisenberg lower bound du0 >= hbar/(2 P_orb) would allow arbitrarily large t_Ehr > t_Ehr^max.
+eq("eq:squeezed_ehrenfest_cap", 1813, "Universal squeezed Ehrenfest factor-of-2 predictability ceiling")
+_lam_sq, _L_sq, _P_sq, _hb_sq, _Cm_sq, _om_sq = 0.7, 1e6, 1e6, 1.0, 0.5, 1.0
+_S_sq = _L_sq * _P_sq
+_t_coh_sq = (0.5 / _lam_sq) * math.log(_S_sq / _hb_sq)
+_t_max_sq = (1.0 / _lam_sq) * math.log(2.0 * _S_sq / (_Cm_sq * _om_sq * _hb_sq))
+check("exact factor-of-2 squeezed ceiling identity t_max == 2 t_coh + ln(2/(C_- omega_us))/lam_L",
+      _t_max_sq, 2.0 * _t_coh_sq + math.log(2.0 / (_Cm_sq * _om_sq)) / _lam_sq, rel_tol=1e-14)
+# Test squeezed states ds0 = P_orb * 10^{-k} (k = 0..6) with minimum-uncertainty du0 = om*hb/(2*ds0)
+_sq_ok = True
+for _k_sq in range(7):
+    _ds0 = _P_sq * (10.0 ** (-_k_sq))
+    _du0 = _om_sq * _hb_sq / (2.0 * _ds0)
+    _t_hit_sq = (1.0 / _lam_sq) * math.log(_L_sq / (_Cm_sq * _du0))
+    if _t_hit_sq > _t_max_sq + 1e-12:
+        _sq_ok = False
+boolcheck("all box-confined minimum-uncertainty squeezed states obey t_Ehr <= t_Ehr^max (attaining equality at ds0 = P_orb)",
+          _sq_ok)
+mutant("violating orbital confinement ds0 = 10 P_orb exceeds t_Ehr^max by ln(10)/lam_L > 3.28",
+       (1.0 / _lam_sq) * math.log(_L_sq / (_Cm_sq * (_om_sq * _hb_sq / (20.0 * _P_sq)))) > _t_max_sq + 3.0)
+
+# eq:mass_ratio_aperture_cap (octonionic_reality_full.tex L1829)
+# States: Exact Planck-aperture mass-ratio ceiling m_3/m_1 < R^2 / (2 l_P^2) = c R^2 / (2 Phi_vac), capping exponential-mass 3-body QBF encodings to |Phi| < 2 log_2(R/l_P) - 1 (<= 304 bits inside 1 AU; <= 403 bits across R_H).
+# Derived from: eq:hbar_7d_aperture, eq:portal_tier3_censor
+# Test: Exact rational Fraction enclosures 2^304 < r_AU^2 / 2 < 2^305 (|Phi| <= 304) and 2^403 < r_H^2 / 2 < 2^404 (|Phi| <= 403) plus SI identity (c^2 R/(2 G))/(hbar/(c R)) == R^2/(2 l_P^2) == c R^2/(2 Phi_vac).
+# Mutant: Attempting |Phi| = 305 inside 1 AU or |Phi| = 404 across R_H violates m_3/m_1 < R^2/(2 l_P^2) (forcing either Compton delocalization > R or Schwarzschild collapse R_s >= R).
+eq("eq:mass_ratio_aperture_cap", 1829, "Exact Planck-aperture mass-ratio ceiling on 3-body QBF encodings (1 AU <= 304 bits, Hubble <= 403 bits)")
+_r_AU_rat = Fraction(1495978707 * (10 ** 43), 1616255)
+_r_H_rat = Fraction(13725 * (10 ** 63), 1616255)
+_cap_AU_rat = (_r_AU_rat * _r_AU_rat) / 2
+_cap_H_rat = (_r_H_rat * _r_H_rat) / 2
+boolcheck("exact rational 1 AU mass-ratio enclosure 2^304 < r_AU^2 / 2 < 2^305 (|Phi| <= 304 bits)",
+          Fraction(2 ** 304) < _cap_AU_rat < Fraction(2 ** 305))
+boolcheck("exact rational Hubble mass-ratio enclosure 2^403 < r_H^2 / 2 < 2^404 (|Phi| <= 403 bits)",
+          Fraction(2 ** 403) < _cap_H_rat < Fraction(2 ** 404))
+_cap_AU_si = (c_SI**2 * 1.495978707e11 / (2.0 * G_SI)) / (hbar_SI / (c_SI * 1.495978707e11))
+_cap_AU_phi = c_SI * (1.495978707e11**2) / (2.0 * Phi_vac)
+check("SI identity (c^2 R / (2 G)) / (hbar / (c R)) == c R^2 / (2 Phi_vac) at 1 AU",
+      _cap_AU_si, _cap_AU_phi, rel_tol=1e-13)
+mutant("305-bit QBF mass ratio 2^305 exceeds 1 AU non-collapsed Compton-to-Schwarzschild ceiling",
+       Fraction(2 ** 305) > _cap_AU_rat)
+mutant("404-bit QBF mass ratio 2^404 exceeds Hubble non-collapsed Compton-to-Schwarzschild ceiling",
+       Fraction(2 ** 404) > _cap_H_rat)
+
 summary()

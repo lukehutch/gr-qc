@@ -6,9 +6,9 @@ Commands below are written to be run from this directory (`06_octonionic_reality
 
 ---
 
-## 1. Symbolic & Numerical Verification Suite (`740 / 740` Checks)
+## 1. Symbolic & Numerical Verification Suite (`752 / 752` Checks)
 
-Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 6,158 lines across 104 strictly ordered blocks — 82 exact numbered `eq:*` blocks and 22 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, MIMO-LTI $`\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}\cong M_2(\mathbb{C})`$ & intrinsic $`\mathbb{H}_0`$ Fourier convolution vs. $`\mathbb{O}`$ obstruction checks, Plancherel/$`\mathrm{DFT}_N`$ Born uniqueness checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, Cayley–Dickson $`\mathbb{Z}_2`$ decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, and mandatory negative-control mutants):
+Runs [`octonionic_reality_check.py`](octonionic_reality_check.py) (pure Python standard library, zero external dependencies; 6,316 lines across 107 strictly ordered blocks — 85 exact numbered `eq:*` blocks and 22 `chk:*` blocks — covering [`../octonionic_reality_full.tex`](../octonionic_reality_full.tex) in manuscript order, including exact 3D/7D cross-product metric/orientation/frame-locking checks, MIMO-LTI $`\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}\cong M_2(\mathbb{C})`$ & intrinsic $`\mathbb{H}_0`$ Fourier convolution vs. $`\mathbb{O}`$ obstruction checks, Plancherel/$`\mathrm{DFT}_N`$ Born uniqueness checks, four-channel $`3+1`$D hypercomputation impossibility checks, exact 27D `Fraction` $`J_3(\mathbb{O})`$ Glennie, Cayley–Dickson $`\mathbb{Z}_2`$ decoupling, generic/swap-symmetric $`H_3(\mathbb{R})`$ dephasing, and $`216\times`$ TV / $`\ell_2`$ QP systematic evaluations, Storz et al. raw-count Clopper–Pearson reanalysis, exact integer Taylor Lieb–Robinson bounds, exact $`\mathbb{Q}[x,y,z]`$ quantum Pauli LRL 3-body commutator $`[\hat{\mathbf{A}}_{12}, \hat{V}_3]`$, squeezed Ehrenfest factor-of-2 cap & exact rational $`1\;\mathrm{AU}`$/Hubble mass-ratio ceilings, and mandatory negative-control mutants):
 
 ```bash
 python3 -IBS octonionic_reality_check.py
@@ -18,7 +18,7 @@ python3 -IBS octonionic_reality_check.py
 
 ## 2. Backward-DAG & Equation-Order Audit
 
-Checks 104-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
+Checks 107-block manuscript-order alignment, acyclic `Derived from` DAGs, and `\label`/`\ref` integrity across all three Paper VI editions using [`../../common/verification/dag_check.py`](../../common/verification/dag_check.py):
 
 ```bash
 python3 ../../common/verification/dag_check.py --strict ../octonionic_reality_full.tex octonionic_reality_check.py
@@ -65,6 +65,7 @@ import OctonionicReality
 #print axioms OctonionicReality.malament_hogarth_blueshift_horizon_collapse
 #print axioms OctonionicReality.planck_aperture_parallel_and_multishot_censorship
 #print axioms OctonionicReality.ehrenfest_first_passage_exists_and_bracket
+#print axioms OctonionicReality.three_body_squeezed_ehrenfest_and_mass_ratio_caps
 EOF
 (cd ../lean && lake env lean "$tmp")
 rm -f "$tmp"
@@ -72,9 +73,9 @@ rm -f "$tmp"
 
 ---
 
-## 4. Citation Verification Record (`131 / 131` Keys)
+## 4. Citation Verification Record (`135 / 135` Keys)
 
-[`bib.md`](bib.md) documents all `131` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`90` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
+[`bib.md`](bib.md) documents all `135` cited keys in [`../references-octonionic-reality.bib`](../references-octonionic-reality.bib) (`94` Paper VI primary-source entries + `41` inherited `VERIFIED` entries cross-referenced to [`../../common/verification/bib.md`](../../common/verification/bib.md)) with exact live `.tex` line-set synchronization.
 
 ---
 

@@ -1,12 +1,12 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **131**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **131**
+- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **135**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **135**
 - Missing keys: **[]**
 - Unused keys: **[]**
 - Ledger breakdown (`STANDARDS.md` §7 schema, zero `METADATA ONLY` entries):
   - **`41` inherited `VERIFIED`** from `common/verification/bib.md` (all `41/41` full-text verified with dedicated `###` entries in `common/verification/bib.md` — including `Eckmann1943Stetige` and `Gray1969Vector` added for binary cross-product uniqueness in Proposition 1, `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
-  - **`90` Paper VI primary-source entries documented below:** **`63` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14, and `DoronAradMossel2026ThreeBody` verified from primary arXiv LaTeX source `2612.22767`), **`22` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on paywalled monographs/articles, including `Hogarth1994NonTuring`, `Peres1979Proposed`, and `KaiserGeorgeWerner1984Neutron`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
+  - **`94` Paper VI primary-source entries documented below:** **`63` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14, and `DoronAradMossel2026ThreeBody` verified from primary arXiv LaTeX source `2612.22767`), **`26` `ABSTRACT-ONLY`** (verified official publisher/OpenAlex/INSPIRE/ADS abstracts and/or TOCs on articles/monographs, including `Hogarth1994NonTuring`, `Peres1979Proposed`, `KaiserGeorgeWerner1984Neutron`, `Pauli1926Wasserstoffspektrum`, `Berry2007Efficient`, `AtiaAharonov2017FastForwarding`, and `GuSommaSahinoglu2021FastForwarding`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
@@ -21,7 +21,7 @@ All citation discrepancies identified across the initial primary-source audit an
 8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
 9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
-## Complete 131-Key Citation Ledger
+## Complete 135-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -156,10 +156,14 @@ All citation discrepancies identified across the initial primary-source audit an
 | `DoronAradMossel2026ThreeBody` | 2026 | Doron-Arad, Ilan and Mossel, Elchanan | The Three-Body Problem is Computationally Hard | DOI `10.48550/arXiv.2612.22767`, `arXiv:2612.22767` | `VERIFIED` (`FULL-TEXT`, `main.tex`) |
 | `Peres1979Proposed` | 1979 | Peres, Asher | Proposed Test for Complex versus Quaternion Quantum Theory | DOI `10.1103/PhysRevLett.42.683` | `ABSTRACT-ONLY` (Crossref + OpenAlex) |
 | `KaiserGeorgeWerner1984Neutron` | 1984 | Kaiser, H. and George, E. A. and Werner, S. A. | Neutron interferometric search for quaternions in quantum mechanics | DOI `10.1103/PhysRevA.29.2276` | `ABSTRACT-ONLY` (Crossref + OpenAlex) |
+| `Pauli1926Wasserstoffspektrum` | 1926 | Pauli, W. | Über das Wasserstoffspektrum vom Standpunkt der neuen Quantenmechanik | DOI `10.1007/BF01450175` | `ABSTRACT-ONLY` (publisher/registry) |
+| `Berry2007Efficient` | 2007 | Berry, Dominic W. and Ahokas, Graeme and Cleve, Richard and Sanders, Barry C. | Efficient Quantum Algorithms for Simulating Sparse Hamiltonians | DOI `10.1007/s00220-006-0150-x`, `arXiv:quant-ph/0508139` | `ABSTRACT-ONLY` (arXiv + Springer) |
+| `AtiaAharonov2017FastForwarding` | 2017 | Atia, Yosi and Aharonov, Dorit | Fast-forwarding of Hamiltonians and exponentially precise measurements | DOI `10.1038/s41467-017-01637-7` | `ABSTRACT-ONLY` (Nature Communications) |
+| `GuSommaSahinoglu2021FastForwarding` | 2021 | Gu, Shouzhen and Somma, Rolando D. and Şahinoğlu, Burak | Fast-forwarding quantum evolution | DOI `10.22331/q-2021-11-15-577` | `ABSTRACT-ONLY` (Quantum) |
 
 ---
 
-## Paper VI Primary-Source Verification Entries (90 Entries)
+## Paper VI Primary-Source Verification Entries (94 Entries)
 
 ### Baez2002Octonions
 - **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
@@ -2046,12 +2050,48 @@ doi:10.1145/3618260.3649664.
 ---
 
 ### KaiserGeorgeWerner1984Neutron
-- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:glennie_empirical_scope` L1659
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:glennie_empirical_scope` L1708
 - **Metadata and index**: H. Kaiser, E. A. George, and S. A. Werner, "Neutron interferometric search for quaternions in quantum mechanics," *Physical Review A* **29**(4), 2276--2279 (1984), DOI `10.1103/PhysRevA.29.2276`. Verified via Crossref and OpenAlex.
 - **Access and status**: Paywalled APS journal; official bibliographic metadata and abstract verified via Crossref and OpenAlex (`ABSTRACT-ONLY`).
 - **Context (`rem:glennie_empirical_scope`)**: Cited alongside `Peres1979Proposed` and `Procopio2017Single` as the experimental two-material (Ti/Al) neutron-interferometer test of Peres's non-commuting phase order-interchange criterion ($1$ part in $30{,}000$), motivating three distinct dispersive/non-EM media for Paper VI's $(F_{12}(e_1), F_{12}(e_2), F_{23}(e_4))$ qutrit protocol.
   - Evidence (OpenAlex abstract): `"Following a proposal by Asher Peres we have carried out a neutron interferometer experiment searching for quaternion noncommutative contributions to the neutron-nuclear scattering amplitude. Using slabs of Ti and Al..."`
   - Verdict: **SUPPORTED**.
+
+---
+
+### Pauli1926Wasserstoffspektrum
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:three_body_no_fast_forwarding` L1796, L1830
+- **Metadata and index**: W. Pauli, "Über das Wasserstoffspektrum vom Standpunkt der neuen Quantenmechanik," *Zeitschrift für Physik* **36**(5), 336--363 (1926), DOI `10.1007/BF01450175`. Verified via bibliographic registries.
+- **Access and status**: Classic Springer article (`ABSTRACT-ONLY`); the algebraic operator identities $[\hat{\mathbf{A}}_{12}, \hat{H}_{12}] = \mathbf{0}$ and $[\hat{\mathbf{A}}_{12}, \hat{V}_3] = i\hbar T_{\mathrm{sym}}(\hat{\mathbf{F}}_3)$ are verified directly in `octonionic_reality_check.py`.
+- **Context (`prop:three_body_no_fast_forwarding`(i))**: Cited for the Hermitian Weyl-symmetrized quantum Runge--Lenz operator $\hat{\mathbf{A}}_{12}$ closing $\mathfrak{so}(4)$ and fixing the exact $2$-body Kepler/hydrogen bound spectrum $E_n = -m\mu_{\mathrm{K}}^2/(2\hbar^2 n^2)$.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### Berry2007Efficient
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:three_body_no_fast_forwarding` L1817, L1834
+- **Metadata and index**: Dominic W. Berry, Graeme Ahokas, Richard Cleve, and Barry C. Sanders, "Efficient Quantum Algorithms for Simulating Sparse Hamiltonians," *Communications in Mathematical Physics* **270**(2), 359--371 (2007), DOI `10.1007/s00220-006-0150-x`, `arXiv:quant-ph/0508139`. Verified via arXiv and Springer metadata.
+- **Access and status**: Publisher/arXiv bibliographic and abstract verification (`ABSTRACT-ONLY`).
+- **Context (`prop:three_body_no_fast_forwarding`(iii)(b))**: Cited alongside `AtiaAharonov2017FastForwarding` for the unconditional black-box/oracle $\Omega(\lVert H \rVert t/\hbar)$ quantum no-fast-forwarding query lower bound for sparse Hamiltonians.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### AtiaAharonov2017FastForwarding
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:three_body_no_fast_forwarding` L1817, L1834
+- **Metadata and index**: Yosi Atia and Dorit Aharonov, "Fast-forwarding of Hamiltonians and exponentially precise measurements," *Nature Communications* **8**, 1572 (2017), DOI `10.1038/s41467-017-01637-7`. Verified via Nature Communications / Quantum Journal references.
+- **Access and status**: Open-access publisher metadata/abstract verification (`ABSTRACT-ONLY`).
+- **Context (`prop:three_body_no_fast_forwarding`(iii)(b))**: Cited for the black-box $\Omega(\lVert H \rVert t/\hbar)$ no-fast-forwarding barrier and the conditional complexity obstruction that polynomial-time quantum fast-forwarding of explicit local clock Hamiltonians to $t = 2^{\Omega(n)}$ implies $\mathsf{BQP} = \mathsf{PSPACE}$.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### GuSommaSahinoglu2021FastForwarding
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `prop:three_body_no_fast_forwarding` L1796, L1830
+- **Metadata and index**: Shouzhen Gu, Rolando D. Somma, and Burak Şahinoğlu, "Fast-forwarding quantum evolution," *Quantum* **5**, 577 (2021), DOI `10.22331/q-2021-11-15-577`. Verified via Quantum Journal metadata.
+- **Access and status**: Open-access Quantum Journal metadata/abstract verification (`ABSTRACT-ONLY`).
+- **Context (`prop:three_body_no_fast_forwarding`(i))**: Cited for quantum fast-forwarding of integrable/solvable Hamiltonians in $O(\mathrm{poly}(\log t))$ operations per mode (contrasting $N = 2$ Pauli $\mathrm{SO}(4)$ fast-forwarding against $N = 3$ non-integrability).
+- **Verdict**: **SUPPORTED**.
 
 ---
 

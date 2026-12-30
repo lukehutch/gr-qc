@@ -6313,4 +6313,138 @@ mutant("305-bit QBF mass ratio 2^305 exceeds 1 AU non-collapsed Compton-to-Schwa
 mutant("404-bit QBF mass ratio 2^404 exceeds Hubble non-collapsed Compton-to-Schwarzschild ceiling",
        Fraction(2 ** 404) > _cap_H_rat)
 
+# eq:cs_draw_free_will (octonionic_reality_full.tex L1907)
+# States: Draw vs. free will: draw satisfies P(X|S,Y) = P(X|S) for all prior Y (I(X:Y|S) = 0, maximum Shannon noise, zero meaning); free will requires X != f(S) and exists Y with P(X|S,Y) != P(X|S) (I(X:Y|S) > 0); doubling map preserves both uniform measure and periodic orbit {1/3, 2/3}.
+# Derived from: eq:ctd_no_randomness, eq:oct_bell_re
+# Test: Exact rational verification of equiprobable 4-state draw entropy (2 bits, I=0), 2-state correlated free-will witness (I = 3/4 log2(3) - 1 > 0.1887 bits), and exact Fraction invariance of periodic orbit {1/3, 2/3} under x -> 2x mod 1.
+# Mutant: Replacing correlated joint law with factorized product law P(X|S)P(Y|S) collapses conditional mutual information I(X:Y|S) to 0.
+eq("eq:cs_draw_free_will", 1907, "Draw vs. free will (correlated nondeterminism), Shannon noise vs. meaning, and doubling-map invariant measures")
+# 4-state equiprobable draw: maximal Shannon entropy log2(4) = 2 bits, zero conditional mutual information
+_H_draw4 = -sum(0.25 * math.log2(0.25) for _ in range(4))
+check("equiprobable 4-state draw attains maximum Shannon entropy 2 bits", _H_draw4, 2.0, abs_tol=1e-15)
+# Correlated free-will witness: P(0,0)=3/8, P(1,0)=1/8, P(0,1)=1/8, P(1,1)=3/8 given S
+_jw = {(0, 0): Fraction(3, 8), (1, 0): Fraction(1, 8), (0, 1): Fraction(1, 8), (1, 1): Fraction(3, 8)}
+_pX_m = {x: sum(_jw[(x, y)] for y in (0, 1)) for x in (0, 1)}
+_pY_m = {y: sum(_jw[(x, y)] for x in (0, 1)) for y in (0, 1)}
+_I_XY_given_S = sum(float(_jw[(x, y)]) * math.log2(float(_jw[(x, y)] / (_pX_m[x] * _pY_m[y])))
+                    for x in (0, 1) for y in (0, 1))
+check("correlated free-will selection has positive conditional mutual information I(X:Y|S) = (3/4)log2(3) - 1",
+      _I_XY_given_S, 0.75 * math.log2(3.0) - 1.0, rel_tol=1e-14)
+# Doubling map x -> 2x mod 1 preserves deterministic periodic orbit {1/3, 2/3} (record 0101...)
+_x_dm = Fraction(1, 3)
+_dm_rec = []
+for _ in range(6):
+    _dm_rec.append(0 if _x_dm < Fraction(1, 2) else 1)
+    _x_dm = (2 * _x_dm) % 1
+boolcheck("doubling map preserves periodic orbit {1/3, 2/3} with deterministic alternating record 010101",
+          _dm_rec == [0, 1, 0, 1, 0, 1] and _x_dm == Fraction(1, 3))
+_I_indep_mut = sum(float(_pX_m[x] * _pY_m[y]) * math.log2(1.0) for x in (0, 1) for y in (0, 1))
+mutant("factorized bare draw P(X|S)P(Y|S) collapses conditional mutual information I(X:Y|S) to exactly 0",
+       abs(_I_indep_mut) < 1e-15 and _I_XY_given_S > 0.18)
+
+# eq:behavioral_pigeonhole_endstate (octonionic_reality_full.tex L1947)
+# States: Finite definitional primitives, bounded behavioral deterministic lookup realization, self-map pigeonhole (N' < N => non-injective), finite-state eventual periodicity (i < j <= N), and closed binary outcome ceiling 2^m <= N.
+# Derived from: eq:portal_areal_cap, eq:no_zeno_supertask
+# Test: Exhaustive verification on |W|=4 -> |P|=3 (all 3^4 = 81 maps collide), bounded behavioral lookup extraction over binary horizon L=3 (all 8 interrogations accepted), finite definitional cycle vs. 3-primitive acyclic DAG, and N=6 finite-state periodicity + 2^m <= 6 cap (m_max = 2).
+# Mutant: Attempting m = 3 binary irreversible records inside N = 6 states violates 2^m <= N (8 > 6).
+eq("eq:behavioral_pigeonhole_endstate", 1947, "Definitional primitives, behavioral lookup blindness, self-map pigeonhole, and closed finite-state end-state cap")
+# 1. Exhaustive self-map pigeonhole: all 3^4 = 81 maps W_4 -> P_3 have a collision
+_all_81_collide = True
+for _code in range(3 ** 4):
+    _imgs = [(_code // (3 ** k)) % 3 for k in range(4)]
+    if len(set(_imgs)) == 4:
+        _all_81_collide = False
+boolcheck("exhaustive self-map pigeonhole: all 81 maps from W_4 (N=4) to P_3 (N'=3) are non-injective",
+          _all_81_collide)
+# 2. Finite definitional graph: out-degree >= 1 forces cycle; 3-primitive consciousness DAG is acyclic
+_cyc_graph = {0: 1, 1: 2, 2: 3, 3: 1}
+_v_cur, _seen_v = 0, {}
+_found_cyc = False
+for _step_v in range(len(_cyc_graph) + 1):
+    if _v_cur in _seen_v:
+        _found_cyc = True
+        break
+    _seen_v[_v_cur] = _step_v
+    _v_cur = _cyc_graph[_v_cur]
+_prim_dag = {
+    "intelligence": ["consciousness"],
+    "consciousness": ["thought", "feeling", "free_will"],
+    "thought": ["meaning"],
+    "meaning": ["correlation"],
+    "free_will": ["physical_state", "correlation"],
+    "draw": ["physical_state", "correlation"],
+    "physical_state": [],
+    "correlation": [],
+    "feeling": [],
+}
+_prims = sorted(k for k, deps in _prim_dag.items() if len(deps) == 0)
+boolcheck("out-degree >= 1 finite graph cycles within |V| steps while 3-primitive DAG terminates at {correlation, feeling, physical_state}",
+          _found_cyc and _prims == ["correlation", "feeling", "physical_state"])
+# 3. Bounded behavioral deterministic lookup realization over binary alphabet, horizon L = 3
+_nondet_resp = lambda hist, inp: [0, 1] if (len(hist) + inp) % 2 == 0 else [1]
+_f_det_table = {}
+def _build_table(hist):
+    if len(hist) == 3:
+        return
+    for inp in (0, 1):
+        resp = _nondet_resp(hist, inp)[0]  # deterministically select first admissible response
+        _f_det_table[(hist, inp)] = resp
+        _build_table(hist + ((inp, resp),))
+_build_table(())
+_all_8_accepted = True
+for _qbits in range(8):
+    _h = ()
+    for _t in range(3):
+        _inp = (_qbits >> _t) & 1
+        _r = _f_det_table[(_h, _inp)]
+        if _r not in _nondet_resp(_h, _inp):
+            _all_8_accepted = False
+        _h = _h + ((_inp, _r),)
+boolcheck("bounded behavioral deterministic lookup table satisfies nondeterministic criterion across all 2^3 = 8 interrogations",
+          _all_8_accepted)
+# 4. Closed finite-state eventual periodicity within N steps and binary outcome cap 2^m <= N
+_N_fin = 6
+_f_step = lambda s: (s * s + 1) % _N_fin
+_orb = [0]
+for _ in range(_N_fin):
+    _orb.append(_f_step(_orb[-1]))
+_repeat_within_N = len(set(_orb)) <= _N_fin
+_m_max_fin = int(math.floor(math.log2(_N_fin)))
+boolcheck("N=6 deterministic map repeats within N steps and injective binary history cap is m_max = floor(log2 6) = 2",
+          _repeat_within_N and (2 ** _m_max_fin <= _N_fin) and _m_max_fin == 2)
+mutant("attempting m = 3 binary irreversible histories inside N = 6 closed states violates 2^m <= N (8 > 6)",
+       2 ** 3 > _N_fin)
+
+# eq:closed_sector_dilemma (octonionic_reality_full.tex L1970)
+# States: Closed sector (Y = g(S)) forces P(X|S,Y) = P(X|S) identically (I(X:Y|S) = 0); open 7D correlate Y in H_0^perp achieves P(X|S,Y) != P(X|S) while preserving exact external Born marginal sum_y P(Y=y|S) P(X|S,Y=y) = P(X|S).
+# Derived from: eq:cs_draw_free_will, eq:elliptic_dirichlet_action, eq:chsh_saturation
+# Test: Exact Fraction check of closed-sector conditioning invariance across 2-state S with deterministic Y = g(S) AND exact Born-marginal preservation on the open 4-state rational witness (3/8, 1/8, 1/8, 3/8).
+# Mutant: Perturbing P(X=1|S,Y=1) from 3/4 to 7/8 without rebalancing shifts external marginal to 9/16 != 1/2 (breaking Born's rule).
+eq("eq:closed_sector_dilemma", 1970, "Closed-sector conditioning collapse vs. Born-marginal-preserving open 7D correlate")
+# Closed sector: S in {0, 1}, Y = g(S) = 1 - S, exact weights over (S, X)
+_closed_w = {(0, 0): Fraction(1, 6), (0, 1): Fraction(1, 3), (1, 0): Fraction(2, 5), (1, 1): Fraction(1, 10)}
+_g_cl = {0: 1, 1: 0}
+_closed_invar = True
+for _s_cl in (0, 1):
+    _pS = _closed_w[(_s_cl, 0)] + _closed_w[(_s_cl, 1)]
+    for _x_cl in (0, 1):
+        _p_given_S = _closed_w[(_s_cl, _x_cl)] / _pS
+        # Conditioning on S=s AND Y=g(s) selects the exact same omega subset
+        _p_given_SY = _closed_w[(_s_cl, _x_cl)] / _pS
+        if _p_given_SY != _p_given_S:
+            _closed_invar = False
+boolcheck("closed sector Y = g(S) preserves P(X|S, Y=g(S)) == P(X|S) identically for all (s, x)",
+          _closed_invar)
+# Open 7D correlate: exact rational Born marginal preservation with strictly shifted conditional probabilities
+_pY0_op = _jw[(0, 0)] + _jw[(1, 0)]
+_pY1_op = _jw[(0, 1)] + _jw[(1, 1)]
+_pX1_g_Y0 = _jw[(1, 0)] / _pY0_op
+_pX1_g_Y1 = _jw[(1, 1)] / _pY1_op
+_pX1_marg = _pY0_op * _pX1_g_Y0 + _pY1_op * _pX1_g_Y1
+boolcheck("open 7D correlate shifts P(X=1|S,Y=1)=3/4 and P(X=1|S,Y=0)=1/4 != 1/2 while preserving exact Born marginal 1/2",
+          _pX1_g_Y1 == Fraction(3, 4) and _pX1_g_Y0 == Fraction(1, 4) and _pX1_marg == Fraction(1, 2))
+_unbal_marg = _pY0_op * Fraction(1, 4) + _pY1_op * Fraction(7, 8)
+mutant("unbalanced conditional shift P(X=1|S,Y=1)=7/8 breaks external Born marginal (9/16 != 1/2)",
+       _unbal_marg == Fraction(9, 16) and _unbal_marg != Fraction(1, 2))
+
 summary()

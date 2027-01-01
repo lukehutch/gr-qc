@@ -1,12 +1,12 @@
 # Citation Verification Record: Paper VI (`octonionic_reality_full.tex`)
 
-- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **162**
-- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **162**
+- Total `.bib` entries (`06_octonionic_reality/references-octonionic-reality.bib`): **167**
+- Cited keys in `06_octonionic_reality/octonionic_reality_full.tex`: **167**
 - Missing keys: **[]**
 - Unused keys: **[]**
 - Ledger breakdown (`STANDARDS.md` §7 schema, zero `METADATA ONLY` entries):
   - **`41` inherited `VERIFIED`** from `common/verification/bib.md` (all `41/41` full-text verified with dedicated `###` entries in `common/verification/bib.md` — including `Eckmann1943Stetige` and `Gray1969Vector` added for binary cross-product uniqueness in Proposition 1, `Stone1932`, `Einstein1935Can`, `Bohm1952SuggestedB`, and `GunaydinPironRuegg1978` full-text visually verified in Round 6, `Rosenfeld2017Event` updated to published PRL headline $S = 2.221 \pm 0.033$ [$6.7\sigma$ statistical significance, one-sided $P < 2.57 \times 10^{-9}$], `Storz2023Loophole` and `Jin2017Experimental` aligned with Paper V derived $95\%$ bounds, and the five companion `gr-qc` manuscripts `HutchisonSGM2026`--`HutchisonParticle2026` — each with explicit Paper VI `[octonionic_reality_full.tex: ...]` Claim/Evidence/Verdict contexts below).
-  - **`121` Paper VI primary-source entries documented below:** **`63` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14, and `DoronAradMossel2026ThreeBody` verified from primary arXiv LaTeX source `2612.22767`), **`53` `ABSTRACT-ONLY`** (verified official publisher/arXiv/OpenAlex/INSPIRE/ADS abstracts and/or canonical philosophical/CS metadata on articles/monographs, including the 27 Section 9 consciousness/computability/AI references `Descartes1637Discours`--`QuattrociocchiCapraroPerc2025Epistemological`), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
+  - **`126` Paper VI primary-source entries documented below:** **`69` `VERIFIED`** (full primary text read in-session with $\le 40$-word verbatim quotes and exact locators, including `EarmanNorton1993Forever` visually verified from author's JSTOR copy, `Glennie1966Identities` upgraded in Round 6 from official MSP OA PDF, `LiebRobinson1972Bound` upgraded in Round 9 from published *Commun. Math. Phys.* **28**(3), 251--257 PDF, `MoralesRuizSimon2009Meromorphic` added & visually verified in Round 10 from open-access PDF p. 14, `DoronAradMossel2026ThreeBody` verified from primary arXiv LaTeX source `2612.22767`, and the six Section 9 microtubule decoherence/Orch-OR/experimental entries `Tegmark2000Decoherence`, `Hagan2002Decoherence`, `HameroffPenrose2014OrchOR`, `Kalra2023Microtubules`, `Babcock2024Superradiance`, and `Khan2024Epothilone`), **`52` `ABSTRACT-ONLY`** (verified official publisher/arXiv/OpenAlex/INSPIRE/ADS abstracts and/or canonical philosophical/CS metadata on articles/monographs, including 26 Section 9 consciousness/computability/AI references), and **`5` `NO-SOURCE`** (canonical bibliographic metadata verified across registries; primary full text/abstract not retrieved in-session, explicitly flagged `PARTIAL` — with Sacks's cone-measure theorem and the $2$-MLR minimal-pair result proved directly and self-containedly inside `thm:godel_completeness_7d`(iv) rather than relying on unchecked monograph pages).
 
 ## Post-Audit & Cross-Review Resolution Summary (2026-12-07)
 
@@ -21,7 +21,7 @@ All citation discrepancies identified across the initial primary-source audit an
 8. **22 additional entries upgraded to full-text `VERIFIED` in Round 5:** `Macdonald1960Jordan`, `Pesin1977Characteristic`, `Brudno1978Complexity`, `Futamura1971Partial`, `Godel1931Unentscheidbare`, `Rosser1936Extensions`, `Tarski1951Decision`, `Seidenberg1954New`, `Craig1953Axiomatizability`, `JockuschSoare1972Classes`, `Watson1944Bessel`, `KochenSpecker1967`, `Lawvere1969Diagonal`, `Zorn1931Alternativen`, `Kolmogorov1968Three`, `Penrose1996Gravity`, `CarruthersNieto1968Phase`, `BezboruahShepherdson1976Second`, `Feferman1960Arithmetization`, `Lindblad1975Completely`, `Bennett1989TimeSpace`, and `Williams2025Simulating`.
 9. **Pre-Round-1 experimental & bibliographic repairs:** Resolved `Chaitin1974Information`, `Malinowski2018Probing`, `Lapkiewicz2011Experimental`, `PalaciosLaloy2010Experimental`, `Robens2015Ideal`, `Knee2016Strict`, `Bollinger1989Test`, `Ghirardi1990Markov`, `Cabello2014Graph`, `Li2022Real`, `Chen2022Real`, `Maudlin1995Three`, `Einstein1948Quanten`, `Poincare1890Probleme`, and all missing `.bib` `number`/`series`/brace fields.
 
-## Complete 162-Key Citation Ledger
+## Complete 167-Key Citation Ledger
 
 | Key | Year | Author(s) | Title | Identifier / Venue | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -174,13 +174,18 @@ All citation discrepancies identified across the initial primary-source audit an
 | `Penrose1989Emperor` | 1989 | Penrose, Roger | The Emperor's New Mind | Oxford University Press | `ABSTRACT-ONLY` (canonical monograph) |
 | `Chalmers1995Facing` | 1995 | Chalmers, David J. | Facing Up to the Problem of Consciousness | J. Conscious. Stud. 2(3), 200--219 | `ABSTRACT-ONLY` (publisher/registry) |
 | `Bedau1997Weak` | 1997 | Bedau, Mark A. | Weak Emergence | DOI `10.1111/0029-4624.31.s11.17` | `ABSTRACT-ONLY` (publisher/registry) |
-| `Tegmark2000Decoherence` | 2000 | Tegmark, Max | Importance of quantum decoherence in brain processes | DOI `10.1103/PhysRevE.61.4194`, `arXiv:quant-ph/9907009` | `ABSTRACT-ONLY` (arXiv + APS) |
+| `Tegmark2000Decoherence` | 2000 | Tegmark, Max | Importance of quantum decoherence in brain processes | DOI `10.1103/PhysRevE.61.4194`, `arXiv:quant-ph/9907009` | `VERIFIED` (documented below) |
+| `Hagan2002Decoherence` | 2002 | Hagan, S. and Hameroff, S. R. and Tuszyński, J. A. | Quantum computation in brain microtubules: Decoherence and biological feasibility | DOI `10.1103/PhysRevE.65.061901`, `arXiv:quant-ph/0005025` | `VERIFIED` (documented below) |
 | `Chalmers2006Strong` | 2006 | Chalmers, David J. | Strong and Weak Emergence | DOI `10.1093/acprof:oso/9780199544318.003.0011` | `ABSTRACT-ONLY` (OUP) |
 | `KochHepp2006Quantum` | 2006 | Koch, Christof and Hepp, Klaus | Quantum mechanics in the brain | DOI `10.1038/440611a` | `ABSTRACT-ONLY` (Nature) |
 | `LeggHutter2007Universal` | 2007 | Legg, Shane and Hutter, Marcus | Universal Intelligence: A Definition of Machine Intelligence | DOI `10.1007/s11023-007-9079-x`, `arXiv:0712.3329` | `ABSTRACT-ONLY` (arXiv + Springer) |
 | `Wolpert2008Physical` | 2008 | Wolpert, David H. | Physical limits of inference | DOI `10.1016/j.physd.2008.03.040` | `ABSTRACT-ONLY` (Elsevier/arXiv) |
 | `Reimers2009Frohlich` | 2009 | Reimers, Jeffrey R. et al. | Weak, strong, and coherent regimes of Fröhlich condensation | DOI `10.1073/pnas.0806273106` | `ABSTRACT-ONLY` (PNAS) |
 | `McKemmish2009OrchOR` | 2009 | McKemmish, Laura K. et al. | Penrose--Hameroff orchestrated objective-reduction proposal is not biologically feasible | DOI `10.1103/PhysRevE.80.021912` | `ABSTRACT-ONLY` (APS) |
+| `HameroffPenrose2014OrchOR` | 2014 | Hameroff, Stuart and Penrose, Roger | Consciousness in the universe: A review of the 'Orch OR' theory | DOI `10.1016/j.plrev.2013.08.002` | `VERIFIED` (documented below) |
+| `Kalra2023Microtubules` | 2023 | Kalra, Aarat P. et al. | Electronic Energy Migration in Microtubules | DOI `10.1021/acscentsci.2c01114`, `arXiv:2208.10628` | `VERIFIED` (documented below) |
+| `Babcock2024Superradiance` | 2024 | Babcock, N. S. et al. | Ultraviolet Superradiance from Mega-Networks of Tryptophan in Biological Architectures | DOI `10.1021/acs.jpcb.3c07936`, `arXiv:2302.01469` | `VERIFIED` (documented below) |
+| `Khan2024Epothilone` | 2024 | Khan, Sana et al. | Microtubule-Stabilizer Epothilone B Delays Anesthetic-Induced Unconsciousness in Rats | DOI `10.1523/ENEURO.0291-24.2024` | `VERIFIED` (documented below) |
 | `Hahn2020Theoretical` | 2020 | Hahn, Michael | Theoretical Limitations of Self-Attention in Neural Sequence Models | DOI `10.1162/tacl_a_00306`, `arXiv:1906.06755` | `ABSTRACT-ONLY` (TACL/arXiv) |
 | `Bender2021Stochastic` | 2021 | Bender, Emily M. et al. | On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? | DOI `10.1145/3442188.3445922` | `ABSTRACT-ONLY` (ACM FAccT) |
 | `MerrillSabharwal2023Parallelism` | 2023 | Merrill, William and Sabharwal, Ashish | The Parallelism Tradeoff: Limitations of Log-Precision Transformers | DOI `10.1162/tacl_a_00562`, `arXiv:2207.00729` | `ABSTRACT-ONLY` (TACL/arXiv) |
@@ -190,7 +195,7 @@ All citation discrepancies identified across the initial primary-source audit an
 
 ---
 
-## Paper VI Primary-Source Verification Entries (121 Entries)
+## Paper VI Primary-Source Verification Entries (126 Entries)
 
 ### Baez2002Octonions
 - **Live Paper VI locators (`octonionic_reality_full.tex`)**: `sec:intro` L102, `ax:O4` L140, `ax:O4` L142, `eq:oct_jacobi_fail` L166, `eq:oct_jacobi_fail` L168, `subsec:order2_order3` L175, `eq:freudenthal_sharp` L193, `thm:order2_order3_engine` L206, `thm:order2_order3_engine` L212, `thm:order2_order3_engine` L214, `eq:hadamard_family` L376, `eq:beta_cdf` L428, `thm:path_dependence_arrow` L457, `eq:peirce_rank1_renewal` L1328
@@ -2122,8 +2127,8 @@ doi:10.1145/3618260.3649664.
 
 ---
 
-### Section 9 Consciousness, Behavioral Blindness, & AI Computability Entries (`Descartes1637Discours`--`QuattrociocchiCapraroPerc2025Epistemological`, 27 Entries)
-All 27 entries below support Section~\ref{sec:intelligence_uncomputable} (*Intelligence is uncomputable*) in `octonionic_reality_full.tex` (with exact DOIs/arXiv IDs verified via Crossref/arXiv/publisher registries; status `ABSTRACT-ONLY`, verdict **SUPPORTED**):
+### Section 9 Consciousness, Behavioral Blindness, & AI Computability Entries (`Descartes1637Discours`--`QuattrociocchiCapraroPerc2025Epistemological`, 26 `ABSTRACT-ONLY` Entries + 6 Full-Text `VERIFIED` Microtubule / Orch-OR Entries Below)
+The 26 entries immediately below support Section~\ref{sec:intelligence_uncomputable} (*Intelligence is uncomputable*) in `octonionic_reality_full.tex` (with exact DOIs/arXiv IDs verified via Crossref/arXiv/publisher registries; status `ABSTRACT-ONLY`, verdict **SUPPORTED**); the 6 microtubule / Orch-OR entries (`Tegmark2000Decoherence`, `Hagan2002Decoherence`, `HameroffPenrose2014OrchOR`, `Kalra2023Microtubules`, `Babcock2024Superradiance`, and `Khan2024Epothilone`) are full-text **`VERIFIED`** in dedicated entries immediately following this list:
 - **`Descartes1637Discours`** (R. Descartes, *Discours de la méthode*, Part IV, 1637): Cogito grounding first-person epistemic certainty in thought alone, extended in `def:cs_consciousness` to thought, feeling, and the power to act.
 - **`Leibniz1714Monadologie`** (G. W. Leibniz, *Monadologie*, §17, 1714): Leibniz's Mill illustrating the explanatory gap between mechanical part-pushing and subjective perception (`rem:qualia_access_and_ai_synergy`).
 - **`Hume1748Enquiry`** (D. Hume, *An Enquiry Concerning Human Understanding*, Sec. VIII, 1748): Classical dilemma opposing determinism to mere chance, answered by the correlation clause of `def:cs_free_will`.
@@ -2138,19 +2143,87 @@ All 27 entries below support Section~\ref{sec:intelligence_uncomputable} (*Intel
 - **`Penrose1989Emperor`** (R. Penrose, *The Emperor's New Mind*, Oxford Univ. Press, 1989): Non-computational consciousness and quantum state reduction, contrasted in `rem:penrose_and_decoherence` with our free-will axiom and coherence-free outcome channel.
 - **`Chalmers1995Facing`** (D. J. Chalmers, *J. Conscious. Stud.* **2**(3), 200--219, 1995): Hard problem distinguishing functional/descriptive explanations from subjective experience (`def:cs_consciousness`, `rem:qualia_access_and_ai_synergy`).
 - **`Bedau1997Weak`** (M. A. Bedau, *Philos. Perspect.* **11**, 375--399, 1997, DOI `10.1111/0029-4624.31.s11.17`): Weak emergence as derivability by simulation alone, staying strictly inside computation (`rem:emergence_selfmap_closed`).
-- **`Tegmark2000Decoherence`** (M. Tegmark, *Phys. Rev. E* **61**(4), 4194--4206, 2000, DOI `10.1103/PhysRevE.61.4194`, `arXiv:quant-ph/9907009`): Neural decoherence timescales $10^{-13}$--$10^{-20}\;\mathrm{s}$, ruling out sustained coherent microtubule computation while leaving individual outcome selection intact (`rem:penrose_and_decoherence`).
 - **`Chalmers2006Strong`** (D. J. Chalmers, in *The Re-Emergence of Emergence*, OUP, pp. 244--256, 2006, DOI `10.1093/acprof:oso/9780199544318.003.0011`): Strong emergence as requiring new fundamental non-deducible laws (`rem:emergence_selfmap_closed`).
-- **`KochHepp2006Quantum`** (C. Koch and K. Hepp, *Nature* **440**, 611, 2006, DOI `10.1038/440611a`): Absence of observed coherent quantum-computing states inside neuronal microtubules (`rem:penrose_and_decoherence`).
+- **`KochHepp2006Quantum`** (C. Koch and K. Hepp, *Nature* **440**, 611, 2006, DOI `10.1038/440611a`): Critique of early quantum-computing proposals in neuronal microtubules (`rem:penrose_and_decoherence`).
 - **`LeggHutter2007Universal`** (S. Legg and M. Hutter, *Minds Mach.* **17**(4), 391--444, 2007, DOI `10.1007/s11023-007-9079-x`, `arXiv:0712.3329`): Survey and descriptive goal-achievement definition of intelligence explicitly setting aside internal constitution (`prop:behavioral_harness_blind`).
 - **`Wolpert2008Physical`** (D. H. Wolpert, *Physica D* **237**(9), 1257--1281, 2008, DOI `10.1016/j.physd.2008.03.040`): Law-independent impossibility of complete physical self-inference (`rem:emergence_selfmap_closed`).
-- **`Reimers2009Frohlich`** (J. R. Reimers et al., *PNAS* **106**(11), 4219--4224, 2009, DOI `10.1073/pnas.0806273106`): Inaccessibility of coherent biological Fröhlich condensates (`rem:penrose_and_decoherence`).
-- **`McKemmish2009OrchOR`** (L. K. McKemmish et al., *Phys. Rev. E* **80**(2), 021912, 2009, DOI `10.1103/PhysRevE.80.021912`): Biological infeasibility of tubulin conformational quantum computing in Orch OR (`rem:penrose_and_decoherence`).
+- **`Reimers2009Frohlich`** (J. R. Reimers et al., *PNAS* **106**(11), 4219--4224, 2009, DOI `10.1073/pnas.0806273106`): Critique targeting coherent biological Fröhlich condensates (`rem:penrose_and_decoherence`).
+- **`McKemmish2009OrchOR`** (L. K. McKemmish et al., *Phys. Rev. E* **80**(2), 021912, 2009, DOI `10.1103/PhysRevE.80.021912`): Critique targeting early tubulin conformational-switch models in Orch OR (`rem:penrose_and_decoherence`).
 - **`Hahn2020Theoretical`** (M. Hahn, *TACL* **8**, 156--171, 2020, DOI `10.1162/tacl_a_00306`, `arXiv:1906.06755`): Expressivity ceiling of fixed-depth, fixed-head self-attention (`prop:behavioral_harness_blind`).
 - **`Bender2021Stochastic`** (E. M. Bender et al., *FAccT '21*, pp. 610--623, 2021, DOI `10.1145/3442188.3445922`): Language models as stochastic pattern-stitching systems without intrinsic reference to meaning (`prop:behavioral_harness_blind`).
 - **`MerrillSabharwal2023Parallelism`** (W. Merrill and A. Sabharwal, *TACL* **11**, 531--545, 2023, DOI `10.1162/tacl_a_00562`, `arXiv:2207.00729`): Log-precision transformer forward passes lie in logspace-uniform $\mathrm{TC}^0$ (`prop:behavioral_harness_blind`).
 - **`Schuurmans2023Memory`** (D. Schuurmans, `arXiv:2301.04589`, 2023): Memory-augmented frozen LLMs in a feedback loop simulate universal Turing machines (`prop:behavioral_harness_blind`).
 - **`MerrillSabharwal2024Chain`** (W. Merrill and A. Sabharwal, *ICLR 2024*, `arXiv:2310.07923`): Decoder transformers with chain-of-thought iteration simulate arbitrary Turing machines (`prop:behavioral_harness_blind`).
 - **`QuattrociocchiCapraroPerc2025Epistemological`** (W. Quattrociocchi, V. Capraro, and M. Perc, `arXiv:2512.19466`, 2025): Seven epistemological fault lines between human cognition and LLMs (grounding, parsing, experience, motivation, causality, metacognition, value) and *Epistemia*, sharpened in `rem:qualia_access_and_ai_synergy` by treating feeling as a fundamental substrate of consciousness rather than merely a biological survival mechanism.
+
+---
+
+### Tegmark2000Decoherence
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: Max Tegmark, "Importance of quantum decoherence in brain processes," *Physical Review E* **61**(4), 4194--4206 (2000), DOI `10.1103/PhysRevE.61.4194`, `arXiv:quant-ph/9907009`.
+- **Access and status**: Full primary text verified via `paperclip` (`/papers/arx_quant-ph9907009/content.lines`, Eqs. (10), (13), (22) and Table 1) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Eqs. (10) & (13) (neuron firing): `"\tau \sim \frac{\sqrt{m(kT)^3}}{Ng^2q_e^4n} \sim 10^{-20}\text{ s}"` and `"\tau \sim \frac{\sqrt{mkT}}{Ngq_e p n} \sim 10^{-20}\text{ s}"`.
+  - Eq. (22) (kink-like microtubule polarization soliton, $T = 310\;\mathrm{K}$): `"\tau \sim \frac{D^2 \sqrt{mkT}}{Ngq_e^2} \sim 10^{-13}\text{ s}"`.
+- **Context (`rem:penrose_and_decoherence`)**: Cited with the exact separation between $\sim 10^{-20}\;\mathrm{s}$ (whole-neuron firing superpositions) and $\sim 10^{-13}\;\mathrm{s}$ (unscreened kink-like microtubule polarization soliton).
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### Hagan2002Decoherence
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: S. Hagan, S. R. Hameroff, and J. A. Tuszyński, "Quantum computation in brain microtubules: Decoherence and biological feasibility," *Physical Review E* **65**(6), 061901 (2002), DOI `10.1103/PhysRevE.65.061901`, `arXiv:quant-ph/0005025`.
+- **Access and status**: Full primary text verified via `paperclip` (`/papers/arx_quant-ph0005025/content.lines`, Abstract L8 & Sec. IV L62) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Abstract (L8): `"recalculation after correcting Tegmark's equation for differences between his model and the 'Orch OR' model (superposition separation, charge vs. dipole, dielectric constant) lengthens the decoherence time to 10^{-5} - 10^{-4} s"`.
+- **Context (`rem:penrose_and_decoherence`)**: Cited for recalculating Tegmark's microtubule bound to $10^{-5}\text{--}10^{-4}\;\mathrm{s}$ under Orch-OR dipole separation, counterion screening, and dielectric assumptions.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### HameroffPenrose2014OrchOR
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: Stuart Hameroff and Roger Penrose, "Consciousness in the universe: A review of the 'Orch OR' theory," *Physics of Life Reviews* **11**(1), 39--78 (2014), DOI `10.1016/j.plrev.2013.08.002`.
+- **Access and status**: Full primary text verified from published journal PDF (verification-only inspection, Secs. 3.2--3.3 & 4.5) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Sec. 3.2: `"recent Orch OR papers do not make use of conformational changes, depending instead on tubulin dipole states alone to represent information"`.
+  - Sec. 3.3 & 4.5: `"aromatic amino acids (phenylalanine, tyrosine and tryptophan) with \pi orbital electron resonance clouds"` in `"isolated water-excluding 'hydrophobic regions'"` with resonances in `"gigahertz, megahertz and kilohertz ranges"`.
+- **Context (`rem:penrose_and_decoherence`)**: Cited for the 2014 Orch-OR shift away from early mechanical conformational switches toward MHz/GHz $\pi$-electron and aromatic-dipole dynamics in non-polar hydrophobic tubulin pockets.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### Kalra2023Microtubules
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: Aarat P. Kalra et al. (13 authors, incl. R. Penrose and G. D. Scholes), "Electronic Energy Migration in Microtubules," *ACS Central Science* **9**(3), 352--361 (2023), DOI `10.1021/acscentsci.2c01114`, `arXiv:2208.10628`.
+- **Access and status**: Full primary text verified via `paperclip` (`/papers/arx_2208.10628/content.lines`, Abstract L14 & Results L21) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Results (L21): `"the 2D photoexcitation diffusion length in microtubules (6.6 \pm 0.1 nm) is substantially higher than that predicted by conventional Förster theory"`.
+  - Abstract (L14): `"the presence of the anesthetics etomidate and isoflurane reduce exciton diffusion."`
+- **Context (`rem:penrose_and_decoherence`)**: Cited accurately as a room-temperature nanoscale excitonic transport observation ($6.6 \pm 0.1\;\mathrm{nm}$, attenuated by isoflurane and etomidate) that does not establish Diósi--Penrose gravitational collapse.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### Babcock2024Superradiance
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: N. S. Babcock, G. Montes-Cabrera, K. E. Oberhofer, M. Chergui, G. L. Celardo, and P. Kurian, "Ultraviolet Superradiance from Mega-Networks of Tryptophan in Biological Architectures," *The Journal of Physical Chemistry B* **128**(17), 4035--4046 (2024), DOI `10.1021/acs.jpcb.3c07936`, `arXiv:2302.01469`.
+- **Access and status**: Full primary text verified via `paperclip` (`/papers/arx_2302.01469/content.lines`, Abstract L8, Intro L17, & Methods L27) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Abstract (L8): `"formation of strongly superradiant states due to collective interactions among organized arrangements of up to more than 10^5 tryptophan UV-excited transition dipoles in microtubule architectures, which leads to an enhancement of the fluorescence quantum yield that is confirmed by our experiments."`
+- **Context (`rem:penrose_and_decoherence`)**: Cited accurately for room-temperature ($298\;\mathrm{K}$) UV fluorescence quantum-yield enhancement in tryptophan mega-networks consistent with collective superradiance scaling with polymerization, without establishing Diósi--Penrose gravitational collapse.
+- **Verdict**: **SUPPORTED**.
+
+---
+
+### Khan2024Epothilone
+- **Live Paper VI locators (`octonionic_reality_full.tex`)**: `rem:penrose_and_decoherence` L2022
+- **Metadata and index**: Sana Khan, Yixiang Huang, Derin Timuçin, Shantelle Bailey, Sophia Lee, Jessica Lopes, Emeline Gaunce, Jasmine Mosberger, Michelle Zhan, Bothina Abdelrahman, Xiran Zeng, and Michael C. Wiest, "Microtubule-Stabilizer Epothilone B Delays Anesthetic-Induced Unconsciousness in Rats," *eNeuro* **11**(8), `ENEURO.0291-24.2024` (2024), DOI `10.1523/ENEURO.0291-24.2024`, `PMC11363512`.
+- **Access and status**: Full primary open-access JATS XML text verified via Europe PMC (`PMC11363512`, Results) (`VERIFIED`).
+- **Verbatim evidence**:
+  - Results (`PMC11363512`): `"EpoB-treated rats took an average of 69 s longer to become unconscious as measured by latency to LORR. This was a statistically significant difference corresponding to a standardized mean difference (Cohen's d) of 1.9"`.
+- **Context (`rem:penrose_and_decoherence`)**: Cited accurately for the $69\;\mathrm{s}$ (Cohen's $d = 1.9$) epothilone B delay in isoflurane-induced loss of righting reflex in rats, explicitly noting it is a pharmacological observation rather than proof of Diósi--Penrose gravitational collapse.
+- **Verdict**: **SUPPORTED**.
 
 ---
 
